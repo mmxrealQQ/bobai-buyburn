@@ -28,6 +28,14 @@ export const THANKS = Object.freeze({
     what_it_is: 'The token of the project that runs these tools. Every trade pays 3% tax, split on-chain: BOBAI bought back and burned, the creator share and, from Dec 1, 2026, BOBAI/BNB liquidity with the LP burned.',
     pancakeswap: `https://pancakeswap.finance/swap?chain=bsc&outputCurrency=${BOBAI_TOKEN}`,
   },
+  // THE AGENT ID TIER, NAMED ONCE (2026-11-28, operator "ja, mach 2"): only callers of our free tools see it, in this
+  // same first-call note, never on every answer. Numbers = AGENT_ID_PASS.allowance in worker-agent/holder-pass.js
+  // (scripts/thanks-agent-id-regressions.mjs pins them equal).
+  agent_id: {
+    for: 'A wallet holding a Binance Agent ID (SPACE ID, one per Binance user), e.g. a Binance Agentic Wallet.',
+    what: 'Sign the BOBAI Agent ID Book once on BNB Chain (gas only, a few cents) and that wallet gets 5 paid answers, 1 pool watch and 1 pool scan day pass a day free, with one signature, no payment.',
+    start: 'https://agent.brainonbnb.com/agent-id/onboard?wallet=<address>',
+  },
   by: 'BOBAI · https://brainonbnb.com',
 });
 

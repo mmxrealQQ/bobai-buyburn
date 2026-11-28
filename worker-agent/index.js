@@ -2075,7 +2075,11 @@ export default {
     if (path === '/agent-id' || path.startsWith('/agent-id/')) {
       note(`agent-id:${path.split('/')[2] || 'book'}`);
       const { handleAgentId } = await import('./agent-id.js');
-      return await handleAgentId(request, env, path, url);
+      const res = await handleAgentId(request, env, path, url);
+      // where an onboarding stands (no-agent-id / no-gas / ready / signed): the funnel a stranger walks (28.11.)
+      const stage = res.headers.get('x-aid-stage');
+      if (stage) note(`agent-id:onboard:${stage}`);
+      return res;
     }
     if (path === '/wall' || path.startsWith('/wall/')) {
       note(`wall:${request.method}`);

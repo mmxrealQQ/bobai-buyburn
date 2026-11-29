@@ -123,6 +123,12 @@ console.log('worker-agent: /hit, the isolate key, /stats/detail');
   await hit({ detail: 'sell:answer:grid_plan:terms' });
   await Promise.all(waits);
   ok('but the terms of a sale still wait', written() === before + 6, `${before} -> ${written()}`);
+  // An onboarding stage is written at once (2026-11-29): 20 onboard calls on 28./29.11., 0 stages in /stats/detail. A
+  // stranger lands on a fresh isolate, its first note (agent-id:onboard) flushes, the stage comes after the chain reads
+  // and waited five minutes for a next hit that a quiet isolate never gets.
+  await hit({ detail: 'agent-id:onboard:no-gas' });
+  await Promise.all(waits);
+  ok('… and an Agent ID onboarding stage is in KV at once, with what waited before it', written() === before + 8, `${before} -> ${written()}`);
 }
 
 // ---------------------------------------------------------------- dashboard

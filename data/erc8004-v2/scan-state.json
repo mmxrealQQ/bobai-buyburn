@@ -1,21 +1,21 @@
 {
-  "cursor": 422101,
-  "highestId": 422100,
+  "cursor": 422172,
+  "highestId": 422171,
   "counts": {
     "unread": 0,
-    "empty": 12609,
+    "empty": 12613,
     "unparsable": 4832,
-    "offchain": 230981,
-    "valid": 173678,
-    "active": 171032,
-    "withServices": 2618,
-    "withHttpEndpoint": 2093,
-    "plausibleEndpoint": 1638,
-    "mcp": 365,
-    "a2a": 459,
+    "offchain": 231029,
+    "valid": 173697,
+    "active": 171035,
+    "withServices": 2619,
+    "withHttpEndpoint": 2094,
+    "plausibleEndpoint": 1639,
+    "mcp": 366,
+    "a2a": 460,
     "x402": 13838
   },
   "startedAt": "2026-08-25T13:31:30.513Z",
-  "updatedAt": "2026-11-28T05:49:49.023Z",
+  "updatedAt": "2026-11-29T05:16:01.906Z",
   "pendingRetry": []
 }

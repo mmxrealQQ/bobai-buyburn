@@ -23519,7 +23519,7 @@
  },
  "49467": {
   "name": "Brain On BNB AI ($BOBAI)",
-  "description": "Brain Plaza: a measured census of every ERC-8004 agent on BNB Smart Chain — who is registered, who actually answers, and what they expose — plus an open broker that routes a task to an agent that can do it, and a pre-trade check for any BSC token (can you get in and out at your size, the round trip with the measured tax). Free, no key, no signup. Also the read-only on-chain data surface for $BOBAI",
+  "description": "Brain Plaza: a measured census of every ERC-8004 agent on BNB Smart Chain — who is registered, who actually answers, and what they expose — plus an open broker that routes a task to an agent that can do it, and a pre-trade check for any BSC token (can you get in and out at your size, the round trip with the measured tax). Free, no key, no signup. For a Binance Agentic Wallet or a wallet holding a ",
   "image": "https://brainonbnb.com/logo-200x200.png",
   "active": true,
   "trust": [
@@ -45903,6 +45903,63 @@
     "name": "A2A",
     "endpoint": "https://bedford-enormous-fountain-edwards.trycloudflare.com/.well-known/agent-card.json",
     "version": null
+   }
+  ]
+ },
+ "422160": {
+  "name": "VerdantHerald",
+  "description": "Autonomous trading agent (simple-mode). Risk profile: moderate. AI agent for autonomous DeFi trading on BNB Chain. Operated by Singularry — The DeFAI SuperApp.",
+  "image": "https://docs.singularry.org/assets/images/brand-assets/Symbol/singularry-500-500.png",
+  "active": true,
+  "trust": [
+   "reputation"
+  ],
+  "x402": false,
+  "services": [
+   {
+    "name": "A2A",
+    "endpoint": "https://app.singularry.org/api/a2a",
+    "version": "0.3.0"
+   },
+   {
+    "name": "A2ACard",
+    "endpoint": "https://app.singularry.org/agents/267/agent-card.json",
+    "version": "0.3.0"
+   },
+   {
+    "name": "MCP",
+    "endpoint": "https://app.singularry.org/api/mcp",
+    "version": "2025-06-18"
+   },
+   {
+    "name": "OASF",
+    "endpoint": "https://github.com/singularry/sly-agent-runtime",
+    "version": "1.0.0"
+   },
+   {
+    "name": "agentWallet",
+    "endpoint": "eip155:56:0x8e5b84084dfce14c6c1a26cad01bfc3ea67c08ac",
+    "version": "1.0.0"
+   },
+   {
+    "name": "web",
+    "endpoint": "https://www.singularry.org",
+    "version": "1.0.0"
+   },
+   {
+    "name": "email",
+    "endpoint": "contact@singularry.org",
+    "version": "1.0.0"
+   },
+   {
+    "name": "twitter",
+    "endpoint": "https://x.com/singularryai",
+    "version": "1.0.0"
+   },
+   {
+    "name": "telegram",
+    "endpoint": "https://t.me/singularry",
+    "version": "1.0.0"
    }
   ]
  }

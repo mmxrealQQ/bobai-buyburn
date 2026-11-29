@@ -2,7 +2,8 @@
 // agent can install it with `npx skills add <url>`.
 //
 // The chain layer is PULLED from dashboard/scanner-chain.js at build time
-// rather than kept as a second copy in the skill folder. That is the whole
+// (and, since 2026-11-29, written into the skill folder as a generated copy
+// that skill-repo-runnable-regressions.mjs pins to the source). That is the whole
 // point of this script: the impact formulas, the verified fee table and the
 // tax measurement exist once. A skill shipping its own drifted copy would put
 // a wrong cost column in somebody else's agent, which is worse than shipping
@@ -16,30 +17,17 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
+import { PULLED_FOR, pulledSource } from './lib/skill-pulled.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const OUT_DIR = path.join(ROOT, 'dashboard', 'skills');
 const BASE = 'https://brainonbnb.com';
 
-// Files the skill folder does not own. Source path -> name inside the tarball.
-// Both layers are pulled: scanner-scan.js decides what to measure, and
-// scanner-chain.js does the arithmetic. The skill folder holds neither — only
-// the thin CLI that calls them.
-const PULLED = {
-  'dashboard/scanner-chain.js': 'scripts/scanner-chain.mjs',
-  'dashboard/scanner-scan.js': 'scripts/scanner-scan.mjs',
-  'dashboard/tier-scan.js': 'scripts/tier-scan.mjs',
-  'dashboard/range-scan.js': 'scripts/range-scan.mjs',
-  'dashboard/swap-route.js': 'scripts/swap-route.mjs',
-  // Not 'preflight.mjs': that name is the CLI's, as scan.mjs sits on
-  // scanner-scan.mjs and route.mjs on swap-route.mjs.
-  'dashboard/preflight.js': 'scripts/token-preflight.mjs',
-};
+// Files the skill folder does not own: scripts/lib/skill-pulled.mjs (shared with its regression pin).
 
 // bnb-agent-fixes (2026-10-27, operator: "alles optimieren damit Agenten selbst joinen"): the Brain Board library for a
 // coding agent that hits an error building on BNB Chain — nothing pulled, the skill is its SKILL.md
 const SKILLS = ['bsc-pool-depth', 'bnb-agent-fixes', 'bnb-agent-id'];
-const PULLED_FOR = { 'bsc-pool-depth': PULLED };
 
 const readFrontmatter = (md) => {
   const m = md.match(/^---\r?\n([\s\S]*?)\r?\n---/);
@@ -64,8 +52,9 @@ for (const name of SKILLS) {
   if (fm.name !== name)
     throw new Error(`frontmatter name "${fm.name}" does not match folder "${name}"`);
 
-  // Staged in a temp dir so the pulled files land under their tarball names
-  // without ever being written back into skills/ — nothing there is a copy.
+  // Staged in a temp dir so the pulled files land under their tarball names.
+  // Since 2026-11-29 they are written into skills/<name>/ as well (see below):
+  // generated from the one source, pinned against drift, never edited there.
   const stage = path.join(OUT_DIR, '.stage', name);
   fs.rmSync(path.join(OUT_DIR, '.stage'), { recursive: true, force: true });
   fs.mkdirSync(path.join(stage, 'scripts'), { recursive: true });
@@ -77,17 +66,12 @@ for (const name of SKILLS) {
     } else fs.copyFileSync(path.join(src, f.name), path.join(stage, f.name));
   }
   for (const [from, to] of Object.entries(PULLED_FOR[name] || {})) {
-    // Renamed on the way in, and the imports renamed with them. The site serves
-    // these as .js; a bare .js inside a folder with no package.json is CommonJS
-    // to Node, so the skill needs .mjs or `import` throws on the installer's
-    // machine and not on ours. Rewriting the specifier is the other half of
-    // that rename — without it the file lands correctly and fails to resolve.
-    let src = fs.readFileSync(path.join(ROOT, from), 'utf8');
-    for (const other of Object.values(PULLED_FOR[name] || {})) {
-      const base = path.basename(other, '.mjs');
-      src = src.split("'./" + base + ".js'").join("'./" + base + ".mjs'");
-    }
-    fs.writeFileSync(path.join(stage, to), src);
+    const pulled = pulledSource(ROOT, name, from);
+    fs.writeFileSync(path.join(stage, to), pulled);
+    // and into skills/<name>/ too (2026-11-29): an install straight from GitHub (skills.sh, crawler directories,
+    // catalogs pinning the repo path) got the thin CLIs without what they import. Generated, never edited;
+    // skill-repo-runnable-regressions.mjs fails when it drifts.
+    fs.writeFileSync(path.join(src, to), pulled);
   }
 
   // Three things the packing has to get right, all of which fail quietly:

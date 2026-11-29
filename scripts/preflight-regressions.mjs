@@ -189,10 +189,11 @@ ok('through the pool that was read, a refused sell still STOPS', codes(o.stop).i
 {
   const fs = await import('node:fs');
   const root = path.resolve(import.meta.dirname, '..');
-  const build = fs.readFileSync(path.join(root, 'scripts/build-skill.mjs'), 'utf8');
+  const build = fs.readFileSync(path.join(root, 'scripts/lib/skill-pulled.mjs'), 'utf8'); // the list build-skill.mjs packs (moved 29.11.)
   const pulled = Object.fromEntries([...build.matchAll(/'(dashboard\/[\w-]+\.js)':\s*'scripts\/([\w-]+\.mjs)'/g)].map((m) => [m[1], m[2]]));
   const cliDir = path.join(root, 'skills/bsc-pool-depth/scripts');
-  const clis = fs.readdirSync(cliDir);
+  // since 29.11. the pulled files sit in the folder too (generated, for installs straight from GitHub): the CLIs are the rest
+  const clis = fs.readdirSync(cliDir).filter((f) => !Object.values(pulled).includes(f));
   const members = new Set([...clis, ...Object.values(pulled)]);
   const imports = (src) => [...src.matchAll(/from\s+'\.\/([\w-]+)\.(?:js|mjs)'/g)].map((m) => m[1] + '.mjs');
   const missing = [];

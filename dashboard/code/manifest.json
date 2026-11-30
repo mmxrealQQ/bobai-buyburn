@@ -555,10 +555,10 @@
    "title": "Xmas Terminal — the community builds the terminal's look",
    "tagline": "One npx command, your own AI agent, a sandboxed theme on the live terminal.",
    "files": 13,
-   "lines": 1414,
-   "zipBytes": 46169,
-   "txtBytes": 112437,
-   "sha256": "ba55208c80048a13",
+   "lines": 1510,
+   "zipBytes": 48080,
+   "txtBytes": 119634,
+   "sha256": "78b6d18508cd598b",
    "reqs": [
     {
      "what": "A worker and a key-value store of their own",

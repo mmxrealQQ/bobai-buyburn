@@ -2,7 +2,7 @@
 # What an AI agent sees when it asks this project a question.
 #
 # This is the complete agent-tools bundle as a single file, so it can be read in
-# one fetch. 5 files, 4790 lines.
+# one fetch. 5 files, 4815 lines.
 # Download as a zip: https://brainonbnb.com/code/agent-tools.zip
 # Everything else:   https://brainonbnb.com/code/index.txt
 #
@@ -3455,8 +3455,33 @@ async function liqLog() {
   return Array.isArray(j) ? j : null;
 }
 const BB3_FROM = Date.parse('2026-09-19T18:00:00Z'), BB3_UNTIL = Date.parse('2026-11-20T00:01:00Z');
+// THE LIQUIDITY FOR GOOD IN THE PAGE ITSELF (2026-11-30, operator "ja, mach": show the pool growing from Dec 1): app.js
+// lfgdata fills the lfg-* block on /, /classic and /token in a browser; a reader without one (an agent, curl, a link
+// preview) kept "--" and "The first add lands with the first bot run" for good. Counted as lfgdata counts: the bot's
+// liquidity log from 2026-12-01 00:01 UTC, no end; before the start the same "from Dec 1" and dashes as app.js.
+export const LFG_FROM = Date.parse('2026-12-01T00:01:00Z');
+export function lfgSummary(all, now = Date.now()) {
+  if (!Array.isArray(all)) return null;
+  const e = all.filter((x) => Date.parse(x?.time) >= LFG_FROM);
+  if (!e.length) return now < LFG_FROM ? { before: true } : { count: 0, bnb: 0, lp: 0, rows: [] };
+  return { count: e.length, bnb: e.reduce((a, x) => a + parseFloat(x.bnb || 0), 0), lp: e.reduce((a, x) => a + (x.lpBurned ? parseFloat(x.lpBurned) : 0), 0), rows: [...e].reverse().slice(0, 8) };
+}
+function lfgRewriter(rw, all, now = Date.now()) {
+  const sm = lfgSummary(all, now);
+  if (!sm) return rw;
+  const put = (id, v) => rw.on(`#${id}`, { element(el) { el.setInnerContent(v); } });
+  if (sm.before) { put('lfg-count', 'from Dec 1'); put('lfg-bnb', '—'); put('lfg-lp', '—'); return rw; }
+  put('lfg-count', nfmt(sm.count)); put('lfg-bnb', `${sm.bnb.toFixed(4)} BNB`); put('lfg-lp', sm.lp.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+  if (sm.rows.length) {
+    const when = (t) => escHtml(String(t || '').slice(0, 16).replace('T', ' ')) + ' UTC';
+    const rows = sm.rows.map((x) => `<tr><td>${when(x.time)}</td><td>${parseFloat(x.bnb || 0).toFixed(4)} BNB</td><td>${x.lpBurned ? Number(x.lpBurned).toLocaleString('en-US', { minimumFractionDigits: 4, maximumFractionDigits: 4 }) : '--'}</td><td>${HEX_TX.test(x.addLiqTx || '') ? `<a class="txl" href="https://bscscan.com/tx/${x.addLiqTx}" target="_blank" rel="noopener">${x.addLiqTx.slice(0, 6)}…${x.addLiqTx.slice(-4)}</a>` : '--'}</td></tr>`).join('');
+    rw.on('#lfg-tx-body', { element(el) { el.setInnerContent(rows, { html: true }); } });
+  }
+  return rw;
+}
 function bb3Rewriter(rw, all) {
   if (!all) return rw;
+  lfgRewriter(rw, all);
   const e = all.filter((x) => { const t = Date.parse(x.time); return t >= BB3_FROM && t < BB3_UNTIL; });
   if (!e.length) return rw;
   const bnb = e.reduce((a, x) => a + parseFloat(x.bnb || 0), 0), lp = e.reduce((a, x) => a + (x.lpBurned ? parseFloat(x.lpBurned) : 0), 0);

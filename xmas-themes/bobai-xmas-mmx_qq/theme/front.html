@@ -38,7 +38,7 @@
   addEventListener('message', (e) => {
     const m = e.data; if (!m || m.bobai !== 'xmas') return;
     if (m.type === 'hello') { reduced = !!m.reduced; size(); go(); }
-    else if (m.type === 'layout') { fig = m.figure || null; size(); go(); }
+    else if (m.type === 'layout') { fig = m.figure || null; if (innerWidth !== W || innerHeight !== H) size(); go(); } // he bobs every second: only a new size resizes
     else if (m.type === 'mood') { want = m.mood === 'pump' ? 1.5 : m.mood === 'up' ? 1.2 : 1; size(); go(); }
     else if (m.type === 'visible') { on = !!m.on; if (on) { last = 0; go(); } else { cancelAnimationFrame(raf); raf = 0; } }
   });

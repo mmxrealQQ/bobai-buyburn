@@ -8,35 +8,35 @@
     "decimals": 18
   },
   "chain": "eip155:56",
-  "measured_at": "2026-11-30T04:30:39.984Z",
+  "measured_at": "2026-11-30T06:37:34.166Z",
   "jobs": {
-    "job_counter": 57268,
-    "read": 57268,
+    "job_counter": 57270,
+    "read": 57270,
     "unread_after_retries": 0,
     "by_status": {
       "OPEN": 1052,
       "COMPLETED": 28517,
-      "SUBMITTED": 27289,
+      "SUBMITTED": 27291,
       "FUNDED": 301,
       "EXPIRED": 98,
       "REJECTED": 11
     },
-    "ever_funded": 56195,
+    "ever_funded": 56197,
     "escrow_released": 28508,
     "completed_with_zero_budget": 9,
-    "deliverable_never_released": 27289,
+    "deliverable_never_released": 27291,
     "never_funded": 1052,
-    "total_escrowed_u": 650.641677,
+    "total_escrowed_u": 650.841677,
     "distinct_buyers": 32866,
     "distinct_providers": 153,
     "providers_paid_by_more_than_one_buyer": 35,
-    "top_provider_share": 0.9808,
-    "top5_share": 0.9872,
+    "top_provider_share": 0.9807,
+    "top5_share": 0.9871,
     "excluding_top_provider": {
       "excluded_address": "0xc0d7d888d8ff8925dc95fbb16c89217718bf7c8d",
-      "jobs": 1101,
+      "jobs": 1103,
       "completed": 332,
-      "escrowed_u": 98.561677,
+      "escrowed_u": 98.761677,
       "providers": 152
     }
   },
@@ -85,20 +85,20 @@
           "name": "Keel"
         }
       ],
-      "jobs": 65,
-      "funded": 61,
+      "jobs": 66,
+      "funded": 62,
       "completed": 51,
-      "submitted_not_released": 7,
+      "submitted_not_released": 8,
       "awaiting_delivery": 0,
       "expired": 3,
       "rejected": 0,
       "never_funded": 4,
       "distinct_buyers": 15,
-      "escrowed_u": 3.1,
+      "escrowed_u": 3.15,
       "median_budget_u": 0.05,
-      "delivery_rate": 0.8361,
+      "delivery_rate": 0.8226,
       "first_job_id": 56810,
-      "last_job_id": 57266
+      "last_job_id": 57269
     },
     {
       "address": "0x004c7ae8077560c75fe5687da39e7be0697ddbfd",
@@ -144,20 +144,20 @@
           "name": "Bound"
         }
       ],
-      "jobs": 41,
-      "funded": 41,
+      "jobs": 42,
+      "funded": 42,
       "completed": 33,
-      "submitted_not_released": 7,
+      "submitted_not_released": 8,
       "awaiting_delivery": 0,
       "expired": 0,
       "rejected": 1,
       "never_funded": 0,
       "distinct_buyers": 10,
-      "escrowed_u": 6.15,
+      "escrowed_u": 6.3,
       "median_budget_u": 0.15,
-      "delivery_rate": 0.8049,
+      "delivery_rate": 0.7857,
       "first_job_id": 56809,
-      "last_job_id": 57267
+      "last_job_id": 57270
     },
     {
       "address": "0x253f7ad5d52099c4a2293418a661e9974dfb5e84",

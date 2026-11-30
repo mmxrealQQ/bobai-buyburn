@@ -1,5 +1,5 @@
 {
-  "measured_at": "2026-11-28T06:19:26.035Z",
+  "measured_at": "2026-11-29T05:46:42.991Z",
   "agents": [
     {
       "id": 363619,
@@ -112,12 +112,6 @@
       "ours": false
     },
     {
-      "id": 341554,
-      "label": "Lattice",
-      "category": "grid-trading",
-      "ours": false
-    },
-    {
       "id": 269224,
       "label": "Grid Trader",
       "category": "grid-trading",
@@ -126,6 +120,12 @@
     {
       "id": 374114,
       "label": "Gridloom by Pokter",
+      "category": "grid-trading",
+      "ours": false
+    },
+    {
+      "id": 341554,
+      "label": "Lattice",
       "category": "grid-trading",
       "ours": false
     },

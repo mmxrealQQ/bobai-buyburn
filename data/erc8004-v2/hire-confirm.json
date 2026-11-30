@@ -1,8 +1,8 @@
 {
   "what_this_is": "What happened when every agent offered on /registry was asked for a price over ERC-8183. Only the negotiation step was sent; no skill was invoked.",
-  "measured_at": "2026-11-28T06:29:33.318Z",
+  "measured_at": "2026-11-29T05:57:08.096Z",
   "asked": 55,
-  "quoted": 31,
+  "quoted": 30,
   "agents": [
     {
       "id": 363619,
@@ -190,10 +190,10 @@
       "label": "Lattice",
       "category": "grid-trading",
       "ours": false,
-      "quotes": true,
-      "price": "0.1 $U",
+      "quotes": false,
+      "price": null,
       "endpoint": "https://marque.trade/agents/lattice/a2a",
-      "reason": null
+      "reason": "seller declined: This task needs the lower price bound and the upper price bound and the capital to deploy before it can be priced. Nothing "
     },
     {
       "id": 269224,

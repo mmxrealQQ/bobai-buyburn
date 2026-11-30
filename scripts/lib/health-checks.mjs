@@ -1188,6 +1188,11 @@ ok('Health', 'the 808.41 rule passes its own pins (dust is fine, a cent off is n
   const ap = await getJson(`${AGENT}/agent-id/projects`);
   const apv = projectsCountVerdict(ap.json);
   ok('Agent ID', 'the Agent ID projects count is read and keeps up', apv.good, apv.detail);
+  // the gas gift wallet holds at most $3 (operator 30.11.: "sollte es mal mehr als 3$ haben sage es mir"); price on-chain
+  const [gg, gp] = await Promise.all([getJson(`${AGENT}/agent-id/gas`), getJson(`${SITE}/api/price`)]);
+  const ggUsd = gg.json?.wallet_bnb != null && gp.json?.bnb_usd ? gg.json.wallet_bnb * gp.json.bnb_usd : null;
+  ok('Agent ID', 'the Agent ID gas gift wallet holds $3 or less', ggUsd != null && ggUsd <= 3,
+    ggUsd == null ? 'unread' : `${gg.json.wallet_bnb} BNB = $${ggUsd.toFixed(2)} at $${gp.json.bnb_usd}/BNB · ${gg.json.given} of ${gg.json.cap} given${ggUsd > 3 ? ' · OVER $3: tell the operator (the wallet 0x5Bcb… is not imported in Binance yet)' : ''}`);
   // the two local Windows tasks (2026-11-28): only scripts/health.mjs on this machine hands their logs in; the worker cannot
   if (taskLogs) for (const [name, text] of Object.entries(taskLogs)) { const tv = taskLogVerdict(text); ok('Tasks', `the local task "${name}" finished its last run`, tv.good, tv.detail); }
 

@@ -2,7 +2,7 @@
 # One npx command, your own AI agent, a sandboxed theme on the live terminal.
 #
 # This is the complete xmas-terminal bundle as a single file, so it can be read in
-# one fetch. 13 files, 1510 lines.
+# one fetch. 13 files, 1493 lines.
 # Download as a zip: https://brainonbnb.com/code/xmas-terminal.zip
 # Everything else:   https://brainonbnb.com/code/index.txt
 #
@@ -1130,7 +1130,7 @@ else say('\n  node xmas.mjs dev | check | upload | status | image | video   — 
 <style>html,body{margin:0;height:100%;background:transparent;overflow:hidden}canvas{position:fixed;inset:0;width:100%;height:100%}</style>
 </head><body><canvas id="c"></canvas>
 <script>
-// "BOBAI Builds Xmas on BNB" — quiet edition (21 Nov 2026, v13 30 Nov: bigger gifts that keep their size, a fir garland and two little firs in the tree's own brush and lights, a soft snow drift, far stars): no backdrop, only light and a little paint. A painted fir
+// "BOBAI Builds Xmas on BNB" — quiet edition (21 Nov 2026, v14 30 Nov: one tree at the bottom right, BOBAI on the ground, bigger gifts that keep their size and never touch him, a fir garland in the tree's own brush, a soft snow drift, far stars; the scene is built once per size and holds still): no backdrop, only light and a little paint. A painted fir
 // wound with slowly turning light strings and a gold star, gifts at BOBAI's feet, a garland along the top, a ring of
 // lights at each station. The chain moves it: a buy lays one more gift and lights one tree light, a burn flares the
 // BURN ring, a liquidity add sends a wave up the tree, a big buy makes the star shine and sparks rise from it.
@@ -1247,20 +1247,26 @@ else say('\n  node xmas.mjs dev | check | upload | status | image | video   — 
   }
   // gift size follows BOBAI's figure, not the window: on a reload the frame can be tiny for a moment before the layout
   // arrives, and gifts painted then stayed small for good. Every layout repaints them at the size of the day.
-  const giftUnit = () => { const fh = figBox ? figBox.h : H * 0.5; return Math.max(30, Math.min(78, fh * 0.15)); };
+  // his picture (683x1024): the feet end at ~89.5 % of its height (idle 0.888, hodl 0.897, dance 0.901, cheer 0.916,
+  // walk 0.868), legs and lower body within 0.23-0.77 of its width. The ground is there, and no gift comes nearer to
+  // his middle than 0.34 of the picture's width plus a gap: they never touch him.
+  const FEET = 0.895, CLEAR = 0.34;
+  const giftUnit = () => { const fh = figBox ? figBox.h : H * 0.5; return Math.max(32, Math.min(84, fh * 0.17)); };
   function sizeGift(g) { const u = giftUnit(); g.s = u * g.rs; g.w = g.s * g.rw; g.spr = paintGift(g.w, g.s, g.col); }
   function mkGift(i, shown) {
     const g = { slot: i, rs: rnd(0.78, 1.12), rw: rnd(1.05, 1.4), col: GIFT_COL[(i * 3 + Math.floor(rnd(0, 6))) % GIFT_COL.length], k: shown, out: 0, tilt: rnd(-0.05, 0.05) };
     sizeGift(g); return g;
   }
-  function seedGifts() { gifts = []; for (let i = 0; i < 4; i++) gifts.push(mkGift(i, 1)); }
+  // as many gifts as there are free places at his feet (never more than 9): a gift without a place is not drawn at all
+  const maxGifts = () => Math.min(9, spots.length);
+  function seedGifts() { gifts = []; for (let i = 0; i < Math.min(4, maxGifts()); i++) gifts.push(mkGift(i, 1)); }
   let spots = [];
   function buildSpots() { // the places at his feet, nearest first, alternating sides; none inside the log box
     const f = figBox || { x: W * 0.4, y: H * 0.25, w: W * 0.2, h: H * 0.55 }, log = L && L.ui && L.ui.log;
-    const cxF = f.x + f.w / 2, y = f.y + f.h * 0.94, gap = giftUnit() * 1.3;
+    const cxF = f.x + f.w / 2, y = f.y + f.h * FEET, gap = giftUnit() * 1.62;
     spots = [];
     for (let step = 0; spots.length < 12 && step < 10; step++) for (const side of [-1, 1]) {
-      const x = cxF + side * (f.w * 0.2 + gap * 0.5 + step * gap), yy = y + (step % 2) * 5;
+      const x = cxF + side * (f.w * CLEAR + 8 + gap * (step + 0.5)), yy = y;
       if (log && x > log.x - 30 && x < log.x + log.w + 30 && yy > log.y - 10 && yy < log.y + log.h) continue;
       if (x < 24 || x > W - 24) continue;
       if (Math.abs(x - tree.x) < tree.w * 0.6 && yy > tree.y - tree.h && yy < tree.y + 30) continue; // not into the tree
@@ -1269,17 +1275,19 @@ else say('\n  node xmas.mjs dev | check | upload | status | image | video   — 
   }
   function drawGift(g) {
     const a = Math.min(1, g.k) * (1 - g.out); if (a <= 0) return;
-    const p = spots[Math.min(g.slot, spots.length - 1)] || { x: W / 2, y: H * 0.8 };
+    const p = spots[g.slot]; if (!p) return;
     const e = Math.min(1, g.k), drop = (1 - e) * (1 - e) * 22; // eases down, softly
     cx.globalAlpha = 0.32 * a; cx.fillStyle = '#000'; cx.beginPath(); cx.ellipse(p.x, p.y + 1, g.w * 0.62, 3.6, 0, 0, 6.283); cx.fill();
     cx.save(); cx.globalAlpha = a; cx.translate(p.x, p.y - drop); cx.rotate(g.tilt);
     cx.drawImage(g.spr.c, -g.spr.ax, -g.spr.ay, g.spr.cw, g.spr.ch); cx.restore(); cx.globalAlpha = 1;
   }
   function addGift() {
+    const n = maxGifts(); if (!n) return;
     const live = gifts.filter((g) => !g.out);
-    if (live.length >= 9) live[0].out = 0.001;
-    const used = new Set(gifts.filter((g) => g.out < 1).map((g) => g.slot));
-    let slot = 0; while (used.has(slot) && slot < 12) slot++;
+    if (live.length >= n) live[0].out = 0.001;
+    const used = new Set(gifts.filter((g) => !g.out).map((g) => g.slot));
+    let slot = 0; while (used.has(slot) && slot < n) slot++;
+    if (slot >= n) slot = live[0].slot; // the oldest is fading: the new one takes its place
     gifts.push(mkGift(slot, 0));
   }
 
@@ -1298,8 +1306,8 @@ else say('\n  node xmas.mjs dev | check | upload | status | image | video   — 
       g.strokeStyle = 'rgba(255,255,255,0.12)'; g.lineWidth = 1; g.beginPath(); g.ellipse(x, DH, w * 0.82, h * 0.82, 0, Math.PI * 1.12, Math.PI * 1.88); g.stroke();
       for (let i = 0; i < w / 6; i++) { const a = rnd(Math.PI * 1.08, Math.PI * 1.92), rr = rnd(0.3, 0.95); g.fillStyle = `rgba(255,255,255,${rnd(0.12, 0.35).toFixed(2)})`; g.fillRect(x + Math.cos(a) * w * rr, DH + Math.sin(a) * h * rr, 1, 1); }
     };
-    const f = figBox || { x: W * 0.4, y: H * 0.25, w: W * 0.2, h: H * 0.5 }, u = giftUnit(), fy = f.y + f.h * 0.94 + 6;
-    mound(f.x + f.w / 2, Math.min(W * 0.45, f.w * 0.55 + u * 3), 26);
+    const f = figBox || { x: W * 0.4, y: H * 0.25, w: W * 0.2, h: H * 0.5 }, u = giftUnit(), fy = f.y + f.h * FEET + 3;
+    mound(f.x + f.w / 2, Math.min(W * 0.45, f.w * (CLEAR + 0.2) + u * 3.4), 24);
     // the tree's own drift, painted at its floor relative to BOBAI's
     const ty = tree.y + 4 - fy;
     if (Math.abs(ty) < 40) mound(tree.x, tree.w * 0.9, 20);
@@ -1309,39 +1317,6 @@ else say('\n  node xmas.mjs dev | check | upload | status | image | video   — 
     if (!drift) return;
     cx.drawImage(drift.c, 0, drift.y, W, drift.DH);
     if (drift.tree) { const d = drift.tree, gr = cx.createRadialGradient(d.x, d.y, 0, d.x, d.y, d.w * 0.9); gr.addColorStop(0, 'rgba(236,244,255,0.15)'); gr.addColorStop(1, 'rgba(220,234,250,0)'); cx.fillStyle = gr; cx.beginPath(); cx.ellipse(d.x, d.y, d.w * 0.9, 18, 0, Math.PI, 0); cx.fill(); }
-  }
-  // two little firs, one on each side of the gifts, painted with the tree's brush and wound with its light string
-  let firs = [];
-  function placeFirs() {
-    firs = [];
-    const f = figBox || { x: W * 0.4, y: H * 0.25, w: W * 0.2, h: H * 0.55 }, u = giftUnit(), mid = f.x + f.w / 2, y = f.y + f.h * 0.94 + 4;
-    const log = L && L.ui && L.ui.log;
-    // they stand just behind the gift pile, one each side of BOBAI, and peek out over the presents
-    for (const side of [-1, 1]) {
-      const h = Math.max(70, Math.min(170, u * 3)), w = h * 0.52, x = mid + side * (f.w * 0.42 + u * 0.9), yy = y - u * 0.35;
-      if (x - w / 2 < 6 || x + w / 2 > W - 6) continue;
-      if (log && x + w / 2 > log.x - 10 && x - w / 2 < log.x + log.w + 10 && yy > log.y && yy - h < log.y + log.h) continue;
-      if (Math.abs(x - tree.x) < (tree.w + w) * 0.55 && Math.abs(yy - tree.y) < tree.h) continue; // the big tree stands there
-      const lights = [], n = 26;
-      for (let i = 0; i < n; i++) { const t = (i + 0.5) / n; lights.push({ t, a: t * 3.6 * Math.PI * 2, col: Math.random() < 0.6 ? WARM : GOLD, ph: rnd(0, 6.28), sp: rnd(0.3, 0.7) }); }
-      firs.push({ x, y: yy, w, h, spr: paintFirAt(w, h), lights, rot: rnd(0, 6.28) });
-    }
-  }
-  function drawFirs(t, dt) {
-    for (const F of firs) {
-      const top = F.y - F.h; if (!reduced) F.rot += dt * 0.07;
-      glow(F.x, F.y, F.w * 0.7, GOLD, 0.08);
-      cx.drawImage(F.spr.c, F.x - F.w / 2 - F.spr.pad, top - F.spr.pad, F.w + F.spr.pad * 2, F.h + F.spr.pad * 2);
-      cx.beginPath(); let first = true;
-      for (let i = 0; i <= 60; i++) { const tt = i / 60, a = tt * 3.6 * Math.PI * 2 + F.rot; if (Math.cos(a) < 0) { first = true; continue; }
-        const px = F.x + Math.sin(a) * tt * F.w / 2, py = top + F.h * 0.08 + tt * F.h * 0.92; if (first) { cx.moveTo(px, py); first = false; } else cx.lineTo(px, py); }
-      cx.strokeStyle = 'rgba(255,231,176,0.24)'; cx.lineWidth = 0.9; cx.stroke();
-      for (const l of F.lights) { const a = l.a + F.rot, z = Math.cos(a); if (z < -0.2) continue;
-        const px = F.x + Math.sin(a) * l.t * F.w / 2, py = top + F.h * 0.08 + l.t * F.h * 0.92, d = (z + 1) / 2;
-        const tw = reduced ? 0.85 : 0.78 + 0.22 * Math.sin(t * l.sp + l.ph), r = (W < 600 ? 1.2 : 1.5) * (0.7 + 0.4 * d);
-        glow(px, py, r * 5, l.col, 0.3 * tw * d); dot(px, py, r, l.col, (0.45 + 0.45 * tw) * d); }
-      drawStar(F.x, top + F.h * 0.04, W < 600 ? 5 : 6.5, t);
-    }
   }
   let sky = [];
   function buildSky() {
@@ -1361,11 +1336,19 @@ else say('\n  node xmas.mjs dev | check | upload | status | image | video   — 
 
   // ---- layout -----------------------------------------------------------------------------------------------------------
   const ring = {}; // station k -> { flare }
-  function place() {
+  // BOBAI bobs, hops and leans all the time (a transform on his picture), and the terminal reports his box every second
+  // it changed: those are not new layouts. The scene is rebuilt only when the window's size changes or he really
+  // moved (another size or place: more than 12 % taller or shorter, 40 px aside, 30 px up or down).
+  let sceneW = 0, sceneH = 0, sceneF = null, ready = false;
+  function place(force) {
+    const f0 = L && L.figure;
+    const moved = f0 && (!sceneF || Math.abs(f0.h - sceneF.h) > sceneF.h * 0.12 || Math.abs(f0.x + f0.w / 2 - sceneF.x - sceneF.w / 2) > 40 || Math.abs(f0.y + f0.h - sceneF.y - sceneF.h) > 30);
+    if (!force && innerWidth === sceneW && innerHeight === sceneH && !moved) return;
+    sceneW = innerWidth; sceneH = innerHeight; if (f0) sceneF = f0; ready = !!f0 && innerWidth > 200 && innerHeight > 200;
     W = innerWidth; H = innerHeight; dpr = Math.min(devicePixelRatio || 1, 1.5); // soft light needs no more pixels; fewer = smoother
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cx.setTransform(dpr, 0, 0, dpr, 0, 0);
     // the tree stands where the fewest of the terminal's things are (stations and their names, the brain, the log, BOBAI)
-    const f = L && L.figure ? L.figure : { x: W * 0.4, y: H * 0.25, w: W * 0.2, h: H * 0.55 };
+    const f = sceneF || { x: W * 0.4, y: H * 0.25, w: W * 0.2, h: H * 0.55 };
     const ui = (L && L.ui) || {}, tl = ui.timeline, topBox = ui.top;
     figBox = f;
     let floor = Math.min(H - 8, tl && tl.y > H * 0.5 ? tl.y - 4 : f.y + f.h);
@@ -1379,17 +1362,17 @@ else say('\n  node xmas.mjs dev | check | upload | status | image | video   — 
     if (L && L.trades) pts.push([L.trades.x, L.trades.y, 50]);
     const boxes = [f, ui.log].filter(Boolean);
     let best = null;
-    for (let fl = floor; fl >= ceil + h; fl -= 24) for (let x = w / 2 + 6; x <= W - w / 2 - 6; x += 12) {
+    for (let fl = floor; fl >= ceil + h; fl -= 24) for (let x = Math.max(w / 2 + 6, W * 0.56); x <= W - w / 2 - 6; x += 12) { // the right side only
       const bx = x - w / 2, by = fl - h; let pen = 0;
       for (const [px, py, r] of pts) { const dx = Math.max(bx - px, 0, px - (bx + w)), dy = Math.max(by - py, 0, py - fl); const d = Math.hypot(dx, dy); if (d < r) pen += (r - d) * 3; }
       for (const b of boxes) { const ox = Math.max(0, Math.min(bx + w, b.x + b.w) - Math.max(bx, b.x)), oy = Math.max(0, Math.min(fl, b.y + b.h) - Math.max(by, b.y)); pen += ox * oy / 40; }
-      pen += Math.min(x, W - x) * 0.02 + (floor - fl) * 0.05;
+      pen += (W - x) * 0.06 + (floor - fl) * 0.08; // right and low wins
       if (!best || pen < best.pen) best = { x, fl, pen };
     }
     tree = { x: best ? best.x : W - w, y: best ? best.fl : floor, h, w };
     buildLights(W < 600 ? 34 : 52); paintFir(); buildGarland(); buildSpots();
-    if (!gifts.length) seedGifts(); else gifts.forEach(sizeGift);
-    paintDrift(); buildSky(); paintGarland(); placeFirs();
+    if (!gifts.length) seedGifts(); else { gifts = gifts.filter((g) => g.slot < spots.length); gifts.forEach(sizeGift); }
+    paintDrift(); buildSky(); paintGarland();
   }
 
   // ---- drawing ------------------------------------------------------------------------------------------------------------
@@ -1501,10 +1484,10 @@ else say('\n  node xmas.mjs dev | check | upload | status | image | video   — 
     for (const g of gifts) { if (g.k < 1) g.k = reduced ? 1 : Math.min(1, g.k + dt * 1.4); if (g.out > 0 && g.out < 1) g.out = Math.min(1, g.out + dt * 0.6); }
     gifts = gifts.filter((g) => g.out < 1);
     cx.clearRect(0, 0, W, H);
+    if (!ready) return; // a layout will come and start it again
     for (const s of sky) drawSkyStar(s.x, s.y, s.r, reduced ? 0.7 : 0.45 + 0.55 * (0.5 + 0.5 * Math.sin(t * s.sp + s.ph)));
     drawDrift();
     drawGarland(t); drawRings(t, dt); drawTree(t, dt); if (!reduced) drawSparks(dt);
-    drawFirs(t, dt);
     for (const g of gifts) drawGift(g);
     if (reduced && !star && wave < 0) return; // still: one frame is enough until something happens
     raf = requestAnimationFrame(frame);
@@ -1513,7 +1496,7 @@ else say('\n  node xmas.mjs dev | check | upload | status | image | video   — 
 
   addEventListener('message', (e) => {
     const m = e.data; if (!m || m.bobai !== 'xmas') return;
-    if (m.type === 'hello') { reduced = !!m.reduced; place(); go(); }
+    if (m.type === 'hello') { reduced = !!m.reduced; place(true); go(); }
     else if (m.type === 'layout') { L = m; place(); go(); }
     else if (m.type === 'visible') { on = !!m.on; if (on) { last = 0; go(); } else { cancelAnimationFrame(raf); raf = 0; } }
     else if (m.type === 'event') {
@@ -1574,7 +1557,7 @@ else say('\n  node xmas.mjs dev | check | upload | status | image | video   — 
   addEventListener('message', (e) => {
     const m = e.data; if (!m || m.bobai !== 'xmas') return;
     if (m.type === 'hello') { reduced = !!m.reduced; size(); go(); }
-    else if (m.type === 'layout') { fig = m.figure || null; size(); go(); }
+    else if (m.type === 'layout') { fig = m.figure || null; if (innerWidth !== W || innerHeight !== H) size(); go(); } // he bobs every second: only a new size resizes
     else if (m.type === 'mood') { want = m.mood === 'pump' ? 1.5 : m.mood === 'up' ? 1.2 : 1; size(); go(); }
     else if (m.type === 'visible') { on = !!m.on; if (on) { last = 0; go(); } else { cancelAnimationFrame(raf); raf = 0; } }
   });

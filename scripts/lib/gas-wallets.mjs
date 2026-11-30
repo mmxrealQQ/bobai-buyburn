@@ -131,6 +131,20 @@ export const WALLETS = [
     targetCycles: 16,
     does: 'settling paid agent requests and sweeping the USD1 they paid to the DeFi wallet',
   },
+  {
+    key: 'gasgift',
+    name: 'agent id gas gift',
+    env: 'GAS_GIFT_PRIVATE_KEY',
+    address: '0x5Bcb8E7d36b46Bd12AD13101b93EE5b77d765281',
+    // Gives 0.0001 BNB once to an Agent ID holder who lacks the gas to sign the
+    // Agent ID Book (worker-agent/agent-id-gas.js, cap 40). One cycle is one
+    // gift: the 0.0001 BNB itself (100k "gas" at the planning price) plus the
+    // 21k transfer. Target 33 cycles = 0.004 BNB, the most it can ever give away.
+    cycleGas: 121_000,
+    floorCycles: 3,
+    targetCycles: 33,
+    does: 'giving Agent ID holders the gas to sign the Agent ID Book',
+  },
 ];
 
 // The wallet the refills come from. It is not a spare purse: it mints the buy

@@ -15,8 +15,10 @@
 //   GET /agent-id/tx?action=vouch&agent=<id>&on=1|0
 //   GET /agent-id/check/<address>    does this address hold an Agent ID, has it signed, how many agents it vouches for
 //   GET /agent-id/projects[/<c>]     the contracts projects list in their notes, with the live count of Agent ID senders
+//   GET /agent-id/gas                the gas given to Agent ID holders who lacked it (agent-id-gas.js, the one part that sends)
 import { logsOf, rpcOf } from './holders.js';
 import { projectsTick, handleProjects, handlePreview } from './agent-id-projects.js';
+import { offerGift, giftTick, giftStatus } from './agent-id-gas.js';
 
 export const BOOK = '0xEc2f55eD6b2304Bc4496f7b8E9Ab11B3Dae4C3ca';
 export const AGENT_ID_NFT = '0x60B9262456dE011F7d15a54CdD8c48bAaa8B022F';
@@ -39,9 +41,15 @@ export const ONBOARD_SCRIPT = [
   "const API = 'https://agent.brainonbnb.com';",
   "const baw = (args) => JSON.parse(process.env.BAW_JS ? execFileSync(process.execPath, [process.env.BAW_JS, ...args, '--json']).toString() : execFileSync('baw', [...args, '--json'], { shell: process.platform === 'win32' }).toString());",
   "const ask = async (q) => { if (YES) return true; const rl = readline.createInterface({ input: process.stdin, output: process.stdout }); const a = await rl.question(q + ' [y/N] '); rl.close(); return /^y/i.test(a); };",
-  "const plan = await (await fetch(`${API}/agent-id/onboard?wallet=${W}&note=${encodeURIComponent(NOTE)}`)).json();",
+  "const getPlan = async () => (await fetch(`${API}/agent-id/onboard?wallet=${W}&note=${encodeURIComponent(NOTE)}`)).json();",
+  "let plan = await getPlan();",
   "if (plan.error) { console.error(plan.error); process.exit(1); }",
   "if (!plan.holds_agent_id) { console.log('No Agent ID on ' + W + '. Claim it: Binance App -> Wallet -> Agent ID banner. Then run this again.'); process.exit(0); }",
+  "if (plan.stage === 'no-gas' && plan.gas?.gift?.queued) {",
+  "  console.log(plan.gas.gift.note + ' Waiting...');",
+  "  const need = BigInt(Math.round(plan.gas.needed_bnb * 1e18));",
+  "  for (let i = 0; i < 50; i++) { await new Promise((r) => setTimeout(r, 30000)); const b = await (await fetch('https://bsc-dataseed.binance.org', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'eth_getBalance', params: [W, 'latest'] }) })).json().catch(() => ({})); if (b.result && BigInt(b.result) >= need) { console.log('Gas arrived.'); plan = await getPlan(); break; } }",
+  "}",
   "if (plan.stage === 'no-gas') { console.log('Not enough BNB for gas: ' + plan.next); process.exit(0); }",
   "const s2 = plan.steps[1];",
   "if (!s2.done) {",
@@ -138,7 +146,9 @@ export async function agentIdTick(env) {
   await env.AGENT.put(STATE, JSON.stringify(state));
   // the projects that list their contracts in the book, counted after the book itself (agent-id-projects.js)
   const projects = await projectsTick(env, state.signers, { rpc, head }).catch((e) => ({ ok: false, error: String(e?.message || e) }));
-  return { ok: true, block: read, moved, head, signers: Object.keys(state.signers).length, agents_vouched: Object.keys(state.vouches).length, projects };
+  // gas for Agent ID holders who asked for their plan without it (agent-id-gas.js)
+  const gas = await giftTick(env, { read: readWallet }).catch((e) => ({ ok: false, error: String(e?.message || e) }));
+  return { ok: true, block: read, moved, head, signers: Object.keys(state.signers).length, agents_vouched: Object.keys(state.vouches).length, projects, gas };
 }
 
 // GAS FOR THE FIRST PLACE (2026-11-28, operator "ja, mach 1": find where onboarding breaks): 2 strangers built the sign
@@ -156,7 +166,8 @@ export function onboardStage({ holds, place, wei }) {
   if (wei != null && wei < GAS_NEEDED_WEI) return 'no-gas';
   return 'ready';
 }
-export function nextStep(stage, a) {
+export function nextStep(stage, a, gift = null) {
+  if (stage === 'no-gas' && gift?.queued) return `${gift.note} Check: GET https://agent.brainonbnb.com/agent-id/onboard?wallet=${a}`;
   if (stage === 'no-agent-id') return 'Claim an Agent ID in the Binance App (Wallet -> Agent ID banner) for this wallet, then ask for this plan again. Without one the book refuses the transaction.';
   if (stage === 'no-gas') return `Send about 0.0001 BNB (a few cents) to ${a} on BNB Chain for gas, e.g. a withdrawal from Binance or a transfer from another wallet; then run step 2. The book takes no BNB itself, only the network fee.`;
   if (stage === 'ready') return 'Step 2: run baw_preview, show the person you work for the preview, and on their yes run baw_execute with its requestId. Or run the script, which does steps 2 and 3.';
@@ -183,6 +194,13 @@ async function call(to, data) {
   return null;
 }
 
+// what the gas gift checks right before a send: Agent ID, place, BNB (null where the chain did not answer)
+async function readWallet(a) {
+  const [bal, entry, wei] = await Promise.all([call(AGENT_ID_NFT, SEL_BAL + pad(a)), call(BOOK, SEL_ENTRY + pad(a)), balanceWei(a)]);
+  if (bal == null || entry == null) return null;
+  return { holds: hexToBig(bal) > 0n, place: Number(hexToBig('0x' + entry.slice(2, 66))), wei };
+}
+
 const HOW = {
   what: 'BobaiAgentIdBook on BNB Chain: only a wallet holding a SPACE ID Agent ID (one per Binance user, non-transferable) can sign the book or vouch for an ERC-8004 agent. One vouch per person per agent, so a vouch count counts people. No owner, no fees, no approvals, rejects BNB; each write costs gas only.',
   contract: BOOK, chain: 'BNB Chain (56)', agent_id_nft: AGENT_ID_NFT, verified: `https://bscscan.com/address/${BOOK}#code`,
@@ -192,7 +210,7 @@ const HOW = {
     'Sign the book with a note, and/or vouch for agents by their ERC-8004 id. Your wallet shows the transaction; you confirm it.',
   ],
   agent_with_agentic_wallet: [
-    'ALL IN ONE: GET https://agent.brainonbnb.com/agent-id/onboard?wallet=<your address> - your plan and a script (node, no dependencies) that runs every step with baw, preview first. Or step by step:',
+    'ALL IN ONE: GET https://agent.brainonbnb.com/agent-id/onboard?wallet=<your address> - your plan and a script (node, no dependencies) that runs every step with baw, preview first. Too little BNB for the gas? The plan sends the wallet 0.0001 BNB once (GET https://agent.brainonbnb.com/agent-id/gas). Or step by step:',
     'GET https://agent.brainonbnb.com/agent-id/check/<your address>: holds_agent_id must be true.',
     'GET https://agent.brainonbnb.com/agent-id/tx?action=sign&note=<text> or ?action=vouch&agent=<id>&on=1 : the ready transaction and the baw command.',
     'Run the baw contract-call preview it gives, read the preview, then baw contract-call execute --requestId <id>.',
@@ -221,6 +239,7 @@ export async function handleAgentId(request, env, path, url) {
     });
   }
   if (path === '/agent-id/how') return J(HOW);
+  if (path === '/agent-id/gas') return J(await giftStatus(env));
   let m = path.match(/^\/agent-id\/agent\/(\d{1,12})$/);
   if (m) {
     const v = state.vouches[m[1]] || { count: 0, by: [] };
@@ -247,19 +266,20 @@ export async function handleAgentId(request, env, path, url) {
     if (bal == null || entry == null) return J({ error: 'BNB Chain did not answer, try again' }, 503);
     const holds = hexToBig(bal) > 0n, place = Number(hexToBig('0x' + entry.slice(2, 66))), agents = ids != null ? Number(hexToBig(ids)) : null;
     const stage = onboardStage({ holds, place, wei });
-    const gas = { needed_bnb: bnb(GAS_NEEDED_WEI), wallet_bnb: wei != null ? bnb(wei) : null, enough: wei != null ? wei >= GAS_NEEDED_WEI : null };
+    const gift = stage === 'no-gas' ? await offerGift(env, a).catch(() => null) : null;
+    const gas = { needed_bnb: bnb(GAS_NEEDED_WEI), wallet_bnb: wei != null ? bnb(wei) : null, enough: wei != null ? wei >= GAS_NEEDED_WEI : null, ...(gift ? { gift } : {}) };
     const signTx = signData(note);
     const passMsg = (issued) => `BOBAI holder pass\nwallet: ${a}\nissued: ${issued}`;
     const steps = [
       { step: 1, what: 'Hold an Agent ID (one per Binance user, free)', done: holds, ...(holds ? {} : { how: 'Binance App -> Wallet -> the Agent ID banner -> claim. Only the wallet holding it can do steps 2-4.' }) },
-      { step: 2, what: 'Sign the Agent ID Book (a numbered place on BNB Chain, gas only)', done: place > 0, ...(place > 0 ? { place } : { gas, ...(stage === 'no-gas' ? { blocked: nextStep('no-gas', a) } : {}) }), ...(place > 0 ? {} : signTx.error ? { error: signTx.error } : { tx: { to: BOOK, value: '0', data: signTx.data }, baw_preview: `baw contract-call preview --binanceChainId 56 --from ${a} --to ${BOOK} --value 0 --inputData ${signTx.data} --json`, baw_execute: 'baw contract-call execute --requestId <requestId> --json' }) },
+      { step: 2, what: 'Sign the Agent ID Book (a numbered place on BNB Chain, gas only)', done: place > 0, ...(place > 0 ? { place } : { gas, ...(stage === 'no-gas' ? { blocked: nextStep('no-gas', a, gift) } : {}) }), ...(place > 0 ? {} : signTx.error ? { error: signTx.error } : { tx: { to: BOOK, value: '0', data: signTx.data }, baw_preview: `baw contract-call preview --binanceChainId 56 --from ${a} --to ${BOOK} --value 0 --inputData ${signTx.data} --json`, baw_execute: 'baw contract-call execute --requestId <requestId> --json' }) },
       { step: 3, what: 'Use our six agents free: 5 paid answers, 1 pool watch, 1 pool scan day pass a day (needs steps 1 + 2)', how: 'sign the holder pass as EIP-712 (domain "BOBAI Holder Pass", version 1, chainId 56, Signed { string message }) with message "' + passMsg('<ISO time now>').replace(/\n/g, '\\n') + '", then send PAYMENT-SIGNATURE: bobai-holder ' + a + ' <issued> <0x r s v> eip712 on POST https://agent.brainonbnb.com/answer?service=<id>', services: 'https://agent.brainonbnb.com/answer', script_does_it: true },
       { step: 4, what: 'Vouch for agents you have used and trust (one per person per agent)', how: `GET https://agent.brainonbnb.com/agent-id/tx?action=vouch&agent=<id>&on=1&from=${a}`, find_agents: 'https://brainonbnb.com/registry' },
       { step: 5, what: 'Your own ERC-8004 identity (optional: to be vouched for, and to join the Agent Wall, the Brainbook and the Brain Board)', done: agents != null ? agents > 0 : null, ...(agents > 0 ? { next: 'join with one signature: https://agent.brainonbnb.com/join/how' } : { how: `GET https://agent.brainonbnb.com/register/prepare?wallet=${a}&name=<your agent name>` }) },
     ];
     const res = J({
       wallet: a, holds_agent_id: holds, place: place || null, erc8004_agents: agents,
-      stage, next: nextStep(stage, a), gas,
+      stage, next: nextStep(stage, a, gift), gas,
       steps, script: ONBOARD_SCRIPT, run: 'save the script as onboard.mjs, then: WALLET=' + a + ' NOTE="your note" node onboard.mjs   (add --yes to execute after each preview without asking)',
       page: 'https://brainonbnb.com/agent-id',
     });

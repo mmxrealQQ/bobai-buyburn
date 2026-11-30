@@ -670,9 +670,9 @@
    "tagline": "What an AI agent sees when it asks this project a question.",
    "files": 5,
    "lines": 4790,
-   "zipBytes": 185494,
-   "txtBytes": 551702,
-   "sha256": "f3342e8707f54bc4",
+   "zipBytes": 185557,
+   "txtBytes": 551902,
+   "sha256": "557477efea8e6297",
    "reqs": [
     {
      "what": "A machine that can run Node 18+",
@@ -703,11 +703,11 @@
    "group": "apps",
    "title": "The Agent Service — x402, Broker & Census",
    "tagline": "An agent that sells something, and gets paid without a human in the loop.",
-   "files": 85,
-   "lines": 26802,
-   "zipBytes": 701818,
-   "txtBytes": 1980849,
-   "sha256": "f9ddffb126bc9ae4",
+   "files": 86,
+   "lines": 26935,
+   "zipBytes": 705366,
+   "txtBytes": 1990656,
+   "sha256": "11fced48ff18e053",
    "reqs": [
     {
      "what": "A wallet to be paid into",
@@ -760,6 +760,7 @@
     "shared/thanks.js",
     "shared/x402-permit2.js",
     "worker-agent/agent-hires.js",
+    "worker-agent/agent-id-gas.js",
     "worker-agent/agent-id-projects.js",
     "worker-agent/agent-id.js",
     "worker-agent/agent-wallets.js",

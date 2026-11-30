@@ -3,7 +3,7 @@
 <style>html,body{margin:0;height:100%;background:transparent;overflow:hidden}canvas{position:fixed;inset:0;width:100%;height:100%}</style>
 </head><body><canvas id="c"></canvas>
 <script>
-// "BOBAI Builds Xmas on BNB" — quiet edition (21 Nov 2026): no backdrop, only light and a little paint. A painted fir
+// "BOBAI Builds Xmas on BNB" — quiet edition (21 Nov 2026, v13 30 Nov: bigger gifts that keep their size, a fir garland and two little firs in the tree's own brush and lights, a soft snow drift, far stars): no backdrop, only light and a little paint. A painted fir
 // wound with slowly turning light strings and a gold star, gifts at BOBAI's feet, a garland along the top, a ring of
 // lights at each station. The chain moves it: a buy lays one more gift and lights one tree light, a burn flares the
 // BURN ring, a liquidity add sends a wave up the tree, a big buy makes the star shine and sparks rise from it.
@@ -45,11 +45,12 @@
   let tree = { x: 0, y: 0, h: 0, w: 0 }, star = 0, wave = -1, rot = 0;
   // the painted fir: soft brush strokes in four tiers, deep green with a few strokes of gold ink, painted once per layout
   let fir = null;
-  function paintFir() {
-    const { h, w } = tree, pad = 6, c = mk((w + pad * 2) * dpr, (h + pad * 2) * dpr), g = c.getContext('2d');
+  function paintFir() { fir = paintFirAt(tree.w, tree.h); }
+  function paintFirAt(w, h) {
+    const pad = 6, c = mk((w + pad * 2) * dpr, (h + pad * 2) * dpr), g = c.getContext('2d');
     g.scale(dpr, dpr); g.translate(pad + w / 2, pad); g.lineCap = 'round';
     for (let k = 0; k < 4; k++) {
-      const t0 = 0.08 + k * 0.22, t1 = t0 + 0.34, n = W < 600 ? 10 : 15;
+      const t0 = 0.08 + k * 0.22, t1 = t0 + 0.34, n = h < 200 ? 11 : W < 600 ? 10 : 15;
       for (let i = 0; i < n; i++) for (const side of [-1, 1]) {
         const ts = t0 + rnd(0, 0.06), te = Math.min(1, t1 + rnd(-0.04, 0.04)), spread = rnd(0.55, 1.05) * (i / n * 0.6 + 0.4);
         const y0 = h * ts, y1 = h * te, hw = (w / 2) * te * spread, gold = Math.random() < 0.1, a = rnd(0.1, 0.22);
@@ -58,7 +59,7 @@
       }
     }
     g.strokeStyle = 'rgba(255,231,176,0.18)'; g.lineWidth = 1; g.beginPath(); g.moveTo(0, h * 0.08); g.lineTo(0, h); g.stroke();
-    fir = { c, pad };
+    return { c, pad };
   }
   // glass baubles on the tree, turning with it
   const TB = [[0.3, 0.6, ['#d9343a', '#7a0d14']], [0.42, 2.9, ['#F0B90B', '#8a5a00']], [0.52, 4.6, ['#2ee6c8', '#0c5a52']], [0.63, 1.4, ['#f4f1ea', '#9a948a']], [0.72, 3.8, ['#d9343a', '#7a0d14']], [0.81, 5.6, ['#F0B90B', '#8a5a00']], [0.89, 0.2, ['#2ee6c8', '#0c5a52']], [0.95, 2.2, ['#f4f1ea', '#9a948a']]];
@@ -117,19 +118,22 @@
     g.strokeStyle = 'rgba(255,255,255,0.45)'; g.lineWidth = 0.7; g.beginPath(); g.arc(0, by - bh * 0.55, bh * 0.42, 3.6, 5.2); g.stroke();
     return { c: cnv, cw, ch, ax: cw / 2, ay: pad + top + s };
   }
+  // gift size follows BOBAI's figure, not the window: on a reload the frame can be tiny for a moment before the layout
+  // arrives, and gifts painted then stayed small for good. Every layout repaints them at the size of the day.
+  const giftUnit = () => { const fh = figBox ? figBox.h : H * 0.5; return Math.max(30, Math.min(78, fh * 0.15)); };
+  function sizeGift(g) { const u = giftUnit(); g.s = u * g.rs; g.w = g.s * g.rw; g.spr = paintGift(g.w, g.s, g.col); }
   function mkGift(i, shown) {
-    const s = (W < 600 ? 24 : 40) * rnd(0.82, 1.15), w = s * rnd(1.05, 1.4);
-    const col = GIFT_COL[(i * 3 + Math.floor(rnd(0, 6))) % GIFT_COL.length];
-    return { slot: i, s, w, spr: paintGift(w, s, col), k: shown, out: 0, tilt: rnd(-0.05, 0.05) };
+    const g = { slot: i, rs: rnd(0.78, 1.12), rw: rnd(1.05, 1.4), col: GIFT_COL[(i * 3 + Math.floor(rnd(0, 6))) % GIFT_COL.length], k: shown, out: 0, tilt: rnd(-0.05, 0.05) };
+    sizeGift(g); return g;
   }
   function seedGifts() { gifts = []; for (let i = 0; i < 4; i++) gifts.push(mkGift(i, 1)); }
   let spots = [];
   function buildSpots() { // the places at his feet, nearest first, alternating sides; none inside the log box
     const f = figBox || { x: W * 0.4, y: H * 0.25, w: W * 0.2, h: H * 0.55 }, log = L && L.ui && L.ui.log;
-    const cxF = f.x + f.w / 2, y = f.y + f.h * 0.94, gap = W < 600 ? 30 : 50;
+    const cxF = f.x + f.w / 2, y = f.y + f.h * 0.94, gap = giftUnit() * 1.3;
     spots = [];
     for (let step = 0; spots.length < 12 && step < 10; step++) for (const side of [-1, 1]) {
-      const x = cxF + side * (f.w * 0.22 + step * gap), yy = y + (step % 2) * 4;
+      const x = cxF + side * (f.w * 0.2 + gap * 0.5 + step * gap), yy = y + (step % 2) * 5;
       if (log && x > log.x - 30 && x < log.x + log.w + 30 && yy > log.y - 10 && yy < log.y + log.h) continue;
       if (x < 24 || x > W - 24) continue;
       if (Math.abs(x - tree.x) < tree.w * 0.6 && yy > tree.y - tree.h && yy < tree.y + 30) continue; // not into the tree
@@ -155,6 +159,78 @@
   // ---- sparks rising from the star after a big buy ----------------------------------------------------------------------
   let sparks = [];
   const sparkle = (n) => { for (let i = 0; i < n; i++) sparks.push({ x: tree.x + rnd(-6, 6), y: tree.y - tree.h, vx: rnd(-10, 10), vy: rnd(-26, -12), life: 0, max: rnd(1.6, 3), r: rnd(0.8, 1.8) }); };
+
+  // ---- quiet decorations, painted once per layout: a snow drift under BOBAI and the tree,
+  // a few far stars that breathe ------------------------------------
+  let drift = null;
+  function paintDrift() {
+    const DH = 90, c = mk(W * dpr, DH * dpr), g = c.getContext('2d'); g.scale(dpr, dpr);
+    const mound = (x, w, h) => {
+      const gr = g.createRadialGradient(x, DH, 0, x, DH, w); gr.addColorStop(0, 'rgba(236,244,255,0.17)'); gr.addColorStop(0.6, 'rgba(220,234,250,0.07)'); gr.addColorStop(1, 'rgba(220,234,250,0)');
+      g.fillStyle = gr; g.beginPath(); g.ellipse(x, DH, w, h, 0, Math.PI, 0); g.fill();
+      g.strokeStyle = 'rgba(255,255,255,0.12)'; g.lineWidth = 1; g.beginPath(); g.ellipse(x, DH, w * 0.82, h * 0.82, 0, Math.PI * 1.12, Math.PI * 1.88); g.stroke();
+      for (let i = 0; i < w / 6; i++) { const a = rnd(Math.PI * 1.08, Math.PI * 1.92), rr = rnd(0.3, 0.95); g.fillStyle = `rgba(255,255,255,${rnd(0.12, 0.35).toFixed(2)})`; g.fillRect(x + Math.cos(a) * w * rr, DH + Math.sin(a) * h * rr, 1, 1); }
+    };
+    const f = figBox || { x: W * 0.4, y: H * 0.25, w: W * 0.2, h: H * 0.5 }, u = giftUnit(), fy = f.y + f.h * 0.94 + 6;
+    mound(f.x + f.w / 2, Math.min(W * 0.45, f.w * 0.55 + u * 3), 26);
+    // the tree's own drift, painted at its floor relative to BOBAI's
+    const ty = tree.y + 4 - fy;
+    if (Math.abs(ty) < 40) mound(tree.x, tree.w * 0.9, 20);
+    drift = { c, y: fy - DH, DH, tree: Math.abs(ty) < 40 ? null : { x: tree.x, y: tree.y + 4, w: tree.w } };
+  }
+  function drawDrift() {
+    if (!drift) return;
+    cx.drawImage(drift.c, 0, drift.y, W, drift.DH);
+    if (drift.tree) { const d = drift.tree, gr = cx.createRadialGradient(d.x, d.y, 0, d.x, d.y, d.w * 0.9); gr.addColorStop(0, 'rgba(236,244,255,0.15)'); gr.addColorStop(1, 'rgba(220,234,250,0)'); cx.fillStyle = gr; cx.beginPath(); cx.ellipse(d.x, d.y, d.w * 0.9, 18, 0, Math.PI, 0); cx.fill(); }
+  }
+  // two little firs, one on each side of the gifts, painted with the tree's brush and wound with its light string
+  let firs = [];
+  function placeFirs() {
+    firs = [];
+    const f = figBox || { x: W * 0.4, y: H * 0.25, w: W * 0.2, h: H * 0.55 }, u = giftUnit(), mid = f.x + f.w / 2, y = f.y + f.h * 0.94 + 4;
+    const log = L && L.ui && L.ui.log;
+    // they stand just behind the gift pile, one each side of BOBAI, and peek out over the presents
+    for (const side of [-1, 1]) {
+      const h = Math.max(70, Math.min(170, u * 3)), w = h * 0.52, x = mid + side * (f.w * 0.42 + u * 0.9), yy = y - u * 0.35;
+      if (x - w / 2 < 6 || x + w / 2 > W - 6) continue;
+      if (log && x + w / 2 > log.x - 10 && x - w / 2 < log.x + log.w + 10 && yy > log.y && yy - h < log.y + log.h) continue;
+      if (Math.abs(x - tree.x) < (tree.w + w) * 0.55 && Math.abs(yy - tree.y) < tree.h) continue; // the big tree stands there
+      const lights = [], n = 26;
+      for (let i = 0; i < n; i++) { const t = (i + 0.5) / n; lights.push({ t, a: t * 3.6 * Math.PI * 2, col: Math.random() < 0.6 ? WARM : GOLD, ph: rnd(0, 6.28), sp: rnd(0.3, 0.7) }); }
+      firs.push({ x, y: yy, w, h, spr: paintFirAt(w, h), lights, rot: rnd(0, 6.28) });
+    }
+  }
+  function drawFirs(t, dt) {
+    for (const F of firs) {
+      const top = F.y - F.h; if (!reduced) F.rot += dt * 0.07;
+      glow(F.x, F.y, F.w * 0.7, GOLD, 0.08);
+      cx.drawImage(F.spr.c, F.x - F.w / 2 - F.spr.pad, top - F.spr.pad, F.w + F.spr.pad * 2, F.h + F.spr.pad * 2);
+      cx.beginPath(); let first = true;
+      for (let i = 0; i <= 60; i++) { const tt = i / 60, a = tt * 3.6 * Math.PI * 2 + F.rot; if (Math.cos(a) < 0) { first = true; continue; }
+        const px = F.x + Math.sin(a) * tt * F.w / 2, py = top + F.h * 0.08 + tt * F.h * 0.92; if (first) { cx.moveTo(px, py); first = false; } else cx.lineTo(px, py); }
+      cx.strokeStyle = 'rgba(255,231,176,0.24)'; cx.lineWidth = 0.9; cx.stroke();
+      for (const l of F.lights) { const a = l.a + F.rot, z = Math.cos(a); if (z < -0.2) continue;
+        const px = F.x + Math.sin(a) * l.t * F.w / 2, py = top + F.h * 0.08 + l.t * F.h * 0.92, d = (z + 1) / 2;
+        const tw = reduced ? 0.85 : 0.78 + 0.22 * Math.sin(t * l.sp + l.ph), r = (W < 600 ? 1.2 : 1.5) * (0.7 + 0.4 * d);
+        glow(px, py, r * 5, l.col, 0.3 * tw * d); dot(px, py, r, l.col, (0.45 + 0.45 * tw) * d); }
+      drawStar(F.x, top + F.h * 0.04, W < 600 ? 5 : 6.5, t);
+    }
+  }
+  let sky = [];
+  function buildSky() {
+    sky = []; const n = W < 600 ? 10 : 18, ui = (L && L.ui) || {}, boxes = [ui.top, ui.log, figBox].filter(Boolean);
+    for (let tries = 0; sky.length < n && tries < 300; tries++) {
+      const x = rnd(16, W - 16), y = rnd(40, H * 0.42);
+      if (boxes.some((b) => x > b.x - 10 && x < b.x + b.w + 10 && y > b.y - 10 && y < b.y + b.h + 10)) continue;
+      if (Math.abs(x - tree.x) < tree.w && y > tree.y - tree.h - 30) continue;
+      sky.push({ x, y, r: rnd(1.6, 3.2), ph: rnd(0, 6.28), sp: rnd(0.25, 0.6) });
+    }
+  }
+  function drawSkyStar(x, y, r, a) { // a fine four-point glint, far away
+    glow(x, y, r * 3.2, WARM, 0.14 * a);
+    cx.globalAlpha = 0.55 * a; cx.fillStyle = '#fff8e4'; cx.beginPath();
+    cx.moveTo(x, y - r * 1.6); cx.quadraticCurveTo(x, y, x + r * 1.6, y); cx.quadraticCurveTo(x, y, x, y + r * 1.6); cx.quadraticCurveTo(x, y, x - r * 1.6, y); cx.quadraticCurveTo(x, y, x, y - r * 1.6); cx.fill(); cx.globalAlpha = 1;
+  }
 
   // ---- layout -----------------------------------------------------------------------------------------------------------
   const ring = {}; // station k -> { flare }
@@ -185,7 +261,8 @@
     }
     tree = { x: best ? best.x : W - w, y: best ? best.fl : floor, h, w };
     buildLights(W < 600 ? 34 : 52); paintFir(); buildGarland(); buildSpots();
-    if (!gifts.length) seedGifts();
+    if (!gifts.length) seedGifts(); else gifts.forEach(sizeGift);
+    paintDrift(); buildSky(); paintGarland(); placeFirs();
   }
 
   // ---- drawing ------------------------------------------------------------------------------------------------------------
@@ -235,12 +312,28 @@
     }
     drawStar(x, top + h * 0.02, (W < 600 ? 9 : 13) * (1 + star * 0.25), t);
   }
+  let garPaint = null;
+  function paintGarland() {
+    const GH = 44, c = mk(W * dpr, GH * dpr), g = c.getContext('2d'); g.scale(dpr, dpr); g.lineCap = 'round';
+    const m = W < 600 ? 0.75 : 1;
+    for (const sp of garland) {
+      const n = Math.round((sp.x2 - sp.x1) / (W < 600 ? 2.6 : 2.2));
+      for (let i = 0; i < n; i++) {
+        const u = Math.random(), px = sp.x1 + (sp.x2 - sp.x1) * u, py = sp.y + Math.sin(u * Math.PI) * sp.sag;
+        const dir = Math.random() < 0.5 ? -1 : 1, len = rnd(5, 11) * m, ang = Math.PI / 2 + dir * rnd(0.35, 1.1);
+        const gold = Math.random() < 0.08, a = rnd(0.16, 0.34);
+        g.strokeStyle = gold ? `rgba(240,185,11,${(a * 0.8).toFixed(3)})` : `rgba(46,128,86,${a.toFixed(3)})`; g.lineWidth = rnd(1.1, 2.4) * m;
+        g.beginPath(); g.moveTo(px, py); g.quadraticCurveTo(px + Math.cos(ang) * len * 0.5 + dir * 1.5, py + Math.sin(ang) * len * 0.3, px + Math.cos(ang) * len, py + Math.sin(ang) * len); g.stroke();
+      }
+      g.strokeStyle = 'rgba(255,231,176,0.16)'; g.lineWidth = 0.8; g.beginPath();
+      for (let i = 0; i <= 24; i++) { const u = i / 24, px = sp.x1 + (sp.x2 - sp.x1) * u, py = sp.y + Math.sin(u * Math.PI) * sp.sag; i ? g.lineTo(px, py) : g.moveTo(px, py); }
+      g.stroke();
+    }
+    garPaint = { c, GH };
+  }
   function drawGarland(t) {
+    if (garPaint) cx.drawImage(garPaint.c, 0, 0, W, garPaint.GH);
     for (const g of garland) {
-      cx.beginPath();
-      for (let i = 0; i <= 24; i++) { const u = i / 24, px = g.x1 + (g.x2 - g.x1) * u, py = g.y + Math.sin(u * Math.PI) * g.sag; i ? cx.lineTo(px, py) : cx.moveTo(px, py); }
-      cx.strokeStyle = 'rgba(46,120,80,0.5)'; cx.lineWidth = W < 600 ? 3 : 4; cx.lineCap = 'round'; cx.stroke();
-      cx.strokeStyle = 'rgba(240,185,11,0.32)'; cx.lineWidth = 0.8; cx.stroke();
       for (let i = 1; i < 8; i++) { const u = i / 8, px = g.x1 + (g.x2 - g.x1) * u, py = g.y + Math.sin(u * Math.PI) * g.sag;
         const tw = reduced ? 0.85 : 0.75 + 0.25 * Math.sin(t * 0.6 + i * 1.7 + g.x1), col = i % 3 ? WARM : GOLD;
         glow(px, py, 7, col, 0.32 * tw); dot(px, py, 1.4, col, 0.55 + 0.4 * tw); }
@@ -281,7 +374,10 @@
     for (const g of gifts) { if (g.k < 1) g.k = reduced ? 1 : Math.min(1, g.k + dt * 1.4); if (g.out > 0 && g.out < 1) g.out = Math.min(1, g.out + dt * 0.6); }
     gifts = gifts.filter((g) => g.out < 1);
     cx.clearRect(0, 0, W, H);
+    for (const s of sky) drawSkyStar(s.x, s.y, s.r, reduced ? 0.7 : 0.45 + 0.55 * (0.5 + 0.5 * Math.sin(t * s.sp + s.ph)));
+    drawDrift();
     drawGarland(t); drawRings(t, dt); drawTree(t, dt); if (!reduced) drawSparks(dt);
+    drawFirs(t, dt);
     for (const g of gifts) drawGift(g);
     if (reduced && !star && wave < 0) return; // still: one frame is enough until something happens
     raf = requestAnimationFrame(frame);

@@ -158,7 +158,9 @@ export const SOURCE = {
   // planning price — enough that funding every other wallet to target can never
   // cost the collection a mint.
   cycleGas: 200_000,
-  reserve: cost(200_000) * 100n,
+  // plus 0.005 BNB, room for one top-up of another wallet: the floor health-checks.mjs reads red under (0.025).
+  // 30.11.: 0.02 alone let a refill take the relayer to 0.02342 and the health run went red.
+  reserve: cost(200_000) * 100n + 5_000_000_000_000_000n,
   does: 'minting the buy-drop NFTs',
 };
 
@@ -180,7 +182,8 @@ export const NOT_REFILLED = [
 // anything that asks to move more than this is a bug in the plan, not a busy
 // day, and it should stop rather than proceed.
 export const MAX_PER_TRANSFER = parseEther('0.01');
-export const MAX_PER_RUN = parseEther('0.03');
+// 0.035 since 30.11.: the gas gift wallet (target 0.004) took the from-empty worst case to 0.032.
+export const MAX_PER_RUN = parseEther('0.035');
 
 export const floorOf = (w) => cost(w.cycleGas) * BigInt(w.floorCycles);
 export const targetOf = (w) => cost(w.cycleGas) * BigInt(w.targetCycles);

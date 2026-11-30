@@ -77,7 +77,12 @@ async function answerHf(task, rpcs) {
   if (!pos.has_position) throw new Error('the account has entered no Venus markets at that block');
   const rd = reader(rpcs);
   const tag = tagOf(task.block);
-  const D = pos.borrowed_usd, C = pos.collateral_after_haircut_usd;
+  // THE TASK'S HEALTH FACTOR IS WEIGHTED BY THE COLLATERAL FACTOR (2026-11-30, operator: "Marque-Form mit CF"): MCS-HF-1
+  // asks for "that market's collateral factor" and grades on it; its account 0x3DB2… holds XRP (CF 0.5, liquidation
+  // threshold 0.65), so our threshold-weighted 2.110 failed against the expected 2.044, and the liquidation price and the
+  // repay with it. Only this strict-JSON answer; venus.js and the rest of our answers stay on the liquidation threshold,
+  // which is where Venus liquidates. Both stand in context.
+  const D = pos.borrowed_usd, C = pos.positions.reduce((s, p) => s + p.counts_toward_borrowing_usd, 0), C_LT = pos.collateral_after_haircut_usd;
   const primary = [...pos.positions].filter((p) => p.supplied_usd > 0).sort((a, b) => b.supplied_usd - a.supplied_usd)[0];
   let symbol = null, decimals = 18;
   if (primary) {
@@ -92,16 +97,16 @@ async function answerHf(task, rpcs) {
   // reaches HF 1.0 with every other market held still.
   const units = primary ? Number(BigInt(primary.supplied_underlying_raw)) / 10 ** decimals : 0;
   const priceNow = units > 0 ? primary.supplied_usd / units : null;
-  const wPrimary = primary ? primary.counts_as_collateral_usd : 0;
+  const wPrimary = primary ? primary.counts_toward_borrowing_usd : 0;
   const liqPrice = priceNow && wPrimary > 0 ? priceNow * (D - (C - wPrimary)) / wPrimary : null;
   const out = {
-    healthFactor: pos.health_factor == null ? null : Number((C / D).toFixed(3)),
+    healthFactor: pos.health_factor == null || !(D > 0) ? null : Number((C / D).toFixed(3)),
     primaryCollateralSymbol: symbol,
     primaryCollateralFactor: primary ? primary.collateral_factor : null,
     primaryLiquidationPriceUsd: liqPrice == null ? null : Number(Math.max(0, liqPrice).toFixed(4)),
     repayUsdToReachTarget: Number(Math.max(0, D - C / task.target).toFixed(2)),
   };
-  return { out, context: { block: task.block, borrowed_usd: D, collateral_after_haircut_usd: C, primary_market: primary?.market, primary_price_usd: priceNow, liquidation_threshold: primary?.liquidation_threshold, cross_check_agrees: pos.cross_check?.agrees } };
+  return { out, context: { block: task.block, borrowed_usd: D, weighted_by: 'collateral factor', collateral_by_factor_usd: C, collateral_by_liquidation_threshold_usd: C_LT, health_factor_by_liquidation_threshold: pos.health_factor, primary_market: primary?.market, primary_price_usd: priceNow, liquidation_threshold: primary?.liquidation_threshold, cross_check_agrees: pos.cross_check?.agrees } };
 }
 
 function answerGrid(task) {

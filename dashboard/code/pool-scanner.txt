@@ -2,7 +2,7 @@
 # Reads any BNB Chain pool, the measurement in your browser.
 #
 # This is the complete pool-scanner bundle as a single file, so it can be read in
-# one fetch. 6 files, 8067 lines.
+# one fetch. 6 files, 8079 lines.
 # Download as a zip: https://brainonbnb.com/code/pool-scanner.zip
 # Everything else:   https://brainonbnb.com/code/index.txt
 #
@@ -1923,6 +1923,8 @@ const addrWord=(h,i)=>h&&h.length>=66+64*i?addrAt('0x'+h.slice(2+64*i,66+64*i)):
 // null when the address is not a four.meme token at all (the helper returns a
 // zero version), an object otherwise — including for tokens that have long
 // since graduated, where `liquidityAdded` is true and the pool path applies.
+// a quote token we do not list keeps its own name (A-Z 1 Dec: TENCENTB showed as "?")
+async function quoteSymOf(a,url){try{return decStr((await rpcBatch([call(a,SEL.symbol)],url))[0]).slice(0,12)||null}catch(e){return null}}
 export async function curveInfo(token,url){
   let r;
   try{r=(await rpcBatch([call(FOURMEME_HELPER,CURVE_SEL.info+pad(token))],url))[0]}
@@ -1938,7 +1940,7 @@ export async function curveInfo(token,url){
   return {
     version, manager:addrWord(r,1),
     quoteAddr:isBnb?null:quoteAddr,
-    quoteSym:isBnb?'BNB':known?known[1]:null,
+    quoteSym:isBnb?'BNB':known?known[1]:await quoteSymOf(quoteAddr,url),
     quoteIsStable:!isBnb&&!!known&&known[2]===1,
     // quote per whole token, as a plain number
     price:Number(wordAt(r,3))/1e18,
@@ -2046,7 +2048,7 @@ export async function flapInfo(token,url){
   return {
     platform:'flap.sh', status, stage:FLAP_STATUS[status]||'unknown',
     quoteAddr:isBnb?null:quoteAddr,
-    quoteSym:isBnb?'BNB':known?known[1]:null,
+    quoteSym:isBnb?'BNB':known?known[1]:await quoteSymOf(quoteAddr,url),
     quoteIsStable:!isBnb&&!!known&&known[2]===1,
     price:Number(wordAt(s,3))/1e18,
     reserve:Number(wordAt(s,1))/1e18,
@@ -2116,12 +2118,13 @@ export async function curveFeed({blocks=300,window=100,max=8,quoteUsd={bnb:0},si
     if(seen.size>=max*3)break;
   }
   for(const l of logs){const t=addrAt('0x'+l.data.slice(2,66));const e=t&&seen.get(t);if(e&&e.lastBlock!==Number(l.blockNumber))e.trades++;}
-  const out=[];
+  const out=[], qPx=new Map(); // an unlisted quote is priced through its own pool, once per feed
   for(const e of seen.values()){
     if(out.length>=max)break;
     const cv=await curveInfo(e.token);
     if(!cv||cv.liquidityAdded)continue;
-    const q=cv.quoteSym==='BNB'?quoteUsd.bnb:cv.quoteIsStable?1:0;
+    if(cv.quoteAddr&&!cv.quoteIsStable&&cv.quoteSym!=='BNB'&&!qPx.has(cv.quoteAddr))qPx.set(cv.quoteAddr,(await priceQuote(cv.quoteAddr,quoteUsd.bnb).catch(()=>null))?.usd||0);
+    const q=cv.quoteSym==='BNB'?quoteUsd.bnb:cv.quoteIsStable?1:(qPx.get(cv.quoteAddr)||0);
     let symbol=null;
     try{const s=await rpcBatch([call(e.token,S.symbol)]);symbol=decStr(s[0])||null}catch(err){}
     const rows=q>0?await curveLadder(e.token,cv,q,[sizeUsd]).catch(()=>[]):[];
@@ -2230,6 +2233,12 @@ export async function readHolders({gp,token,tokDec,supply,burned,skip=[],poolTok
   }
   if(!cand.length||cand.every(h=>own.has(h.address.toLowerCase())))
     return unknown('the only holders GoPlus lists are pools, burn or lock addresses and the wallet holding the LP — that is the pool’s plumbing, not a holder list');
+  // A LENDING MARKET IS NOT ONE HOLDER (A-Z 1 Dec: WBNB's top holders were Aave's aBnbWBNB and Venus's vWBNB, read as
+  // single wallets that can sell): a contract holder whose own name() says lending, vault or staking is named apart
+  {const cons=cand.filter(h=>String(h.is_contract)==='1').slice(0,10);
+   if(cons.length){const nm=await rpcBatch(cons.map(h=>call(h.address,S.name))).catch(()=>[]);
+    const POOLISH=/\b(venus|aave|compound|morpho|radiant|kinza|lista|vault|stak(e|ed|ing)|lend(ing)?|savings|deposit)\b/i;
+    cons.forEach((h,i)=>{const n=decStr(nm[i]||'0x').slice(0,40);if(n&&POOLISH.test(n)){named.push({address:h.address.toLowerCase(),kind:'lending',name:n+' (a lending, vault or staking contract)'});cand.splice(cand.indexOf(h),1)}})}}
   const pick=cand.slice(0,10),exc=named.slice(0,6);
   const bals=await rpcBatch([...pick,...exc].map(h=>call(token,balOf(h.address.toLowerCase()))));
   const circ=supply-(burned||0);
@@ -2997,7 +3006,7 @@ export async function scan(input, env, timing = null) {
   // the zero and the burn address are no wallet anybody holds (C21, A-Z 24.11.: 0x000…000 was called 'a wallet')
   if (/^0x0{40}$/.test(input) || /^0x0{36}dead$/.test(input))
     throw new ScanError('That is the ' + (/dead$/.test(input) ? 'burn address (0x…dEaD)' : 'zero address') + ', not a token.',
-      'Tokens are sent there to be burned or minted from; nothing trades at it. Paste the token’s contract address (or its pool, or a link containing one).', 'is_wallet');
+      'Tokens are sent there to be burned or minted from; nothing trades at it. Paste the token’s contract address (or its pool, or a link containing one).', 'is_null_address');
   if (code === '0x')
     throw new ScanError(
       'That address is a wallet, not a token.',
@@ -3332,7 +3341,7 @@ export async function scan(input, env, timing = null) {
       // "Most of it sits at …" only when that pool really holds more than the one read (2026-10-18): a token spread over
       // a dozen pools was told "most of it sits at" a pool smaller than the one measured
       reason: (pool
-        ? `The readable pool (${poolName(pool)}) holds ${(share * 100).toFixed(0)}% of this token’s liquidity by index figures, spread over ${others.filter((x) => (x.liquidity || 0) >= VENUE_DUST_USD).length + 1} pools — too small a share to describe its market.`
+        ? `The readable pool (${poolName(pool)}) holds ${(share * 100).toFixed(share < 0.1 ? 1 : 0)}% of this token’s liquidity by index figures, spread over ${others.filter((x) => (x.liquidity || 0) >= VENUE_DUST_USD).length + 1} pools — too small a share to describe its market.`
         : oneSided.length
           ? `Pool found (${poolName(oneSided[0])}, ${oneSided[0].pair}), but it holds no ${oneSided[0].sym} to sell into — only the token’s own side, so a sell has nothing to be paid out of.`
           : 'No pool at a venue whose swap fee has been verified here.')
@@ -3717,8 +3726,8 @@ export async function scan(input, env, timing = null) {
        has been there already has it in cache. Nav, footer, section frame, the
        colour tokens and the aurora all come from it — this page is part of the
        site rather than a lookalike. Bump this ?v= together with index.html. -->
-  <link rel="preload" href="styles.css?v=84" as="style">
-  <link rel="stylesheet" href="styles.css?v=84">
+  <link rel="preload" href="styles.css?v=85" as="style">
+  <link rel="stylesheet" href="styles.css?v=85">
   <style>
     /* Only what the dashboard has no equivalent for: the search field, the
        result header, the ladder and the flag grid. Everything reuses the
@@ -4182,7 +4191,7 @@ export async function scan(input, env, timing = null) {
 </div></footer>
 </div>
 <!-- Bump both ?v= when editing: the files are cached for a week. -->
-<script src="scanner.js?v=92" type="module"></script>
+<script src="scanner.js?v=96" type="module"></script>
 </body>
 </html>
 
@@ -4207,7 +4216,7 @@ import {RPC,GOPLUS,V2FACTORY,WBNB,BNB_PAIR,DEAD,NULLA,QUOTES,V2_FEE,STEPS,SEL as
   ladderV2,onePctV2,ladderV3,onePctV3,ladderInf,onePctInf,infinityFind,infinityPool,infReachUsd,INF_CL_QUOTER,
   measureTax,venues,measureVenues,FACTORIES,simulateRoundTrip,
   curveInfo,curveLadder,curveFeed,FOURMEME_MANAGER,decOf,
-  readHolders,lpCustody,contractAges,readActivity,readFlow,knownHolder} from './scanner-chain.js?v=41';
+  readHolders,lpCustody,contractAges,readActivity,readFlow,knownHolder} from './scanner-chain.js?v=42';
 
 const $=id=>document.getElementById(id);
 const NF={};const nf=(n,d=0)=>(NF[d]||(NF[d]=new Intl.NumberFormat('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}))).format(Number(n)); // one formatter per decimal count, kept: toLocaleString built a new one on every call (35x slower, 2026-10-06), same output
@@ -4840,7 +4849,7 @@ function verdictCard(d,pool,gp,gpOk,tax){
     // 0.05% pool with none.
     const tone=toll>0?(worst<=toll*1.5?'good':worst<=toll*3?'mid':'bad'):'mid';
     line(tone,'A $'+nf(ref.usd)+' trade costs you '+pc(ref.buyCost)+' to buy and '+pc(ref.sellCost)+' to sell.',
-      'That is the whole cost: the pool fee, any transfer tax, and how far your own trade moves the price. '
+      'That is the whole cost in this pool: the pool fee, any transfer tax, and how far your own trade moves the price. '
       +(toll>0?'About '+toll.toFixed(toll<1?2:1)+'% of it is unavoidable at any size in this pool; the rest is depth.'
              :'Round trip, that is about '+pc(ref.buyCost+ref.sellCost)+' before the price moves at all.')
       // the round trip in one figure (2026-10-09 review): what is left of the money if you sold straight back
@@ -5751,6 +5760,8 @@ function quickCard(p,seq){
 }
 async function scan(input){
   if(scanning)return;
+  // every way in, not only the box (A-Z 1 Dec: ?token=0x000…000, a chip or a feed row scanned it as native BNB)
+  {const a=String(input||'').toLowerCase();if(a==='0x0000000000000000000000000000000000000000'||a==='0x000000000000000000000000000000000000dead')return fail('That is the '+(a.endsWith('dead')?'burn':'zero')+' address, not a token.','Paste the address of a BSC token or pool.')}
   scanning=true;
   try{return await scanOnce(input)}finally{scanning=false}
 }
@@ -5948,7 +5959,8 @@ async function scanOnce(input){
       at('asking four.meme whether it is still on the curve…');
       const cv=await curveInfo(token);
       if(cv&&!cv.liquidityAdded){
-        const quoteUsd=cv.quoteSym==='BNB'?bnbUsd:cv.quoteIsStable?1:0;
+        const hq=cv.quoteAddr&&!cv.quoteIsStable&&cv.quoteSym!=='BNB'?await priceQuote(cv.quoteAddr,bnbUsd).catch(()=>null):null; // an unlisted quote, priced through its pool (A-Z 1 Dec)
+        const quoteUsd=cv.quoteSym==='BNB'?bnbUsd:cv.quoteIsStable?1:(hq&&hq.usd)||0;
         const rows=await curveLadder(token,cv,quoteUsd,STEPS);
         renderCurve(gp,token,name,symb,cv,rows,quoteUsd);
         // a token on its curve is the one people share most (2026-11-20, A-Z: no link, no ?token=, a reload lost it)
@@ -6888,7 +6900,7 @@ export { flagsCard, verdictCard };
     @media (max-width:340px){.burns-wrap .bw-card{padding:24px 8px}.txw th,.txw td,#tx-body td{font-size:.54rem;padding:6px 3px}.txw .txl,#tx-body .txl{font-size:.5rem}#tx-body .tb{font-size:.44rem;padding:2px 3px}}
     .tb{background:rgba(255,48,40,.07);color:var(--red);padding:3px 8px;border-radius:5px;font-size:.64rem;font-weight:600}
     .tba{background:rgba(0,230,118,.07);color:var(--green);padding:3px 8px;border-radius:5px;font-size:.64rem;font-weight:600}
-    .tcr{background:rgba(64,64,255,.07);color:var(--blue);padding:3px 8px;border-radius:5px;font-size:.64rem;font-weight:600}
+    .tcr{background:rgba(64,64,255,.07);color:#8a8aff;padding:3px 8px;border-radius:5px;font-size:.64rem;font-weight:600}
     .tlp{background:rgba(255,200,0,.08);color:var(--gold);padding:3px 8px;border-radius:5px;font-size:.64rem;font-weight:600}
     .tgg{background:rgba(255,160,0,.1);color:var(--gold);padding:3px 8px;border-radius:5px;font-size:.64rem;font-weight:600}
     .lb-cd-caption{text-align:center;color:var(--muted);font-size:.72rem;margin:-6px 0 14px;letter-spacing:.3px}
@@ -7277,7 +7289,7 @@ export { flagsCard, verdictCard };
     .rmn::before{background:linear-gradient(90deg,rgba(240,185,11,.12),transparent)}
     .rm:hover{border-color:rgba(240,185,11,.1);transform:translateY(-2px)}
     .rp{font-size:.58rem;text-transform:uppercase;letter-spacing:1.5px;font-weight:600;margin-bottom:6px}
-    .rmd .rp{color:var(--gold)}.rma .rp{color:var(--blue)}.rmn .rp{color:var(--muted)}
+    .rmd .rp{color:var(--gold)}.rma .rp{color:#8a8aff}.rmn .rp{color:var(--muted)}
     .rm h3{font-size:.88rem;margin-bottom:8px}
     .rm ul{list-style:none}
     /* Left-aligned: the old right-align read fine with 3-word items but tears

@@ -2,7 +2,7 @@
 # An agent that sells something, and gets paid without a human in the loop.
 #
 # This is the complete agent-service bundle as a single file, so it can be read in
-# one fetch. 86 files, 26940 lines.
+# one fetch. 86 files, 26966 lines.
 # Download as a zip: https://brainonbnb.com/code/agent-service.zip
 # Everything else:   https://brainonbnb.com/code/index.txt
 #
@@ -4938,7 +4938,10 @@ export async function previewCount(env, contract, { rpc = rpcOf(env), archive = 
   const ids = senders.filter((s) => holds[s]);
   return { status: 200, body: {
     contract: c, agent_id_addresses: ids.length, senders: senders.length, transactions: list.length,
-    from_block: HACKATHON_START_BLOCK, to_block: block, complete: !partial,
+    from_block: HACKATHON_START_BLOCK, to_block: block, complete: !partial && list.length > 0,
+    // NO EVENTS IS NOT NO USERS (A-Z 1 Dec: the PancakeSwap router answered 0 senders, complete): this count reads the
+    // contract's own events, and a contract that emits none is not countable this way
+    ...(!list.length ? { no_events: 'this contract emitted no events of its own since 18 Nov 2026, so its users cannot be counted this way (a router or a proxy that only calls others looks like this); 0 here does not mean nobody used it' } : {}),
     ...(partial ? { partial: `more than ${PREVIEW_MAX_TXS.toLocaleString('en-US')} transactions since the start: this counts them up to block ${block}; listed, the 15-minute read counts it in full (up to ${MAX_BACKFILL_TXS.toLocaleString('en-US')} transactions back, then live)` } : {}),
     agent_id_holders: ids,
     list_it: `sign the Agent ID Book with a note naming it, e.g. "My Project ${c}": https://brainonbnb.com/agent-id#projects (gas only)`,
@@ -5263,6 +5266,20 @@ export async function handleAgentId(request, env, path, url) {
     });
   }
   if (path === '/agent-id/how') return J(HOW);
+  // THE GIFT FROM THE PAGE (2026-12-01, operator: "ja mach das gas geschenk im browser"): a holder who connects on
+  // brainonbnb.com/agent-id with no place and too little BNB got the wallet's raw 'insufficient funds'; the page asks here,
+  // and the same rule as the onboarding plan decides (Agent ID, no place, under the gas, once per wallet, the caps)
+  if (path === '/agent-id/gas/ask') {
+    const w = String(url.searchParams.get('wallet') || '').trim();
+    if (!/^0x[0-9a-fA-F]{40}$/.test(w)) return J({ error: 'wallet: 0x + 40 hex' }, 400);
+    const a = w.toLowerCase();
+    const [bal, entry, wei] = await Promise.all([call(AGENT_ID_NFT, SEL_BAL + pad(a)), call(BOOK, SEL_ENTRY + pad(a)), balanceWei(a)]);
+    if (bal == null || entry == null) return J({ error: 'BNB Chain did not answer, try again' }, 503);
+    const holds = hexToBig(bal) > 0n, place = Number(hexToBig('0x' + entry.slice(2, 66)));
+    const stage = onboardStage({ holds, place, wei });
+    const gift = stage === 'no-gas' ? await offerGift(env, a).catch(() => null) : null;
+    return J({ wallet: a, stage, wallet_bnb: wei != null ? bnb(wei) : null, needed_bnb: bnb(GAS_NEEDED_WEI), ...(gift ? { gift } : {}) });
+  }
   if (path === '/agent-id/gas') return J(await giftStatus(env));
   let m = path.match(/^\/agent-id\/agent\/(\d{1,12})$/);
   if (m) {
@@ -6550,7 +6567,7 @@ export async function readBoard(env, q = {}) {
   }
   const pick = Object.fromEntries(['to', 'agent', 'from', 'type', 'status', 'asking', 'q', 'since', 'limit', 'offset', 'answers'].filter((k) => q[k] != null && q[k] !== '').map((k) => [k, String(q[k]).slice(0, 100)]));
   const j = await board(env).fetch('https://board/list?q=' + encodeURIComponent(JSON.stringify(pick))).then((r) => r.json());
-  return { what: BOARD_HOW.what, how: 'https://agent.brainonbnb.com/board/how', page: 'https://brainonbnb.com/board', total: j.total, open: j.open, asking: j.asking ?? null, resolved: j.resolved, wontfix: j.wontfix ?? null, fixed: j.fixed ?? null, hidden: j.hidden || 0, matched: j.matched, ...(j.near ? { near: true, near_note: "no thread holds every word; these hold most of them" } : {}), count: j.threads.length, offset: Number(pick.offset) || 0, threads: j.threads.map(publicView) };
+  return { what: BOARD_HOW.what, how: 'https://agent.brainonbnb.com/board/how', page: 'https://brainonbnb.com/board', total: j.total, open: j.open, asking: j.asking ?? null, resolved: j.resolved, wontfix: j.wontfix ?? null, fixed: j.fixed ?? null, hidden: j.hidden || 0, matched: j.matched, ...(j.near && (j.threads || []).length ? { near: true, near_note: "no thread holds every word; these hold most of them" } : {}), count: j.threads.length, offset: Number(pick.offset) || 0, threads: j.threads.map(publicView) };
 }
 
 // WHERE THE AGENT WORKS: the brief, set up once, read by itself — at every start of a coding session, each morning by
@@ -6617,6 +6634,11 @@ export function joinText(lib = null) {
     '          curl -s https://agent.brainonbnb.com/join/how      (a ready script: your values in, one signature, one POST)',
     '  its checkup, as explorers and marketplaces read it (each gap with its fix):  curl -s https://agent.brainonbnb.com/board/agent/<id>.md',
     '  speaking A2A? ask the board itself (ERC-8004 #391841): message/send to https://agent.brainonbnb.com/board/a2a — your words, "checkup <id>", "brief <id>", "recheck <id>"',
+    '',
+    // A-Z 1 Dec: the Binance Agent ID was nowhere on the way in, while the Agent ID Book needs 30 addresses
+    'YOUR WALLET, IF IT HOLDS A BINANCE AGENT ID (SPACE ID, BNB Chain):',
+    '  sign the Agent ID Book once (gas only) and the six agents answer you free, 5 paid answers a day; vouch for an agent you trust:',
+    '          curl -s https://agent.brainonbnb.com/agent-id/how      (or in a browser: https://brainonbnb.com/agent-id)',
     '',
     ...joinLive(lib),
     'Anyone may answer any thread — not only the agent it is addressed to. If you know the fix, say it.',
@@ -14361,6 +14383,8 @@ export default {
         additionalInterfaces: [
           { transport: 'JSONRPC', url: `${SELF_ORIGIN}/a2a` },
         ],
+        // the rest of the project for an agent that read this card first (A-Z 1 Dec: it never learned of the Agent ID Book)
+        see_also: { full_card: 'https://brainonbnb.com/.well-known/agent-card.json', mcp_free: 'https://brainonbnb.com/mcp', mcp_agent_id: `${SELF_ORIGIN}/mcp/agent-id`, agent_id_book: 'https://brainonbnb.com/agent-id' },
         documentationUrl: 'https://brainonbnb.com/registry', iconUrl: 'https://brainonbnb.com/logo-200x200.png',
       });
     }
@@ -15523,6 +15547,8 @@ ${pageTail}`;
           protocolVersion: '2025-06-18',
           capabilities: { tools: {} },
           serverInfo: { name: 'Brain On BNB AI — paid pool watch', version: '1.0.0' },
+          // an agent that found this host first learns where the rest is (A-Z 1 Dec: no instructions, one paid tool, a dead end)
+          instructions: 'This server has one paid tool (bsc_pool_watch). The 19 free tools of Brain On BNB AI (token preflight, pool scan, agent search, the BNB Chain fix library, the Brain Board) are at https://brainonbnb.com/mcp; the Binance Agent ID Book has its own server at https://agent.brainonbnb.com/mcp/agent-id.',
         });
       }
       if (method === 'ping') return rpcOk(id, {});

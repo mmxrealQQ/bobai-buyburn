@@ -217,7 +217,10 @@ let BOBAI_USD=0,BOBAI_DEAD=0,BOBAI_OURS=0;
 const NUMS=window.__bobaiNums={chain:null,lpLocked:null,burns:null,liq:null,gg:null,bb3:null};
 function numsOut(){try{dispatchEvent(new Event('bobai:nums'))}catch(e){}}
 function bobaiSub(){const e=document.getElementById('bobai-burned-usd');if(!e)return;if(!(BOBAI_OURS>0)){e.textContent='';return}const ou=BOBAI_DEAD>0&&BOBAI_USD>0?BOBAI_USD*BOBAI_OURS/BOBAI_DEAD:0;e.textContent=nf(BOBAI_OURS)+' by the bot'+(BOBAI_DEAD>0?' ('+(BOBAI_OURS/BOBAI_DEAD*100).toFixed(1)+'%'+(ou>0?', ≈$'+nf(ou,ou>=1000?0:2):'')+')':'')}
-function bobSub(){const e=document.getElementById('bob-burned-usd');if(!e)return;const p=[];if(BOB_OURS>0){const ou=BOB_DEAD>0&&BOB_USD>0?BOB_USD*BOB_OURS/BOB_DEAD:0;p.push(nf(BOB_OURS)+' by the bot'+(BOB_DEAD>0?' ('+(BOB_OURS/BOB_DEAD*100).toFixed(1)+'%'+(ou>0?', ≈$'+nf(ou,ou>=1000?0:2):'')+')':''))}e.textContent=p.join(' · ')}
+// THE $BOB HALL OF HONOR, LIVE (2026-12-01, operator: "the values must be dynamic"): the share of all $BOB at the dead address
+// and that total are read on-chain like the tile above; the dollars beside every amount already follow the live prices (usdIn)
+function bhSub(){const s=document.getElementById('bh-share'),d=document.getElementById('bh-dead');if(!(BOB_DEAD>0&&BOB_OURS>0))return;if(s)s.textContent=(BOB_OURS/BOB_DEAD*100).toFixed(1)+'%';if(d)d.textContent=(BOB_DEAD/1e9).toFixed(1)+'B'}
+function bobSub(){bhSub();const e=document.getElementById('bob-burned-usd');if(!e)return;const p=[];if(BOB_OURS>0){const ou=BOB_DEAD>0&&BOB_USD>0?BOB_USD*BOB_OURS/BOB_DEAD:0;p.push(nf(BOB_OURS)+' by the bot'+(BOB_DEAD>0?' ('+(BOB_OURS/BOB_DEAD*100).toFixed(1)+'%'+(ou>0?', ≈$'+nf(ou,ou>=1000?0:2):'')+')':''))}e.textContent=p.join(' · ')}
 function ggUsd(){const e=document.getElementById("gg-usd");if(!e||!(BNBP>0))return;e.textContent="$"+(GG_BNB*BNBP).toFixed(2)}
 // EVERY TOKEN AMOUNT WITH ITS DOLLARS (2026-10-10, operator: "when he talks about $BOBAI, $BNB, $BOB, the USD value —
 // in the windows too"): every "<amount> BOBAI / BNB / BOB" this page prints gets "≈$x" beside it at today's price (the

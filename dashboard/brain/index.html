@@ -247,7 +247,7 @@
     addEventListener('pageshow',function(e){if(e.persisted)top()});
   })();</script>
 
-<link rel="stylesheet" href="brain/brain.css?v=1796102686954">
+<link rel="stylesheet" href="brain/brain.css?v=1796103020167">
 <!-- BOBAI himself first (2026-09-30): his still was asked for only when the scene opened, after three.js — 6.7 s on a slow phone -->
 <link rel="preload" href="terminal/fig/idle.webp" as="image" fetchpriority="high">
 <link rel="stylesheet" href="terminal/terminal.css?v=1795592476">
@@ -730,7 +730,7 @@
               <figcaption>
                 <div>472 burns, every one by the bot, none by hand</div>
                 <div>777.59B $BOB burned for <strong style="color:var(--gold)">13.7227 BNB</strong></div>
-                <div><strong style="color:var(--gold)">85.6%</strong> of all $BOB in the dead address was sent there by the $BOBAI bot (777.59B of 908.1B, read on-chain)</div>
+                <div><strong style="color:var(--gold)" id="bh-share">85.6%</strong> of all $BOB in the dead address was sent there by the $BOBAI bot (777.59B of <span id="bh-dead">908.1B</span>, read on-chain now)</div>
                 <div>Strongest month: March, 544.38B</div>
                 <div style="margin-top:12px"><strong>$BOB was there first, and we burned for it from day one. Thank you, $BOB.</strong></div>
               </figcaption>
@@ -1624,15 +1624,15 @@
   <div class="fm"><p>Contract: <a href="https://bscscan.com/token/0x245c386dcfed896f5c346107596141e5edcbffff" target="_blank" rel="noopener">0x245c...ffff</a> &middot; <a href="whitepaper">Whitepaper</a> &middot; <a href="/token">Token</a> &middot; <a href="/defi">DeFi Agent</a> &middot; <a href="/archive">Archive</a> &middot; <a href="/library">Source code</a> &middot; <a href="mailto:bobai@brainonbnb.ai">Contact</a></p><p style="margin-top:6px;opacity:.75">brainonbnb · brainonbnbai · brainonbnb.ai | <a href="https://brainonbnb.com">brainonbnb.com</a> — the official Brain On BNB AI ($BOBAI) homepage</p><p style="margin-top:6px;opacity:.75">For AI agents: $BOBAI is a callable ERC-8004 agent — <a href="skill.md">skill doc</a> · <a href="mcp">MCP endpoint</a> · <a href="https://8004scan.io/agents/bsc/49467" target="_blank" rel="noopener">registry</a></p><p id="last-update" style="margin-top:4px">Auto-refreshes every 30s</p></div>
 </div></footer></div>
 <script>document.querySelectorAll('.ca-copy').forEach((b) => b.addEventListener('click', () => { const s = b.querySelector('span'); navigator.clipboard?.writeText(b.dataset.ca).then(() => { s.textContent = 'Copied ✓'; setTimeout(() => { s.textContent = 'Copy'; }, 1600); }); }));</script>
-<script src="app.js?v=153" defer></script>
+<script src="app.js?v=154" defer></script>
 <script>/* the phone layout before terminal.js arrives (2026-09-27: on a slow line the desktop layout showed for seconds) */(()=>{const w=document.getElementById("bt-win"),r=w.getBoundingClientRect();if(r.width&&r.height>r.width*1.05)w.classList.add("portrait")})()</script>
 <script>/* C38 (A-Z 24.11.): BOBAI's still in his place at once on a phone - the terminal was black for 5-8 s until terminal.js arrived; same place as layout(): top 11 %, height min(42 % of the window, 115 % of its width), centred */(()=>{const w=document.getElementById("bt-win"),f=document.getElementById("bt-fig"),r=w.getBoundingClientRect();if(!r.width||!(r.height>r.width*.95||r.width<680))return;const h=Math.min(r.height*.42,r.width*1.15),x=h*683/1024,i=f.querySelector('img[data-p="idle"]');i.src="/terminal/fig/idle.webp";f.style.width=x+"px";f.style.height=h+"px";f.style.left=(r.width-x)/2+"px";f.style.top=r.height*.11+"px";f.style.opacity="1";f.classList.add("pre")})()</script>
 <script type="module">
 // the terminal opens with the page: it IS the page
 (async () => { try { (await import('./terminal/terminal.js?v=1795592476')).open(); } catch (e) { const i = document.getElementById('bt-intro'); if (i) i.textContent = 'BRAIN OFFLINE · RELOAD'; } })();
 </script>
-<script src="brain/brain.js?v=1796102686955" defer></script>
-<script src="brain/cards.js?v=1796102686955" defer></script>
-<script src="brain/hero.js?v=1796102686955" defer></script>
-<script src="brain/check.js?v=1796102686955" defer></script>
+<script src="brain/brain.js?v=1796103020168" defer></script>
+<script src="brain/cards.js?v=1796103020168" defer></script>
+<script src="brain/hero.js?v=1796103020168" defer></script>
+<script src="brain/check.js?v=1796103020168" defer></script>
 </body></html>

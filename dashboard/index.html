@@ -671,7 +671,7 @@
               <figcaption>
                 <div>472 burns, every one by the bot, none by hand</div>
                 <div>777.59B $BOB burned for <strong style="color:var(--gold)">13.7227 BNB</strong></div>
-                <div><strong style="color:var(--gold)">85.6%</strong> of all $BOB in the dead address was sent there by the $BOBAI bot (777.59B of 908.1B, read on-chain)</div>
+                <div><strong style="color:var(--gold)" id="bh-share">85.6%</strong> of all $BOB in the dead address was sent there by the $BOBAI bot (777.59B of <span id="bh-dead">908.1B</span>, read on-chain now)</div>
                 <div>Strongest month: March, 544.38B</div>
                 <div style="margin-top:12px"><strong>$BOB was there first, and we burned for it from day one. Thank you, $BOB.</strong></div>
               </figcaption>
@@ -1620,7 +1620,7 @@
      gebraucht werden. defer = laedt parallel, laeuft nach dem Parsen, und
      wird beim Aktualisieren aus dem Cache bedient statt neu uebertragen.
      Bei Aenderungen an app.js die ?v= hochzaehlen. -->
-<script src="app.js?v=153" defer></script>
+<script src="app.js?v=154" defer></script>
 <!-- BOBAI BRAIN TERMINAL. The popup's shell is here; the 3D scene, three.js and the figure (≈1 MB)
      load on the first click only, so the homepage itself carries none of it. -->
 <link rel="stylesheet" href="terminal/terminal.css?v=1795592476">

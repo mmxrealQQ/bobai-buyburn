@@ -2,7 +2,7 @@
 # One npx command, your own AI agent, a sandboxed theme on the live terminal.
 #
 # This is the complete xmas-terminal bundle as a single file, so it can be read in
-# one fetch. 13 files, 1502 lines.
+# one fetch. 13 files, 1511 lines.
 # Download as a zip: https://brainonbnb.com/code/xmas-terminal.zip
 # Everything else:   https://brainonbnb.com/code/index.txt
 #
@@ -20,6 +20,8 @@
 //   node scripts/xmas-admin.mjs order <slug> <n>           its place on the switch (smaller first; everyone uploaded is on it)
 //   node scripts/xmas-admin.mjs block <slug>               gone at once: files, list, uploads
 //   node scripts/xmas-admin.mjs unblock <slug>
+//   node scripts/xmas-admin.mjs approve <slug>             on the switch (1.12.: every theme needs this first)
+//   node scripts/xmas-admin.mjs unapprove <slug>           off the switch again, preview link still works
 import 'dotenv/config';
 const API = process.env.BOBAI_XMAS_API || 'https://bobai-xmas.bobbuildonbnb.workers.dev';
 const [action = 'list', slug, order] = process.argv.slice(2);
@@ -28,7 +30,7 @@ const r = await fetch(API + '/admin', { method: 'POST', headers: { 'content-type
   body: JSON.stringify({ action, slug, ...(order != null ? { order: Number(order) } : {}) }) });
 const j = await r.json().catch(() => ({}));
 if (!r.ok) { console.error(j.error || r.status); process.exit(1); }
-if (action === 'list') for (const t of j.themes) console.log(`${t.blocked ? 'BLOCKED ' : t.ver ? 'IN      ' : 'empty   '} ${t.slug.padEnd(24)} v${t.ver}  ${String(t.files).padStart(3)} files ${(t.bytes / 1024).toFixed(0).padStart(6)} KB  "${t.title}" by ${t.builder}  ${t.preview}`);
+if (action === 'list') for (const t of j.themes) console.log(`${t.blocked ? 'BLOCKED ' : !t.ver ? 'empty   ' : t.approved ? 'IN      ' : 'WAITING '} ${t.slug.padEnd(24)} v${t.ver}  ${String(t.files).padStart(3)} files ${(t.bytes / 1024).toFixed(0).padStart(6)} KB  "${t.title}" by ${t.builder}  ${t.preview}`);
 else console.log(JSON.stringify(j.theme, null, 2));
 
 ==============================================================================
@@ -189,13 +191,17 @@ ok('a version that does not exist is not found', r.status === 404);
 
 // the operator
 r = await call('GET', '/themes');
-ok('everyone is in (17.11.): an uploaded theme is on the list, one with nothing uploaded is not', r.status === 200 && r.j.live.length === 1 && r.j.live[0].slug === 'mmx_qq' && /\/t\/mmx_qq\/1\/$/.test(r.j.live[0].base) && r.j.live[0].users_today === 0, JSON.stringify(r.j.live.map((t) => t.slug)));
+ok('approval first (1.12.): an uploaded theme is not on the switch until the operator approves it', r.status === 200 && r.j.live.length === 0, JSON.stringify(r.j.live));
 r = await call('GET', '/theme/mmx_qq');
 ok('the preview link reads the theme', r.status === 200 && r.j.theme.ver === 1 && r.j.theme.layers.back === true && r.j.theme.layers.front === false);
 r = await call('POST', '/admin', { headers: { 'x-xmas-admin': 'wrong' }, body: { action: 'block', slug: 'mmx_qq' } });
 ok('blocking needs the operator secret', r.status === 401);
+r = await call('POST', '/admin', { headers: { 'x-xmas-admin': 'wrong' }, body: { action: 'approve', slug: 'mmx_qq' } });
+ok('approving needs the operator secret', r.status === 401);
 r = await call('POST', '/admin', { headers: { 'x-xmas-admin': 'adm1n-secret' }, body: { action: 'approve', slug: 'mmx_qq' } });
-ok('there is no approving any more', r.status === 400);
+ok('the operator approves', r.status === 200 && r.j.theme && r.j.theme.live === true);
+r = await call('GET', '/themes');
+ok('approved: on the switch, with its version and today\'s users', r.j.live.length === 1 && r.j.live[0].slug === 'mmx_qq' && /\/t\/mmx_qq\/1\/$/.test(r.j.live[0].base) && r.j.live[0].users_today === 0);
 
 // counting users
 await call('POST', '/use', { body: { slug: 'mmx_qq' } }); await call('POST', '/use', { body: { slug: 'mmx_qq' }, ip: '9.9.9.9' });
@@ -278,7 +284,7 @@ id = "<your-kv-namespace-id>"
 //   POST /join     {title, builder}            -> {key, slug}   (the kit keeps the key; a builder name is taken once)
 //   POST /hello    x-xmas-key                  -> the builder's theme as it stands
 //   POST /upload   x-xmas-key, {files:[{path, b64}], title?} -> {ver, preview}
-//   GET  /themes                               -> every uploaded, unblocked theme with today's users, for the terminal's switch
+//   GET  /themes                               -> every APPROVED (operator, 1 Dec 2026), unblocked theme with today's users, for the switch
 //   GET  /theme/<slug>                         -> one theme (the preview link)
 //   GET  /t/<slug>/<ver>/<path>                -> a file of a theme, sandboxed
 //   POST /use      {slug}                      -> a visitor's terminal shows this theme today (counted once a day per browser)
@@ -350,7 +356,7 @@ async function readUse(env) {
   return { day, today: today || {}, total: total || {} };
 }
 async function listSlugs(env) { return (await env.XMAS.get('xmas:index', 'json').catch(() => null)) || []; }
-const publicView = (t) => ({ slug: t.slug, title: t.title, builder: t.builder, ver: t.ver || 0, updated: t.updated || null, live: !t.blocked && !!t.ver,
+const publicView = (t) => ({ slug: t.slug, title: t.title, builder: t.builder, ver: t.ver || 0, updated: t.updated || null, live: !t.blocked && !!t.ver && !!t.approved,
   base: t.ver ? `${SELF}/t/${t.slug}/${t.ver}/` : null, layers: { back: !!t.files?.some((f) => f[0] === 'back.html'), front: !!t.files?.some((f) => f[0] === 'front.html') },
   preview: `${SITE}/?xmas=${t.slug}` });
 
@@ -392,7 +398,7 @@ export async function handleXmas(request, env, url, path) {
   if (path === '/themes' && request.method === 'GET') {
     const slugs = await listSlugs(env);
     const all = (await Promise.all(slugs.map((s) => env.XMAS.get(themeKey(s), 'json', { cacheTtl: 60 })))).filter(Boolean);
-    const live = all.filter((t) => !t.blocked && t.ver).sort((a, b) => (a.order ?? 999) - (b.order ?? 999) || String(a.created).localeCompare(String(b.created)));
+    const live = all.filter((t) => !t.blocked && t.ver && t.approved).sort((a, b) => (a.order ?? 999) - (b.order ?? 999) || String(a.created).localeCompare(String(b.created)));
     const use = await readUse(env);
     return out({ season: XMAS_SEASON, in_season: inSeason(), day: use.day,
       live: live.map((t) => ({ ...publicView(t), users_today: use.today[t.slug] || 0, users_total: use.total[t.slug] || 0 })),
@@ -406,7 +412,7 @@ export async function handleXmas(request, env, url, path) {
     const b = await request.json().catch(() => null), slug = String(b?.slug || '');
     if (!/^[a-z0-9_-]{2,24}$/.test(slug)) return out({ ok: false }, 400);
     const t = await env.XMAS.get(themeKey(slug), 'json', { cacheTtl: 60 });
-    if (!t || t.blocked || !t.ver) return out({ ok: false, counted: false });
+    if (!t || t.blocked || !t.ver || !t.approved) return out({ ok: false, counted: false });
     const day = new Date().toISOString().slice(0, 10), k = `xmas:use:${day}`;
     // ONE COUNT PER VISITOR, THEME AND DAY (security review 2026-11-21): any script could add +1 again and again and push
     // its theme to the top of the switch (sorted by today's users). A salted hash of the address stands for the visitor
@@ -471,11 +477,11 @@ export async function handleXmas(request, env, url, path) {
     await env.XMAS.put(bundleKey(t.slug, ver), p.buf.buffer);
     const old = t.prevVer;
     const title = cleanText(b?.title, 48) || t.title;
-    const next = { ...t, title, prevVer: t.ver || null, prevFiles: t.files || [], ver, files: p.index, bytes: p.total, updated: new Date().toISOString(), uploads: { [day]: used + 1 } };
+    const next = { ...t, title, prevVer: t.ver || null, prevFiles: t.files || [], ver, files: p.index, bytes: p.total, updated: new Date().toISOString(), uploads: { [day]: used + 1 }, approved: false };
     await env.XMAS.put(themeKey(t.slug), JSON.stringify(next));
     if (old) await env.XMAS.delete(bundleKey(t.slug, old)).catch(() => {});   // the version before the previous one
-    return out({ ok: true, ver, files: p.index.length, bytes: p.total, preview: `${SITE}/?xmas=${t.slug}`, live: true,
-      note: 'Uploaded. The preview link shows it to anyone; from 1 December it is on the terminal\'s switch under your name (every upload replaces the last).' });
+    return out({ ok: true, ver, files: p.index.length, bytes: p.total, preview: `${SITE}/?xmas=${t.slug}`, live: false, approval: 'waiting',
+      note: 'Uploaded. The preview link shows it to anyone; it goes on the terminal\'s switch under your name once the operator has approved it (every upload is approved again).' });
   }
 
   if (path === '/admin' && request.method === 'POST') {
@@ -484,15 +490,17 @@ export async function handleXmas(request, env, url, path) {
     const slugs = await listSlugs(env);
     if (b.action === 'list') {
       const all = (await Promise.all(slugs.map((s) => env.XMAS.get(themeKey(s), 'json')))).filter(Boolean);
-      return out({ themes: all.map((t) => ({ ...publicView(t), blocked: !!t.blocked, order: t.order ?? null, bytes: t.bytes || 0, files: (t.files || []).length, created: t.created })) });
+      return out({ themes: all.map((t) => ({ ...publicView(t), blocked: !!t.blocked, approved: !!t.approved, order: t.order ?? null, bytes: t.bytes || 0, files: (t.files || []).length, created: t.created })) });
     }
     const t = await env.XMAS.get(themeKey(String(b.slug || '')), 'json');
     if (!t) return out({ error: 'no such theme' }, 404);
     if (b.action === 'block') { t.blocked = true; t.blockedAt = new Date().toISOString(); }
     else if (b.action === 'unblock') t.blocked = false;
+    else if (b.action === 'approve') { t.approved = true; t.approvedAt = new Date().toISOString(); }
+    else if (b.action === 'unapprove') t.approved = false;
     else if (b.action === 'order') t.order = Number(b.order);
     else if (b.action === 'rename') { t.title = cleanText(b.title, 48) || t.title; }
-    else return out({ error: 'action: list | block | unblock | order | rename' }, 400);
+    else return out({ error: 'action: list | block | unblock | approve | unapprove | order | rename' }, 400);
     await env.XMAS.put(themeKey(t.slug), JSON.stringify(t));
     return out({ ok: true, theme: { ...publicView(t), blocked: !!t.blocked, order: t.order ?? null } });
   }
@@ -651,8 +659,9 @@ webm, woff/woff2, glb/gltf/bin.
 
 ## How it goes live
 
-There is no review and no waiting: **every uploaded theme is on the terminal's switch from 1 December**, under its
-builder's name, with how many visitors use it today. Every upload replaces the last one.
+**Every upload is approved by the operator before it goes on the terminal's switch.** Until then your preview link works
+for anyone. Once approved it shows under its builder's name, with how many visitors use it today. Every upload replaces
+the last one and is approved again.
 
 **Everyone may build one** — a builder, a team, another memecoin, a platform, an exchange. Your own name, logo or
 mascot in your theme is fine: it is your theme. The rules:

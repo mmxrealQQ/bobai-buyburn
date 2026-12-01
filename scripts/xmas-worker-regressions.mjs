@@ -72,13 +72,17 @@ ok('a version that does not exist is not found', r.status === 404);
 
 // the operator
 r = await call('GET', '/themes');
-ok('everyone is in (17.11.): an uploaded theme is on the list, one with nothing uploaded is not', r.status === 200 && r.j.live.length === 1 && r.j.live[0].slug === 'mmx_qq' && /\/t\/mmx_qq\/1\/$/.test(r.j.live[0].base) && r.j.live[0].users_today === 0, JSON.stringify(r.j.live.map((t) => t.slug)));
+ok('approval first (1.12.): an uploaded theme is not on the switch until the operator approves it', r.status === 200 && r.j.live.length === 0, JSON.stringify(r.j.live));
 r = await call('GET', '/theme/mmx_qq');
 ok('the preview link reads the theme', r.status === 200 && r.j.theme.ver === 1 && r.j.theme.layers.back === true && r.j.theme.layers.front === false);
 r = await call('POST', '/admin', { headers: { 'x-xmas-admin': 'wrong' }, body: { action: 'block', slug: 'mmx_qq' } });
 ok('blocking needs the operator secret', r.status === 401);
+r = await call('POST', '/admin', { headers: { 'x-xmas-admin': 'wrong' }, body: { action: 'approve', slug: 'mmx_qq' } });
+ok('approving needs the operator secret', r.status === 401);
 r = await call('POST', '/admin', { headers: { 'x-xmas-admin': 'adm1n-secret' }, body: { action: 'approve', slug: 'mmx_qq' } });
-ok('there is no approving any more', r.status === 400);
+ok('the operator approves', r.status === 200 && r.j.theme && r.j.theme.live === true);
+r = await call('GET', '/themes');
+ok('approved: on the switch, with its version and today\'s users', r.j.live.length === 1 && r.j.live[0].slug === 'mmx_qq' && /\/t\/mmx_qq\/1\/$/.test(r.j.live[0].base) && r.j.live[0].users_today === 0);
 
 // counting users
 await call('POST', '/use', { body: { slug: 'mmx_qq' } }); await call('POST', '/use', { body: { slug: 'mmx_qq' }, ip: '9.9.9.9' });

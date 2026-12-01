@@ -146,8 +146,9 @@ webm, woff/woff2, glb/gltf/bin.
 
 ## How it goes live
 
-There is no review and no waiting: **every uploaded theme is on the terminal's switch from 1 December**, under its
-builder's name, with how many visitors use it today. Every upload replaces the last one.
+**Every upload is approved by the operator before it goes on the terminal's switch.** Until then your preview link works
+for anyone. Once approved it shows under its builder's name, with how many visitors use it today. Every upload replaces
+the last one and is approved again.
 
 **Everyone may build one** — a builder, a team, another memecoin, a platform, an exchange. Your own name, logo or
 mascot in your theme is fine: it is your theme. The rules:

@@ -239,6 +239,20 @@ export async function handleAgentId(request, env, path, url) {
     });
   }
   if (path === '/agent-id/how') return J(HOW);
+  // THE GIFT FROM THE PAGE (2026-12-01, operator: "ja mach das gas geschenk im browser"): a holder who connects on
+  // brainonbnb.com/agent-id with no place and too little BNB got the wallet's raw 'insufficient funds'; the page asks here,
+  // and the same rule as the onboarding plan decides (Agent ID, no place, under the gas, once per wallet, the caps)
+  if (path === '/agent-id/gas/ask') {
+    const w = String(url.searchParams.get('wallet') || '').trim();
+    if (!/^0x[0-9a-fA-F]{40}$/.test(w)) return J({ error: 'wallet: 0x + 40 hex' }, 400);
+    const a = w.toLowerCase();
+    const [bal, entry, wei] = await Promise.all([call(AGENT_ID_NFT, SEL_BAL + pad(a)), call(BOOK, SEL_ENTRY + pad(a)), balanceWei(a)]);
+    if (bal == null || entry == null) return J({ error: 'BNB Chain did not answer, try again' }, 503);
+    const holds = hexToBig(bal) > 0n, place = Number(hexToBig('0x' + entry.slice(2, 66)));
+    const stage = onboardStage({ holds, place, wei });
+    const gift = stage === 'no-gas' ? await offerGift(env, a).catch(() => null) : null;
+    return J({ wallet: a, stage, wallet_bnb: wei != null ? bnb(wei) : null, needed_bnb: bnb(GAS_NEEDED_WEI), ...(gift ? { gift } : {}) });
+  }
   if (path === '/agent-id/gas') return J(await giftStatus(env));
   let m = path.match(/^\/agent-id\/agent\/(\d{1,12})$/);
   if (m) {

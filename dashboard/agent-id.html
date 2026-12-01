@@ -221,6 +221,14 @@
         const e = await call(BOOK, '0x58bb388a' + pad(me)), place = Number(BigInt('0x' + e.slice(2, 66)));
         say('conn-msg', place ? `Agent ID found. You hold place <b>#${place}</b> in the book.` : 'Agent ID found. Sign the book to take your place.', 'ok');
         if (place) { if (!prepared) { $('note').value = str(e, 3); count(); } $('sign').textContent = 'Change note'; }
+        // too little BNB to sign: the page asks for the gas gift (2026-12-01, operator: "ja mach das gas geschenk im browser")
+        if (!place) fetch('https://agent.brainonbnb.com/agent-id/gas/ask?wallet=' + me).then((r) => r.json()).then((g) => {
+          if (!g || g.stage !== 'no-gas') return;
+          const x = g.gift || {};
+          say('conn-msg', x.queued ? 'Agent ID found. Your wallet holds too little BNB to sign, so <b>BOBAI sends it 0.0001 BNB for the gas</b>, once, within 15 minutes. Come back then and sign the book.'
+            : x.given ? 'Agent ID found. This wallet was given gas once already' + (x.tx ? ' (<a href="https://bscscan.com/tx/' + esc(x.tx) + '" target="_blank" rel="noopener">transaction</a>)' : '') + '; it holds too little BNB to sign now. About 0.0001 BNB is enough.'
+            : 'Agent ID found. Your wallet holds too little BNB to sign (about 0.0001 BNB is enough). ' + esc(x.note || ''), x.queued ? 'ok' : 'bad');
+        }).catch(() => {});
       } else say('conn-msg', '');
     } catch (e) { say('conn-msg', esc(e && e.message ? e.message : 'The wallet refused.'), 'bad'); }
   }

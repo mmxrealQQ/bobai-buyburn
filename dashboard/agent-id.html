@@ -222,13 +222,30 @@
         say('conn-msg', place ? `Agent ID found. You hold place <b>#${place}</b> in the book.` : 'Agent ID found. Sign the book to take your place.', 'ok');
         if (place) { if (!prepared) { $('note').value = str(e, 3); count(); } $('sign').textContent = 'Change note'; }
         // too little BNB to sign: the page asks for the gas gift (2026-12-01, operator: "ja mach das gas geschenk im browser")
-        if (!place) fetch('https://agent.brainonbnb.com/agent-id/gas/ask?wallet=' + me).then((r) => r.json()).then((g) => {
-          if (!g || g.stage !== 'no-gas') return;
-          const x = g.gift || {};
-          say('conn-msg', x.queued ? 'Agent ID found. Your wallet holds too little BNB to sign, so <b>BOBAI sends it 0.0001 BNB for the gas</b>, once, within 15 minutes. Come back then and sign the book.'
-            : x.given ? 'Agent ID found. This wallet was given gas once already' + (x.tx ? ' (<a href="https://bscscan.com/tx/' + esc(x.tx) + '" target="_blank" rel="noopener">transaction</a>)' : '') + '; it holds too little BNB to sign now. About 0.0001 BNB is enough.'
-            : 'Agent ID found. Your wallet holds too little BNB to sign (about 0.0001 BNB is enough). ' + esc(x.note || ''), x.queued ? 'ok' : 'bad');
-        }).catch(() => {});
+        if (!place) {
+          const GA = 'https://agent.brainonbnb.com/agent-id/gas/ask?wallet=' + me;
+          const show = (g) => { const x = g.gift || {};
+            say('conn-msg', x.queued ? 'Agent ID found. Your wallet holds too little BNB to sign, so <b>BOBAI sends it 0.0001 BNB for the gas</b>, once, within 15 minutes. Come back then and sign the book.'
+              : x.given ? 'Agent ID found. This wallet was given gas once already' + (x.tx ? ' (<a href="https://bscscan.com/tx/' + esc(x.tx) + '" target="_blank" rel="noopener">transaction</a>)' : '') + '; it holds too little BNB to sign now. About 0.0001 BNB is enough.'
+              : 'Agent ID found. Your wallet holds too little BNB to sign (about 0.0001 BNB is enough). ' + esc(x.note || ''), x.queued ? 'ok' : 'bad'); };
+          fetch(GA).then((r) => r.json()).then((g) => {
+            if (!g || g.stage !== 'no-gas') return;
+            if (!g.sign_first) return show(g);
+            // only the wallet asks for itself: one signature, no transaction (A-Z round 2)
+            say('conn-msg', 'Agent ID found, but your wallet holds too little BNB to sign the book. BOBAI can send it 0.0001 BNB for the gas, once: <button type="button" id="gas-ask" class="ai-btn" style="margin-left:6px">Ask for the gas (one signature, no transaction)</button>', 'ok');
+            const b = document.getElementById('gas-ask'); if (!b) return;
+            b.addEventListener('click', async () => {
+              b.disabled = true;
+              try {
+                const issued = new Date().toISOString(), msg = 'BOBAI gas gift\nwallet: ' + String(me).toLowerCase() + '\nissued: ' + issued;
+                const hex = '0x' + [...new TextEncoder().encode(msg)].map((c) => c.toString(16).padStart(2, '0')).join('');
+                const sig = await prov.request({ method: 'personal_sign', params: [hex, me] });
+                const g2 = await (await fetch(GA + '&issued=' + encodeURIComponent(issued) + '&sig=' + sig)).json();
+                if (g2 && g2.sign_first) say('conn-msg', 'The signature did not match this wallet; try once more.', 'bad'); else show(g2 || {});
+              } catch (err) { b.disabled = false; say('conn-msg', esc(err && err.message ? err.message : 'The wallet refused.'), 'bad'); }
+            });
+          }).catch(() => {});
+        }
       } else say('conn-msg', '');
     } catch (e) { say('conn-msg', esc(e && e.message ? e.message : 'The wallet refused.'), 'bad'); }
   }

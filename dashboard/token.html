@@ -76,7 +76,7 @@
       <div class="fs fi"><div class="fn">1</div><div class="fs-wrap"><img class="fs-art" src="steps/trade.webp?v=3" alt="" loading="lazy" decoding="async"></div><h4>Trade</h4><p>Buy or sell on PancakeSwap with 6% slippage: the 3% tax counts against it.</p><span class="fa">&#x2192;</span></div>
       <div class="fs fi"><div class="fn">2</div><div class="fs-wrap"><img class="fs-art" src="steps/collect.webp?v=3" alt="" loading="lazy" decoding="async"></div><h4>Collect</h4><p>Tax collects in the token contract, then goes out as BNB.</p><span class="fa">&#x2192;</span></div>
       <div class="fs fi"><div class="fn">3</div><div class="fs-wrap"><img class="fs-art" src="steps/split.webp?v=3" alt="" loading="lazy" decoding="async"></div><h4>Split</h4><p>Bot runs every 10 min. Splits <span id="step-split">~1/1/1</span>.</p><span class="fa">&#x2192;</span></div>
-      <div class="fs fi"><div class="fn">4</div><div class="fs-wrap"><img class="fs-art" src="steps/burn.webp?v=3" alt="" loading="lazy" decoding="async"></div><h4>Burn</h4><p id="step-burn">$BOB <span class="bob-sub">(Build On BNB)</span> + $BOBAI sent to dead address.</p></div>
+      <div class="fs fi"><div class="fn">4</div><div class="fs-wrap"><img class="fs-art" src="steps/burn.webp?v=3" alt="" loading="lazy" decoding="async"></div><h4>Burn</h4><p id="step-burn">$BOBAI and the LP of every liquidity add sent to dead address.</p></div>
     </div>
     <div class="tax fi">
       <h3>3% Tax Split</h3>
@@ -311,12 +311,12 @@
     <div class="lb-card">
       <div class="lb-title"><em>$BOBAI</em> <em>Liquidity for good</em></div>
       <div class="lb-sub">Since Dec 1, 2026: 1% of every trade permanently added to the BOBAI/BNB liquidity pool &middot; LP burned to the dead address &middot; no end date &middot; <span style="color:var(--gold)" id="lfg-phase">&hellip;</span></div>
-      <div class="lb-countdown" id="lfg-cd">
+      <div class="lb-countdown" id="lfg-cd" style="display:none">
         <div class="lb-cd-unit"><div class="lb-cd-val" id="lfg-days">--</div><div class="lb-cd-lbl">Days</div></div>
         <div class="lb-cd-unit"><div class="lb-cd-val" id="lfg-hours">--</div><div class="lb-cd-lbl">Hours</div></div>
         <div class="lb-cd-unit"><div class="lb-cd-val" id="lfg-mins">--</div><div class="lb-cd-lbl">Minutes</div></div>
       </div>
-      <div class="lb-cd-caption" id="lfg-cd-label">until it starts</div>
+      <div class="lb-cd-caption" id="lfg-cd-label" style="display:none">until it starts</div>
       <div class="lb-stats">
         <div class="lb-stat"><div class="l">Liq Adds</div><div class="v" id="lfg-count">--</div></div>
         <div class="lb-stat"><div class="l">Total BNB</div><div class="v" id="lfg-bnb">--</div></div>

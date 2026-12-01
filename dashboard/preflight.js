@@ -88,7 +88,8 @@ export function shape(s, r, usd, routeError = null, control = null) {
   const stop = [], caution = [];
   const details = {
     pool_scan: `https://brainonbnb.com/api/pool-scan?address=${s.address}`,
-    best_route: `https://brainonbnb.com/api/best-route?address=${s.address}&usd=${usd}`,
+    // a token on its launch curve has no route yet: no link to an answer that only says so (A-Z round 2, 1 Dec)
+    ...(!s.quotable && s.curve ? {} : { best_route: `https://brainonbnb.com/api/best-route?address=${s.address}&usd=${usd}` }),
   };
   // One shape on every branch (2026-10-09): `kind` names which of the three
   // answers this is, and `block` / `measured_at` are always there — the curve

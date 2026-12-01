@@ -169,10 +169,10 @@ function getPrompt(name, args) {
       description: PROMPTS[0].description,
       messages: [{ role: 'user', content: { type: 'text', text: [
         'You are evaluating the $BOBAI token (Brain On BNB AI) on BNB Chain. Use this server\'s tools and stay neutral — verify, don\'t trust.',
-        '1. Call bobai_token_info — confirm contract, supply, amount burned, renounced/verified flags.',
-        '2. Call bobai_price and bobai_liquidity — note liquidity depth, LP-burned %, and the price impact for your intended size.',
-        '3. Call bobai_activity — open the last burn tx on BscScan to confirm the buyback flywheel actually runs.',
-        '4. Call bobai_tokenomics — understand the value-accrual design and its trust properties.',
+        '1. Call bobai_token what=info — confirm contract, supply, amount burned, renounced/verified flags.',
+        '2. Call bobai_token what=price and what=liquidity — note liquidity depth, LP-burned %, and the price impact for your intended size.',
+        '3. Call bobai_token what=activity — open the last burn tx on BscScan to confirm the buyback flywheel actually runs.',
+        '4. Call bobai_token what=tokenomics — understand the value-accrual design and its trust properties.',
         '5. Cross-check at least one claim independently on-chain (e.g. balanceOf(0x…dEaD) on the token contract, or getReserves() on the pair).',
         'Then give a balanced assessment: strengths, risks (meme token, small liquidity means high price impact, burn cadence depends on volume), and anything you could not verify. This is research, not financial advice.',
       ].join('\n') } }],
@@ -184,12 +184,12 @@ function getPrompt(name, args) {
       description: PROMPTS[1].description,
       messages: [{ role: 'user', content: { type: 'text', text: [
         'You are preparing (not necessarily executing) a $BOBAI swap on PancakeSwap V2. $BOBAI is fee-on-transfer (3% tax) — a naive swap reverts.',
-        '1. Call bobai_dex_info — router, pair, swap paths, the *SupportingFeeOnTransferTokens methods and slippage >= 15% (1500 bps).',
-        '2. Call bobai_price and bobai_liquidity — check the price-impact estimate for your size; the 3% transfer tax comes on top.',
+        '1. Call bobai_token what=dex — router, pair, swap paths, the *SupportingFeeOnTransferTokens methods and slippage >= 15% (1500 bps).',
+        '2. Call bobai_token what=price and what=liquidity — check the price-impact estimate for your size; the 3% transfer tax comes on top.',
         wallet
-          ? '3. Call bobai_wallet_balance with address ' + wallet + ' — confirm it holds the BNB for the swap plus gas.'
-          : '3. Optionally call bobai_wallet_balance — confirm the wallet holds the BNB for the swap plus gas.',
-        '4. Call bobai_purchase_guide — ready-to-run viem code (on-chain quote minus 15% slippage, explicit RPC).',
+          ? '3. Call bobai_token what=wallet with address ' + wallet + ' — confirm it holds the BNB for the swap plus gas.'
+          : '3. Optionally call bobai_token what=wallet — confirm the wallet holds the BNB for the swap plus gas.',
+        '4. Call bobai_token what=purchase — ready-to-run viem code (on-chain quote minus 15% slippage, explicit RPC).',
         'Sanity rules: test with a small amount first, verify token/router/pair on BscScan yourself, never expose a private key holding significant funds. Not financial advice.',
       ].join('\n') } }],
     };

@@ -285,7 +285,7 @@ id = "<your-kv-namespace-id>"
 //   POST /admin    x-xmas-admin, {action: list | block | unblock | order | rename}
 
 export const XMAS_SEASON = { from: '2026-12-01T00:00:00Z', to: '2027-01-01T00:00:00Z' };
-export const XMAS_LIMITS = { files: 300, fileBytes: 5 * 1024 * 1024, totalBytes: 20 * 1024 * 1024, uploadsPerDay: 120, joinsPerIpPerDay: 10, themes: 5000 };
+export const XMAS_LIMITS = { files: 300, fileBytes: 5 * 1024 * 1024, totalBytes: 20 * 1024 * 1024, uploadsPerDay: 120, joinsPerIpPerDay: 10, themes: 500 };
 const EXT = { html: 'text/html; charset=utf-8', htm: 'text/html; charset=utf-8', css: 'text/css; charset=utf-8', js: 'text/javascript; charset=utf-8', mjs: 'text/javascript; charset=utf-8',
   json: 'application/json; charset=utf-8', txt: 'text/plain; charset=utf-8', svg: 'image/svg+xml', webp: 'image/webp', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif',
   avif: 'image/avif', mp4: 'video/mp4', webm: 'video/webm', woff2: 'font/woff2', woff: 'font/woff', glb: 'model/gltf-binary', gltf: 'model/gltf+json', bin: 'application/octet-stream' };

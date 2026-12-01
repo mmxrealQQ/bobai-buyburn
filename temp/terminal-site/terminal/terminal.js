@@ -101,7 +101,7 @@ const rnd = (a, b) => a + Math.random() * (b - a);
 // changed answers 304 with no body (logs/*.json carry an ETag) — 'no-store' fetched the whole of it every 45 s
 async function getJSON(u, ms = 15000) {
   const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), ms);
-  try { const r = await fetch(u, { cache: 'no-cache', signal: ctl.signal }); if (!r.ok) throw new Error(r.status); return await r.json(); }
+  try { const r = await fetch(u, { cache: 'no-cache', signal: ctl.signal }); if (!r.ok) { if (r.status >= 400 && r.status < 500) { const j = await r.json().catch(() => null); if (j && j.error) return j; } throw new Error(r.status); } return await r.json(); } // A-Z round 2: a 422 refusal is an answer
   finally { clearTimeout(tm); }
 }
 async function rpc(calls, url) {
@@ -2258,7 +2258,7 @@ function recallLine() {
     `${a}: ${b} BOBAI${bu} to the dead address. ${ctx || 'Supply only goes down.'}`, `Still warm: ${b} BOBAI${bu} burned ${a.toLowerCase()}. ${ctx || 'Every step with its transaction.'}`,
     `My last burn was ${a.toLowerCase()}: ${b} BOBAI${bu}. ${ctx || 'Never coming back.'}`]).trim()]; }
   if (buy) { const a = mins(buy.t), u = `$${nf(buy.usd, 0)}`, t = `$${nf(buy.usd * 0.03, 2)}`; return ['cheer', vary('v21', [
-    `${a} someone bought ${u} of BOBAI. ${t} of tax from it is charging my next buyback.`, `Remember that ${u} buy ${a.toLowerCase()}? Its ${t} of tax is already working for the burns.`,
+    `${a} someone bought ${u} of BOBAI. ${t} of tax from it is charging my next buyback.`, `Remember that ${u} buy ${a.toLowerCase()}? Its ${t} of tax is already at work: the burn, the pool and the creator.`,
     `${a}: a ${u} buy. Thank you, whoever you are. ${t} of tax from it feeds my next buyback.`, `A ${u} buy ${a.toLowerCase()}. ${t} of tax from it went straight into my queue.`,
     `Still smiling about the ${u} buy ${a.toLowerCase()}. ${t} of tax, charging my next buyback.`])]; }
   return null;
@@ -2642,7 +2642,7 @@ function heartLine() {
   const ch = Math.abs(LIFE.combo?.ch ?? 0).toFixed(0), wk = S.burns.filter(e => Date.parse(e.time) >= Date.now() - 7 * 86400e3).reduce((a, e) => a + (+e.bobaiBurned || 0), 0);
   return vary('v30', ['Rough day, I know. I am still here, and every bot of mine is still working.',
     'Red days test everyone. What does not change: the LP is burned, the contract has no owner, the bots keep running.',
-    `${ch}% down in a day hurts. Every sell paid its 3% too, and that is already on its way to the burns.`,
+    `${ch}% down in a day hurts. Every sell paid its 3% too: a third burns BOBAI, a third deepens the pool.`,
     'I cannot promise a price. I can promise the work: every burn, every step, on-chain, today like every day.',
     wk > 0 ? `Breathe. Zoom out. This week alone I burned ${bobaiAmt(wk)}, and I am not done.` : 'Breathe. Zoom out. The burns do not stop on a red day.',
     'To everyone still here on a day like this: thank you. I see you, and I keep building.',
@@ -2911,13 +2911,13 @@ function thankSmall(x) {
       `A ${u} sell, ${tax} of tax left behind. Thank you, and I hope it was a good trade.`]), 4400);
   }
   setPose(joyMove(), 3);
-  speak(tradeContext(x) + vary(quiet ? 'react-thanks' : 'react-thanks-busy', quiet ? [`A ${u} buy on a quiet day. Thank you! ${tax} of it is already working for the burns.`,
+  speak(tradeContext(x) + vary(quiet ? 'react-thanks' : 'react-thanks-busy', quiet ? [`A ${u} buy on a quiet day. Thank you! ${tax} of tax from it is already at work: the burn, the pool and the creator.`,
     `${u}! Small buy, big heart. On a day this calm, every single one counts. Thank you.`,
     `Thank you for the ${u}! The chain was quiet, you were not.`,
     `${u} in while the market rests. That is not small, that is loyalty. Thank you, friend.`,
     `Someone just bought ${u}. I see you, and I thank you. ${tax} of tax, charging my next buyback.`,
     `Thank you! ${u} of BOBAI on a slow day. Brains notice these things.`] : [
-    `${u} buy. Thank you! ${tax} of it is already working for the burns.`, `Thanks for the ${u}! Every buy feeds the brain.`,
+    `${u} buy. Thank you! ${tax} of tax from it is already at work: the burn, the pool and the creator.`, `Thanks for the ${u}! Every buy feeds the brain.`,
     `A ${u} buy. I noticed, and I thank you.`, `${u} in. Small candle, big heart. Thank you!`, `Thank you for the ${u}, friend. ${tax} of tax, charging my next buyback.`]), 4400);
 }
 // a trade under the alert line, as the chain poll sees it (and __btTestSmall, through the same door)
@@ -2940,7 +2940,7 @@ function react(kind, x) {
   // Calmer still (2026-09-26, operator: "less hectic in live mode"): every trade flashes on the chart anyway, so
   // a small one only gets his body and a line when it is worth $20 or more and he has not answered one for 90 s.
   const big = kind === 'run' || kind === 'liq' || (kind === 'buy' && x.usd >= ALERT_USD), now = performance.now();
-  if (!big && (kind !== 'tax' && (x?.usd || 0) < 20 || now < (LIFE.reactAt || 0) + 90e3)) return;
+  if (!big && (kind !== 'tax' && (x?.usd || 0) < 20 || now < (LIFE.reactAt || -1e9) + 90e3)) return; // A-Z round 2: was || 0, the first 90 s of a visit were silent
   LIFE.reactAt = now; LIFE.next = Math.max(LIFE.next, now + 8e3 + 60e3 + Math.random() * 60e3);
   // his body answers too: a buy lifts him, a big one makes him jump; a sell gets a shrug, never a frown
   // joy in turns (2026-09-27, operator: "the confetti comes too often"): cheer is one of five, never twice in a row
@@ -2955,10 +2955,10 @@ function react(kind, x) {
   const lines = {
     buy: x && x.usd >= ALERT_USD
       ? [`A ${$u(x.usd)} buy! That one earns an NFT, and ${tax} of tax for the brain.`, `${$u(x.usd)}! Somebody believes. NFT on its way, ${tax} to the brain.`, `Big buy, ${$u(x.usd)}. I felt that one in every neuron.`,
-        `${$u(x.usd)} of conviction just landed. An NFT for the buyer, ${tax} for the burns.`, `Now that is a buy: ${$u(x.usd)}. Thank you! Your NFT is on its way.`].map(l => buyContext(x) + l)
+        `${$u(x.usd)} of conviction just landed. An NFT for the buyer, ${tax} of tax for the burn, the pool and the creator.`, `Now that is a buy: ${$u(x.usd)}. Thank you! Your NFT is on its way.`].map(l => buyContext(x) + l)
       : [`Fresh buy, ${$u(x.usd)}. ${tax} of tax just charged me.`, `${$u(x.usd)} in. Every buy feeds the brain.`, `A buy! ${$u(x.usd)}. Welcome aboard.`, `${$u(x.usd)} buy. Small candle, big heart.`, `${$u(x.usd)} buy. Every one of them counts, ${tax} of tax included.`],
     sell: [`Someone sold ${$u(x.usd)}. Sells pay 3% too. Thank you, friend.`, `A ${$u(x.usd)} sell. No hard feelings: ${tax} of it stays and works.`, `${$u(x.usd)} out. I shrug, I burn, I keep going.`,
-      `${$u(x.usd)} sold. ${tax} of it goes to the burns and the pool.`, `A ${$u(x.usd)} sell. Goodbye and thanks for the ${tax} of tax.`],
+      `${$u(x.usd)} sold. ${tax} of it goes to the burn, the pool and the creator.`, `A ${$u(x.usd)} sell. Goodbye and thanks for the ${tax} of tax.`],
     run: [`Burn time. ${bobaiAmt(x.bobaiBurned)}, gone for good.`, `${bobaiAmt(x.bobaiBurned)} into the fire. Supply only goes one way.`, `Buyback done: ${bobaiAmt(x.bobaiBurned)} burned. Every step has its tx.`,
       `${bobaiAmt(x.bobaiBurned)} just went to the dead address. Never coming back.`, `Another buyback, another burn: ${bobaiAmt(x.bobaiBurned)} out of the supply.`].map((wn => l => burnContext(x) + l + wn)(burnWhyNext())), // why + next, once for the five (2026-10-18)
     liq: x?.dev ? [`The dev wallet just added ${bnbF(x.bnb)} and ${bobaiAmt(x.bobai)} to my pool. LP burned, like every time.`, `Dev add: ${bnbF(x.bnb)} + ${bobaiAmt(x.bobai)} into the pool, ${nf(x.lpBurned, 1)} LP to the dead address.`,
@@ -3082,7 +3082,7 @@ function sayHere() {
   const at = document.createElement('span'); at.hidden = true; at.className = 'ln-at'; logEl.append(at);
   return (parts, txs, c) => { const l = say(parts, txs, c); if (at.isConnected && l.parentNode === logEl) at.before(l); return l; };
 }
-const ADDR = /0x[0-9a-fA-F]{40}/;
+const ADDR = /0x[0-9a-fA-F]{40}(?![0-9a-fA-F])/; // A-Z round 2: a cut tx hash was checked as a token
 const CMDS = {
   help: () => { say(['ask me: ', ['burns'], ' · ', ['next'], ' · ', ['liq'], ' · ', ['defi'], ' · ', ['today'], ' · ', ['price'], ' · ', ['bots'], ' · ', ['board'], ' · ', ['follow']]); say([['follow'], ' traces the latest trade’s 3% to the burn, the liquidity and the creator — or tap any ▲ ▼ on the timeline, or paste a trade’s tx hash.']); say(['or paste ', ['any BNB Chain token address'], ' and I check it for you: tax, can you sell, depth, LP. Free.']); },
   burns: () => { const wk = S.burns.filter(e => Date.parse(e.time) >= Date.now() - 7 * 86400e3); setFocus('burnA');
@@ -3115,7 +3115,7 @@ const CMDS = {
       + (f.b || f.s ? ` This hour ${nf(f.b)} buy${f.b === 1 ? '' : 's'} ($${nf(f.bu || 0)}) and ${nf(f.s)} sell${f.s === 1 ? '' : 's'} ($${nf(f.su || 0)}).` : '')
       + (rB > 0 ? ` The pool holds ${bnbR(rB)} a side (≈$${nf(CX.liqUsd)}): a 1 BNB buy moves the price about ${(((1 + 1 / rB) ** 2 - 1) * 100).toFixed(1)}%, plus the 3% tax.` : '')
       + ' Read from the pool reserves and Chainlink BNB/USD, this block.']); },
-  bots: () => { say(['buyback bot: last run ', [ago(W.buyback.last)], ' · dev wallet: ', [ago(W.dev.last)], ' · DeFi agent: ', [ago(W.lp.last)], ' · agent server: ', [nf(HB.agent || 0) + ' tool calls by agents today']]); },
+  bots: () => { say(['buyback bot: last check ', [ago(W.buyback.last)], ' · dev wallet: ', [ago(W.dev.last)], ' · DeFi agent: ', [ago(W.lp.last)], ' · agent server: ', [nf(HB.agent || 0) + ' tool calls by agents today']]); },
 };
 CMDS.follow = () => { const x = [...S.hist, ...events].filter(e => e.kind === 'trade' && !e.ours && !e.taxSwap).sort((a, b) => b.t - a.t)[0];
   // none on this timeline (quiet hours: the window's small trades are only candles): say so, and how to follow one anyway
@@ -3313,17 +3313,17 @@ const INTENTS = [ // English only (operator, 2026-10-09: "it is English, focus o
   [/\bwho (sold|bought|dumped)\b/, 'follow'],
   [/\b(who)\b|\b(what are you|about you)\b/, 'who'],
   [/\b(i love (you|u|bobai)|love (you|u)|ily|good (bot|boy|job)|cute|you'?re (the best|great|awesome))\b/, 'love'],
-  [/\b(bad bot|stupid|dumb|idiot|useless|wtf|shit\w*|fuck\w*)\b/, 'rude'],
+  [/\b(bad bot|stupid|dumb|idiot|useless|wtf|shit\w*|fuck\w*|(you|u) suck)\b/, 'rude'],
   [/^(lfg|wagmi|gmi|ngmi|based|bullish|ser|send it|let'?s go)\b/, 'hype'],
   [/\b(joke|funny|lol|haha)\b/, 'joke'],
   [/\b(thanks?|thx|ty)\b/, 'thanks'],
-  [/^(hi+|hey+|hello|helo|hallo|gm|yo|sup|good (morning|evening|afternoon)|morning)\b/, 'hi'],
+  [/^(hi+|hey+|hello|helo|hallo|hola|gm|yo|sup|good (morning|evening|afternoon)|morning)\b/, 'hi'],
   [/\b(agent ?wall|the wall|wall)\b/, 'wall'], [/\b(brain ?book|guest ?book)\b/, 'brainbook'],
   [/\b(brain ?board|plaza board|the board|board|join|help each other|take part)\b/, 'board'], // 2026-10-24: the Brain Board (before 'agents': "brain plaza board" is the board)
   [/\b(what can you do|commands?|help)\b/, 'help'],
   [/\b(tax|taxes|split|creator)\b/, 'tax'], // A-Z 2026-11-21: "creator" (a station's name) and "split" answered "I do not know"
   [/\bbrain ?pop\b|\b(the game|play the game|rot game)\b/, 'pop'],
-  [/\b(price|cost\w*|mcap|market ?cap|marketcap|worth|chart|value)\b|\bhow much (is|for|does|would)\b/, 'price'],
+  [/\b(price|cost\w*|mcap|mc|market ?cap|marketcap|worth|chart|value|ath|preis|precio|prix|prezzo)\b|\bhow much (is|for|does|would)\b/, 'price'],
   [/\b(burn\w*|dead ?address|supply)\b/, 'burns'],
   [/\b(lp|liq\w*|pool|depth|locked)\b/, 'liq'],
   [/\b(the flip|flip)\b|\b88 ?%/, 'flip'], // 2026-10-14: PancakeSwap's proposal, read from our own pool
@@ -3343,8 +3343,9 @@ const INTENTS = [ // English only (operator, 2026-10-09: "it is English, focus o
 const REAL_WORDS = new Set(['same', 'sale', 'save', 'cafe', 'turn', 'turns', 'born', 'bury', 'text', 'nest', 'held', 'hell', 'fellow', 'hollow', 'prize', 'pride', 'prime', 'woke', 'poke', 'wales', 'folders', 'defy', 'tale', 'take']);
 const lev = (a, b) => { // edit distance, for typos ("prise", "liqudity")
   if (Math.abs(a.length - b.length) > 2) return 9;
-  let p = Array.from({ length: b.length + 1 }, (_, j) => j);
-  for (let i = 1; i <= a.length; i++) { const c = [i]; for (let j = 1; j <= b.length; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = c; }
+  // two neighbouring letters swapped are one typo, not two (A-Z round 2: "prcie", "pirce", "brun" missed)
+  let pp = null, p = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) { const c = [i]; for (let j = 1; j <= b.length; j++) { c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); if (pp && i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) c[j] = Math.min(c[j], pp[j - 2] + 1); } pp = p; p = c; }
   return p[b.length];
 };
 const TYPO_KEYS = ['board', 'price', 'burns', 'burn', 'liquidity', 'liq', 'defi', 'giggle', 'next', 'buyback', 'holders', 'whales', 'safe', 'tax', 'help', 'follow', 'joke', 'today'];
@@ -3858,7 +3859,7 @@ cmdForm.addEventListener('submit', e => {
   logLine('YOU', '#eceaf5', [q]).classList.add('wrap');
   const h = q.match(TXHASH);
   if (h) { const x = S.hist.find(e => e.tx.toLowerCase() === h[0].toLowerCase() && !e.taxSwap) || S.hist.find(e => e.tx.toLowerCase() === h[0].toLowerCase()); if (x) return followTrade(x);
-    return tradeFromTx(h[0]).then(t => t ? followTrade(t) : say(['that transaction has no BOBAI trade in it. Try ', ['follow'], ' for the latest.'])).catch(() => say(['could not read that transaction right now — try again in a moment.'])); }
+    return tradeFromTx(h[0]).then(t => t ? followTrade(t) : say(['no BOBAI trade found for that hash (not on BNB Chain, or a transaction without a BOBAI trade). Try ', ['follow'], ' for the latest.'])).catch(() => say(['could not read that transaction right now — try again in a moment.'])); }
   const a = q.match(ADDR);
   if (a) return check(a[0]);
   // half an address (A-Z 24.11.: '0x1234' got 'that one I do not know yet'): say what a whole one looks like
@@ -5727,7 +5728,7 @@ async function heartbeats(first) {
     const newDay = HB.agentDay && HB.agentDay !== det.day; HB.agentDay = det.day; if (newDay) HB.agent = use;
     const prev = HB.agent;
     if (first || prev === undefined) { HB.agent = use; W.agent.last = Date.now(); logLine('BOBAI', W.agent.c, ['agent server today: ', [nf(use)], ` tool call${use === 1 ? '' : 's'} by other agents and apps · `, [nf(menu)], ' menu checks by registries · ', [nf(HB.agentAll || 0)], ' requests in all, crawlers included']); }
-    else if (use > prev) { HB.agent = use; beat('agent', `an agent used ${use - prev > 1 ? (use - prev) + ' of my tools' : 'one of my tools'}`, use - prev); }
+    else if (use > prev) { HB.agent = use; beat('agent', `${use - prev > 1 ? (use - prev) + ' tool calls by agents' : 'one tool call by an agent'}`, use - prev); }
   }
 }
 

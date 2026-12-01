@@ -15,6 +15,8 @@
 /defi-agent /defi 301
 /giggle /#giggle-done 301
 /find https://agent.brainonbnb.com/find 302
+/openapi /openapi.json 301
+/.well-known/openapi.json /openapi.json 301
 /liquidity.html /defi 301
 /agents.html /defi 301
 /favicon.ico /favicon.png 301

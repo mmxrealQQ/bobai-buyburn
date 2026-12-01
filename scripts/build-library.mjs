@@ -206,7 +206,7 @@ double-mints and never skips a block.`,
     group: 'bots',
     slug: 'prize-pool-bot',
     title: 'Prize Pool & Payout Bot',
-    tagline: 'Filled a prize pool from trading tax, then paid 39 wallets out.',
+    tagline: 'Filled a prize pool from trading tax, then paid out 31 payouts to 13 winners.',
     about: `The bot behind the World Cup prize pool: it took a slice of every trade into a
 pool wallet, tracked what the pool was worth as the price moved, and at the end sent the
 prizes out on-chain — 8.94M tokens across 39 winners, group stage and finals, each with

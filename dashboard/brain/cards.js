@@ -385,7 +385,7 @@
     // after the window (2026-11-09): "0 d left" said nothing; the pot is on its way, then donated once app.js has the tx
     const ggDone = typeof GG_DONE !== 'undefined' && GG_DONE;
     // the card's own line is ~30 characters wide (2026-11-20, A-Z: "… donated to Giggle Aca…" cut at 1366): short there
-    if (N.gg?.bnb != null && N.gg?.end && Date.now() >= N.gg.end) out.pot = short && ggDone ? `Giggle pot: ${N.gg.bnb.toFixed(3)} BNB donated` : `Giggle pot ${N.gg.bnb.toFixed(3)} BNB${bnbP ? ` ≈$${cmp(Math.round(N.gg.bnb * bnbP))}` : ''} · ${ggDone ? 'donated to Giggle Academy' : 'on its way to Giggle Academy'}`;
+    if (N.gg?.bnb != null && N.gg?.end && Date.now() >= N.gg.end) { if (!(short && ggDone)) out.pot = `Giggle pot ${N.gg.bnb.toFixed(3)} BNB${bnbP ? ` ≈$${cmp(Math.round(N.gg.bnb * bnbP))}` : ''} · ${ggDone ? 'donated to Giggle Academy' : 'on its way to Giggle Academy'}`; } // A-Z round 2: the Brainmap card rotates goals, not the done donation
     else if (N.gg?.bnb != null && N.gg?.end) { const d = Math.max(0, Math.floor((N.gg.end - Date.now()) / 86400e3)); out.pot = short ? `Giggle pot ${bnbP ? `≈$${cmp(Math.round(N.gg.bnb * bnbP))}` : `${N.gg.bnb.toFixed(3)} BNB`} · ${d} d left`
       : `Giggle pot ${N.gg.bnb.toFixed(3)} BNB${bnbP ? ` ≈$${cmp(Math.round(N.gg.bnb * bnbP))}` : ''} · ${d} d to the kids`; }
     return out;
@@ -583,7 +583,7 @@
     const k = document.createElement('div'); k.className = 'cx1'; k.dataset.nousd = '1';
     k.innerHTML = `<p class="cx1-s">A meme token on BNB Chain whose 3% trade tax buys back and burns $BOBAI, deepens its own liquidity for good and pays the creator — every step a transaction.</p>`
       + `<div class="cx1-row"><code title="the $BOBAI contract on BNB Chain">${CA}</code><button type="button" class="cx1-copy">Copy</button>`
-      + `<a class="cx1-buy" href="https://pancakeswap.finance/swap?outputCurrency=${CA}&chain=bsc" target="_blank" rel="noopener">Buy on PancakeSwap →</a></div>`;
+      + `<a class="cx1-buy" href="/buy?from=home" target="_blank" rel="noopener">Buy on PancakeSwap →</a></div>`;
     body.prepend(k);
     k.after(proof); proof.after(calc);
     const links = document.createElement('p'); links.className = 'cx1-l';

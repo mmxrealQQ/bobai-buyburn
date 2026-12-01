@@ -1,5 +1,5 @@
 # Prize Pool & Payout Bot — Brain On BNB AI
-# Filled a prize pool from trading tax, then paid 39 wallets out.
+# Filled a prize pool from trading tax, then paid out 31 payouts to 13 winners.
 #
 # This is the complete prize-pool-bot bundle as a single file, so it can be read in
 # one fetch. 5 files, 1399 lines.

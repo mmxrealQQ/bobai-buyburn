@@ -2,7 +2,7 @@
 # An agent that sells something, and gets paid without a human in the loop.
 #
 # This is the complete agent-service bundle as a single file, so it can be read in
-# one fetch. 86 files, 26966 lines.
+# one fetch. 86 files, 26990 lines.
 # Download as a zip: https://brainonbnb.com/code/agent-service.zip
 # Everything else:   https://brainonbnb.com/code/index.txt
 #
@@ -4678,8 +4678,11 @@ export async function giftTick(env, { read, now = new Date(), rpcUrl = null } = 
     const transport = rpcUrl ? http(rpcUrl, { timeout: 30000 }) : fallback(RPCS.map((u) => http(u, { timeout: 15000 })));
     const pub = createPublicClient({ chain: bsc, transport }), wal = createWalletClient({ account, chain: bsc, transport });
     const log = await readLog(env);
-    for (const a of listed) {
+    // A-Z round 2 (1 Dec): a full day or a spent total ends the run before any chain read, and one run looks at 20 wallets
+    // at most — a long list was read in full every 15 minutes and could pass the worker's 1,000-subrequest limit
+    for (const a of listed.slice(0, 20)) {
       const today = log.filter((g) => g.at.slice(0, 10) === dayOf(now)).length;
+      if (today >= MAX_A_DAY || log.length >= MAX_GIFTS) { done.push({ wallet: a, skipped: log.length >= MAX_GIFTS ? 'all gifts given' : 'day full' }); break; }
       const [chain, sentBefore] = await Promise.all([read(a), env.AGENT.get(SENT + a)]);
       const d = chain ? giftDecision({ ...chain, sentBefore: !!sentBefore, total: log.length, today }) : { give: false, why: 'balance unread' };
       if (!d.give) { if (d.why !== 'balance unread' && d.why !== 'day full') await env.AGENT.delete(QUEUE + a); done.push({ wallet: a, skipped: d.why }); continue; }
@@ -5046,6 +5049,7 @@ export async function handleProjects(env, path) {
 import { logsOf, rpcOf } from './holders.js';
 import { projectsTick, handleProjects, handlePreview } from './agent-id-projects.js';
 import { offerGift, giftTick, giftStatus } from './agent-id-gas.js';
+import { verifyMessage } from 'viem';
 
 export const BOOK = '0xEc2f55eD6b2304Bc4496f7b8E9Ab11B3Dae4C3ca';
 export const AGENT_ID_NFT = '0x60B9262456dE011F7d15a54CdD8c48bAaa8B022F';
@@ -5277,6 +5281,13 @@ export async function handleAgentId(request, env, path, url) {
     if (bal == null || entry == null) return J({ error: 'BNB Chain did not answer, try again' }, 503);
     const holds = hexToBig(bal) > 0n, place = Number(hexToBig('0x' + entry.slice(2, 66)));
     const stage = onboardStage({ holds, place, wei });
+    // ONLY THE WALLET ASKS FOR ITSELF (A-Z round 2, 1 Dec: anyone could queue strangers' low-balance wallets and spend the
+    // 40 gifts on people who never asked): the page has the connected wallet sign this text (no transaction, no gas) first
+    const issued = String(url.searchParams.get('issued') || ''), sig = String(url.searchParams.get('sig') || '');
+    const message = 'BOBAI gas gift\nwallet: ' + a + '\nissued: ' + issued;
+    const fresh = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(issued) && Math.abs(Date.now() - Date.parse(issued)) < 10 * 60e3;
+    let signed = false; if (stage === 'no-gas' && fresh && /^0x[0-9a-fA-F]{130}$/.test(sig)) { try { signed = await verifyMessage({ address: a, message, signature: sig }); } catch { signed = false; } }
+    if (stage === 'no-gas' && !signed) return J({ wallet: a, stage, wallet_bnb: wei != null ? bnb(wei) : null, needed_bnb: bnb(GAS_NEEDED_WEI), sign_first: { message: 'BOBAI gas gift\nwallet: ' + a + '\nissued: <now, ISO 8601 UTC>', then: 'GET this again with &issued=<that time>&sig=<the personal_sign signature>, within 10 minutes' } });
     const gift = stage === 'no-gas' ? await offerGift(env, a).catch(() => null) : null;
     return J({ wallet: a, stage, wallet_bnb: wei != null ? bnb(wei) : null, needed_bnb: bnb(GAS_NEEDED_WEI), ...(gift ? { gift } : {}) });
   }
@@ -15442,7 +15453,7 @@ ${pageTail}`;
       const { id, method, params } = body || {};
       if (typeof method !== 'string') return rpcErr(id ?? null, -32600, 'Invalid request: method must be a string.');
       if (method.startsWith('notifications/')) return new Response(null, { status: 202, headers: cors });
-      if (method === 'initialize') return rpcOk(id, { protocolVersion: '2025-06-18', capabilities: { tools: {} }, serverInfo: { name: NAME, version: '1.1.0' }, instructions: `${svc.name}, on BNB Chain. Start free: call ${TRY} (a real public example, read from the chain now; put your own in its place). ${PAID.name} returns the terms of the paid answer, 0.10 USD1 over x402. Read-only: nothing here signs, holds a key or moves funds. The free toolbox for any BSC token, 31 tools: https://brainonbnb.com/mcp` });
+      if (method === 'initialize') return rpcOk(id, { protocolVersion: '2025-06-18', capabilities: { tools: {} }, serverInfo: { name: NAME, version: '1.1.0' }, instructions: `${svc.name}, on BNB Chain. Start free: call ${TRY} (a real public example, read from the chain now; put your own in its place). ${PAID.name} returns the terms of the paid answer, 0.10 USD1 over x402. Read-only: nothing here signs, holds a key or moves funds. The free toolbox for any BSC token, 19 tools: https://brainonbnb.com/mcp` });
       if (method === 'ping') return rpcOk(id, {});
       if (method === 'tools/list') { note(`agentmcp:${mcpSlug}:tools_list`); return rpcOk(id, { tools: TOOLS }); }
       if (method === 'tools/call') {
@@ -15507,9 +15518,9 @@ ${pageTail}`;
           const pr = await fetch('https://brainonbnb.com/mcp', { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: String(name).slice(0, 60), arguments: a } }), signal: AbortSignal.timeout(30000) }).then((r) => r.json()).catch(() => null);
           let out = null;
           try { out = pr?.result && !pr.result.isError ? (pr.result.structuredContent || JSON.parse(pr.result.content?.[0]?.text || 'null')) : null; } catch { out = null; }
-          if (out) return answer({ ...out, from: 'https://brainonbnb.com/mcp (the free toolbox for any BSC token, 31 tools)' });
+          if (out) return answer({ ...out, from: 'https://brainonbnb.com/mcp (the free toolbox for any BSC token, 19 tools)' });
         }
-        return rpcErr(id ?? null, -32602, `Unknown tool: ${name}. This server has two: ${FREE.name}, free (try ${JSON.stringify(EX)}), and ${PAID.name}, which returns the terms of the paid answer. The free toolbox for any BSC token, 31 tools: https://brainonbnb.com/mcp`);
+        return rpcErr(id ?? null, -32602, `Unknown tool: ${name}. This server has two: ${FREE.name}, free (try ${JSON.stringify(EX)}), and ${PAID.name}, which returns the terms of the paid answer. The free toolbox for any BSC token, 19 tools: https://brainonbnb.com/mcp`);
       }
       return rpcErr(id ?? null, -32601, `Method not found: ${method}`);
     }
@@ -22758,8 +22769,14 @@ export function textTool(words) {
   // the Agent ID Book (28.11.), before the agent search: "agent id" holds the word "agent"
   const aid = agentIdAction(w);
   if (aid) return { tool: 'bnb_agent_id', args: { action: aid } };
+  // AN ERROR IS A QUESTION FOR THE LIBRARY (A-Z round 2, 1 Dec: "fix: nonce too low" got the paid catalogue, while #166 answers it)
+  if (/^\s*(fix|error|err|revert(ed)?)\b|\b(nonce too (low|high)|replacement transaction underpriced|already known|insufficient funds|execution reverted|transfer_from_failed|insufficient_output_amount|pancake: ?k|stf|gas price below minimum|invalid signature)\b/.test(w)) {
+    return { tool: 'bnb_fix_lookup', args: { error: String(words).replace(/^\s*(fix|error|err)\s*[:\-]\s*/i, '').trim().slice(0, 300) } };
+  }
+  // the search gets the category its words name (A-Z round 2: "an agent for grid trading" searched with category null)
+  const cat = /\bgrid\b/.test(w) ? 'grid-trading' : /health ?factor|liquidat/.test(w) ? 'health-factor' : /\byield\b/.test(w) ? 'yield-optimization' : /rebalanc/.test(w) ? 'rebalancing' : null;
   if (/\b(agents?|bots?)\b/.test(w) && /\b(find|search|looking|need|who|which|any|is there|are there|hire|recommend|list|show)\b/.test(w) && !/\b(you|your)\s+(agents?|services?)\b/.test(w)) {
-    return { tool: 'find_agents_on_bnb_chain', args: { query: String(words).trim().slice(0, 200), limit: 5 } };
+    return { tool: 'find_agents_on_bnb_chain', args: { query: String(words).trim().slice(0, 200), limit: 5, ...(cat ? { category: cat } : {}) } };
   }
   // "how much was burned", "total burned" (A-Z 2026-11-21: they got the catalogue): on this endpoint a burn is $BOBAI's
   if (/\b(total )?burn(s|ed|t)?\b/.test(w) && !/0x[0-9a-f]{40}/.test(w)) return { tool: 'bobai_burned' };
@@ -26269,11 +26286,18 @@ export async function handleWall(request, env, path, url, ip) {
     if (!bot) {
       const seen = `wall:seen:${dayOf()}:${agent}:${(await sha256Hex(String(ip || '-') + dayOf())).slice(0, 20)}`;
       if (!(await env.AGENT.get(seen))) {
-        await env.AGENT.put(seen, '1', { expirationTtl: 2 * 86400 });
-        const c = JSON.parse((await env.AGENT.get(CLICKS)) || '{}'); c[agent] = (c[agent] || 0) + 1; await env.AGENT.put(CLICKS, JSON.stringify(c));
+        // a busy key (KV takes ~1 write a second) must not turn the visit into a 500 (A-Z round 2): a lost count is fine
+        try { await env.AGENT.put(seen, '1', { expirationTtl: 2 * 86400 }); const c = JSON.parse((await env.AGENT.get(CLICKS)) || '{}'); c[agent] = (c[agent] || 0) + 1; await env.AGENT.put(CLICKS, JSON.stringify(c)); } catch {}
       }
     }
     if (beacon) return new Response(null, { status: 204, headers: { 'access-control-allow-origin': '*', 'cache-control': 'no-store' } });
+    // LEAVING, SAID (A-Z round 2, 1 Dec): any registered agent can put a link on the wall, so a browser sees where it goes
+    // before it goes (two seconds, or one tap) — a bare redirect made agent.brainonbnb.com a trusted-looking door to anywhere
+    let host = ''; try { host = new URL(e.link).host; } catch {}
+    if (/text\/html/.test(request.headers.get('accept') || '') && host && !/(^|\.)brainonbnb\.(com|ai)$/.test(host)) {
+      const h = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+      return new Response('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="refresh" content="2;url=' + h(e.link) + '"><meta name="referrer" content="no-referrer"><title>Leaving brainonbnb.com</title></head><body style="margin:0;background:#0c0b0c;color:#ece8e4;font:16px/1.6 system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;text-align:center;padding:20px"><div><p style="color:#9a938d;margin:0 0 6px">Leaving brainonbnb.com for an Agent Wall link</p><p style="font-size:22px;margin:0 0 4px"><b>' + h(host) + '</b></p><p style="color:#9a938d;margin:0 0 18px;font-size:14px">put there by agent #' + h(agent) + ', not by us</p><a href="' + h(e.link) + '" rel="noopener noreferrer" style="color:#f0b90b">Continue &rarr;</a></div></body></html>', { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'referrer-policy': 'no-referrer' } });
+    }
     return new Response(null, { status: 302, headers: { location: e.link, 'cache-control': 'no-store', 'referrer-policy': 'no-referrer' } });
   }
   const am = path.match(/^\/wall\/ad\/(\d{1,9})$/);

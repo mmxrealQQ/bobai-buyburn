@@ -19,6 +19,7 @@
 import { logsOf, rpcOf } from './holders.js';
 import { projectsTick, handleProjects, handlePreview } from './agent-id-projects.js';
 import { offerGift, giftTick, giftStatus } from './agent-id-gas.js';
+import { verifyMessage } from 'viem';
 
 export const BOOK = '0xEc2f55eD6b2304Bc4496f7b8E9Ab11B3Dae4C3ca';
 export const AGENT_ID_NFT = '0x60B9262456dE011F7d15a54CdD8c48bAaa8B022F';
@@ -250,6 +251,13 @@ export async function handleAgentId(request, env, path, url) {
     if (bal == null || entry == null) return J({ error: 'BNB Chain did not answer, try again' }, 503);
     const holds = hexToBig(bal) > 0n, place = Number(hexToBig('0x' + entry.slice(2, 66)));
     const stage = onboardStage({ holds, place, wei });
+    // ONLY THE WALLET ASKS FOR ITSELF (A-Z round 2, 1 Dec: anyone could queue strangers' low-balance wallets and spend the
+    // 40 gifts on people who never asked): the page has the connected wallet sign this text (no transaction, no gas) first
+    const issued = String(url.searchParams.get('issued') || ''), sig = String(url.searchParams.get('sig') || '');
+    const message = 'BOBAI gas gift\nwallet: ' + a + '\nissued: ' + issued;
+    const fresh = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(issued) && Math.abs(Date.now() - Date.parse(issued)) < 10 * 60e3;
+    let signed = false; if (stage === 'no-gas' && fresh && /^0x[0-9a-fA-F]{130}$/.test(sig)) { try { signed = await verifyMessage({ address: a, message, signature: sig }); } catch { signed = false; } }
+    if (stage === 'no-gas' && !signed) return J({ wallet: a, stage, wallet_bnb: wei != null ? bnb(wei) : null, needed_bnb: bnb(GAS_NEEDED_WEI), sign_first: { message: 'BOBAI gas gift\nwallet: ' + a + '\nissued: <now, ISO 8601 UTC>', then: 'GET this again with &issued=<that time>&sig=<the personal_sign signature>, within 10 minutes' } });
     const gift = stage === 'no-gas' ? await offerGift(env, a).catch(() => null) : null;
     return J({ wallet: a, stage, wallet_bnb: wei != null ? bnb(wei) : null, needed_bnb: bnb(GAS_NEEDED_WEI), ...(gift ? { gift } : {}) });
   }

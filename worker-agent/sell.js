@@ -432,8 +432,14 @@ export function textTool(words) {
   // the Agent ID Book (28.11.), before the agent search: "agent id" holds the word "agent"
   const aid = agentIdAction(w);
   if (aid) return { tool: 'bnb_agent_id', args: { action: aid } };
+  // AN ERROR IS A QUESTION FOR THE LIBRARY (A-Z round 2, 1 Dec: "fix: nonce too low" got the paid catalogue, while #166 answers it)
+  if (/^\s*(fix|error|err|revert(ed)?)\b|\b(nonce too (low|high)|replacement transaction underpriced|already known|insufficient funds|execution reverted|transfer_from_failed|insufficient_output_amount|pancake: ?k|stf|gas price below minimum|invalid signature)\b/.test(w)) {
+    return { tool: 'bnb_fix_lookup', args: { error: String(words).replace(/^\s*(fix|error|err)\s*[:\-]\s*/i, '').trim().slice(0, 300) } };
+  }
+  // the search gets the category its words name (A-Z round 2: "an agent for grid trading" searched with category null)
+  const cat = /\bgrid\b/.test(w) ? 'grid-trading' : /health ?factor|liquidat/.test(w) ? 'health-factor' : /\byield\b/.test(w) ? 'yield-optimization' : /rebalanc/.test(w) ? 'rebalancing' : null;
   if (/\b(agents?|bots?)\b/.test(w) && /\b(find|search|looking|need|who|which|any|is there|are there|hire|recommend|list|show)\b/.test(w) && !/\b(you|your)\s+(agents?|services?)\b/.test(w)) {
-    return { tool: 'find_agents_on_bnb_chain', args: { query: String(words).trim().slice(0, 200), limit: 5 } };
+    return { tool: 'find_agents_on_bnb_chain', args: { query: String(words).trim().slice(0, 200), limit: 5, ...(cat ? { category: cat } : {}) } };
   }
   // "how much was burned", "total burned" (A-Z 2026-11-21: they got the catalogue): on this endpoint a burn is $BOBAI's
   if (/\b(total )?burn(s|ed|t)?\b/.test(w) && !/0x[0-9a-f]{40}/.test(w)) return { tool: 'bobai_burned' };

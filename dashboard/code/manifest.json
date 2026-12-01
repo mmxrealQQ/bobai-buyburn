@@ -282,12 +282,12 @@
    "slug": "prize-pool-bot",
    "group": "bots",
    "title": "Prize Pool & Payout Bot",
-   "tagline": "Filled a prize pool from trading tax, then paid 39 wallets out.",
+   "tagline": "Filled a prize pool from trading tax, then paid out 31 payouts to 13 winners.",
    "files": 5,
    "lines": 1399,
-   "zipBytes": 25671,
-   "txtBytes": 68977,
-   "sha256": "27e4e1c07788aaf8",
+   "zipBytes": 25681,
+   "txtBytes": 68991,
+   "sha256": "f2720b89f76aa6d1",
    "reqs": [
     {
      "what": "A wallet holding the pool",
@@ -411,9 +411,9 @@
    "tagline": "A full tournament game that paid out on-chain.",
    "files": 45,
    "lines": 11265,
-   "zipBytes": 187858,
-   "txtBytes": 602093,
-   "sha256": "1e8a07c25cab6679",
+   "zipBytes": 187874,
+   "txtBytes": 602094,
+   "sha256": "b64037d79019b051",
    "reqs": [
     {
      "what": "A Postgres with row-level security and auth",
@@ -557,8 +557,8 @@
    "files": 13,
    "lines": 1502,
    "zipBytes": 48663,
-   "txtBytes": 119899,
-   "sha256": "7eb3b82c61ea4241",
+   "txtBytes": 119898,
+   "sha256": "df47740daae6b1b2",
    "reqs": [
     {
      "what": "A worker and a key-value store of their own",
@@ -669,10 +669,10 @@
    "title": "Agent Tools — MCP & llms.txt",
    "tagline": "What an AI agent sees when it asks this project a question.",
    "files": 5,
-   "lines": 4817,
-   "zipBytes": 186302,
-   "txtBytes": 554981,
-   "sha256": "0cf76809a6b99ae8",
+   "lines": 4818,
+   "zipBytes": 186650,
+   "txtBytes": 556414,
+   "sha256": "e9c78fefea0468ca",
    "reqs": [
     {
      "what": "A machine that can run Node 18+",
@@ -704,10 +704,10 @@
    "title": "The Agent Service — x402, Broker & Census",
    "tagline": "An agent that sells something, and gets paid without a human in the loop.",
    "files": 86,
-   "lines": 26966,
-   "zipBytes": 706586,
-   "txtBytes": 1994383,
-   "sha256": "d4f5073fcb15a74b",
+   "lines": 26990,
+   "zipBytes": 708246,
+   "txtBytes": 1998533,
+   "sha256": "97c89895a8abe6e0",
    "reqs": [
     {
      "what": "A wallet to be paid into",

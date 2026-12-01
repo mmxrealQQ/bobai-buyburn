@@ -50,7 +50,7 @@
       <div class="rc-k">The two agents</div>
       <ul class="rc-list">
         <li><b>Venus Health Factor Monitor</b> <a href="/agent/302257">#302257</a> &middot; wallet <a href="https://bscscan.com/address/0xEAC21928DE023677A25eb925D1cb1b0786FaF946" target="_blank" rel="noopener">0xEAC2…F946</a><br>Holds a small BNB-backed USDT loan at a health factor of 2.2: repays under 2.09, borrows over 2.31.</li>
-        <li><b>Venus Yield Ranking</b> <a href="/agent/304493">#304493</a> &middot; wallet <a href="https://bscscan.com/address/0x497dAc54FD7238027Ecbbd194b353379a1D605F0" target="_blank" rel="noopener">0x497d…05F0</a><br>Supplies up to $2 of stablecoins a day to Venus, into whichever of the stablecoins its wallet holds pays more there.</li>
+        <li><b>Venus Yield Ranking</b> <a href="/agent/304493">#304493</a> &middot; wallet <a href="https://bscscan.com/address/0x497dAc54FD7238027Ecbbd194b353379a1D605F0" target="_blank" rel="noopener">0x497d…05F0</a><br>Checks every day and supplies the stablecoins its wallet holds to Venus, up to $2 a day, into whichever pays more there; with all of them supplied it waits for new ones (nothing new since Oct 29).</li>
       </ul>
       <div class="rc-live" id="rc-state">Reading the record…</div>
     </div>
@@ -114,7 +114,7 @@
       const who = '<b>' + esc(NAME[x.agent] || '#' + x.agent) + '</b>';
       if (x.tx) return '<div class="rc-row"><span class="rc-t">' + when(x.at) + '</span><span class="rc-what">' + who + ' ' + esc(VERB[x.action] || x.action) + (x.amount ? ' ' + amt(x.amount, usd) : '') + (x.why ? ' <i>· ' + esc(String(x.why).replace(/(\d+\.\d{2})\d{3,}/g, '$1')) + '</i>' : '') + '</span>'
         + '<span class="rc-tx"><a href="https://bscscan.com/tx/' + esc(x.tx) + '" target="_blank" rel="noopener">tx ' + esc(String(x.tx).slice(0, 10)) + '…</a></span></div>';
-      if (x.error) return '<div class="rc-row"><span class="rc-t">' + when(x.at) + '</span><span class="rc-what">' + who + ' <span class="no">stopped: ' + esc(x.error) + '</span></span></div>';
+      if (x.error) return '<div class="rc-row"><span class="rc-t">' + when(x.at) + '</span><span class="rc-what">' + who + ' <span class="no">stopped: ' + esc(x.error).replace(/0x[0-9a-fA-F]{64}/g, (h) => '<a href="https://bscscan.com/tx/' + h + '" target="_blank" rel="noopener">tx ' + h.slice(0, 8) + '… ↗</a>') + '</span></span></div>';
       return '<div class="rc-row rc-muted"><span class="rc-t">' + when(x.at) + '</span><span class="rc-what">' + who + ' · ' + esc(x.note || '') + (x.debt_usdt ? ' · loan ' + nf(x.debt_usdt, 2) + ' USDT' : '') + '</span></div>';
     }).join('') : '<div class="rc-empty">Nothing yet. The first run is at 05:00 UTC.</div>';
   }).catch(() => { $('rc-state').textContent = 'The record could not be read just now. Try again in a minute.'; $('rc-rows').innerHTML = ''; });

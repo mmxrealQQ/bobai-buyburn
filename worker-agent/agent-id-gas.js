@@ -63,8 +63,11 @@ export async function giftTick(env, { read, now = new Date(), rpcUrl = null } = 
     const transport = rpcUrl ? http(rpcUrl, { timeout: 30000 }) : fallback(RPCS.map((u) => http(u, { timeout: 15000 })));
     const pub = createPublicClient({ chain: bsc, transport }), wal = createWalletClient({ account, chain: bsc, transport });
     const log = await readLog(env);
-    for (const a of listed) {
+    // A-Z round 2 (1 Dec): a full day or a spent total ends the run before any chain read, and one run looks at 20 wallets
+    // at most — a long list was read in full every 15 minutes and could pass the worker's 1,000-subrequest limit
+    for (const a of listed.slice(0, 20)) {
       const today = log.filter((g) => g.at.slice(0, 10) === dayOf(now)).length;
+      if (today >= MAX_A_DAY || log.length >= MAX_GIFTS) { done.push({ wallet: a, skipped: log.length >= MAX_GIFTS ? 'all gifts given' : 'day full' }); break; }
       const [chain, sentBefore] = await Promise.all([read(a), env.AGENT.get(SENT + a)]);
       const d = chain ? giftDecision({ ...chain, sentBefore: !!sentBefore, total: log.length, today }) : { give: false, why: 'balance unread' };
       if (!d.give) { if (d.why !== 'balance unread' && d.why !== 'day full') await env.AGENT.delete(QUEUE + a); done.push({ wallet: a, skipped: d.why }); continue; }

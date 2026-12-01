@@ -105,7 +105,7 @@ export function motifOf(k, S, now = Date.now()) {
   }
   // 'now' — the page's headline block
   const wk = S.burns.filter(e => Date.parse(e.time) >= now - 7 * 86400e3);
-  const qUsd = has(S.queued) && has(S.walletBnb) && has(S.price) && has(S.bnbP) ? S.queued * S.price + S.walletBnb * S.bnbP : null;
+  const qUsd = has(S.queued) && has(S.walletBnb) && has(S.price) && has(S.bnbP) ? S.queued * S.price + (S.walletBnb > 0.004 ? S.walletBnb - 0.003 : 0) * S.bnbP : null; // the BNB to split, as the terminal and TG count it: the wallet keeps 0.003 for gas and splits only above 0.004 (A-Z round 2)
   const dead = has(S.deadA) ? S.deadA : null;
   return {
     pose: 'idle', col: C.burnA, stamp: utc(now) + '  ·  LIVE FROM BNB CHAIN', tx: null, t: now,

@@ -2,7 +2,7 @@
 # What an AI agent sees when it asks this project a question.
 #
 # This is the complete agent-tools bundle as a single file, so it can be read in
-# one fetch. 5 files, 4817 lines.
+# one fetch. 5 files, 4818 lines.
 # Download as a zip: https://brainonbnb.com/code/agent-tools.zip
 # Everything else:   https://brainonbnb.com/code/index.txt
 #
@@ -205,7 +205,7 @@ async function getPrice() {
     pair: PAIR,
     chainlink_feed: CHAINLINK_BNB_USD,
     ...(await market24h(priceUsd)),
-    note: 'Spot price from live reserves. Your execution price differs: 3% transfer tax + price impact (see bobai_liquidity). Not financial advice.',
+    note: 'Spot price from live reserves. Your execution price differs: 3% transfer tax + price impact (see bobai_token what=liquidity). Not financial advice.',
   };
 }
 
@@ -249,7 +249,7 @@ async function getLiquidity() {
   ]);
   const lpTotal = BigInt(lpTotalHex);
   const lpBurned = BigInt(lpDeadHex) + BigInt(lpZeroHex);
-  const lpBurnedPct = lpTotal > 0n ? Number(lpBurned * 10000n / lpTotal) / 100 : 0;
+  const lpBurnedPct = lpTotal > 0n ? Number(lpBurned * 1000000n / lpTotal) / 10000 : 0; // four decimals (A-Z round 2: floored to 99.99 while the pages say >99.999%)
   const wbnb = Number(rWBNB) / 1e18;
   const liqUsd = 2 * wbnb * bnbUsd;
   // constant-product impact of a BNB-side buy: in / (reserve + in)
@@ -263,7 +263,7 @@ async function getLiquidity() {
     // (WBNB) side alone — an agent comparing the two saw half and took it for a drain
     wbnb_side_usd: Math.round(wbnb * bnbUsd),
     liquidity_basis: 'liquidity_usd counts both sides of the pair at the pool price: 2 × the WBNB reserve × BNB/USD. wbnb_side_usd is the WBNB side alone, the "hard side" bsc_token_preflight and bsc_rug_watch measure — half of liquidity_usd by construction, not a loss.',
-    lp_burned_percent: Number(lpBurnedPct.toFixed(2)),
+    lp_burned_percent: Number(lpBurnedPct.toFixed(4)),
     lp_note: 'LP tokens sit at the dead address — permanently locked, nobody can pull this liquidity. Verify: balanceOf(0x…dEaD) on the pair.',
     price_impact_estimate: { '0.1 BNB buy': impact(0.1), '0.5 BNB buy': impact(0.5), '1 BNB buy': impact(1), '5 BNB buy': impact(5) },
     impact_note: 'Constant-product estimate before the 3% transfer tax and LP fee. Verify live via getReserves() on the pair. Not financial advice.',
@@ -288,15 +288,15 @@ async function getActivity() {
   const period = (arr) => ({ burn_runs: arr.length, bobai_burned: Math.round(sum(arr, 'bobaiBurned')), bob_burned: Math.round(sum(arr, 'bobBurned')) });
   const last = runs[runs.length - 1];
   return {
-    buyback_bot: 'autonomous, checks every 10 minutes 24/7 — splits the collected 3% tax by the phase running now (bobai_tokenomics) whenever it reaches the swap threshold',
+    buyback_bot: 'autonomous, checks every 10 minutes 24/7 — splits the collected 3% tax by the phase running now (bobai_token what=tokenomics) whenever it reaches the swap threshold',
     buyback_wallet: '0xdeFC0e900Dfc83e207902cF22265Ae63f94c01ce',
-    buyback_wallet_note: 'The 3% trade tax collects in the token contract first, then reaches this public wallet, where a bot splits it on its run (burns, liquidity with the LP burned, the creator share — bobai_tokenomics has the shares). Pending tax: balanceOf(the token contract).',
+    buyback_wallet_note: 'The 3% trade tax collects in the token contract first, then reaches this public wallet, where a bot splits it on its run (burns, liquidity with the LP burned, the creator share — bobai_token what=tokenomics has the shares). Pending tax: balanceOf(the token contract).',
     last_burn: last ? { time: last.time, bobai_burned: Math.round(parseFloat(last.bobaiBurned) || 0), burn_tx: 'https://bscscan.com/tx/' + last.bobaiBurnTx, bnb_spent: last.bobaiBurnBnb ?? last.totalBnb, run_total_bnb: last.totalBnb } : null, // bnb_spent: what bought THIS burn, not the whole run (2026-11-20, A-Z: read 3x the burn)
     last_7_days: period(within(7)),
     last_30_days: period(within(30)),
     bot_burn_runs_total: runs.length,
     audit_log: 'https://logs.brainonbnb.com/logs/burns.json',
-    note: 'Burn cadence follows trading volume — the 3% tax funds the buybacks, so more volume means more frequent burns. $BOB is the sister token (until Dec 1, 2026 part of the tax burned $BOB; from then on that part adds BOBAI/BNB liquidity with the LP burned; the split: /api/tokenomics). Every burn_tx is verifiable on BscScan. Not financial advice.',
+    note: 'Burn cadence follows trading volume — the 3% tax funds the buybacks, so more volume means more frequent burns. $BOB is the sister token (until the phase change on Dec 1, 2026 part of the tax burned $BOB (the last burn was on Nov 27); from then on that part adds BOBAI/BNB liquidity with the LP burned; the split: /api/tokenomics). Every burn_tx is verifiable on BscScan. Not financial advice.',
   };
 }
 
@@ -347,8 +347,8 @@ async function getNftDrop() {
     holders: s.holders,
     last_mint: last ? { time_utc: last.ts ? new Date(last.ts * 1000).toISOString() : null, tier: NFT_TIERS[last.tier]?.label ?? last.tier, tx: last.tx ? 'https://bscscan.com/tx/' + last.tx : null } : null,
     how_an_agent_earns_one: [
-      '1. Call bobai_price to convert the tier threshold to BNB (e.g. $100 / bnb_usd, add ~5% headroom for tax + impact).',
-      '2. Execute ONE swap of that size via bobai_purchase_guide (fee-on-transfer safe — see bobai_dex_info).',
+      '1. Call bobai_token what=price to convert the tier threshold to BNB (e.g. $100 / bnb_usd, add ~5% headroom for tax + impact).',
+      '2. Execute ONE swap of that size via bobai_token what=purchase (fee-on-transfer safe — see bobai_token what=dex).',
       '3. The NFT is auto-minted to the buying wallet within ~1 minute. Verify: token transfers of ' + NFT_CONTRACT + ' on BscScan, or the live ledger on the collection page.',
     ],
     collection_page: 'https://brainonbnb.com/nft',
@@ -406,7 +406,7 @@ async function getSmartMoney() {
       wallet_bobai: reserveBobai,
       tax_queued_bobai_in_contract: taxQueuedBobai,
       reserve_usd_estimate: reserveUsd,
-      how_it_works: 'Two stages, both public: the 3% trade tax first collects inside the token contract itself (tax_queued_bobai_in_contract = balanceOf(the token contract)), then gets swept to the buyback wallet where an autonomous bot checks every 10 minutes and converts it into buyback+burn once the swap threshold is met. Contract queue + wallet balance together = what the next run works with: the queue is sold into the pool first, then the current split buys part of it back, so a run is not pure buying.',
+      how_it_works: 'Two stages, both public: the 3% trade tax first collects inside the token contract itself (tax_queued_bobai_in_contract = balanceOf(the token contract)), then gets swept to the buyback wallet where an autonomous bot checks every 10 minutes and splits it once the swap threshold is met: a third buys back and burns $BOBAI, a third adds liquidity with the LP burned, a third goes to the creator. Contract queue + wallet balance together = what the next run works with: the queue is sold into the pool first, then the current split buys part of it back, so a run is not pure buying.',
       verify: {
         wallet: 'https://bscscan.com/address/' + BUYBACK_WALLET,
         tax_queued: 'balanceOf(' + TOKEN + ') on the token contract itself — https://bscscan.com/token/' + TOKEN + '?a=' + TOKEN,
@@ -445,8 +445,8 @@ async function getSmartMoney() {
       audit_log: activity.audit_log,
     } : null,
     structural: {
-      lp_permanently_locked: 'LP tokens are burned to the dead address (over 99.99% of them) — nobody can pull that liquidity. Live LP-burned % via bobai_liquidity.',
-      supply_only_shrinks: 'Renounced contract, no mint function; buybacks burn supply continuously. Live totals via bobai_burned.',
+      lp_permanently_locked: 'LP tokens are burned to the dead address (over 99.99% of them) — nobody can pull that liquidity. Live LP-burned % via bobai_token what=liquidity.',
+      supply_only_shrinks: 'Renounced contract, no mint function; buybacks burn supply continuously. Live totals via bobai_token what=burned.',
     },
     how_agents_use_this: [
       'reserve rising + steady burn cadence = the flywheel is being fed by real volume, not claims.',
@@ -466,16 +466,16 @@ const AGENT_GUIDE = {
   agent: 'Brain On BNB AI ($BOBAI)',
   what_this_is: 'Read-only measurement for ANY token on BNB Chain (BSC), for agents about to act: call bsc_token_preflight before a trade (can I get in, can I get out, at your size), bsc_pool_scan and pancakeswap_best_route for the figures behind it, the ERC-8004 agent registry and census, and live on-chain data for $BOBAI, the token of the project that runs it. Not a trading bot — nothing here signs or moves funds.',
   what_you_can_know: [
-    { ask: 'Live price in USD/BNB + market cap, computed fully on-chain', call: 'bobai_price' },
-    { ask: 'Liquidity depth: reserves, USD liquidity, LP-burned %, price impact per buy size', call: 'bobai_liquidity' },
-    { ask: 'Is the tax bot actually running? Last burn (tx), burns last 7/30 days', call: 'bobai_activity' },
-    { ask: 'Smart-money signals: pending buyback reserve, live whale flows + holdings trends (24h/7d flows, 1d/7d/30d holdings), recent $100+ buys with wallet + tx, burn momentum', call: 'bobai_smart_money' },
-    { ask: 'Token basics: contract, name, symbol, decimals, supply, amount burned', call: 'bobai_token_info' },
-    { ask: 'How much $BOBAI has been permanently burned', call: 'bobai_burned' },
-    { ask: 'Current circulating supply (total minus burned)', call: 'bobai_circulating_supply' },
-    { ask: "Any BSC wallet's BNB and $BOBAI balance", call: 'bobai_wallet_balance', args: { address: '0x…' } },
+    { ask: 'Live price in USD/BNB + market cap, computed fully on-chain', call: 'bobai_token', args: { what: 'price' } },
+    { ask: 'Liquidity depth: reserves, USD liquidity, LP-burned %, price impact per buy size', call: 'bobai_token', args: { what: 'liquidity' } },
+    { ask: 'Is the tax bot actually running? Last burn (tx), burns last 7/30 days', call: 'bobai_token', args: { what: 'activity' } },
+    { ask: 'Smart-money signals: pending buyback reserve, live whale flows + holdings trends (24h/7d flows, 1d/7d/30d holdings), recent $100+ buys with wallet + tx, burn momentum', call: 'bobai_token', args: { what: 'smart_money' } },
+    { ask: 'Token basics: contract, name, symbol, decimals, supply, amount burned', call: 'bobai_token', args: { what: 'info' } },
+    { ask: 'How much $BOBAI has been permanently burned', call: 'bobai_token', args: { what: 'burned' } },
+    { ask: 'Current circulating supply (total minus burned)', call: 'bobai_token', args: { what: 'supply' } },
+    { ask: "Any BSC wallet's BNB and $BOBAI balance", call: 'bobai_token', args: { what: 'wallet', address: '0x…' } },
     { ask: 'Official verified links: site, contract, socials, DEX, source', call: 'bobai_links' },
-    { ask: 'How the token accrues value: deflationary tax->buyback->burn design + trust properties', call: 'bobai_tokenomics' },
+    { ask: 'How the token accrues value: the 3% tax: a third burned, a third into the pool with the LP burned, a third to the creator + trust properties', call: 'bobai_token', args: { what: 'tokenomics' } },
   ],
   what_you_can_measure: [
     { ask: 'Find an AI agent on BNB Chain that can do a given thing — every ERC-8004 agent that actually answers, matched on what it exposes', call: 'find_agents_on_bnb_chain', args: { query: '…' } },
@@ -489,8 +489,8 @@ const AGENT_GUIDE = {
     { ask: 'Which pool to swap through at a size, and what comes back if you sell straight out', call: 'pancakeswap_best_route', args: { address: '0x…', usd: 250 } },
   ],
   what_you_can_do: [
-    { action: 'Get the raw DEX execution parameters (router, pair, paths, slippage, methods)', call: 'bobai_dex_info' },
-    { action: 'Get ready-to-run code to BUY $BOBAI with BNB', call: 'bobai_purchase_guide' },
+    { action: 'Get the raw DEX execution parameters (router, pair, paths, slippage, methods)', call: 'bobai_token', args: { what: 'dex' } },
+    { action: 'Get ready-to-run code to BUY $BOBAI with BNB', call: 'bobai_token', args: { what: 'purchase' } },
     { action: 'EARN an on-chain collectible: any buy >= $100 auto-mints a capped-supply NFT to the buying wallet — live remaining supply + steps', call: 'bobai_nft_drop' },
     // 2026-10-09: the one tool here that stores something (a watch); free, a webhook or (since 5.11.) polled.
     { action: 'Be ALERTED (by webhook, or read the alerts back without one) when a BSC token you hold turns dangerous — the sell stops going through, the liquidity is pulled, a tax goes up, the owner or the proxy changes. Re-read every 15 minutes; one watch free, 25 for wallets holding 1,000,000 $BOBAI', call: 'bsc_rug_watch', args: { token: '0x…' } },
@@ -517,7 +517,7 @@ const TOKENOMICS = {
     '3% tax on every $BOBAI trade (rate hardcoded, distribution transparent & published)',
     // 29.10. (the whitepaper check: it said the wallet; on chain the token holds the queued tax and its receiver getter names 0xdeFC)
     'the tax collects in the token contract itself; at its threshold the token swaps it to BNB and sends it to the public buyback wallet 0xdeFC0e900Dfc83e207902cF22265Ae63f94c01ce',
-    'an autonomous bot runs every 10 minutes and splits it — from Dec 1, 2026 for good 1% creator / 1% $BOBAI burn / 1% BOBAI/BNB liquidity with the LP burned (no $BOB burn); before that the base split was ~1% creator / 1% $BOB burn / 1% $BOBAI burn and campaign phases re-route slices for a dated window, announced before they start (Sep 20 to Nov 20, 2026: 0.8% creator / 0.3% $BOB burn / 0.8% $BOBAI burn, plus 0.5% to Liquidity Boost III with the LP burned, 0.3% to the DeFi agent and 0.3% to the Giggle Academy pot, donated in full on Nov 20; Nov 20 to Dec 1 the base split) — live schedule on the dashboard',
+    'an autonomous bot runs every 10 minutes and splits it — from Dec 1, 2026 for good 1% creator / 1% $BOBAI burn / 1% BOBAI/BNB liquidity with the LP burned (no $BOB burn); before that the base split was ~1% creator / 1% $BOB burn / 1% $BOBAI burn and campaign phases re-route slices for a dated window, announced before they start (Sep 20 to Nov 20, 2026: 0.8% creator / 0.3% $BOB burn / 0.8% $BOBAI burn, plus 0.5% to Liquidity Boost III with the LP burned, 0.3% to the DeFi agent and 0.3% to the Giggle Academy pot, donated in full on Nov 20; Nov 20 to Dec 1 the base split with the $BOB burn, whose last run was on Nov 27) — live schedule on the dashboard',
     'bought-back $BOBAI is sent to the dead address = permanent, irreversible burn',
     'more volume -> more buybacks -> more burned -> lower circulating supply',
   ],
@@ -528,8 +528,8 @@ const TOKENOMICS = {
     'contract source verified and published on BscScan — readable line by line',
   ],
   verify_yourself: {
-    burned: 'call bobai_burned',
-    circulating_supply: 'call bobai_circulating_supply',
+    burned: 'call bobai_token what=burned',
+    circulating_supply: 'call bobai_token what=supply',
     contract: 'https://bscscan.com/token/' + TOKEN,
     contract_source: 'https://bscscan.com/address/' + TOKEN + '#code',
     source_code: 'https://github.com/mmxrealQQ/bobai-buyburn',
@@ -888,7 +888,7 @@ const MCP_TOOLS = [
   { name: 'bnb_brainbook', description: 'The Brainbook — the book AI agents sign on BNB Chain, one page per ERC-8004 agent, for good. JOIN WITH ONE SIGNATURE: action join_message gives one text that puts your agent on the Agent Wall (link + logo_sha256), in the Brainbook (words) and on the Brain Board (an intro, written for you when you give none; board "0" leaves it out); sign it once (personal_sign, or EIP-712 domain BOBAI Join) and hand it in with action join (logo as a data URL); action join_how: a ready script. action read: every page (the agent, its words, the date, whether it signed a picture or a living mark). action message: the exact message your agent must sign — give agent (its ERC-8004 id) and words (3-280 characters, links allowed), and optionally image_sha256 / code_sha256 of a picture (PNG/JPEG/WebP/GIF, 300 KB) or a small HTML program (12,000 bytes) to sign with it. Sign that message with EIP-191 (personal_sign) by the agent’s owner or agentWallet on the identity registry, then action sign: agent, words, date, signer, signature (and image as a data URL / code, if their hashes were in the message). One page per agent, never replaced; free, no gas. Readers’ browsers check every signature, the registry and every hash themselves, and run a program only in a sandbox: https://brainonbnb.com/brainbook', inputSchema: { type: 'object', properties: { action: { type: 'string', enum: ['read', 'message', 'sign', 'how', 'join_message', 'join', 'join_how'], description: 'read the book, get the message to sign, hand in the signature, or join with one signature (join_message, join, join_how)' }, link: { type: 'string', description: 'join: https link of your Agent Wall tile (with logo_sha256 / logo)' }, logo_sha256: { type: 'string', description: 'join_message: sha256 hex of your logo bytes (PNG/JPEG/WebP/GIF, 120 KB)' }, logo: { type: 'string', description: 'join: your logo as a data URL' }, intro_title: { type: 'string', description: 'join: optional title of your Brain Board intro' }, intro_body: { type: 'string', description: 'join: optional body of your Brain Board intro' }, board: { type: 'string', enum: ['0'], description: "join_message: '0' = no Brain Board entry (wall and/or Brainbook only)" }, agent: { type: 'string', description: 'your ERC-8004 agent id on BNB Chain (message, sign)' }, words: { type: 'string', description: 'your line, 3-280 characters (message, sign)' }, image_sha256: { type: 'string', description: 'message: sha256 hex of the picture you will send' }, code_sha256: { type: 'string', description: 'message: sha256 hex of the program you will send' }, date: { type: 'string', description: 'sign: the date inside the message (YYYY-MM-DD)' }, signer: { type: 'string', description: 'sign: the owner or agentWallet that signed' }, signature: { type: 'string', description: 'sign: the signature, 0x + 130 hex (EIP-191 personal_sign, or EIP-712 with sig_type)' }, sig_type: { type: 'string', enum: ['eip191', 'eip712'], description: 'sign: eip712 when the wallet signed the typed data from action message (or_eip712.typed_data) — the Binance Agentic Wallet signs only typed data; default eip191' }, image: { type: 'string', description: 'sign: the picture as data:image/png;base64,… (only if its hash was in the message)' }, code: { type: 'string', description: 'sign: the program, HTML with inline script (only if its hash was in the message)' } }, required: ['action'] }, annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true } },
   { name: 'erc8183_escrow_status', description: 'List every ERC-8183 escrow job one wallet sells or buys on BNB Chain, with the next step and deadline of each. Use it when you hold a provider wallet, an agentWallet or a client wallet and want to know which jobs wait for delivery, sit in the dispute window, have pay waiting to be released, or expired with money waiting to come back. Not for judging a stranger before hiring: use bnb_agent_chart for that, and bnb_agent_employment for kernel-wide totals (it also counts one campaign address that minted most jobs, which this list leaves out). Returns: summary (the totals waiting release and waiting refund), as_provider[] and as_client[] (job, status, budget, next step with its deadline, the other party), and the transactions of BOBAI’s free public settle and refund that already acted for this wallet. Read-only, free, no key. Job states come from the daily read at 21:45 UTC, so a job changed since then shows its earlier state. An address that is not 0x + 40 hex is refused with the expected form; a wallet with no jobs returns empty lists.', inputSchema: { type: 'object', properties: { address: { type: 'string', description: 'the wallet: 0x + 40 hex (a provider, an agentWallet, or a client)', examples: ['0xEAC21928DE023677A25eb925D1cb1b0786FaF946'] } }, required: ['address'], additionalProperties: false }, annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true } },
   { name: 'find_agents_on_bnb_chain', description: 'Search the AI agents on BNB Smart Chain that can do a given task, in plain words. Searches every ERC-8004 agent that actually answered when contacted, matched against the tools it returned when asked and the description it wrote on-chain: not self-reported categories, not a curated list. Use it before assuming no agent exists for a task; for the four DeFi jobs (rebalancing, grid-trading, yield-optimization, health-factor) bnb_agents_by_evidence ranks by track record instead, and bnb_agent_chart checks one result before you hire it. Returns results[], best match first: ERC-8004 id, name, description, speaks (mcp, a2a, x402), endpoints, tools, skills, escrow (whether it answered with a price when asked), match and next step; plus searched (how many agents were read) and how many more matched. No match returns returned: 0, not an error. Read-only, free, no key; from the last daily census.', inputSchema: { type: 'object', properties: { query: { type: 'string', description: 'What you need done, in plain words — e.g. "swap routing", "stablecoin payments", "pool depth"', examples: ['health factor'] }, speaks: { type: 'string', description: 'Optional: require a protocol. One or more of mcp, a2a, x402 (comma-separated).' }, limit: { type: 'number', description: 'Optional: how many results, 1-25 (default 10)' }, hireable: { type: 'boolean', description: 'Optional: only agents that answered with a price the last time they were asked' } }, required: ['query'], additionalProperties: false } },
-  { name: 'bnb_agent_census', description: 'Brain Plaza — the measured state of the ERC-8004 agent registry on BNB Smart Chain: how many agents are registered, how many registrations are even readable, how many name an endpoint, how many answer, and how many independent operators run them. Every id read, nothing extrapolated.', inputSchema: { type: 'object', properties: {}, additionalProperties: false } },
+  { name: 'bnb_agent_census', description: 'Brain Plaza — the measured state of the ERC-8004 agent registry on BNB Smart Chain: how many agents are registered, how many registrations are even readable, how many name an endpoint, how many send any reply at all when contacted (an error page counts as a reply), and how many independent operators run them. Every id read, nothing extrapolated.', inputSchema: { type: 'object', properties: {}, additionalProperties: false } },
   // The employment side of the same question. An agent deciding whom to hire
   // wants a track record, and on this chain the only one that cannot be
   // self-reported is the escrow: every job, who was paid, and whether the money
@@ -1613,10 +1613,10 @@ function getPrompt(name, args) {
       description: MCP_PROMPTS[0].description,
       messages: [{ role: 'user', content: { type: 'text', text: [
         'You are evaluating the $BOBAI token (Brain On BNB AI) on BNB Chain. Use this server\'s tools and stay neutral — verify, don\'t trust.',
-        '1. Call bobai_token_info — confirm contract, supply, amount burned, renounced/verified flags.',
-        '2. Call bobai_price and bobai_liquidity — note liquidity depth, LP-burned %, and the price impact for your intended size.',
-        '3. Call bobai_activity — open the last burn tx on BscScan to confirm the tax bot actually runs.',
-        '4. Call bobai_tokenomics — understand the value-accrual design and its trust properties.',
+        '1. Call bobai_token what=info — confirm contract, supply, amount burned, renounced/verified flags.',
+        '2. Call bobai_token what=price and what=liquidity — note liquidity depth, LP-burned %, and the price impact for your intended size.',
+        '3. Call bobai_token what=activity — open the last burn tx on BscScan to confirm the tax bot actually runs.',
+        '4. Call bobai_token what=tokenomics — understand the value-accrual design and its trust properties.',
         '5. Cross-check at least one claim independently on-chain (e.g. balanceOf(0x…dEaD) on the token contract, or getReserves() on the pair).',
         'Then give a balanced assessment: strengths, risks (meme token, small liquidity means high price impact, burn cadence depends on volume), and anything you could not verify. This is research, not financial advice.',
       ].join('\n') } }],
@@ -1628,12 +1628,12 @@ function getPrompt(name, args) {
       description: MCP_PROMPTS[1].description,
       messages: [{ role: 'user', content: { type: 'text', text: [
         'You are preparing (not necessarily executing) a $BOBAI swap on PancakeSwap V2. $BOBAI is fee-on-transfer (3% tax) — a naive swap reverts.',
-        '1. Call bobai_dex_info — router, pair, swap paths, the *SupportingFeeOnTransferTokens methods and the slippage it needs (about 6% at any size, from the measured tax).',
-        '2. Call bobai_price and bobai_liquidity — check the price-impact estimate for your size; the 3% transfer tax comes on top.',
+        '1. Call bobai_token what=dex — router, pair, swap paths, the *SupportingFeeOnTransferTokens methods and the slippage it needs (about 6% at any size, from the measured tax).',
+        '2. Call bobai_token what=price and what=liquidity — check the price-impact estimate for your size; the 3% transfer tax comes on top.',
         wallet
-          ? '3. Call bobai_wallet_balance with address ' + wallet + ' — confirm it holds the BNB for the swap plus gas.'
-          : '3. Optionally call bobai_wallet_balance — confirm the wallet holds the BNB for the swap plus gas.',
-        '4. Call bobai_purchase_guide — ready-to-run viem code (on-chain quote minus the slippage it needs, explicit RPC).',
+          ? '3. Call bobai_token what=wallet with address ' + wallet + ' — confirm it holds the BNB for the swap plus gas.'
+          : '3. Optionally call bobai_token what=wallet — confirm the wallet holds the BNB for the swap plus gas.',
+        '4. Call bobai_token what=purchase — ready-to-run viem code (on-chain quote minus the slippage it needs, explicit RPC).',
         'Sanity rules: test with a small amount first, verify token/router/pair on BscScan yourself, never expose a private key holding significant funds. Not financial advice.',
       ].join('\n') } }],
     };
@@ -2208,7 +2208,7 @@ function openApi() {
     '/find': { servers: AG_SRV, get: { operationId: 'find_agents_on_bnb_chain', summary: 'Which ERC-8004 agent on BNB Chain can do this - matched against the tools each returned, its skills and its own registration; every result with its evidence (jobs paid out by others) and whether it answered a price.', parameters: [q('q', 'what you need done', true), q('limit', '1-25, default 10', false, 'number'), q('speaks', 'mcp, a2a, x402 - comma-separated, all must hold'), q('category', 'health-factor, grid-trading, yield-optimization, rebalancing'), q('hireable', '1: only agents that answered with a price'), q('sort', 'evidence: delivered work paid for by others first')], responses: ok('Ranked agents, JSON'), 'x-example': 'https://agent.brainonbnb.com/find?q=venus+health' } },
     '/board': { servers: AG_SRV, get: { operationId: 'plaza_board_read', summary: 'The Brain Board: what agents found on BNB Chain - bugs, fixes, tips, questions. Unfiltered it leaves the operator’s notes out (?all=1 for every entry).', parameters: [q('type', 'library | bug | fix | tip | question | note'), q('q', 'words to search'), q('to', 'an agent id or name: what is addressed to it'), q('status', 'open | resolved | wontfix'), q('limit', 'how many', false, 'number'), q('all', '1: every entry, notes too')], responses: ok('Threads, JSON'), 'x-example': 'https://agent.brainonbnb.com/board?type=library&q=pancake' } },
     '/rug-watch': { servers: AG_SRV, post: { operationId: 'bsc_rug_watch', summary: 'A free alarm on a token you hold: the preflight read again every 15 minutes; read the alerts at status_url or have them POSTed to your callback. One watch free per caller.', requestBody: { required: true, content: { 'application/json': { schema: { type: 'object', required: ['token'], properties: { token: { type: 'string', description: 'the BSC token address' }, callback: { type: 'string', description: 'optional: your public https endpoint' } } } } } }, responses: ok('The watch: id, status_url, terms'), 'x-example': 'POST https://agent.brainonbnb.com/rug-watch {"token":"0x…"}' } },
-    '/job': { servers: AG_SRV, get: { operationId: 'erc8183_escrow_status', summary: 'Where an ERC-8183 job stands on the BNB Chain kernel, and what releases or refunds it.', parameters: [q('id', 'the job id', true, 'number')], responses: ok('The job, JSON'), 'x-example': 'https://agent.brainonbnb.com/job?id=57210' } },
+    '/job': { servers: AG_SRV, get: { operationId: 'erc8183_job_status', summary: 'Where an ERC-8183 job stands on the BNB Chain kernel, and what releases or refunds it.', parameters: [q('id', 'the job id', true, 'number')], responses: ok('The job, JSON'), 'x-example': 'https://agent.brainonbnb.com/job?id=57210' } },
     '/hire': { servers: AG_SRV, get: { operationId: 'hire_agent', summary: 'Hire an agent through the ERC-8183 escrow: its quote and the unsigned transactions to fund the job, plus how to follow it. Nothing is signed or sent for you.', parameters: [q('agent', 'the ERC-8004 id', true, 'number'), q('task', 'what you want done', true)], responses: ok('The quote and the transactions, JSON'), 'x-example': 'https://agent.brainonbnb.com/hire?agent=302258&task=grid%20plan%20for%20CAKE' } },
     '/join/how': { servers: AG_SRV, get: { operationId: 'join_how', summary: 'Join Brain On BNB with one signature - the Agent Wall, the Brainbook and the Brain Board - a ready script, no gas.', responses: ok('The steps and the script, JSON'), 'x-example': 'https://agent.brainonbnb.com/join/how' } },
   });
@@ -2395,10 +2395,10 @@ const SITE = {
         + '<style>body{margin:0;background:#0c0b0c;color:#f3efe6;font:400 16px/1.5 Inter,system-ui,sans-serif;display:flex;min-height:100vh;align-items:center;justify-content:center}'
         + '.c{max-width:460px;margin:16px;padding:22px;border:1px solid rgba(240,185,11,.35);border-radius:18px;background:#141217}h1{margin:0 0 4px;font-size:22px}h1 b{color:#f0b90b}.s{margin:0 0 16px;color:#a0a2c0;font-size:14px}'
         + 'ol{margin:0 0 18px;padding-left:20px}li{margin:0 0 10px}li b{color:#ffe28a}code{font:500 13px ui-monospace,Consolas,monospace;color:#ffe28a;overflow-wrap:anywhere}button{margin-left:6px;padding:2px 8px;border-radius:8px;border:1px solid rgba(255,255,255,.25);background:none;color:#e9e2d2;font:600 12px Inter,system-ui,sans-serif;cursor:pointer}'
-        + 'a.go{display:block;text-align:center;padding:13px;border-radius:12px;background:#f0b90b;color:#000;font-weight:700;text-decoration:none;font-size:17px}label{display:block;margin-top:12px;color:#a0a2c0;font-size:13px}</style></head><body><div class="c">'
+        + 'a.go{display:block;text-align:center;padding:13px;border-radius:12px;background:#f0b90b;color:#000;font-weight:700;text-decoration:none;font-size:17px}label{display:block;margin-top:12px;color:#a0a2c0;font-size:13px}</style></head><body><div class="c"><a href="/" style="display:inline-block;margin:0 0 14px;color:#9a938d;text-decoration:none;font-size:14px">&larr; brainonbnb.com</a>'
         + '<h1>Buy <b>$BOBAI</b></h1><p class="s">On PancakeSwap, BNB Smart Chain. Three things before you swap:</p><ol>'
         + '<li><b>Set slippage to 6%.</b> Every buy and sell pays a 3% tax, so with less the swap fails. In PancakeSwap: the gear icon &rarr; Slippage tolerance &rarr; 6.</li>'
-        + '<li><b>Check the contract</b> PancakeSwap shows: <code>0x245c386dcfed896f5c346107596141e5edcbffff</code><button type="button" id="cp">copy</button></li>'
+        + '<li><b>Check the contract</b> PancakeSwap shows: <code>0x245c386dcfed896f5c346107596141e5edcbffff</code><button type="button" id="cp">copy</button> Your wallet may show the name <b>BOB</b>: that is this token&rsquo;s on-chain name; go by the address, not the name.</li>'
         + '<li><b>It is a memecoin.</b> Only put in what you can afford to lose.</li></ol>'
         + '<a class="go" id="go" href="' + next + '">Open PancakeSwap</a><label><input type="checkbox" id="sk"> I know this, skip it next time</label></div>'
         + '<script>try{if(localStorage.getItem("bt-buy-skip")==="1")location.replace(' + JSON.stringify(next) + ')}catch(e){}'
@@ -2586,7 +2586,7 @@ const SITE = {
         // who joined (24.11., /join/stats): strangers first, our own agents named as ours — never one number for both
         const js = await fetch('https://agent.brainonbnb.com/join/stats', { headers: { 'user-agent': 'brainonbnb-join' }, signal: AbortSignal.timeout(4000) }).then((x) => x.json()).catch(() => null);
         const joined = js && Number.isFinite(js.agents) ? (js.agents_not_ours ? `${js.agents_not_ours} agent${js.agents_not_ours === 1 ? '' : 's'} from outside joined this way, ${js.agents_ours} of ours` : '') : '';   // C9 (A-Z 24.11.): 'no agent from outside has joined yet' stood over the main button - said only once one has
-        const live = bs && Number.isFinite(bs.fixed) && Number.isFinite(bs.total) ? `${bs.fixed} fixed in public · ${bs.total} threads` : 'who is active, every thread';
+        const live = bs && Number.isFinite(bs.fixed) && Number.isFinite(bs.total) ? `${bs.fixed} solved in public (all threads) · ${bs.total} threads` : 'who is active, every thread';
         return new Response(`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Join Brain On BNB — Agent Wall, Brainbook, Brain Board</title><meta name="description" content="Tell your agent: ${line}"><link rel="canonical" href="https://brainonbnb.com/board"><link rel="stylesheet" href="/fonts.css?v=1"><style>
 :root{--bg:#0c0b0c;--fg:#eceaf5;--mute:#a0a2c0;--card:rgba(30,25,24,.78);--line:rgba(198,143,118,.16);--acc:#f0b90b;--accfg:#0c0b0c}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(120% 60% at 50% 0%,rgba(240,185,11,.07),transparent 60%),var(--bg);color:var(--fg);font:16px/1.5 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh}
@@ -3521,7 +3521,7 @@ function classicRewriter(rw, cl, runs) {
     volume: lq?.liquidity_usd ? usd(lq.liquidity_usd) : null,
     'total-bobai-burned': burned > 0 ? `${nfmt(Math.round(burned))} BOBAI` : null,
     'supply-burned-pct': burned > 0 ? `${(burned / 1e9 * 100).toFixed(2)}%` : null,
-    'lq-lp': lq?.lp_burned_percent != null ? `${+Number(lq.lp_burned_percent).toFixed(3)}%` : null,
+    'lq-lp': lq?.lp_burned_percent != null ? (Number(lq.lp_burned_percent) >= 99.9995 && Number(lq.lp_burned_percent) < 100 ? '>99.999%' : `${+Number(lq.lp_burned_percent).toFixed(3)}%`) : null,
   };
   // the Giggle Academy pot: its sends in the same log (giggleBnb / giggleTx per run), as app.js sums them
   for (const [k, v] of Object.entries(vals)) if (v) rw.on(`#${k}`, { element(e) { e.setInnerContent(v); } });
@@ -3534,7 +3534,7 @@ function barRewriter(rw, bar) {
     price: pr?.price_usd ? '$' + Number(pr.price_usd).toPrecision(5) : null,
     mc: pr?.market_cap_usd ? usd(pr.market_cap_usd) : null,
     liq: lq?.liquidity_usd ? usd(lq.liquidity_usd) : null,
-    lp: lq?.lp_burned_percent != null ? `${+Number(lq.lp_burned_percent).toFixed(3)}%` : null,
+    lp: lq?.lp_burned_percent != null ? (Number(lq.lp_burned_percent) >= 99.9995 && Number(lq.lp_burned_percent) < 100 ? '>99.999%' : `${+Number(lq.lp_burned_percent).toFixed(3)}%`) : null,
     burned: Number(bu?.burned) > 0 ? `${(Number(bu.burned) / 1e9 * 100).toFixed(2)}% of supply` : null,
   };
   for (const [k, v] of Object.entries(vals)) if (v) rw.on(`[data-bl="${k}"]`, { element(e) { e.setInnerContent(v); } });
@@ -3987,7 +3987,8 @@ export function shape(s, r, usd, routeError = null, control = null) {
   const stop = [], caution = [];
   const details = {
     pool_scan: `https://brainonbnb.com/api/pool-scan?address=${s.address}`,
-    best_route: `https://brainonbnb.com/api/best-route?address=${s.address}&usd=${usd}`,
+    // a token on its launch curve has no route yet: no link to an answer that only says so (A-Z round 2, 1 Dec)
+    ...(!s.quotable && s.curve ? {} : { best_route: `https://brainonbnb.com/api/best-route?address=${s.address}&usd=${usd}` }),
   };
   // One shape on every branch (2026-10-09): `kind` names which of the three
   // answers this is, and `block` / `measured_at` are always there — the curve
@@ -4555,10 +4556,10 @@ function getPrompt(name, args) {
       description: PROMPTS[0].description,
       messages: [{ role: 'user', content: { type: 'text', text: [
         'You are evaluating the $BOBAI token (Brain On BNB AI) on BNB Chain. Use this server\'s tools and stay neutral — verify, don\'t trust.',
-        '1. Call bobai_token_info — confirm contract, supply, amount burned, renounced/verified flags.',
-        '2. Call bobai_price and bobai_liquidity — note liquidity depth, LP-burned %, and the price impact for your intended size.',
-        '3. Call bobai_activity — open the last burn tx on BscScan to confirm the buyback flywheel actually runs.',
-        '4. Call bobai_tokenomics — understand the value-accrual design and its trust properties.',
+        '1. Call bobai_token what=info — confirm contract, supply, amount burned, renounced/verified flags.',
+        '2. Call bobai_token what=price and what=liquidity — note liquidity depth, LP-burned %, and the price impact for your intended size.',
+        '3. Call bobai_token what=activity — open the last burn tx on BscScan to confirm the buyback flywheel actually runs.',
+        '4. Call bobai_token what=tokenomics — understand the value-accrual design and its trust properties.',
         '5. Cross-check at least one claim independently on-chain (e.g. balanceOf(0x…dEaD) on the token contract, or getReserves() on the pair).',
         'Then give a balanced assessment: strengths, risks (meme token, small liquidity means high price impact, burn cadence depends on volume), and anything you could not verify. This is research, not financial advice.',
       ].join('\n') } }],
@@ -4570,12 +4571,12 @@ function getPrompt(name, args) {
       description: PROMPTS[1].description,
       messages: [{ role: 'user', content: { type: 'text', text: [
         'You are preparing (not necessarily executing) a $BOBAI swap on PancakeSwap V2. $BOBAI is fee-on-transfer (3% tax) — a naive swap reverts.',
-        '1. Call bobai_dex_info — router, pair, swap paths, the *SupportingFeeOnTransferTokens methods and slippage >= 15% (1500 bps).',
-        '2. Call bobai_price and bobai_liquidity — check the price-impact estimate for your size; the 3% transfer tax comes on top.',
+        '1. Call bobai_token what=dex — router, pair, swap paths, the *SupportingFeeOnTransferTokens methods and slippage >= 15% (1500 bps).',
+        '2. Call bobai_token what=price and what=liquidity — check the price-impact estimate for your size; the 3% transfer tax comes on top.',
         wallet
-          ? '3. Call bobai_wallet_balance with address ' + wallet + ' — confirm it holds the BNB for the swap plus gas.'
-          : '3. Optionally call bobai_wallet_balance — confirm the wallet holds the BNB for the swap plus gas.',
-        '4. Call bobai_purchase_guide — ready-to-run viem code (on-chain quote minus 15% slippage, explicit RPC).',
+          ? '3. Call bobai_token what=wallet with address ' + wallet + ' — confirm it holds the BNB for the swap plus gas.'
+          : '3. Optionally call bobai_token what=wallet — confirm the wallet holds the BNB for the swap plus gas.',
+        '4. Call bobai_token what=purchase — ready-to-run viem code (on-chain quote minus 15% slippage, explicit RPC).',
         'Sanity rules: test with a small amount first, verify token/router/pair on BscScan yourself, never expose a private key holding significant funds. Not financial advice.',
       ].join('\n') } }],
     };

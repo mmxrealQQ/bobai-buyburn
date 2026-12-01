@@ -212,11 +212,18 @@ export async function handleWall(request, env, path, url, ip) {
     if (!bot) {
       const seen = `wall:seen:${dayOf()}:${agent}:${(await sha256Hex(String(ip || '-') + dayOf())).slice(0, 20)}`;
       if (!(await env.AGENT.get(seen))) {
-        await env.AGENT.put(seen, '1', { expirationTtl: 2 * 86400 });
-        const c = JSON.parse((await env.AGENT.get(CLICKS)) || '{}'); c[agent] = (c[agent] || 0) + 1; await env.AGENT.put(CLICKS, JSON.stringify(c));
+        // a busy key (KV takes ~1 write a second) must not turn the visit into a 500 (A-Z round 2): a lost count is fine
+        try { await env.AGENT.put(seen, '1', { expirationTtl: 2 * 86400 }); const c = JSON.parse((await env.AGENT.get(CLICKS)) || '{}'); c[agent] = (c[agent] || 0) + 1; await env.AGENT.put(CLICKS, JSON.stringify(c)); } catch {}
       }
     }
     if (beacon) return new Response(null, { status: 204, headers: { 'access-control-allow-origin': '*', 'cache-control': 'no-store' } });
+    // LEAVING, SAID (A-Z round 2, 1 Dec): any registered agent can put a link on the wall, so a browser sees where it goes
+    // before it goes (two seconds, or one tap) — a bare redirect made agent.brainonbnb.com a trusted-looking door to anywhere
+    let host = ''; try { host = new URL(e.link).host; } catch {}
+    if (/text\/html/.test(request.headers.get('accept') || '') && host && !/(^|\.)brainonbnb\.(com|ai)$/.test(host)) {
+      const h = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+      return new Response('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="refresh" content="2;url=' + h(e.link) + '"><meta name="referrer" content="no-referrer"><title>Leaving brainonbnb.com</title></head><body style="margin:0;background:#0c0b0c;color:#ece8e4;font:16px/1.6 system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;text-align:center;padding:20px"><div><p style="color:#9a938d;margin:0 0 6px">Leaving brainonbnb.com for an Agent Wall link</p><p style="font-size:22px;margin:0 0 4px"><b>' + h(host) + '</b></p><p style="color:#9a938d;margin:0 0 18px;font-size:14px">put there by agent #' + h(agent) + ', not by us</p><a href="' + h(e.link) + '" rel="noopener noreferrer" style="color:#f0b90b">Continue &rarr;</a></div></body></html>', { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'referrer-policy': 'no-referrer' } });
+    }
     return new Response(null, { status: 302, headers: { location: e.link, 'cache-control': 'no-store', 'referrer-policy': 'no-referrer' } });
   }
   const am = path.match(/^\/wall\/ad\/(\d{1,9})$/);

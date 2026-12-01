@@ -2,7 +2,7 @@
 # One npx command, your own AI agent, a sandboxed theme on the live terminal.
 #
 # This is the complete xmas-terminal bundle as a single file, so it can be read in
-# one fetch. 13 files, 1493 lines.
+# one fetch. 13 files, 1501 lines.
 # Download as a zip: https://brainonbnb.com/code/xmas-terminal.zip
 # Everything else:   https://brainonbnb.com/code/index.txt
 #
@@ -1257,21 +1257,29 @@ else say('\n  node xmas.mjs dev | check | upload | status | image | video   — 
     const g = { slot: i, rs: rnd(0.78, 1.12), rw: rnd(1.05, 1.4), col: GIFT_COL[(i * 3 + Math.floor(rnd(0, 6))) % GIFT_COL.length], k: shown, out: 0, tilt: rnd(-0.05, 0.05) };
     sizeGift(g); return g;
   }
-  // as many gifts as there are free places at his feet (never more than 9): a gift without a place is not drawn at all
-  const maxGifts = () => Math.min(9, spots.length);
-  function seedGifts() { gifts = []; for (let i = 0; i < Math.min(4, maxGifts()); i++) gifts.push(mkGift(i, 1)); }
+  // THREE GIFTS, ALWAYS (operator, 1 Dec: "on start there were 4, after a click on mmx_qq 3; make 3 the standard"): the
+  // pile was seeded before the first real layout, from a guessed figure with more free places, and kept that count. Now
+  // it is 3 (a phone has room for 1, operator: "on the phone 1, that fits"); a buy swaps the oldest for a new one, the count stays.
+  const GIFTS = 3;
+  const maxGifts = () => Math.min(GIFTS, spots.length);
+  function seedGifts() { gifts = []; for (let i = 0; i < maxGifts(); i++) gifts.push(mkGift(i, 1)); }
+  function fillGifts() { const used = new Set(gifts.filter((g) => !g.out).map((g) => g.slot)); for (let i = 0; i < maxGifts(); i++) if (!used.has(i)) gifts.push(mkGift(i, 1)); }
   let spots = [];
-  function buildSpots() { // the places at his feet, nearest first, alternating sides; none inside the log box
+  // ALWAYS ON HIS RIGHT, TOWARDS THE TREE (operator, 1 Dec: "on load two gifts were on the left; make them always on the right"):
+  // the places at his feet, nearest first, on the tree's side only; none inside the log box or the tree. A phone has no room right of him (the tree): there its one gift
+  // stays on his left, as before (operator: "on the phone 1, that fits")
+  function buildSpots(sides = [1]) {
     const f = figBox || { x: W * 0.4, y: H * 0.25, w: W * 0.2, h: H * 0.55 }, log = L && L.ui && L.ui.log;
     const cxF = f.x + f.w / 2, y = f.y + f.h * FEET, gap = giftUnit() * 1.62;
     spots = [];
-    for (let step = 0; spots.length < 12 && step < 10; step++) for (const side of [-1, 1]) {
+    for (let step = 0; spots.length < 12 && step < 10; step++) for (const side of sides) {
       const x = cxF + side * (f.w * CLEAR + 8 + gap * (step + 0.5)), yy = y;
       if (log && x > log.x - 30 && x < log.x + log.w + 30 && yy > log.y - 10 && yy < log.y + log.h) continue;
       if (x < 24 || x > W - 24) continue;
       if (Math.abs(x - tree.x) < tree.w * 0.6 && yy > tree.y - tree.h && yy < tree.y + 30) continue; // not into the tree
       spots.push({ x, y: yy });
     }
+    if (!spots.length && sides[0] === 1) buildSpots([-1]);
   }
   function drawGift(g) {
     const a = Math.min(1, g.k) * (1 - g.out); if (a <= 0) return;
@@ -1371,7 +1379,7 @@ else say('\n  node xmas.mjs dev | check | upload | status | image | video   — 
     }
     tree = { x: best ? best.x : W - w, y: best ? best.fl : floor, h, w };
     buildLights(W < 600 ? 34 : 52); paintFir(); buildGarland(); buildSpots();
-    if (!gifts.length) seedGifts(); else { gifts = gifts.filter((g) => g.slot < spots.length); gifts.forEach(sizeGift); }
+    if (!gifts.length) seedGifts(); else { gifts = gifts.filter((g) => g.slot < maxGifts()); gifts.forEach(sizeGift); fillGifts(); }
     paintDrift(); buildSky(); paintGarland();
   }
 

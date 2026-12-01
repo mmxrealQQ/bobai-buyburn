@@ -11,6 +11,7 @@
 //   message: "BOBAI holder pass\nwallet: <lowercase address>\nissued: <ISO 8601 UTC time>"   (EIP-191 personal_sign)
 
 import { recoverMessageAddress, recoverTypedDataAddress } from 'viem';
+import { incrCounter } from './claim-lock.js';
 import { typedFor } from './sig712.js';
 
 export const HOLDER_PASS = {
@@ -99,8 +100,13 @@ export async function useHolderPass(env, rpcFn, proof, sold, now = Date.now()) {
   const key = `holderpass:${wallet}:${day}`;
   const used = JSON.parse((await env.AGENT.get(key)) || '{}');
   const of = (tier === 'agent_id' ? AGENT_ID_PASS.allowance : HOLDER_PASS.allowance)[kind];
-  if ((used[kind] || 0) >= of) return no('allowance_used', `${wallet} has used today's ${of} ${kind === 'watch' ? 'pool watches' : kind === 'scanpass' ? 'scan day passes' : 'answers'} of the holder pass; it renews at 00:00 UTC, or pay as usual.`);
-  used[kind] = (used[kind] || 0) + 1;
+  const usedUp = () => no('allowance_used', `${wallet} has used today's ${of} ${kind === 'watch' ? 'pool watches' : kind === 'scanpass' ? 'scan day passes' : 'answers'} of the holder pass; it renews at 00:00 UTC, or pay as usual.`);
+  if ((used[kind] || 0) >= of) return usedUp();
+  // the day's count by one writer (2026-12-01): parallel requests all read the same count from KV and each got one more;
+  // the KV record stays as the readable copy. Without the lock (a local run) the KV count decides, as before
+  const c = await incrCounter(env, `${key}:${kind}`, 2 * 86400e3, of).catch(() => null);
+  if (c && !c.nolock && !c.ok) return usedUp();
+  used[kind] = c && !c.nolock && c.ok ? Math.max(c.n, (used[kind] || 0) + 1) : (used[kind] || 0) + 1;
   await env.AGENT.put(key, JSON.stringify(used), { expirationTtl: 3 * 86400 });
   return { ok: true, wallet, used: used[kind], of, kind, tier };
 }

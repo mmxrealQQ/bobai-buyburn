@@ -28,6 +28,7 @@
 // days in a row take the badge off ("paused") until it answers again.
 
 import { netFetch } from './self-fetch.js';
+import { takeLock } from './claim-lock.js';
 import { recoverMessageAddress } from 'viem';
 import { normSig } from './holder-pass.js';
 import { registrationOf, resolveA2aEndpoint } from './hire.js';
@@ -190,6 +191,9 @@ export async function submitListing(body, env) {
   if (!p.ok) return json(p.status, p);
   // the money has arrived: claim the transaction FIRST, so a second submit
   // cannot list twice on one payment, whatever happens below
+  // one writer decides (2026-12-01): two submits of one tx from two locations both passed the KV read
+  const lk = await takeLock(env, `listtx:${tx}`, 7 * 86400e3, String(quote.id)).catch(() => ({ ok: false }));
+  if (!lk.ok) return json(409, { error: 'this transaction is already being used for a listing' });
   await env.AGENT.put(`listtx:${tx}`, quote.id);
   const chk = await checkAgent(quote.id);
   const rec = {

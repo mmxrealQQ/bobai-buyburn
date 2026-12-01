@@ -86,6 +86,7 @@ import { rebalanceDefaultTarget } from './rebalance.js';
 import { understand } from './understand.js';
 import { handleBoard, PlazaBoard, writeEntry, BOARD_HOW } from './board.js';
 export { PlazaBoard };
+export { ClaimLock } from './claim-lock.js';
 import { summarize } from '../shared/job-summary.js';
 import { moneyFlow, flowLines, withArchive, ARCHIVE_KEY, capSeries, increaseIntoPosition } from '../shared/lp-flow.js';
 

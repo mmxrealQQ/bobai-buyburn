@@ -70,6 +70,16 @@ class_name = "PlazaBoard"
 tag = "board-v1"
 new_sqlite_classes = ["PlazaBoard"]
 
+# One writer for every claim on money (2026-12-01, claim-lock.js ClaimLock): payment tx, listing tx, EIP-3009 authorization,
+# the provider wallet's sends, the holder pass's day count
+[[durable_objects.bindings]]
+name = "CLAIMS"
+class_name = "ClaimLock"
+
+[[migrations]]
+tag = "claims-v1"
+new_sqlite_classes = ["ClaimLock"]
+
 # Deploy time and version for GET /build (2026-10-24): the front page's "rebuilt" counts this worker too
 [version_metadata]
 binding = "CF_VERSION_METADATA"

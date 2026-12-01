@@ -22,6 +22,7 @@
 // USD1 transfer does (verifyPayment: a Transfer of >= price to our wallet in
 // that receipt) and the same one-time claim, so a hash can be used once.
 import { createPublicClient, createWalletClient, http, encodeFunctionData, parseSignature, recoverTypedDataAddress, getAddress } from 'viem';
+import { takeLock, releaseLock, takeLockWait } from './claim-lock.js';
 import { bsc } from 'viem/chains';
 import { providerAccount } from './submit.js';
 
@@ -118,15 +119,25 @@ export async function settleEip3009(env, inner, { payTo, price }) {
   const used = await pub.readContract({ address: token.address, abi: ABI, functionName: 'authorizationState', args: [message.from, message.nonce] }).catch(() => null);
   if (used === null) return { ok: false, stage: 'verify', reason: 'the token could not be read; nothing was taken — try again' };
   if (used) return { ok: false, stage: 'verify', reason: 'this authorization nonce has already been used' };
+  // ONE SETTLEMENT PER AUTHORIZATION, ONE SEND AT A TIME (2026-12-01): the same authorization sent N times at once went out
+  // N times (N-1 reverts at the provider wallet's gas), and parallel sends took the same wallet nonce. One writer decides.
+  const owner = crypto.randomUUID(), aKey = `eip3009:${message.from.toLowerCase()}:${String(message.nonce).toLowerCase()}`;
+  const mine = await takeLock(env, aKey, 10 * 60e3, owner).catch(() => ({ ok: false }));
+  if (!mine.ok) return { ok: false, stage: 'verify', reason: 'this authorization is being settled by another request right now; nothing was taken' };
+  const free = () => releaseLock(env, aKey, owner).catch(() => {});
   const { v, r, s, yParity } = parseSignature(inner.signature);
   const data = encodeFunctionData({ abi: ABI, functionName: 'transferWithAuthorization', args: [message.from, message.to, message.value, message.validAfter, message.validBefore, message.nonce, Number(v ?? (yParity + 27)), r, s] });
   try { await pub.call({ account, to: token.address, data }); }
-  catch (e) { return { ok: false, stage: 'verify', reason: 'the payment would not settle: ' + String(e.shortMessage || e.message || e).split('\n')[0].slice(0, 200) }; }
+  catch (e) { await free(); return { ok: false, stage: 'verify', reason: 'the payment would not settle: ' + String(e.shortMessage || e.message || e).split('\n')[0].slice(0, 200) }; }
   const wallet = createWalletClient({ account, chain: bsc, transport: http(RPCS[0]) });
+  // the provider wallet sends one settlement at a time: a second waits up to 20 s for the first, then says so
+  const sKey = `send:${account.address.toLowerCase()}`, turn = await takeLockWait(env, sKey, 90e3, owner).catch(() => ({ ok: false }));
+  if (!turn.ok) { await free(); return { ok: false, stage: 'settle', reason: 'another settlement is going out right now; nothing was taken — try again in a minute' }; }
   let hash;
   try { hash = await wallet.sendTransaction({ to: token.address, data }); }
-  catch (e) { return { ok: false, stage: 'settle', reason: 'sending the settlement failed: ' + String(e.shortMessage || e.message || e).slice(0, 160) + ' — nothing was taken' }; }
+  catch (e) { await releaseLock(env, sKey, owner).catch(() => {}); await free(); return { ok: false, stage: 'settle', reason: 'sending the settlement failed: ' + String(e.shortMessage || e.message || e).slice(0, 160) + ' — nothing was taken' }; }
   const rc = await pub.waitForTransactionReceipt({ hash, timeout: 60_000 }).catch(() => null);
+  await releaseLock(env, sKey, owner).catch(() => {}); // the authorization's own lock stays until it expires: it is spent
   if (!rc || rc.status !== 'success') return { ok: false, stage: 'settle', reason: `the settlement ${hash} did not succeed`, tx: hash };
   return { ok: true, tx: hash.toLowerCase(), from: message.from, value: message.value, asset: token.address, label: token.label };
 }

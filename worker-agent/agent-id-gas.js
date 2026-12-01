@@ -10,7 +10,7 @@
 // half way is never repeated.
 //
 //   GET /agent-id/gas     the wallet, what it holds, every gift with its transaction, how many are left
-import { createWalletClient, createPublicClient, http, fallback, formatEther } from 'viem';
+import { createWalletClient, createPublicClient, http, fallback, formatEther, keccak256 } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
 import { bsc } from 'viem/chains';
 
@@ -63,6 +63,7 @@ export async function giftTick(env, { read, now = new Date(), rpcUrl = null } = 
     const transport = rpcUrl ? http(rpcUrl, { timeout: 30000 }) : fallback(RPCS.map((u) => http(u, { timeout: 15000 })));
     const pub = createPublicClient({ chain: bsc, transport }), wal = createWalletClient({ account, chain: bsc, transport });
     const log = await readLog(env);
+    await resolvePending(env, pub, account, log, now);
     // A-Z round 2 (1 Dec): a full day or a spent total ends the run before any chain read, and one run looks at 20 wallets
     // at most — a long list was read in full every 15 minutes and could pass the worker's 1,000-subrequest limit
     for (const a of listed.slice(0, 20)) {
@@ -73,15 +74,25 @@ export async function giftTick(env, { read, now = new Date(), rpcUrl = null } = 
       if (!d.give) { if (d.why !== 'balance unread' && d.why !== 'day full') await env.AGENT.delete(QUEUE + a); done.push({ wallet: a, skipped: d.why }); continue; }
       const bal = await pub.getBalance({ address: account.address });
       if (bal < GIFT_WEI + GAS * GAS_PRICE) { done.push({ wallet: a, skipped: `gift wallet ${account.address} holds ${formatEther(bal)} BNB` }); break; }
-      await env.AGENT.put(SENT + a, 'pending');                          // marked before it goes out: never sent twice
-      let tx;
+      // SIGNED HERE, ITS HASH KEPT BEFORE IT GOES OUT (2026-12-01): a node that broadcast the gift and then timed out used
+      // to make this delete the mark, and the next run sent a second gift with a new nonce. Now the signed transaction and
+      // its hash are written first; an error leaves them, and the next run reads the chain (resolvePending) before it
+      // frees the wallet: mined -> logged; nonce taken by something else, or not seen for an hour after the nonce moved -> free.
+      let tx, raw, nonce;
       try {
-        const nonce = await pub.getTransactionCount({ address: account.address, blockTag: 'pending' });
-        tx = await wal.sendTransaction({ to: a, value: GIFT_WEI, gas: GAS, gasPrice: GAS_PRICE, nonce });
+        nonce = await pub.getTransactionCount({ address: account.address, blockTag: 'pending' });
+        raw = await wal.signTransaction({ to: a, value: GIFT_WEI, gas: GAS, gasPrice: GAS_PRICE, nonce, chain: bsc, type: 'legacy' });
+        tx = keccak256(raw);
       } catch (e) {
-        await env.AGENT.delete(SENT + a);                                // nothing left the wallet: it may be tried again
+        await env.AGENT.delete(SENT + a).catch(() => {});               // nothing was signed: it may be tried again
         done.push({ wallet: a, error: String(e?.shortMessage || e?.message || e).slice(0, 120) });
         continue;
+      }
+      await env.AGENT.put(SENT + a, JSON.stringify({ pending: true, tx, raw, nonce, at: now.toISOString() }));
+      try { await pub.sendRawTransaction({ serializedTransaction: raw }); }
+      catch (e) {
+        done.push({ wallet: a, tx, pending: String(e?.shortMessage || e?.message || e).slice(0, 120) + ' — left pending, the next run reads the chain' });
+        break;                                                          // one gift in doubt: nothing else goes out this run
       }
       await env.AGENT.put(SENT + a, tx);
       await env.AGENT.delete(QUEUE + a);
@@ -92,6 +103,29 @@ export async function giftTick(env, { read, now = new Date(), rpcUrl = null } = 
     return { ok: true, listed: listed.length, done };
   } finally {
     await env.AGENT.delete(LOCK).catch(() => {});
+  }
+}
+
+// what a run left pending (signed, broadcast or not, no receipt yet): read from the chain, never guessed
+async function resolvePending(env, pub, account, log, now) {
+  const keys = (await env.AGENT.list({ prefix: SENT })).keys.map((k) => k.name);
+  for (const key of keys.slice(0, 40)) {
+    const v = await env.AGENT.get(key); if (!v || !v.startsWith('{')) continue;   // a tx hash: given and logged
+    let p; try { p = JSON.parse(v); } catch { continue; }
+    if (!p.pending || !/^0x[0-9a-f]{64}$/i.test(p.tx || '')) continue;
+    const a = key.slice(SENT.length);
+    let rc = null; try { rc = await pub.getTransactionReceipt({ hash: p.tx }); } catch (e) { if (!/NotFound/.test(e?.name || '')) continue; } // an RPC error is unread, not 'not mined'
+    if (rc && rc.status === 'success') {
+      await env.AGENT.put(key, p.tx); await env.AGENT.delete(QUEUE + a);
+      if (!log.some((g) => g.tx === p.tx)) { log.unshift({ wallet: a, bnb: Number(formatEther(GIFT_WEI)), tx: p.tx, at: p.at || now.toISOString() }); await env.AGENT.put(LOG, JSON.stringify(log)); }
+      continue;
+    }
+    if (rc) { await env.AGENT.delete(key); continue; }                       // mined and reverted: nothing was given
+    const mined = await pub.getTransactionCount({ address: account.address, blockTag: 'latest' }).catch(() => null);
+    if (mined == null) continue;                                            // unread is never taken as "not sent"
+    const age = now - Date.parse(p.at || 0);
+    if (mined > Number(p.nonce)) { const seen = await pub.getTransaction({ hash: p.tx }).then(() => true, (e) => (/NotFound/.test(e?.name || '') ? false : null)); if (seen === false && age > 120e3) await env.AGENT.delete(key); continue; }  // its nonce went to another tx: this one can never land
+    if (p.raw) await pub.sendRawTransaction({ serializedTransaction: p.raw }).catch(() => {});  // still possible: send the same tx again
   }
 }
 

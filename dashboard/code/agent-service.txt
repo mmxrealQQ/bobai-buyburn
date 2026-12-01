@@ -2,7 +2,7 @@
 # An agent that sells something, and gets paid without a human in the loop.
 #
 # This is the complete agent-service bundle as a single file, so it can be read in
-# one fetch. 86 files, 26990 lines.
+# one fetch. 87 files, 27125 lines.
 # Download as a zip: https://brainonbnb.com/code/agent-service.zip
 # Everything else:   https://brainonbnb.com/code/index.txt
 #
@@ -4625,7 +4625,7 @@ export async function runAgentHires(env, { ctx = {}, dry = false } = {}) {
 // half way is never repeated.
 //
 //   GET /agent-id/gas     the wallet, what it holds, every gift with its transaction, how many are left
-import { createWalletClient, createPublicClient, http, fallback, formatEther } from 'viem';
+import { createWalletClient, createPublicClient, http, fallback, formatEther, keccak256 } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
 import { bsc } from 'viem/chains';
 
@@ -4678,6 +4678,7 @@ export async function giftTick(env, { read, now = new Date(), rpcUrl = null } = 
     const transport = rpcUrl ? http(rpcUrl, { timeout: 30000 }) : fallback(RPCS.map((u) => http(u, { timeout: 15000 })));
     const pub = createPublicClient({ chain: bsc, transport }), wal = createWalletClient({ account, chain: bsc, transport });
     const log = await readLog(env);
+    await resolvePending(env, pub, account, log, now);
     // A-Z round 2 (1 Dec): a full day or a spent total ends the run before any chain read, and one run looks at 20 wallets
     // at most — a long list was read in full every 15 minutes and could pass the worker's 1,000-subrequest limit
     for (const a of listed.slice(0, 20)) {
@@ -4688,15 +4689,25 @@ export async function giftTick(env, { read, now = new Date(), rpcUrl = null } = 
       if (!d.give) { if (d.why !== 'balance unread' && d.why !== 'day full') await env.AGENT.delete(QUEUE + a); done.push({ wallet: a, skipped: d.why }); continue; }
       const bal = await pub.getBalance({ address: account.address });
       if (bal < GIFT_WEI + GAS * GAS_PRICE) { done.push({ wallet: a, skipped: `gift wallet ${account.address} holds ${formatEther(bal)} BNB` }); break; }
-      await env.AGENT.put(SENT + a, 'pending');                          // marked before it goes out: never sent twice
-      let tx;
+      // SIGNED HERE, ITS HASH KEPT BEFORE IT GOES OUT (2026-12-01): a node that broadcast the gift and then timed out used
+      // to make this delete the mark, and the next run sent a second gift with a new nonce. Now the signed transaction and
+      // its hash are written first; an error leaves them, and the next run reads the chain (resolvePending) before it
+      // frees the wallet: mined -> logged; nonce taken by something else, or not seen for an hour after the nonce moved -> free.
+      let tx, raw, nonce;
       try {
-        const nonce = await pub.getTransactionCount({ address: account.address, blockTag: 'pending' });
-        tx = await wal.sendTransaction({ to: a, value: GIFT_WEI, gas: GAS, gasPrice: GAS_PRICE, nonce });
+        nonce = await pub.getTransactionCount({ address: account.address, blockTag: 'pending' });
+        raw = await wal.signTransaction({ to: a, value: GIFT_WEI, gas: GAS, gasPrice: GAS_PRICE, nonce, chain: bsc, type: 'legacy' });
+        tx = keccak256(raw);
       } catch (e) {
-        await env.AGENT.delete(SENT + a);                                // nothing left the wallet: it may be tried again
+        await env.AGENT.delete(SENT + a).catch(() => {});               // nothing was signed: it may be tried again
         done.push({ wallet: a, error: String(e?.shortMessage || e?.message || e).slice(0, 120) });
         continue;
+      }
+      await env.AGENT.put(SENT + a, JSON.stringify({ pending: true, tx, raw, nonce, at: now.toISOString() }));
+      try { await pub.sendRawTransaction({ serializedTransaction: raw }); }
+      catch (e) {
+        done.push({ wallet: a, tx, pending: String(e?.shortMessage || e?.message || e).slice(0, 120) + ' — left pending, the next run reads the chain' });
+        break;                                                          // one gift in doubt: nothing else goes out this run
       }
       await env.AGENT.put(SENT + a, tx);
       await env.AGENT.delete(QUEUE + a);
@@ -4707,6 +4718,29 @@ export async function giftTick(env, { read, now = new Date(), rpcUrl = null } = 
     return { ok: true, listed: listed.length, done };
   } finally {
     await env.AGENT.delete(LOCK).catch(() => {});
+  }
+}
+
+// what a run left pending (signed, broadcast or not, no receipt yet): read from the chain, never guessed
+async function resolvePending(env, pub, account, log, now) {
+  const keys = (await env.AGENT.list({ prefix: SENT })).keys.map((k) => k.name);
+  for (const key of keys.slice(0, 40)) {
+    const v = await env.AGENT.get(key); if (!v || !v.startsWith('{')) continue;   // a tx hash: given and logged
+    let p; try { p = JSON.parse(v); } catch { continue; }
+    if (!p.pending || !/^0x[0-9a-f]{64}$/i.test(p.tx || '')) continue;
+    const a = key.slice(SENT.length);
+    let rc = null; try { rc = await pub.getTransactionReceipt({ hash: p.tx }); } catch (e) { if (!/NotFound/.test(e?.name || '')) continue; } // an RPC error is unread, not 'not mined'
+    if (rc && rc.status === 'success') {
+      await env.AGENT.put(key, p.tx); await env.AGENT.delete(QUEUE + a);
+      if (!log.some((g) => g.tx === p.tx)) { log.unshift({ wallet: a, bnb: Number(formatEther(GIFT_WEI)), tx: p.tx, at: p.at || now.toISOString() }); await env.AGENT.put(LOG, JSON.stringify(log)); }
+      continue;
+    }
+    if (rc) { await env.AGENT.delete(key); continue; }                       // mined and reverted: nothing was given
+    const mined = await pub.getTransactionCount({ address: account.address, blockTag: 'latest' }).catch(() => null);
+    if (mined == null) continue;                                            // unread is never taken as "not sent"
+    const age = now - Date.parse(p.at || 0);
+    if (mined > Number(p.nonce)) { const seen = await pub.getTransaction({ hash: p.tx }).then(() => true, (e) => (/NotFound/.test(e?.name || '') ? false : null)); if (seen === false && age > 120e3) await env.AGENT.delete(key); continue; }  // its nonce went to another tx: this one can never land
+    if (p.raw) await pub.sendRawTransaction({ serializedTransaction: p.raw }).catch(() => {});  // still possible: send the same tx again
   }
 }
 
@@ -8645,6 +8679,75 @@ export async function screenerData(env) {
 }
 
 ==============================================================================
+=== FILE: worker-agent/claim-lock.js
+==============================================================================
+
+// ONE WRITER FOR EVERY CLAIM ON MONEY (2026-12-01, A-Z round 2, operator: "ja mach den geld-code fix"): KV has no atomic
+// write, so two requests from two Cloudflare locations could both read "free", both write and both read their own write
+// back — one payment tx used twice, one listing tx listing twice, one EIP-3009 authorization sent twice (N-1 reverts at
+// the provider wallet's gas). A Durable Object answers one request at a time, so "take this key if it is free" is atomic.
+//
+//   take(key, ttlMs, owner)   ok when the key is free, expired or already the owner's; the holder keeps it for ttlMs
+//   release(key, owner)       frees it again, only for its owner
+//   incr(key, ttlMs, max)     a counter that resets after ttlMs; refuses past max (ok:false) — the holder pass's day count
+//
+// One instance for the whole worker (idFromName('claims')). Expired keys are swept now and then on a take.
+export class ClaimLock {
+  constructor(state) { this.state = state; }
+  async fetch(request) {
+    const { op, key, ttl, owner, max } = await request.json().catch(() => ({}));
+    const J = (o) => new Response(JSON.stringify(o), { headers: { 'content-type': 'application/json' } });
+    if (typeof key !== 'string' || !key || key.length > 300) return J({ ok: false, error: 'key' });
+    const s = this.state.storage, now = Date.now(), life = Math.max(1000, Math.min(Number(ttl) || 60000, 7 * 86400e3));
+    if (op === 'take') {
+      const cur = await s.get(key);
+      if (cur && cur.until > now && cur.owner !== owner) return J({ ok: false, held: true });
+      await s.put(key, { owner: String(owner || ''), until: now + life });
+      if (Math.random() < 0.02) await this.sweep(now);
+      return J({ ok: true });
+    }
+    if (op === 'release') {
+      const cur = await s.get(key);
+      if (cur && cur.owner === String(owner || '')) await s.delete(key);
+      return J({ ok: true });
+    }
+    if (op === 'incr') {
+      let cur = await s.get(key);
+      if (!cur || cur.until <= now) cur = { n: 0, until: now + life };
+      if (Number.isFinite(max) && cur.n >= max) return J({ ok: false, n: cur.n });
+      cur.n += 1; await s.put(key, cur);
+      return J({ ok: true, n: cur.n });
+    }
+    return J({ ok: false, error: 'op' });
+  }
+  async sweep(now) {
+    const all = await this.state.storage.list({ limit: 500 });
+    const gone = [...all].filter(([, v]) => v && v.until <= now).map(([k]) => k);
+    if (gone.length) await this.state.storage.delete(gone);
+  }
+}
+
+// the callers' side; without the binding (tests, a local run) every take succeeds, as before
+async function ask(env, body) {
+  if (!env || !env.CLAIMS) return { ok: true, nolock: true };
+  const stub = env.CLAIMS.get(env.CLAIMS.idFromName('claims'));
+  const r = await stub.fetch('https://claims/', { method: 'POST', body: JSON.stringify(body) });
+  return r.json();
+}
+export const takeLock = (env, key, ttlMs, owner) => ask(env, { op: 'take', key, ttl: ttlMs, owner });
+export const releaseLock = (env, key, owner) => ask(env, { op: 'release', key, owner });
+export const incrCounter = (env, key, ttlMs, max) => ask(env, { op: 'incr', key, ttl: ttlMs, max });
+// waits for a lock a little (a second settlement waits for the first instead of failing at once)
+export async function takeLockWait(env, key, ttlMs, owner, waitMs = 20000) {
+  const until = Date.now() + waitMs;
+  for (;;) {
+    const r = await takeLock(env, key, ttlMs, owner);
+    if (r.ok || Date.now() > until) return r;
+    await new Promise((res) => setTimeout(res, 700));
+  }
+}
+
+==============================================================================
 === FILE: worker-agent/dispatch.js
 ==============================================================================
 
@@ -11644,6 +11747,7 @@ async function resolveProvider(quote, target, rpcCall) {
 //   message: "BOBAI holder pass\nwallet: <lowercase address>\nissued: <ISO 8601 UTC time>"   (EIP-191 personal_sign)
 
 import { recoverMessageAddress, recoverTypedDataAddress } from 'viem';
+import { incrCounter } from './claim-lock.js';
 import { typedFor } from './sig712.js';
 
 export const HOLDER_PASS = {
@@ -11732,8 +11836,13 @@ export async function useHolderPass(env, rpcFn, proof, sold, now = Date.now()) {
   const key = `holderpass:${wallet}:${day}`;
   const used = JSON.parse((await env.AGENT.get(key)) || '{}');
   const of = (tier === 'agent_id' ? AGENT_ID_PASS.allowance : HOLDER_PASS.allowance)[kind];
-  if ((used[kind] || 0) >= of) return no('allowance_used', `${wallet} has used today's ${of} ${kind === 'watch' ? 'pool watches' : kind === 'scanpass' ? 'scan day passes' : 'answers'} of the holder pass; it renews at 00:00 UTC, or pay as usual.`);
-  used[kind] = (used[kind] || 0) + 1;
+  const usedUp = () => no('allowance_used', `${wallet} has used today's ${of} ${kind === 'watch' ? 'pool watches' : kind === 'scanpass' ? 'scan day passes' : 'answers'} of the holder pass; it renews at 00:00 UTC, or pay as usual.`);
+  if ((used[kind] || 0) >= of) return usedUp();
+  // the day's count by one writer (2026-12-01): parallel requests all read the same count from KV and each got one more;
+  // the KV record stays as the readable copy. Without the lock (a local run) the KV count decides, as before
+  const c = await incrCounter(env, `${key}:${kind}`, 2 * 86400e3, of).catch(() => null);
+  if (c && !c.nolock && !c.ok) return usedUp();
+  used[kind] = c && !c.nolock && c.ok ? Math.max(c.n, (used[kind] || 0) + 1) : (used[kind] || 0) + 1;
   await env.AGENT.put(key, JSON.stringify(used), { expirationTtl: 3 * 86400 });
   return { ok: true, wallet, used: used[kind], of, kind, tier };
 }
@@ -12101,6 +12210,7 @@ import { rebalanceDefaultTarget } from './rebalance.js';
 import { understand } from './understand.js';
 import { handleBoard, PlazaBoard, writeEntry, BOARD_HOW } from './board.js';
 export { PlazaBoard };
+export { ClaimLock } from './claim-lock.js';
 import { summarize } from '../shared/job-summary.js';
 import { moneyFlow, flowLines, withArchive, ARCHIVE_KEY, capSeries, increaseIntoPosition } from '../shared/lp-flow.js';
 
@@ -16810,6 +16920,7 @@ async function readParts(q, env, { hashes }) {
 === FILE: worker-agent/ledger.js
 ==============================================================================
 
+import { takeLock, releaseLock } from './claim-lock.js';
 // ONE PAYMENT, ONE ANSWER — THE LEDGER (2026-09-18).
 // A payment's key was a bare '1', written after the check and DELETED when the
 // answer failed. Two requests with one hash, one of them built to fail: both
@@ -16840,6 +16951,9 @@ export async function claimPayment(env, tx, sold) {
   if (cur && cur.state === 'delivered') return { ok: false, reason: 'this payment has already been used' };
   if (cur && cur.state === 'claimed' && Date.now() - Number(cur.at || 0) < CLAIM_FRESH_MS) return { ok: false, reason: 'this payment is being used by another request right now — wait for it to finish' };
   const by = crypto.randomUUID();
+  // the race closed (2026-12-01): one writer takes the claim first; KV keeps the record. A lock that cannot be read refuses
+  const lk = await takeLock(env, `pay:${tx}`, CLAIM_FRESH_MS, by).catch(() => ({ ok: false }));
+  if (!lk.ok) return { ok: false, reason: 'this payment is being used by another request right now — wait for it to finish' };
   await env.AGENT.put(`paid:${tx}`, JSON.stringify({ state: 'claimed', by, at: Date.now(), for: sold, ...(cur && cur.state === 'credit' ? { was_credit: true } : {}) }));
   const back = await readPaid(env, tx);
   if (!back || back.by !== by) return { ok: false, reason: 'this payment is being used by another request right now — wait for it to finish' };
@@ -16849,6 +16963,7 @@ export async function settlePayment(env, tx, by, state, extra = {}) {
   const cur = await readPaid(env, tx);
   if (!cur || cur.by !== by) return false;   // not ours to change
   await env.AGENT.put(`paid:${tx}`, JSON.stringify({ ...cur, state, settled_at: Date.now(), ...extra }));
+  await releaseLock(env, `pay:${tx}`, by).catch(() => {});
   return true;
 }
 
@@ -16886,6 +17001,7 @@ export async function settlePayment(env, tx, by, state, extra = {}) {
 // days in a row take the badge off ("paused") until it answers again.
 
 import { netFetch } from './self-fetch.js';
+import { takeLock } from './claim-lock.js';
 import { recoverMessageAddress } from 'viem';
 import { normSig } from './holder-pass.js';
 import { registrationOf, resolveA2aEndpoint } from './hire.js';
@@ -17048,6 +17164,9 @@ export async function submitListing(body, env) {
   if (!p.ok) return json(p.status, p);
   // the money has arrived: claim the transaction FIRST, so a second submit
   // cannot list twice on one payment, whatever happens below
+  // one writer decides (2026-12-01): two submits of one tx from two locations both passed the KV read
+  const lk = await takeLock(env, `listtx:${tx}`, 7 * 86400e3, String(quote.id)).catch(() => ({ ok: false }));
+  if (!lk.ok) return json(409, { error: 'this transaction is already being used for a listing' });
   await env.AGENT.put(`listtx:${tx}`, quote.id);
   const chk = await checkAgent(quote.id);
   const rec = {
@@ -26442,6 +26561,16 @@ class_name = "PlazaBoard"
 tag = "board-v1"
 new_sqlite_classes = ["PlazaBoard"]
 
+# One writer for every claim on money (2026-12-01, claim-lock.js ClaimLock): payment tx, listing tx, EIP-3009 authorization,
+# the provider wallet's sends, the holder pass's day count
+[[durable_objects.bindings]]
+name = "CLAIMS"
+class_name = "ClaimLock"
+
+[[migrations]]
+tag = "claims-v1"
+new_sqlite_classes = ["ClaimLock"]
+
 # Deploy time and version for GET /build (2026-10-24): the front page's "rebuilt" counts this worker too
 [version_metadata]
 binding = "CF_VERSION_METADATA"
@@ -26653,6 +26782,7 @@ export function buildCatalog({ payTo, price, days, asset, network }) {
 // USD1 transfer does (verifyPayment: a Transfer of >= price to our wallet in
 // that receipt) and the same one-time claim, so a hash can be used once.
 import { createPublicClient, createWalletClient, http, encodeFunctionData, parseSignature, recoverTypedDataAddress, getAddress } from 'viem';
+import { takeLock, releaseLock, takeLockWait } from './claim-lock.js';
 import { bsc } from 'viem/chains';
 import { providerAccount } from './submit.js';
 
@@ -26749,15 +26879,25 @@ export async function settleEip3009(env, inner, { payTo, price }) {
   const used = await pub.readContract({ address: token.address, abi: ABI, functionName: 'authorizationState', args: [message.from, message.nonce] }).catch(() => null);
   if (used === null) return { ok: false, stage: 'verify', reason: 'the token could not be read; nothing was taken — try again' };
   if (used) return { ok: false, stage: 'verify', reason: 'this authorization nonce has already been used' };
+  // ONE SETTLEMENT PER AUTHORIZATION, ONE SEND AT A TIME (2026-12-01): the same authorization sent N times at once went out
+  // N times (N-1 reverts at the provider wallet's gas), and parallel sends took the same wallet nonce. One writer decides.
+  const owner = crypto.randomUUID(), aKey = `eip3009:${message.from.toLowerCase()}:${String(message.nonce).toLowerCase()}`;
+  const mine = await takeLock(env, aKey, 10 * 60e3, owner).catch(() => ({ ok: false }));
+  if (!mine.ok) return { ok: false, stage: 'verify', reason: 'this authorization is being settled by another request right now; nothing was taken' };
+  const free = () => releaseLock(env, aKey, owner).catch(() => {});
   const { v, r, s, yParity } = parseSignature(inner.signature);
   const data = encodeFunctionData({ abi: ABI, functionName: 'transferWithAuthorization', args: [message.from, message.to, message.value, message.validAfter, message.validBefore, message.nonce, Number(v ?? (yParity + 27)), r, s] });
   try { await pub.call({ account, to: token.address, data }); }
-  catch (e) { return { ok: false, stage: 'verify', reason: 'the payment would not settle: ' + String(e.shortMessage || e.message || e).split('\n')[0].slice(0, 200) }; }
+  catch (e) { await free(); return { ok: false, stage: 'verify', reason: 'the payment would not settle: ' + String(e.shortMessage || e.message || e).split('\n')[0].slice(0, 200) }; }
   const wallet = createWalletClient({ account, chain: bsc, transport: http(RPCS[0]) });
+  // the provider wallet sends one settlement at a time: a second waits up to 20 s for the first, then says so
+  const sKey = `send:${account.address.toLowerCase()}`, turn = await takeLockWait(env, sKey, 90e3, owner).catch(() => ({ ok: false }));
+  if (!turn.ok) { await free(); return { ok: false, stage: 'settle', reason: 'another settlement is going out right now; nothing was taken — try again in a minute' }; }
   let hash;
   try { hash = await wallet.sendTransaction({ to: token.address, data }); }
-  catch (e) { return { ok: false, stage: 'settle', reason: 'sending the settlement failed: ' + String(e.shortMessage || e.message || e).slice(0, 160) + ' — nothing was taken' }; }
+  catch (e) { await releaseLock(env, sKey, owner).catch(() => {}); await free(); return { ok: false, stage: 'settle', reason: 'sending the settlement failed: ' + String(e.shortMessage || e.message || e).slice(0, 160) + ' — nothing was taken' }; }
   const rc = await pub.waitForTransactionReceipt({ hash, timeout: 60_000 }).catch(() => null);
+  await releaseLock(env, sKey, owner).catch(() => {}); // the authorization's own lock stays until it expires: it is spent
   if (!rc || rc.status !== 'success') return { ok: false, stage: 'settle', reason: `the settlement ${hash} did not succeed`, tx: hash };
   return { ok: true, tx: hash.toLowerCase(), from: message.from, value: message.value, asset: token.address, label: token.label };
 }

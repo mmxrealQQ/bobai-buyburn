@@ -154,11 +154,15 @@ const CHECK = `<section class="bk-panel" id="bk-panel" aria-label="Check a token
 
 // the Classic page's own title stays (2026-09-27, before go-live): it is the one search results and link cards already
 // show for brainonbnb.com, and the Brain page takes over the same address
-const page = `${head.replace('<head>', '<head>\n<base href="/">')}
+// THE STYLES BEFORE THE DATA (A-Z 1 Dec: on a slow phone the first paint came after 12-22 s; the stylesheets sat behind
+// ~14 KB of JSON-LD and were found only at 2.65 s): the JSON-LD blocks move to the end of the head, where they cost no paint
+const LD = [], headCss = head.replace(/\s*<script type="application\/ld\+json">[\s\S]*?<\/script>/g, (m) => { LD.push(m.trim()); return ''; });
+const page = `${headCss.replace('<head>', '<head>\n<base href="/">')}
 <link rel="stylesheet" href="brain/brain.css?v=${Date.now()}">
 <!-- BOBAI himself first (2026-09-30): his still was asked for only when the scene opened, after three.js — 6.7 s on a slow phone -->
 <link rel="preload" href="terminal/fig/idle.webp" as="image" fetchpriority="high">
 ${termCss}
+${LD.join('\n')}
 </head>
 <body class="brainpage">
 <div class="bp-h" role="banner">

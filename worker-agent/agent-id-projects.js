@@ -205,7 +205,10 @@ export async function previewCount(env, contract, { rpc = rpcOf(env), archive = 
   const ids = senders.filter((s) => holds[s]);
   return { status: 200, body: {
     contract: c, agent_id_addresses: ids.length, senders: senders.length, transactions: list.length,
-    from_block: HACKATHON_START_BLOCK, to_block: block, complete: !partial,
+    from_block: HACKATHON_START_BLOCK, to_block: block, complete: !partial && list.length > 0,
+    // NO EVENTS IS NOT NO USERS (A-Z 1 Dec: the PancakeSwap router answered 0 senders, complete): this count reads the
+    // contract's own events, and a contract that emits none is not countable this way
+    ...(!list.length ? { no_events: 'this contract emitted no events of its own since 18 Nov 2026, so its users cannot be counted this way (a router or a proxy that only calls others looks like this); 0 here does not mean nobody used it' } : {}),
     ...(partial ? { partial: `more than ${PREVIEW_MAX_TXS.toLocaleString('en-US')} transactions since the start: this counts them up to block ${block}; listed, the 15-minute read counts it in full (up to ${MAX_BACKFILL_TXS.toLocaleString('en-US')} transactions back, then live)` } : {}),
     agent_id_holders: ids,
     list_it: `sign the Agent ID Book with a note naming it, e.g. "My Project ${c}": https://brainonbnb.com/agent-id#projects (gas only)`,

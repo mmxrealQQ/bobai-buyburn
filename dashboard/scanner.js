@@ -1559,6 +1559,8 @@ function quickCard(p,seq){
 }
 async function scan(input){
   if(scanning)return;
+  // every way in, not only the box (A-Z 1 Dec: ?token=0x000…000, a chip or a feed row scanned it as native BNB)
+  {const a=String(input||'').toLowerCase();if(a==='0x0000000000000000000000000000000000000000'||a==='0x000000000000000000000000000000000000dead')return fail('That is the '+(a.endsWith('dead')?'burn':'zero')+' address, not a token.','Paste the address of a BSC token or pool.')}
   scanning=true;
   try{return await scanOnce(input)}finally{scanning=false}
 }

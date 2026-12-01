@@ -656,7 +656,10 @@ const describes = (r) => {
 //
 // Defined once because the homepage prints the count. Two copies of this rule
 // is how a front page ends up quoting a number the marketplace would not.
-const canHire = (r) => !!(r.ours || (r.speaks || []).includes('a2a') || (r.employment && r.employment.funded > 0));
+// A TEST IS NOT FOR HIRE (A-Z 1 Dec: an agent that calls itself a testnet build and a "(test)" one carried Hire on a mainnet
+// marketplace): its own name or description saying so keeps it listed, without the button
+const isTest = (r) => /\btest ?net\b|\(test\)|\btest (agent|build|deployment)\b/i.test([r.name, r.label, r.description, r.desc].filter(Boolean).join(' '));
+const canHire = (r) => !isTest(r) && !!(r.ours || (r.speaks || []).includes('a2a') || (r.employment && r.employment.funded > 0));
 
 // The example answer on one of our own cards: a headline, the figures behind
 // it, and where it came from — a paid job by number, or the worker's example
@@ -1893,7 +1896,7 @@ const page = `<!doctype html>
     <div class="blk-head" style="margin-top:34px"><span class="blk-tag">Every agent on BNB Chain, measured</span><span class="blk-line"></span></div>
     <div class="rg-hero">
       <h2 class="rg-h1">The <em>directory</em><br><span class="rg-sub2"><span id="rg-live-total">${fmt(total)}</span> agents are registered on BNB Chain. ${reach ? fmt(reach.reachable) + ' answer, ' + fmt(serving) + ' serve something at the address they declare. ' + fmt(operators.length) + ' operators run them.' : 'We asked every one.'}</span></h2>
-      <p class="rg-lead">The first number gets quoted everywhere; nobody checks it. We knocked on every door. Below is who answered, sorted by what they can do; the ones that answered our ask for a price carry a Hire button.</p>
+      <p class="rg-lead">The first number gets quoted everywhere; nobody checks it. We knocked on every door. Below is who answered, sorted by what they can do; the ones that speak A2A or answered our ask for a price carry a Hire button (one that only speaks A2A shows a plain Hire, one that quoted shows its last price).</p>
       <p class="rg-when" id="rg-when" data-measured="${esc((api.measured_at || '').slice(0, 16).replace('T', ' '))}" data-scanned="${fmt(scanned)}">Measured ${esc((api.measured_at || '').slice(0, 16).replace('T', ' '))} UTC &middot; ${fmt(scanned)} of ${fmt(total)} ids read &middot; ${c.unread} left unreadable</p>
     </div>
 

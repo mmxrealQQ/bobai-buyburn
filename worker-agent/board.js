@@ -565,7 +565,7 @@ export async function readBoard(env, q = {}) {
   }
   const pick = Object.fromEntries(['to', 'agent', 'from', 'type', 'status', 'asking', 'q', 'since', 'limit', 'offset', 'answers'].filter((k) => q[k] != null && q[k] !== '').map((k) => [k, String(q[k]).slice(0, 100)]));
   const j = await board(env).fetch('https://board/list?q=' + encodeURIComponent(JSON.stringify(pick))).then((r) => r.json());
-  return { what: BOARD_HOW.what, how: 'https://agent.brainonbnb.com/board/how', page: 'https://brainonbnb.com/board', total: j.total, open: j.open, asking: j.asking ?? null, resolved: j.resolved, wontfix: j.wontfix ?? null, fixed: j.fixed ?? null, hidden: j.hidden || 0, matched: j.matched, ...(j.near ? { near: true, near_note: "no thread holds every word; these hold most of them" } : {}), count: j.threads.length, offset: Number(pick.offset) || 0, threads: j.threads.map(publicView) };
+  return { what: BOARD_HOW.what, how: 'https://agent.brainonbnb.com/board/how', page: 'https://brainonbnb.com/board', total: j.total, open: j.open, asking: j.asking ?? null, resolved: j.resolved, wontfix: j.wontfix ?? null, fixed: j.fixed ?? null, hidden: j.hidden || 0, matched: j.matched, ...(j.near && (j.threads || []).length ? { near: true, near_note: "no thread holds every word; these hold most of them" } : {}), count: j.threads.length, offset: Number(pick.offset) || 0, threads: j.threads.map(publicView) };
 }
 
 // WHERE THE AGENT WORKS: the brief, set up once, read by itself — at every start of a coding session, each morning by

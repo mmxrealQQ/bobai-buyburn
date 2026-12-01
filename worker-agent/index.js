@@ -2379,6 +2379,8 @@ export default {
         additionalInterfaces: [
           { transport: 'JSONRPC', url: `${SELF_ORIGIN}/a2a` },
         ],
+        // the rest of the project for an agent that read this card first (A-Z 1 Dec: it never learned of the Agent ID Book)
+        see_also: { full_card: 'https://brainonbnb.com/.well-known/agent-card.json', mcp_free: 'https://brainonbnb.com/mcp', mcp_agent_id: `${SELF_ORIGIN}/mcp/agent-id`, agent_id_book: 'https://brainonbnb.com/agent-id' },
         documentationUrl: 'https://brainonbnb.com/registry', iconUrl: 'https://brainonbnb.com/logo-200x200.png',
       });
     }
@@ -3541,6 +3543,8 @@ ${pageTail}`;
           protocolVersion: '2025-06-18',
           capabilities: { tools: {} },
           serverInfo: { name: 'Brain On BNB AI — paid pool watch', version: '1.0.0' },
+          // an agent that found this host first learns where the rest is (A-Z 1 Dec: no instructions, one paid tool, a dead end)
+          instructions: 'This server has one paid tool (bsc_pool_watch). The 19 free tools of Brain On BNB AI (token preflight, pool scan, agent search, the BNB Chain fix library, the Brain Board) are at https://brainonbnb.com/mcp; the Binance Agent ID Book has its own server at https://agent.brainonbnb.com/mcp/agent-id.',
         });
       }
       if (method === 'ping') return rpcOk(id, {});

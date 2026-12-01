@@ -52,7 +52,66 @@
   <meta name="twitter:title" content="Brain On BNB AI ($BOBAI) — Where Memes Meet Intelligence">
   <meta name="twitter:description" content="Brain On BNB AI ($BOBAI) is an AI-built token on BNB Chain. Every trade pays a 3% tax that bots split 24/7 into the creator share, burns and permanent liquidity with the LP burned, every slice a transaction you can open. Free on-chain tools for agents and traders: a token preflight, a pool scanner, every AI agent on BNB Chain measured. Owner renounced.">
   <meta name="twitter:image" content="https://brainonbnb.com/og-banner.png">
-  <script type="application/ld+json">
+  <!-- Stylesheet moved to styles.css; the reasoning is in the file header.
+       Short version: 57 KB that used to be re-downloaded on every refresh now
+       sit versioned in the device cache. Bump ?v= when editing the CSS.
+       The preload in front of it is what pays for splitting the file out: as an
+       inline block the CSS arrived with the first bytes of the document, while
+       a <link> is only discovered once the parser has worked through this head.
+       rel=preload lets Cloudflare announce the file in an Early Hint, so the
+       browser starts fetching it while the HTML is still on its way. Same URL
+       as the stylesheet below, so it is one request, not two. -->
+  <link rel="preload" href="styles.css?v=84" as="style">
+  <link rel="stylesheet" href="styles.css?v=84">
+  <!-- Safari remembers the scroll position and puts it back when the page is
+       reopened - the homepage used to come up in the middle of the hero. A
+       landing page should always start at the top; #hash deep links stay intact.
+
+       IMPORTANT: the 'load' event only fires once the last image has arrived.
+       Without the guard below, the jump to the top yanked back a visitor who
+       had long since started reading - it looked like the page was reloading.
+       So once somebody scrolls or taps themselves, we leave the position alone. -->
+  <script>
+  /* Marks the document as "JS is running". The fade-in effect (.fi) sets content
+     to opacity:0 and depends on an observer releasing it again. Without this
+     guard, half the page stayed permanently invisible - black - whenever JS was
+     switched off or failed to load. */
+  document.documentElement.classList.add('js');
+  if('scrollRestoration' in history)history.scrollRestoration='manual';
+  /* A reload is not a deep link. Click a nav anchor once and the #hash stays in
+     the address bar, so every later refresh jumps back to that section - on a
+     phone, reliably into The Library. Clearing the hash on a reload, here in the
+     head before anything paints, means the browser never jumps at all. A shared
+     link still works: that is a navigation, not a reload. */
+  var reloaded=(function(){try{
+    var e=performance.getEntriesByType('navigation')[0];
+    if(e&&e.type)return e.type==='reload';
+    return performance.navigation&&performance.navigation.type===1; /* older Safari */
+  }catch(x){return false}})();
+  if(reloaded&&location.hash)history.replaceState(null,'',location.pathname+location.search);
+  (function(){var touched=false;
+    var mark=function(){touched=true};
+    /* Only a real gesture counts as the visitor taking over. A scroll event does
+       not: Safari restores the old position by itself after load, and letting
+       that count as a touch is what left a refresh sitting mid-page with no
+       correction coming. */
+    ['wheel','touchstart','keydown','pointerdown'].forEach(function(t){
+      addEventListener(t,mark,{passive:true,once:true})});
+    var top=function(){if(!touched&&!location.hash)scrollTo(0,0)};
+    /* Early (DOM is up), after the last image, and a few times after that:
+       Safari puts its remembered position back in its own time, so a single
+       correction loses the race. Any real gesture stops the retries at once. */
+    document.addEventListener('DOMContentLoaded',top);
+    addEventListener('load',function(){[0,80,250,600,1200].forEach(function(d){setTimeout(top,d)})});
+    /* Coming back from the bfcache fires neither DOMContentLoaded nor load. */
+    addEventListener('pageshow',function(e){if(e.persisted)top()});
+  })();</script>
+
+<link rel="stylesheet" href="brain/brain.css?v=1796108692449">
+<!-- BOBAI himself first (2026-09-30): his still was asked for only when the scene opened, after three.js — 6.7 s on a slow phone -->
+<link rel="preload" href="terminal/fig/idle.webp" as="image" fetchpriority="high">
+<link rel="stylesheet" href="terminal/terminal.css?v=1795592476">
+<script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@graph": [
@@ -192,65 +251,6 @@
     ]
   }
   </script>
-  <!-- Stylesheet moved to styles.css; the reasoning is in the file header.
-       Short version: 57 KB that used to be re-downloaded on every refresh now
-       sit versioned in the device cache. Bump ?v= when editing the CSS.
-       The preload in front of it is what pays for splitting the file out: as an
-       inline block the CSS arrived with the first bytes of the document, while
-       a <link> is only discovered once the parser has worked through this head.
-       rel=preload lets Cloudflare announce the file in an Early Hint, so the
-       browser starts fetching it while the HTML is still on its way. Same URL
-       as the stylesheet below, so it is one request, not two. -->
-  <link rel="preload" href="styles.css?v=84" as="style">
-  <link rel="stylesheet" href="styles.css?v=84">
-  <!-- Safari remembers the scroll position and puts it back when the page is
-       reopened - the homepage used to come up in the middle of the hero. A
-       landing page should always start at the top; #hash deep links stay intact.
-
-       IMPORTANT: the 'load' event only fires once the last image has arrived.
-       Without the guard below, the jump to the top yanked back a visitor who
-       had long since started reading - it looked like the page was reloading.
-       So once somebody scrolls or taps themselves, we leave the position alone. -->
-  <script>
-  /* Marks the document as "JS is running". The fade-in effect (.fi) sets content
-     to opacity:0 and depends on an observer releasing it again. Without this
-     guard, half the page stayed permanently invisible - black - whenever JS was
-     switched off or failed to load. */
-  document.documentElement.classList.add('js');
-  if('scrollRestoration' in history)history.scrollRestoration='manual';
-  /* A reload is not a deep link. Click a nav anchor once and the #hash stays in
-     the address bar, so every later refresh jumps back to that section - on a
-     phone, reliably into The Library. Clearing the hash on a reload, here in the
-     head before anything paints, means the browser never jumps at all. A shared
-     link still works: that is a navigation, not a reload. */
-  var reloaded=(function(){try{
-    var e=performance.getEntriesByType('navigation')[0];
-    if(e&&e.type)return e.type==='reload';
-    return performance.navigation&&performance.navigation.type===1; /* older Safari */
-  }catch(x){return false}})();
-  if(reloaded&&location.hash)history.replaceState(null,'',location.pathname+location.search);
-  (function(){var touched=false;
-    var mark=function(){touched=true};
-    /* Only a real gesture counts as the visitor taking over. A scroll event does
-       not: Safari restores the old position by itself after load, and letting
-       that count as a touch is what left a refresh sitting mid-page with no
-       correction coming. */
-    ['wheel','touchstart','keydown','pointerdown'].forEach(function(t){
-      addEventListener(t,mark,{passive:true,once:true})});
-    var top=function(){if(!touched&&!location.hash)scrollTo(0,0)};
-    /* Early (DOM is up), after the last image, and a few times after that:
-       Safari puts its remembered position back in its own time, so a single
-       correction loses the race. Any real gesture stops the retries at once. */
-    document.addEventListener('DOMContentLoaded',top);
-    addEventListener('load',function(){[0,80,250,600,1200].forEach(function(d){setTimeout(top,d)})});
-    /* Coming back from the bfcache fires neither DOMContentLoaded nor load. */
-    addEventListener('pageshow',function(e){if(e.persisted)top()});
-  })();</script>
-
-<link rel="stylesheet" href="brain/brain.css?v=1796107747136">
-<!-- BOBAI himself first (2026-09-30): his still was asked for only when the scene opened, after three.js — 6.7 s on a slow phone -->
-<link rel="preload" href="terminal/fig/idle.webp" as="image" fetchpriority="high">
-<link rel="stylesheet" href="terminal/terminal.css?v=1795592476">
 </head>
 <body class="brainpage">
 <div class="bp-h" role="banner">
@@ -1632,8 +1632,8 @@
 // the terminal opens with the page: it IS the page
 (async () => { try { (await import('./terminal/terminal.js?v=1796107746')).open(); } catch (e) { const i = document.getElementById('bt-intro'); if (i) i.textContent = 'BRAIN OFFLINE · RELOAD'; } })();
 </script>
-<script src="brain/brain.js?v=1796107747137" defer></script>
-<script src="brain/cards.js?v=1796107747137" defer></script>
-<script src="brain/hero.js?v=1796107747137" defer></script>
-<script src="brain/check.js?v=1796107747137" defer></script>
+<script src="brain/brain.js?v=1796108692449" defer></script>
+<script src="brain/cards.js?v=1796108692449" defer></script>
+<script src="brain/hero.js?v=1796108692449" defer></script>
+<script src="brain/check.js?v=1796108692449" defer></script>
 </body></html>

@@ -1067,6 +1067,9 @@ fetch('/giggle-donation.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{if(
     const showBox=(id,pct)=>{const box=document.getElementById(id),arrow=document.getElementById(id+'-arrow'),p=box&&box.querySelector('.p');const on=!!pct;if(box)box.style.display=on?'':'none';if(arrow)arrow.style.display=on?'':'none';if(p&&on)p.textContent=pct};
     // the liquidity share got its own box (2026-10-05): five boxes summed to 2.5% of the 3%
     showBox('tf-liq',active&&active.liqPct);showBox('tf-lp',active&&active.lpPct);showBox('tf-giggle',active&&active.gigglePct);
+    // no $BOB burn from Dec 1, 2026 (operator: "burn $BOB kann jetzt raus"): its box and the arrow before it leave the flow;
+    // the burns themselves are honored in the archive card #bob-burn-done
+    {const bx=pB&&pB.closest('.tf'),ar=bx&&bx.previousElementSibling,off=!!active&&active.bobPct==='0%';if(bx)bx.style.display=off?'none':'';if(ar&&ar.classList.contains('ta'))ar.style.display=off?'none':''}
     // The "How it works" card two rows up used to state a flat ~1/1/1 while the
     // panel right below it showed the campaign split. One page cannot say two
     // things about the same tax, so the card reads from the same schedule — and

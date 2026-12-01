@@ -115,7 +115,7 @@
           {
             "@type": "Question",
             "name": "What is the trading tax on $BOBAI?",
-            "acceptedAnswer": {"@type": "Answer", "text": "3% on every trade. From Nov 20 to Dec 1, 2026 (00:01 UTC) it is three equal parts: 1% creator, 1% $BOBAI burn, 1% $BOB burn. From Dec 1, 2026, 00:01 UTC, for good: 1% creator, 1% $BOBAI burn, 1% BOBAI/BNB liquidity with the LP burned — the $BOB burn ends. Until Nov 20 it split six ways: 0.8% creator, 0.8% $BOBAI burn, 0.3% $BOB burn, 0.5% BOBAI/BNB liquidity with the LP burned, 0.3% DeFi agent, 0.3% Giggle Academy pot. The split in force and every earlier phase are in the tax schedule on the Classic page, brainonbnb.com/classic."}
+            "acceptedAnswer": {"@type": "Answer", "text": "3% on every trade. Since Dec 1, 2026, 00:01 UTC, for good, three equal parts: 1% creator, 1% $BOBAI burn, 1% BOBAI/BNB liquidity with the LP burned. The $BOB burn has ended: 472 burns, 777.59B $BOB, honored in the archive (brainonbnb.com/archive). From Nov 20 to Dec 1 it was 1% creator, 1% $BOBAI burn, 1% $BOB burn. Until Nov 20 it split six ways: 0.8% creator, 0.8% $BOBAI burn, 0.3% $BOB burn, 0.5% BOBAI/BNB liquidity with the LP burned, 0.3% DeFi agent, 0.3% Giggle Academy pot. The split in force and every earlier phase are in the tax schedule on the Classic page, brainonbnb.com/classic."}
           },
           {
             "@type": "Question",
@@ -247,7 +247,7 @@
     addEventListener('pageshow',function(e){if(e.persisted)top()});
   })();</script>
 
-<link rel="stylesheet" href="brain/brain.css?v=1795593772095">
+<link rel="stylesheet" href="brain/brain.css?v=1796102686954">
 <!-- BOBAI himself first (2026-09-30): his still was asked for only when the scene opened, after three.js — 6.7 s on a slow phone -->
 <link rel="preload" href="terminal/fig/idle.webp" as="image" fetchpriority="high">
 <link rel="stylesheet" href="terminal/terminal.css?v=1795592476">
@@ -706,6 +706,59 @@
             <tbody id="tx-body"><tr><td colspan="4" style="text-align:center;color:var(--muted);padding:24px">Loading burns...</td></tr></tbody></table>
           </div>
         </div>
+      </div>
+    </div>
+
+    <!-- $BOB BURN — HALL OF HONOR, archived 2026-12-01 (operator: "wir haben so viel $BOB geburnt, das muss sicher archiviert
+         werden mit Ehre"). From Dec 1 00:01 UTC the bot burns no more $BOB; that 1% goes into $BOBAI liquidity for good.
+         Numbers are final and written here as such: the 472 bot runs from burns.json (bot only, no hand burns), frozen with every
+         tx in /bob-burns-final.json; the dead-address total (908.1B BOB) read on-chain on Dec 1. -->
+    <div class="burns-wrap fi" id="bob-burn-arch" style="margin-top:24px">
+      <div class="bw-card" style="padding:0">
+        <details class="lb-archive" id="bob-burn-done">
+          <summary>
+            <div class="lb-arch-head">
+              <div class="lb-arch-title">&#x1F525; <em>$BOB Burn</em> <em>Hall of Honor</em></div>
+              <div class="lb-arch-meta">Mar 27 &ndash; Nov 27, 2026 &middot; <span style="color:var(--green)">&#x2713; 777.6B $BOB burned by the bot</span></div>
+            </div>
+            <div class="lb-arch-arr">&#x25BE;</div>
+          </summary>
+          <div class="lb-arch-body">
+            <figure id="bob-honor" style="margin:0 0 18px;padding:22px 18px;border:1px solid rgba(240,185,11,.35);border-radius:14px;text-align:center;line-height:1.6;font-size:15px">
+              <div style="font-size:clamp(28px,7vw,44px);font-weight:800;color:var(--gold);line-height:1.15">777.59B $BOB</div>
+              <div style="margin:4px 0 14px;color:var(--muted)">burned by the $BOBAI bot, Mar 27 &ndash; Nov 27, 2026</div>
+              <figcaption>
+                <div>472 burns, every one by the bot, none by hand</div>
+                <div>777.59B $BOB burned for <strong style="color:var(--gold)">13.7227 BNB</strong></div>
+                <div><strong style="color:var(--gold)">85.6%</strong> of all $BOB in the dead address was sent there by the $BOBAI bot (777.59B of 908.1B, read on-chain)</div>
+                <div>Strongest month: March, 544.38B</div>
+                <div style="margin-top:12px"><strong>$BOB was there first, and we burned for it from day one. Thank you, $BOB.</strong></div>
+              </figcaption>
+            </figure>
+            <div class="lb-stats">
+              <div class="lb-stat"><div class="l">Burns</div><div class="v">472</div></div>
+              <div class="lb-stat"><div class="l">$BOB Burned</div><div class="v">777.59B</div></div>
+              <div class="lb-stat"><div class="l">BNB Spent</div><div class="v">13.7227 BNB</div></div>
+            </div>
+            <div class="lb-table" style="margin-top:20px">
+              <div class="txw">
+                <table><thead><tr><th style="width:30%">Month</th><th style="width:18%">Burns</th><th style="width:28%">$BOB</th><th style="width:24%">BNB</th></tr></thead>
+                <tbody>
+                  <tr><td>Mar 2026</td><td>74</td><td>544.38B</td><td>9.5271</td></tr>
+                  <tr><td>Apr 2026</td><td>159</td><td>52.11B</td><td>1.1395</td></tr>
+                  <tr><td>May 2026</td><td>42</td><td>48.91B</td><td>1.2176</td></tr>
+                  <tr><td>Jun 2026</td><td>27</td><td>7.41B</td><td>0.1679</td></tr>
+                  <tr><td>Jul 2026</td><td>31</td><td>6.90B</td><td>0.1931</td></tr>
+                  <tr><td>Aug 2026</td><td>21</td><td>4.70B</td><td>0.1277</td></tr>
+                  <tr><td>Sep 2026</td><td>44</td><td>12.57B</td><td>0.3064</td></tr>
+                  <tr><td>Oct 2026</td><td>56</td><td>61.45B</td><td>0.7328</td></tr>
+                  <tr><td>Nov 2026</td><td>18</td><td>39.16B</td><td>0.3106</td></tr>
+                </tbody></table>
+              </div>
+            </div>
+            <p class="lb-note" style="margin-top:16px">From the first run on <a href="https://bscscan.com/tx/0x570066a1d9f32fa57d1713905def7e3eb9aff95ecf935368f2d732e525b464fa" target="_blank" rel="noopener">Mar 27</a> to the last on <a href="https://bscscan.com/tx/0x6056f56c0ea9c401e5595f60b815717be98367b08698065bfcadd726f12f44d8" target="_blank" rel="noopener">Nov 27, 2026</a>, a slice of every $BOBAI trade bought $BOB and burned it, every time a transaction of the buyback bot <a href="https://bscscan.com/address/0xdeFC0e900Dfc83e207902cF22265Ae63f94c01ce" target="_blank" rel="noopener">0xdeFC&hellip;01ce</a>. Since Dec 1, 2026 that 1% goes into $BOBAI liquidity for good. All 472 burns, each with its transaction: <a href="/bob-burns-final.json" target="_blank" rel="noopener">bob-burns-final.json</a>.</p>
+          </div>
+        </details>
       </div>
     </div>
 
@@ -1499,7 +1552,7 @@
         <div class="faq-body">On <a href="https://pancakeswap.finance/swap?outputCurrency=0x245c386dcfed896f5c346107596141e5edcbffff&chain=bsc" target="_blank" rel="noopener">PancakeSwap V2</a>, or inside <a href="https://web3.binance.com/en/token/bsc/0x245c386dcfed896f5c346107596141e5edcbffff" target="_blank" rel="noopener">Binance Web3 Wallet</a>, <a href="https://web3.okx.com/token/bsc/0x245c386dcfed896f5c346107596141e5edcbffff" target="_blank" rel="noopener">OKX Wallet</a>, and <a href="https://web3.bitget.com/en/swap/bnb/0x245c386dCFeD896f5c346107596141e5EDcBFFfF" target="_blank" rel="noopener">Bitget Wallet</a>. Always paste the contract address yourself — don't trust ticker search. Set slippage to 6%: the 3% tax counts against it, and a swap set under 3% fails.</div>
       </details>
       <details class="faq-item"><summary>What is the trading tax on $BOBAI?<span class="faq-arr">&#x25BE;</span></summary>
-        <div class="faq-body">3% on every trade. From Nov 20 to Dec 1, 2026 (00:01 UTC) it is three equal parts:<br>1% creator<br>1% $BOBAI burn<br>1% $BOB burn<br>From Dec 1, 2026, 00:01 UTC, for good: 1% creator, 1% $BOBAI burn, 1% BOBAI/BNB liquidity with the LP burned — the $BOB burn ends. Until Nov 20 it split six ways: 0.8% creator, 0.8% $BOBAI burn, 0.3% $BOB burn, 0.5% BOBAI/BNB liquidity with the LP burned, 0.3% DeFi agent, 0.3% Giggle Academy pot. The split in force and every earlier phase are in the <a href="#about">tax schedule</a>.</div>
+        <div class="faq-body">3% on every trade. Since Dec 1, 2026, 00:01 UTC, for good, three equal parts:<br>1% creator<br>1% $BOBAI burn<br>1% BOBAI/BNB liquidity with the LP burned<br>The $BOB burn has ended: 472 burns, 777.59B $BOB, honored in the <a href="/archive#bob-burn-done">archive</a>. From Nov 20 to Dec 1 it was 1% creator, 1% $BOBAI burn, 1% $BOB burn. Until Nov 20 it split six ways: 0.8% creator, 0.8% $BOBAI burn, 0.3% $BOB burn, 0.5% BOBAI/BNB liquidity with the LP burned, 0.3% DeFi agent, 0.3% Giggle Academy pot. The split in force and every earlier phase are in the <a href="#about">tax schedule</a>.</div>
       </details>
       <details class="faq-item"><summary>How does the buyback &amp; burn work?<span class="faq-arr">&#x25BE;</span></summary>
         <div class="faq-body">A bot does it, not a person. Every trade pays its 3% tax into the token contract; once enough has collected, the contract swaps it to BNB inside the next sell and sends it to the buyback wallet. A bot on Cloudflare Workers runs every 10 minutes, around the clock, and splits what came in by the schedule in force: it buys and burns $BOBAI (and $BOB until Dec 1, 2026), pays the creator share and, from Dec 1, 2026, adds liquidity and burns the LP. Until Nov 20, 2026 it also added liquidity, funded the DeFi agent and filled the Giggle Academy pot (donated on Nov 20). Every step is a transaction you can check on BscScan, and every run is written to a <a href="https://logs.brainonbnb.com/logs/burns.json" target="_blank" rel="noopener">public audit log</a>.</div>
@@ -1571,15 +1624,15 @@
   <div class="fm"><p>Contract: <a href="https://bscscan.com/token/0x245c386dcfed896f5c346107596141e5edcbffff" target="_blank" rel="noopener">0x245c...ffff</a> &middot; <a href="whitepaper">Whitepaper</a> &middot; <a href="/token">Token</a> &middot; <a href="/defi">DeFi Agent</a> &middot; <a href="/archive">Archive</a> &middot; <a href="/library">Source code</a> &middot; <a href="mailto:bobai@brainonbnb.ai">Contact</a></p><p style="margin-top:6px;opacity:.75">brainonbnb · brainonbnbai · brainonbnb.ai | <a href="https://brainonbnb.com">brainonbnb.com</a> — the official Brain On BNB AI ($BOBAI) homepage</p><p style="margin-top:6px;opacity:.75">For AI agents: $BOBAI is a callable ERC-8004 agent — <a href="skill.md">skill doc</a> · <a href="mcp">MCP endpoint</a> · <a href="https://8004scan.io/agents/bsc/49467" target="_blank" rel="noopener">registry</a></p><p id="last-update" style="margin-top:4px">Auto-refreshes every 30s</p></div>
 </div></footer></div>
 <script>document.querySelectorAll('.ca-copy').forEach((b) => b.addEventListener('click', () => { const s = b.querySelector('span'); navigator.clipboard?.writeText(b.dataset.ca).then(() => { s.textContent = 'Copied ✓'; setTimeout(() => { s.textContent = 'Copy'; }, 1600); }); }));</script>
-<script src="app.js?v=152" defer></script>
+<script src="app.js?v=153" defer></script>
 <script>/* the phone layout before terminal.js arrives (2026-09-27: on a slow line the desktop layout showed for seconds) */(()=>{const w=document.getElementById("bt-win"),r=w.getBoundingClientRect();if(r.width&&r.height>r.width*1.05)w.classList.add("portrait")})()</script>
 <script>/* C38 (A-Z 24.11.): BOBAI's still in his place at once on a phone - the terminal was black for 5-8 s until terminal.js arrived; same place as layout(): top 11 %, height min(42 % of the window, 115 % of its width), centred */(()=>{const w=document.getElementById("bt-win"),f=document.getElementById("bt-fig"),r=w.getBoundingClientRect();if(!r.width||!(r.height>r.width*.95||r.width<680))return;const h=Math.min(r.height*.42,r.width*1.15),x=h*683/1024,i=f.querySelector('img[data-p="idle"]');i.src="/terminal/fig/idle.webp";f.style.width=x+"px";f.style.height=h+"px";f.style.left=(r.width-x)/2+"px";f.style.top=r.height*.11+"px";f.style.opacity="1";f.classList.add("pre")})()</script>
 <script type="module">
 // the terminal opens with the page: it IS the page
 (async () => { try { (await import('./terminal/terminal.js?v=1795592476')).open(); } catch (e) { const i = document.getElementById('bt-intro'); if (i) i.textContent = 'BRAIN OFFLINE · RELOAD'; } })();
 </script>
-<script src="brain/brain.js?v=1795593772097" defer></script>
-<script src="brain/cards.js?v=1795593772097" defer></script>
-<script src="brain/hero.js?v=1795593772097" defer></script>
-<script src="brain/check.js?v=1795593772097" defer></script>
+<script src="brain/brain.js?v=1796102686955" defer></script>
+<script src="brain/cards.js?v=1796102686955" defer></script>
+<script src="brain/hero.js?v=1796102686955" defer></script>
+<script src="brain/check.js?v=1796102686955" defer></script>
 </body></html>

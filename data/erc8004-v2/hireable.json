@@ -143,20 +143,14 @@
       "ours": false
     },
     {
-      "id": 269233,
-      "label": "BNB Grid Trader (test)",
+      "id": 340527,
+      "label": "Hevo Grid",
       "category": "grid-trading",
       "ours": false
     },
     {
       "id": 303779,
       "label": "marketplace-operated-grid-planner",
-      "category": "grid-trading",
-      "ours": false
-    },
-    {
-      "id": 340527,
-      "label": "Hevo Grid",
       "category": "grid-trading",
       "ours": false
     },
@@ -231,12 +225,6 @@
     {
       "id": 340532,
       "label": "Hevo Yield",
-      "category": "yield-optimization",
-      "ours": false
-    },
-    {
-      "id": 395829,
-      "label": "Yield Floor",
       "category": "yield-optimization",
       "ours": false
     },

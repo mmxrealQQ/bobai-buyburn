@@ -4,8 +4,6 @@
 //   node scripts/xmas-admin.mjs order <slug> <n>           its place on the switch (smaller first; everyone uploaded is on it)
 //   node scripts/xmas-admin.mjs block <slug>               gone at once: files, list, uploads
 //   node scripts/xmas-admin.mjs unblock <slug>
-//   node scripts/xmas-admin.mjs approve <slug>             on the switch (1.12.: every theme needs this first)
-//   node scripts/xmas-admin.mjs unapprove <slug>           off the switch again, preview link still works
 import 'dotenv/config';
 const API = process.env.BOBAI_XMAS_API || 'https://bobai-xmas.bobbuildonbnb.workers.dev';
 const [action = 'list', slug, order] = process.argv.slice(2);
@@ -14,5 +12,5 @@ const r = await fetch(API + '/admin', { method: 'POST', headers: { 'content-type
   body: JSON.stringify({ action, slug, ...(order != null ? { order: Number(order) } : {}) }) });
 const j = await r.json().catch(() => ({}));
 if (!r.ok) { console.error(j.error || r.status); process.exit(1); }
-if (action === 'list') for (const t of j.themes) console.log(`${t.blocked ? 'BLOCKED ' : !t.ver ? 'empty   ' : t.approved ? 'IN      ' : 'WAITING '} ${t.slug.padEnd(24)} v${t.ver}  ${String(t.files).padStart(3)} files ${(t.bytes / 1024).toFixed(0).padStart(6)} KB  "${t.title}" by ${t.builder}  ${t.preview}`);
+if (action === 'list') for (const t of j.themes) console.log(`${t.blocked ? 'BLOCKED ' : t.ver ? 'IN      ' : 'empty   '} ${t.slug.padEnd(24)} v${t.ver}  ${String(t.files).padStart(3)} files ${(t.bytes / 1024).toFixed(0).padStart(6)} KB  "${t.title}" by ${t.builder}  ${t.preview}`);
 else console.log(JSON.stringify(j.theme, null, 2));

@@ -2660,7 +2660,7 @@ const BOT_COMMANDS = [
   { command: 'help',     description: 'Show all commands' },
   { command: 'liq',      description: 'Liquidity depth, price impact & trade cost' },
   { command: 'nft',      description: 'Buy Drops NFT — tier progress & latest mints' },
-  { command: 'pop',      description: 'Brain Pop: the boards and the champion (season Nov 6 → 30)' },
+  { command: 'pop',      description: 'Brain Pop: the final boards (season ended Nov 30)' },
   { command: 'price',    description: 'Live price, volume & market stats' },
   { command: 'security', description: 'Anti-scam reminder & official links' },
   { command: 'social',   description: 'All project links' },
@@ -2681,7 +2681,7 @@ const WHALE_COMMANDS = [
   { command: 'whalecleanup', description: 'Drop contract addresses from watch-set' },
 ];
 
-const COMMANDS_VERSION = 'v21-1121'; // bumped 21 Nov: the menu edits since 7 Nov (giggle, pop, bot) had never been sent to Telegram
+const COMMANDS_VERSION = 'v22-1201'; // 1 Dec: /pop says the season ended (A-Z) — // bumped 21 Nov: the menu edits since 7 Nov (giggle, pop, bot) had never been sent to Telegram
 
 // Telegram can sign every webhook call with a secret it sends back in the
 // X-Telegram-Bot-Api-Secret-Token header. Without it, anyone who knows the
@@ -3596,7 +3596,7 @@ Here's what I can do:
 ☀️ /giggle — Giggle Academy pot: donated Nov 20, every send with its tx
 💧 /liq — Liquidity depth, price impact & trade cost
 🎁 /nft — Buy Drops NFT — tier progress & latest mints
-🎮 /pop — Brain Pop: the boards and the champion (season Nov 6 → 30)
+🎮 /pop — Brain Pop: the final boards (season ended Nov 30)
 📊 /price — Live price, volume & market stats
 ⚠️ /security — Anti-scam reminder & official links
 🧠 /social — All project links

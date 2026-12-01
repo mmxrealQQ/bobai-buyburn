@@ -191,9 +191,9 @@
    "tagline": "Buy alerts, burn alerts, price, whale tracking, captcha.",
    "files": 12,
    "lines": 5918,
-   "zipBytes": 105246,
-   "txtBytes": 315038,
-   "sha256": "18edb0fd38376257",
+   "zipBytes": 105260,
+   "txtBytes": 315063,
+   "sha256": "d50b55a1db4beaac",
    "reqs": [
     {
      "what": "A bot token",
@@ -329,10 +329,10 @@
    "title": "Pool Scanner",
    "tagline": "Reads any BNB Chain pool, the measurement in your browser.",
    "files": 6,
-   "lines": 8079,
-   "zipBytes": 185707,
-   "txtBytes": 553356,
-   "sha256": "d3ddb97d6d6c6f2d",
+   "lines": 8095,
+   "zipBytes": 186246,
+   "txtBytes": 554886,
+   "sha256": "7b52ca8ce23a347b",
    "reqs": [
     {
      "what": "A static host",

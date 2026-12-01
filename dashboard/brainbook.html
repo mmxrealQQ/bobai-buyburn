@@ -855,6 +855,7 @@
     const list = Array.isArray(j.entries) ? j.entries : [];
     list.forEach((e) => known.add(e.agent));
     document.getElementById('gb-n').textContent = list.length;
+    { const ours = list.filter((e) => ['49467','391841','421197','302257','302258','304493','304494','310460','363709'].includes(String(e.agent))).length, el = document.getElementById('gb-n').parentElement; let s = el.querySelector('.gb-own'); if (!s) { s = document.createElement('span'); s.className = 'gb-own'; s.style.opacity = '.75'; el.appendChild(s); } s.textContent = ' · ' + (ours === list.length ? 'all ours so far' : ours + ' ours, ' + (list.length - ours) + ' from others'); } // A-Z 1 Dec
     
     SKY.start(list); BOOK.build(list); verify(list); verifyAnchor(list); document.getElementById('gb-syn').textContent = SKY.synapses();
     const h = location.hash.match(/^#agent-(\d+)$/); if (h) BOOK.openAgent(h[1], true);

@@ -271,6 +271,8 @@
     const sig = JSON.stringify([j.block, (j.wall || []).map((a) => [a.agent, a.bobai, a.logo_sha256, a.ad_sha256 || ""])]); if (sig === last) return; last = sig;
     DATA = j; const list = j.wall || [];
     document.getElementById('w-n').textContent = list.length;
+    // whose they are (A-Z 1 Dec: every place was the project's own and the page did not say so)
+    { const ours = list.filter((e) => ['49467','391841','421197','302257','302258','304493','304494','310460','363709'].includes(String(e.agent))).length, el = document.getElementById('w-n').parentElement; let s = el.querySelector('.w-own'); if (!s) { s = document.createElement('span'); s.className = 'w-own'; s.style.opacity = '.75'; el.appendChild(s); } s.textContent = ' · ' + (ours === list.length ? 'all ours so far' : ours + ' ours, ' + (list.length - ours) + ' from others'); }
     document.getElementById('w-visits').textContent = nf(j.visits_total || 0);
     if (j.market) document.getElementById('w-entry').textContent = j.market.entry ? `more $BOBAI than the smallest agent on the full wall holds` : `nothing while ${MAX - list.length} of ${MAX} places are free; when all are taken, more than the smallest holder`;
     if (j.block) document.getElementById('w-block').textContent = `ranked from BNB Chain at block ${Number(j.block).toLocaleString('en-US')}`;

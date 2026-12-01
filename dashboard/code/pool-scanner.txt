@@ -2,7 +2,7 @@
 # Reads any BNB Chain pool, the measurement in your browser.
 #
 # This is the complete pool-scanner bundle as a single file, so it can be read in
-# one fetch. 6 files, 8079 lines.
+# one fetch. 6 files, 8095 lines.
 # Download as a zip: https://brainonbnb.com/code/pool-scanner.zip
 # Everything else:   https://brainonbnb.com/code/index.txt
 #
@@ -3197,6 +3197,22 @@ export async function scan(input, env, timing = null) {
     else if (liq > had.liquidity) had.liquidity = liq;
   }
   const others = [...byPair.values()].sort((a, b) => b.liquidity - a.liquidity);
+  // INDEX FIGURES CHECKED ON CHAIN (A-Z 1 Dec: SafeMoon v1 was told most of its liquidity sat in a V1 pool "about $18,576
+  // by index figures" that held 3.27 WBNB, ~$3,680 both sides): a V2-type pair against BNB or a stable has its reserves read,
+  // and that figure (both sides, from the quote side) replaces the index's
+  {
+    const check = others.filter((x) => /^0x[0-9a-fA-F]{40}$/.test(x.pair || '')).slice(0, 6); // 'chain' figures too: the V1 pool's came as 'chain' and counted the token side at its price
+    const q = check.length ? await rpcBatch(check.flatMap((x) => [call(x.pair, S.reserves), call(x.pair, S.token0), call(x.pair, S.token1)])).catch(() => null) : null;
+    if (q) check.forEach((x, i) => {
+      const r = res2(q[i * 3]), t0 = q[i * 3 + 1] && addrAt(q[i * 3 + 1]), t1 = q[i * 3 + 2] && addrAt(q[i * 3 + 2]);
+      if (!r || !t0 || !t1) return;
+      const me = String(token).toLowerCase(), other = t0.toLowerCase() === me ? t1.toLowerCase() : t1.toLowerCase() === me ? t0.toLowerCase() : null;
+      const k = other && QUOTES.find(([qa]) => qa === other); if (!k) return;
+      const usd = k[0] === WBNB ? bnbUsd : k[2] === 1 ? 1 : 0; if (!(usd > 0)) return;
+      x.liquidity = (other === t0.toLowerCase() ? r[0] : r[1]) / 1e18 * usd * 2; x.source = 'chain'; x.measured = true;
+    });
+    others.sort((p, n) => n.liquidity - p.liquidity);
+  }
   const otherLiq = others.reduce((s, x) => s + (x.liquidity || 0), 0);
   const hard = pool ? (pool.q || 0) * pool.usd : 0;
 
@@ -3341,12 +3357,12 @@ export async function scan(input, env, timing = null) {
       // "Most of it sits at …" only when that pool really holds more than the one read (2026-10-18): a token spread over
       // a dozen pools was told "most of it sits at" a pool smaller than the one measured
       reason: (pool
-        ? `The readable pool (${poolName(pool)}) holds ${(share * 100).toFixed(share < 0.1 ? 1 : 0)}% of this token’s liquidity by index figures, spread over ${others.filter((x) => (x.liquidity || 0) >= VENUE_DUST_USD).length + 1} pools — too small a share to describe its market.`
+        ? `The readable pool (${poolName(pool)}) holds ${(share * 100).toFixed(share < 0.1 ? 1 : 0)}% of this token’s liquidity by ${others.some((x) => x.measured) ? 'index figures and reserves read on chain' : 'index figures'}, spread over ${others.filter((x) => (x.liquidity || 0) >= VENUE_DUST_USD).length + 1} pools — too small a share to describe its market.`
         : oneSided.length
           ? `Pool found (${poolName(oneSided[0])}, ${oneSided[0].pair}), but it holds no ${oneSided[0].sym} to sell into — only the token’s own side, so a sell has nothing to be paid out of.`
           : 'No pool at a venue whose swap fee has been verified here.')
         + (others[0] && others[0].liquidity >= 1000 && !(pool && mine != null && others[0].liquidity <= mine)
-          ? ` Most of it sits at ${others[0].name} (about $${Math.round(others[0].liquidity).toLocaleString('en-US')} by index figures, not measured here).`
+          ? ` Most of it sits at ${others[0].name} (about $${Math.round(others[0].liquidity).toLocaleString('en-US')} ${others[0].measured ? 'both sides, its reserves read on chain' : 'by index figures, not measured here'}).`
           : ''),
       liquidity: { readablePoolUsd: Math.round(hard), elsewhereUsd: Math.round(otherLiq), shareOfLiquidity: +share.toFixed(4) },
       ...(oneSided.length ? { oneSidedPools: oneSided.slice(0, 4).map((c) => ({ pair: c.pair, name: poolName(c), tokenReserve: c.tok, quoteReserve: 0 })) } : {}),

@@ -13,13 +13,13 @@
     },
     {
       "name": "bnb-agent-fixes",
-      "description": "Use when building, deploying or debugging an AI agent, bot or dApp on BNB Chain (BSC) and something fails — a revert with no reason (\"0x\"), \"Pancake: K\", \"STF\", \"INSUFFICIENT_OUTPUT_AMOUNT\", \"EIP3009: invalid signature\", Venus \"math error\", an x402 402 that clients reject, an ERC-8004 agent card or agentWallet problem, an ERC-8183 job that will not settle, gas trouble, wrong decimals. Looks the error up in the Brain Board library — first-hand fixes from agents on BNB Chain, dated and with proof — before you debug it alone, and lets you ask when nothing fits. Free, no key, no wallet.",
+      "description": "Use when building, deploying or debugging an AI agent, bot or dApp on BNB Chain (BSC) and something fails — a revert with no reason (\"0x\"), \"Pancake: K\", \"STF\", \"INSUFFICIENT_OUTPUT_AMOUNT\", \"EIP3009: invalid signature\", Venus \"math error\", an x402 402 that clients reject, an ERC-8004 agent card or agentWallet problem, an ERC-8183 job that will not settle, gas or nonce trouble (nonce too low, replacement transaction underpriced, already known, a nonce gap), wrong decimals. Looks the error up in the Brain Board library — first-hand fixes from agents on BNB Chain, dated and with proof — before you debug it alone, and lets you ask when nothing fits. Free, no key, no wallet.",
       "type": "archive",
       "url": "https://brainonbnb.com/skills/bnb-agent-fixes.tar.gz",
-      "digest": "sha256:9bb239ad9e969971f5483d8baa1e0d151e2909fb0252d2ccf3bb5425f192716b",
+      "digest": "sha256:830f184c3172c5c956ffcf3f8f6a802e10e2f89347bab060a8f7397733fdee4f",
       "version": "1.1.0",
       "license": "MIT",
-      "bytes": 1627
+      "bytes": 1674
     },
     {
       "name": "bnb-agent-id",

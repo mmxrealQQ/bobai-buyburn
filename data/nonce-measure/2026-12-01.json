@@ -1,0 +1,148 @@
+{
+ "what": "BNB Chain (BSC) nonce and replacement errors, provoked on purpose with 0-BNB self-transfers",
+ "wallet": "0x909Fb8ac6192eDB35aaeE40E6B6cdB3F9c061398",
+ "at": "2026-12-01T12:36:28.617Z",
+ "nodes": {
+  "binance": "https://bsc-dataseed.bnbchain.org",
+  "publicnode": "https://bsc-rpc.publicnode.com",
+  "defibit": "https://bsc-dataseed1.defibit.io"
+ },
+ "steps": [
+  {
+   "step": "start",
+   "balance_bnb": 0.0005,
+   "node_gas_price_gwei": 0.05,
+   "used_gas_price_gwei": 0.1,
+   "nonce": 0
+  },
+  {
+   "step": "1 baseline: nonce 0, mined",
+   "hash": "0xcf9c7ea880264e32da71ec9741dbbc8711870bc49387c565ea9acd911b55b4f8",
+   "receipt": {
+    "block": 136807251,
+    "status": "0x1"
+   }
+  },
+  {
+   "step": "2 nonce too low: nonce 0 again after it was mined",
+   "binance": {
+    "error": "nonce too low: next nonce 1, tx nonce 0",
+    "code": -32000
+   },
+   "publicnode": {
+    "error": "nonce too low: next nonce 1, tx nonce 0",
+    "code": -32000
+   },
+   "defibit": {
+    "error": "nonce too low: next nonce 1, tx nonce 0",
+    "code": -32000
+   }
+  },
+  {
+   "step": "3 the same mined transaction sent again",
+   "binance": {
+    "error": "nonce too low: next nonce 1, tx nonce 0",
+    "code": -32000
+   },
+   "publicnode": {
+    "error": "nonce too low: next nonce 1, tx nonce 0",
+    "code": -32000
+   },
+   "defibit": {
+    "error": "nonce too low: next nonce 1, tx nonce 0",
+    "code": -32000
+   }
+  },
+  {
+   "step": "4 nonce too high: nonce 2 while 1 is free",
+   "hash": "0xb97fc144bd78c6e6895121d5dc2077633784c2605e0caed1a1a6f5a082ad9110",
+   "after_8_s": {
+    "known_to_node": true,
+    "blockNumber": null
+   },
+   "pending_nonce": 1,
+   "mined_nonce": 1
+  },
+  {
+   "step": "5 the same waiting transaction sent again",
+   "binance": {
+    "error": "already known",
+    "code": -32000
+   }
+  },
+  {
+   "step": "6 replacing the waiting tx (nonce 2)",
+   "same_price": {
+    "error": "replacement transaction underpriced",
+    "code": -32000
+   },
+   "plus_5_pct": {
+    "error": "replacement transaction underpriced",
+    "code": -32000
+   },
+   "plus_10_pct": {
+    "hash": "0x933e4d0e726389436ba765443d3dfde27b55a66b9a74c4cc32ae6a66c478b4aa"
+   }
+  },
+  {
+   "step": "7 gas price 0.01 gwei",
+   "binance": {
+    "error": "transaction gas price below minimum: gas tip cap 10000000, minimum needed 50000000",
+    "code": -32000
+   },
+   "publicnode": {
+    "error": "[private transaction service] require GasPrice=50000000, Provide=10000000",
+    "code": -32000
+   },
+   "defibit": {
+    "error": "transaction gas price below minimum: gas tip cap 10000000, minimum needed 50000000",
+    "code": -32000
+   }
+  },
+  {
+   "step": "8 value larger than the balance",
+   "binance": {
+    "error": "insufficient funds for gas * price + value: balance 497900000000000, tx cost 502100000000001, overshot 4200000000001",
+    "code": -32000
+   },
+   "publicnode": {
+    "error": "insufficient funds for gas * price + value: balance 497900000000000, tx cost 502100000000001, overshot 4200000000001",
+    "code": -32000
+   },
+   "defibit": {
+    "error": "insufficient funds for gas * price + value: balance 497900000000000, tx cost 502100000000001, overshot 4200000000001",
+    "code": -32000
+   }
+  },
+  {
+   "step": "9 the gap filled",
+   "fill": {
+    "hash": "0xafaf1c6a5c1f61a91873f4a648bfae21f52b3c1c891583136a4fbf22dd9b77ee",
+    "receipt": {
+     "block": 136807275,
+     "status": "0x1"
+    }
+   },
+   "waiting_tx_mined": {
+    "hash": "0x933e4d0e726389436ba765443d3dfde27b55a66b9a74c4cc32ae6a66c478b4aa",
+    "receipt": {
+     "block": 136807275,
+     "status": "0x1"
+    }
+   },
+   "mined_nonce": 3,
+   "pending_nonce": 3,
+   "nothing_left_waiting": true
+  },
+  {
+   "step": "10 the rest back to the NFT relayer",
+   "to": "0xBFB4b49787CE948C1Ee304f6C197a0E8b038ddb2",
+   "bnb": 0.00049139,
+   "hash": "0xcb637a7d296eb3b6e21c3fe233c2c03dcec27cbafc56d637f521b8330a8e6af3",
+   "receipt": {
+    "block": 136807287,
+    "status": "0x1"
+   }
+  }
+ ]
+}

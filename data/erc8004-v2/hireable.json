@@ -70,12 +70,6 @@
       "ours": false
     },
     {
-      "id": 336622,
-      "label": "RangeKeeper",
-      "category": "rebalancing",
-      "ours": false
-    },
-    {
       "id": 341628,
       "label": "IVL Rebalancer",
       "category": "rebalancing",
@@ -84,6 +78,12 @@
     {
       "id": 346444,
       "label": "Bench Reference Rebalancer (operated by Bench)",
+      "category": "rebalancing",
+      "ours": false
+    },
+    {
+      "id": 336622,
+      "label": "RangeKeeper",
       "category": "rebalancing",
       "ours": false
     },

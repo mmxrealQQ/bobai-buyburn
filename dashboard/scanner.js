@@ -15,7 +15,7 @@ import {RPC,GOPLUS,V2FACTORY,WBNB,BNB_PAIR,DEAD,NULLA,QUOTES,V2_FEE,STEPS,SEL as
   ladderV2,onePctV2,ladderV3,onePctV3,ladderInf,onePctInf,infinityFind,infinityPool,infReachUsd,INF_CL_QUOTER,
   measureTax,venues,measureVenues,FACTORIES,simulateRoundTrip,
   curveInfo,curveLadder,curveFeed,FOURMEME_MANAGER,decOf,
-  readHolders,lpCustody,contractAges,readActivity,readFlow,knownHolder} from './scanner-chain.js?v=41';
+  readHolders,lpCustody,contractAges,readActivity,readFlow,knownHolder} from './scanner-chain.js?v=42';
 
 const $=id=>document.getElementById(id);
 const NF={};const nf=(n,d=0)=>(NF[d]||(NF[d]=new Intl.NumberFormat('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}))).format(Number(n)); // one formatter per decimal count, kept: toLocaleString built a new one on every call (35x slower, 2026-10-06), same output
@@ -1758,7 +1758,8 @@ async function scanOnce(input){
       at('asking four.meme whether it is still on the curve…');
       const cv=await curveInfo(token);
       if(cv&&!cv.liquidityAdded){
-        const quoteUsd=cv.quoteSym==='BNB'?bnbUsd:cv.quoteIsStable?1:0;
+        const hq=cv.quoteAddr&&!cv.quoteIsStable&&cv.quoteSym!=='BNB'?await priceQuote(cv.quoteAddr,bnbUsd).catch(()=>null):null; // an unlisted quote, priced through its pool (A-Z 1 Dec)
+        const quoteUsd=cv.quoteSym==='BNB'?bnbUsd:cv.quoteIsStable?1:(hq&&hq.usd)||0;
         const rows=await curveLadder(token,cv,quoteUsd,STEPS);
         renderCurve(gp,token,name,symb,cv,rows,quoteUsd);
         // a token on its curve is the one people share most (2026-11-20, A-Z: no link, no ?token=, a reload lost it)

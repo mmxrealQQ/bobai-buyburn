@@ -27,7 +27,7 @@
 import {
   QUOTES, BNB_PAIR, WBNB, QUOTER, SEL as S, V3_FEES,
   call, hx, addrAt, res2, decStr, rpcBatch, quoteCall,
-  classify, priceToken, discover, measureTax, simulateRoundTrip, V2_FEE, decOf, rpc,
+  classify, priceToken, discover, measureTax, simulateRoundTrip, V2_FEE, decOf, rpc, curveInfo,
 } from './scanner-chain.mjs';
 
 // `code` (2026-10-09): the refusal in one machine-readable word, as ScanError.
@@ -74,7 +74,7 @@ export async function swapRoute(input, opts = {}) {
   // the zero and the burn address are no wallet anybody holds (C21, A-Z 24.11.: 0x000…000 was called 'a wallet')
   if (/^0x0{40}$/.test(address) || /^0x0{36}dead$/.test(address))
     throw new RouteError('That is the ' + (/dead$/.test(address) ? 'burn address (0x…dEaD)' : 'zero address') + ', not a token.',
-      'Tokens are sent there to be burned or minted from; nothing trades at it. Paste the token’s contract address (or its pool, or a link containing one).', 'is_wallet');
+      'Tokens are sent there to be burned or minted from; nothing trades at it. Paste the token’s contract address (or its pool, or a link containing one).', 'is_null_address');
   if (code === '0x')
     throw new RouteError('That address is a wallet, not a token.',
       'There is no contract code at it on BNB Smart Chain, so there is nothing to route through. Paste the token’s contract address (or its pool, or a link containing one).', 'is_wallet');
@@ -104,6 +104,11 @@ export async function swapRoute(input, opts = {}) {
   const sym = decStr(meta[1]).slice(0, 12) || null;
 
   const cands = await discover(token, dec, bnbUsd);
+  // STILL ON ITS LAUNCH CURVE (A-Z 1 Dec: a four.meme token on its curve got a plain no_pool): there is no pool yet, and
+  // the curve is where it trades; the preflight measures it there
+  if (!cands.length) { const cv = await curveInfo(token).catch(() => null);
+    if (cv) throw new RouteError('This token is still on its four.meme launch curve: it has no PancakeSwap pool yet, so there is no route.',
+      'It trades on the curve until it fills; bsc_token_preflight (or /api/preflight) measures buying and selling there.', 'on_launch_curve'); }
   if (!cands.length)
     throw new RouteError('No pool found for that address.',
       'Every fee tier against BNB, USDT, BUSD, USDC and USD1 was asked directly, and none of them has a pool.', 'no_pool');

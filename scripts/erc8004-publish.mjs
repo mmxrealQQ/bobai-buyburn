@@ -778,7 +778,7 @@ const repChip = (id) => {
   const rt = first('responsetime') || first('latency');
   const bits = [];
   // "attested": one rater's number; /screener's pulse only says the card loaded, and the two read 3% and 100% side by side (2026-10-30)
-  if (up) bits.push(`${esc(String(up.value))}${esc(up.unit || '')} attested uptime`);
+  if (up) bits.push(`${esc(String(up.value))}${esc(up.unit || '')} attested uptime (one rater's on-chain rating, not our check)`);
   if (rt) bits.push(`${esc(String(rt.value))}${esc(rt.unit || '')} response`);
   // The dot was green on 3% uptime. Green from 90%, amber from 50%, red below.
   const u = up ? Number(up.value) : NaN;

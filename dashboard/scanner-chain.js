@@ -1907,6 +1907,8 @@ const addrWord=(h,i)=>h&&h.length>=66+64*i?addrAt('0x'+h.slice(2+64*i,66+64*i)):
 // null when the address is not a four.meme token at all (the helper returns a
 // zero version), an object otherwise — including for tokens that have long
 // since graduated, where `liquidityAdded` is true and the pool path applies.
+// a quote token we do not list keeps its own name (A-Z 1 Dec: TENCENTB showed as "?")
+async function quoteSymOf(a,url){try{return decStr((await rpcBatch([call(a,SEL.symbol)],url))[0]).slice(0,12)||null}catch(e){return null}}
 export async function curveInfo(token,url){
   let r;
   try{r=(await rpcBatch([call(FOURMEME_HELPER,CURVE_SEL.info+pad(token))],url))[0]}
@@ -1922,7 +1924,7 @@ export async function curveInfo(token,url){
   return {
     version, manager:addrWord(r,1),
     quoteAddr:isBnb?null:quoteAddr,
-    quoteSym:isBnb?'BNB':known?known[1]:null,
+    quoteSym:isBnb?'BNB':known?known[1]:await quoteSymOf(quoteAddr,url),
     quoteIsStable:!isBnb&&!!known&&known[2]===1,
     // quote per whole token, as a plain number
     price:Number(wordAt(r,3))/1e18,
@@ -2030,7 +2032,7 @@ export async function flapInfo(token,url){
   return {
     platform:'flap.sh', status, stage:FLAP_STATUS[status]||'unknown',
     quoteAddr:isBnb?null:quoteAddr,
-    quoteSym:isBnb?'BNB':known?known[1]:null,
+    quoteSym:isBnb?'BNB':known?known[1]:await quoteSymOf(quoteAddr,url),
     quoteIsStable:!isBnb&&!!known&&known[2]===1,
     price:Number(wordAt(s,3))/1e18,
     reserve:Number(wordAt(s,1))/1e18,
@@ -2100,12 +2102,13 @@ export async function curveFeed({blocks=300,window=100,max=8,quoteUsd={bnb:0},si
     if(seen.size>=max*3)break;
   }
   for(const l of logs){const t=addrAt('0x'+l.data.slice(2,66));const e=t&&seen.get(t);if(e&&e.lastBlock!==Number(l.blockNumber))e.trades++;}
-  const out=[];
+  const out=[], qPx=new Map(); // an unlisted quote is priced through its own pool, once per feed
   for(const e of seen.values()){
     if(out.length>=max)break;
     const cv=await curveInfo(e.token);
     if(!cv||cv.liquidityAdded)continue;
-    const q=cv.quoteSym==='BNB'?quoteUsd.bnb:cv.quoteIsStable?1:0;
+    if(cv.quoteAddr&&!cv.quoteIsStable&&cv.quoteSym!=='BNB'&&!qPx.has(cv.quoteAddr))qPx.set(cv.quoteAddr,(await priceQuote(cv.quoteAddr,quoteUsd.bnb).catch(()=>null))?.usd||0);
+    const q=cv.quoteSym==='BNB'?quoteUsd.bnb:cv.quoteIsStable?1:(qPx.get(cv.quoteAddr)||0);
     let symbol=null;
     try{const s=await rpcBatch([call(e.token,S.symbol)]);symbol=decStr(s[0])||null}catch(err){}
     const rows=q>0?await curveLadder(e.token,cv,q,[sizeUsd]).catch(()=>[]):[];
@@ -2214,6 +2217,12 @@ export async function readHolders({gp,token,tokDec,supply,burned,skip=[],poolTok
   }
   if(!cand.length||cand.every(h=>own.has(h.address.toLowerCase())))
     return unknown('the only holders GoPlus lists are pools, burn or lock addresses and the wallet holding the LP — that is the pool’s plumbing, not a holder list');
+  // A LENDING MARKET IS NOT ONE HOLDER (A-Z 1 Dec: WBNB's top holders were Aave's aBnbWBNB and Venus's vWBNB, read as
+  // single wallets that can sell): a contract holder whose own name() says lending, vault or staking is named apart
+  {const cons=cand.filter(h=>String(h.is_contract)==='1').slice(0,10);
+   if(cons.length){const nm=await rpcBatch(cons.map(h=>call(h.address,S.name))).catch(()=>[]);
+    const POOLISH=/\b(venus|aave|compound|morpho|radiant|kinza|lista|vault|stak(e|ed|ing)|lend(ing)?|savings|deposit)\b/i;
+    cons.forEach((h,i)=>{const n=decStr(nm[i]||'0x').slice(0,40);if(n&&POOLISH.test(n)){named.push({address:h.address.toLowerCase(),kind:'lending',name:n+' (a lending, vault or staking contract)'});cand.splice(cand.indexOf(h),1)}})}}
   const pick=cand.slice(0,10),exc=named.slice(0,6);
   const bals=await rpcBatch([...pick,...exc].map(h=>call(token,balOf(h.address.toLowerCase()))));
   const circ=supply-(burned||0);

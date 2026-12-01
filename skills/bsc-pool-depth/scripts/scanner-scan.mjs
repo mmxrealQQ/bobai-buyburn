@@ -253,7 +253,7 @@ export async function scan(input, env, timing = null) {
   // the zero and the burn address are no wallet anybody holds (C21, A-Z 24.11.: 0x000…000 was called 'a wallet')
   if (/^0x0{40}$/.test(input) || /^0x0{36}dead$/.test(input))
     throw new ScanError('That is the ' + (/dead$/.test(input) ? 'burn address (0x…dEaD)' : 'zero address') + ', not a token.',
-      'Tokens are sent there to be burned or minted from; nothing trades at it. Paste the token’s contract address (or its pool, or a link containing one).', 'is_wallet');
+      'Tokens are sent there to be burned or minted from; nothing trades at it. Paste the token’s contract address (or its pool, or a link containing one).', 'is_null_address');
   if (code === '0x')
     throw new ScanError(
       'That address is a wallet, not a token.',
@@ -588,7 +588,7 @@ export async function scan(input, env, timing = null) {
       // "Most of it sits at …" only when that pool really holds more than the one read (2026-10-18): a token spread over
       // a dozen pools was told "most of it sits at" a pool smaller than the one measured
       reason: (pool
-        ? `The readable pool (${poolName(pool)}) holds ${(share * 100).toFixed(0)}% of this token’s liquidity by index figures, spread over ${others.filter((x) => (x.liquidity || 0) >= VENUE_DUST_USD).length + 1} pools — too small a share to describe its market.`
+        ? `The readable pool (${poolName(pool)}) holds ${(share * 100).toFixed(share < 0.1 ? 1 : 0)}% of this token’s liquidity by index figures, spread over ${others.filter((x) => (x.liquidity || 0) >= VENUE_DUST_USD).length + 1} pools — too small a share to describe its market.`
         : oneSided.length
           ? `Pool found (${poolName(oneSided[0])}, ${oneSided[0].pair}), but it holds no ${oneSided[0].sym} to sell into — only the token’s own side, so a sell has nothing to be paid out of.`
           : 'No pool at a venue whose swap fee has been verified here.')

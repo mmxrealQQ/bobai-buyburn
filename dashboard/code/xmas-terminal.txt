@@ -2,7 +2,7 @@
 # One npx command, your own AI agent, a sandboxed theme on the live terminal.
 #
 # This is the complete xmas-terminal bundle as a single file, so it can be read in
-# one fetch. 13 files, 1501 lines.
+# one fetch. 13 files, 1502 lines.
 # Download as a zip: https://brainonbnb.com/code/xmas-terminal.zip
 # Everything else:   https://brainonbnb.com/code/index.txt
 #
@@ -1265,22 +1265,23 @@ else say('\n  node xmas.mjs dev | check | upload | status | image | video   — 
   function seedGifts() { gifts = []; for (let i = 0; i < maxGifts(); i++) gifts.push(mkGift(i, 1)); }
   function fillGifts() { const used = new Set(gifts.filter((g) => !g.out).map((g) => g.slot)); for (let i = 0; i < maxGifts(); i++) if (!used.has(i)) gifts.push(mkGift(i, 1)); }
   let spots = [];
-  // ALWAYS ON HIS RIGHT, TOWARDS THE TREE (operator, 1 Dec: "on load two gifts were on the left; make them always on the right"):
-  // the places at his feet, nearest first, on the tree's side only; none inside the log box or the tree. A phone has no room right of him (the tree): there its one gift
-  // stays on his left, as before (operator: "on the phone 1, that fits")
-  function buildSpots(sides = [1]) {
+  // TWO AT THE TREE, ONE BETWEEN THE LOG AND HIM (operator, 1 Dec: "2 gifts at the tree is correct, and one between the brain.log
+  // and BOBAI; then it is as it must be"): slots 0-1 are the nearest free places on his right (the tree's side), slot 2 the
+  // nearest on his left; none inside the log box or the tree. Where the right has no room (a phone) the left takes them,
+  // and a phone has room for one there (operator: "on the phone 1, that fits").
+  function sideSpots(side) {
     const f = figBox || { x: W * 0.4, y: H * 0.25, w: W * 0.2, h: H * 0.55 }, log = L && L.ui && L.ui.log;
-    const cxF = f.x + f.w / 2, y = f.y + f.h * FEET, gap = giftUnit() * 1.62;
-    spots = [];
-    for (let step = 0; spots.length < 12 && step < 10; step++) for (const side of sides) {
+    const cxF = f.x + f.w / 2, y = f.y + f.h * FEET, gap = giftUnit() * 1.62, out = [];
+    for (let step = 0; out.length < GIFTS && step < 10; step++) {
       const x = cxF + side * (f.w * CLEAR + 8 + gap * (step + 0.5)), yy = y;
       if (log && x > log.x - 30 && x < log.x + log.w + 30 && yy > log.y - 10 && yy < log.y + log.h) continue;
       if (x < 24 || x > W - 24) continue;
       if (Math.abs(x - tree.x) < tree.w * 0.6 && yy > tree.y - tree.h && yy < tree.y + 30) continue; // not into the tree
-      spots.push({ x, y: yy });
+      out.push({ x, y: yy });
     }
-    if (!spots.length && sides[0] === 1) buildSpots([-1]);
+    return out;
   }
+  function buildSpots() { const r = sideSpots(1).slice(0, 2); spots = [...r, ...sideSpots(-1).slice(0, GIFTS - r.length)]; }
   function drawGift(g) {
     const a = Math.min(1, g.k) * (1 - g.out); if (a <= 0) return;
     const p = spots[g.slot]; if (!p) return;

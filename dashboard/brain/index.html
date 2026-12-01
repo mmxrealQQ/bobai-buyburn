@@ -61,8 +61,8 @@
        rel=preload lets Cloudflare announce the file in an Early Hint, so the
        browser starts fetching it while the HTML is still on its way. Same URL
        as the stylesheet below, so it is one request, not two. -->
-  <link rel="preload" href="styles.css?v=84" as="style">
-  <link rel="stylesheet" href="styles.css?v=84">
+  <link rel="preload" href="styles.css?v=85" as="style">
+  <link rel="stylesheet" href="styles.css?v=85">
   <!-- Safari remembers the scroll position and puts it back when the page is
        reopened - the homepage used to come up in the middle of the hero. A
        landing page should always start at the top; #hash deep links stay intact.
@@ -107,7 +107,7 @@
     addEventListener('pageshow',function(e){if(e.persisted)top()});
   })();</script>
 
-<link rel="stylesheet" href="brain/brain.css?v=1796108692449">
+<link rel="stylesheet" href="brain/brain.css?v=1796109107050">
 <!-- BOBAI himself first (2026-09-30): his still was asked for only when the scene opened, after three.js — 6.7 s on a slow phone -->
 <link rel="preload" href="terminal/fig/idle.webp" as="image" fetchpriority="high">
 <link rel="stylesheet" href="terminal/terminal.css?v=1795592476">
@@ -1632,8 +1632,8 @@
 // the terminal opens with the page: it IS the page
 (async () => { try { (await import('./terminal/terminal.js?v=1796107746')).open(); } catch (e) { const i = document.getElementById('bt-intro'); if (i) i.textContent = 'BRAIN OFFLINE · RELOAD'; } })();
 </script>
-<script src="brain/brain.js?v=1796108692449" defer></script>
-<script src="brain/cards.js?v=1796108692449" defer></script>
-<script src="brain/hero.js?v=1796108692449" defer></script>
-<script src="brain/check.js?v=1796108692449" defer></script>
+<script src="brain/brain.js?v=1796109107051" defer></script>
+<script src="brain/cards.js?v=1796109107051" defer></script>
+<script src="brain/hero.js?v=1796109107051" defer></script>
+<script src="brain/check.js?v=1796109107051" defer></script>
 </body></html>

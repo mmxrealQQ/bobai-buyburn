@@ -433,7 +433,7 @@ function page() {
     </form>
     <p class="sv-check-n">Depth, the cost of your trade at your size and the tax measured from real trades. No wallet.</p>
     <div class="hx-try" role="navigation" aria-label="On this page"><a class="hx-chip" href="#sv-pages">Open a page</a><a class="hx-chip" href="#sv-hire">Hire us</a><a class="hx-chip" href="#sv-agent">For your agent</a><a class="hx-chip" href="#sv-not">What we will not do</a></div>
-    <p class="hx-trust"><span><span class="hx-dot"></span>Nothing signs, no wallet until you buy</span><span>Paid in USD1, one signature, no gas</span><span>Free with 1,000,000 $BOBAI: <a href="/pass">holder pass</a></span><span><a href="#sv-pay">Other ways to pay</a></span></p>
+    <p class="hx-trust"><span><span class="hx-dot"></span>Nothing signs, no wallet until you buy</span><span>Paid in USD1, one signature, no gas</span><span>Free with 1,000,000 $BOBAI: <a href="/pass">holder pass</a></span><span>5 a day free with a Binance Agent ID: <a href="/agent-id">sign the book</a></span><span><a href="#sv-pay">Other ways to pay</a></span></p>
     <details class="primer hx-more">
       <summary>Four ways to get the same work</summary>
       <p class="primer-what">Pick whichever suits you &mdash; they run the same code underneath.</p>

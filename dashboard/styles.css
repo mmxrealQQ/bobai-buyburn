@@ -654,7 +654,7 @@
     @media (max-width:340px){.burns-wrap .bw-card{padding:24px 8px}.txw th,.txw td,#tx-body td{font-size:.54rem;padding:6px 3px}.txw .txl,#tx-body .txl{font-size:.5rem}#tx-body .tb{font-size:.44rem;padding:2px 3px}}
     .tb{background:rgba(255,48,40,.07);color:var(--red);padding:3px 8px;border-radius:5px;font-size:.64rem;font-weight:600}
     .tba{background:rgba(0,230,118,.07);color:var(--green);padding:3px 8px;border-radius:5px;font-size:.64rem;font-weight:600}
-    .tcr{background:rgba(64,64,255,.07);color:var(--blue);padding:3px 8px;border-radius:5px;font-size:.64rem;font-weight:600}
+    .tcr{background:rgba(64,64,255,.07);color:#8a8aff;padding:3px 8px;border-radius:5px;font-size:.64rem;font-weight:600}
     .tlp{background:rgba(255,200,0,.08);color:var(--gold);padding:3px 8px;border-radius:5px;font-size:.64rem;font-weight:600}
     .tgg{background:rgba(255,160,0,.1);color:var(--gold);padding:3px 8px;border-radius:5px;font-size:.64rem;font-weight:600}
     .lb-cd-caption{text-align:center;color:var(--muted);font-size:.72rem;margin:-6px 0 14px;letter-spacing:.3px}
@@ -1043,7 +1043,7 @@
     .rmn::before{background:linear-gradient(90deg,rgba(240,185,11,.12),transparent)}
     .rm:hover{border-color:rgba(240,185,11,.1);transform:translateY(-2px)}
     .rp{font-size:.58rem;text-transform:uppercase;letter-spacing:1.5px;font-weight:600;margin-bottom:6px}
-    .rmd .rp{color:var(--gold)}.rma .rp{color:var(--blue)}.rmn .rp{color:var(--muted)}
+    .rmd .rp{color:var(--gold)}.rma .rp{color:#8a8aff}.rmn .rp{color:var(--muted)}
     .rm h3{font-size:.88rem;margin-bottom:8px}
     .rm ul{list-style:none}
     /* Left-aligned: the old right-align read fine with 3-word items but tears

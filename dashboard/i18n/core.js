@@ -87,7 +87,8 @@ export function translate(dict, text) {
     return undefined;
   }
   const lead = /^\s/.test(text) ? ' ' : '', trail = /\s$/.test(text) ? ' ' : '';
-  return lead + ar.replace(/\{(\d+)\}/g, (m, i) => (k.toks[i] != null ? ltr(k.toks[i]) : m)) + trail;
+  // a figure before an English comma ("Dec 1, 2026", "Nov 6 → 30, 2026,") is a token like "1,": the Arabic has its own punctuation, so that comma goes (A-Z 1 Dec)
+  return lead + ar.replace(/\{(\d+)\}/g, (m, i) => (k.toks[i] != null ? ltr(/^\d[\d.]*,$/.test(k.toks[i]) ? k.toks[i].slice(0, -1) : k.toks[i]) : m)) + trail;
 }
 // a figure, ticker or address inside Arabic keeps its own order ("$BOBAI", "0.8%", "$3.17", not "BOBAI$", "%0.8"):
 // wrapped in an invisible left-to-right isolate (U+2066 ... U+2069)

@@ -322,7 +322,7 @@ part outside the file is the score table.`,
   {
     group: 'apps',
     slug: 'brain-pop',
-    title: 'Brain Pop 6.9 — the daily game in the terminal',
+    title: 'Brain Pop 6.9 — the terminal game (season Nov 6 → 30, 2026, ended)',
     tagline: '60 seconds, one engine file, every tap replayed by the server.',
     about: `The season game of the Brain Terminal (6 to 30 Nov 2026). One deterministic engine file runs in the
 browser AND on the server: the page sends only the taps [time, x, y], the worker replays them with the same file

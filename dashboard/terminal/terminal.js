@@ -727,11 +727,11 @@ function info(k) {
     case 'burnB': return { t: 'BOBAI burns $BOB', c: D.burnB.c, rows: [
       ['BOB at the dead address (everyone)', bobAmt(S.deadB || 0)], ['BOBAI’s part, worth today', '$' + nf(sum(S.burns, bobOf) * S.bobP)],
       ['By BOBAI’s bot, all time', bobAmt(sum(S.burns, bobOf))], ['Share of all BOB burned', S.deadB ? (sum(S.burns, bobOf) / S.deadB * 100).toFixed(1) + '%' : '…'], ['Last 7 days', bobAmt(sum(wk, bobOf))]],
-      note: pctOf('burnB') + ' of every trade buys $BOB (Build On BNB) and burns it — BOBAI feeding the chain it was born on.',
+      note: D.burnB.pct > 0 ? pctOf('burnB') + ' of every trade buys $BOB (Build On BNB) and burns it — BOBAI feeding the chain it was born on.' : 'From Mar 27 to Nov 27, 2026 a part of every trade bought $BOB (Build On BNB) and burned it. Since Dec 1 that 1% goes into BOBAI liquidity for good.',
       links: [['last burn tx', lastRun && TX + lastRun.bobBurnTx]] };
     case 'liq': return { t: 'BOBAI adds liquidity', c: D.liq.c, rows: [
       ...(boost.key === 'lfg' && !boost.n && pageNow() < LFG_START && !XM_SANDBOX_DEC ? [[boost.name, 'starts Dec 1, 00:01 UTC']]
-        : [[boost.name + ' adds', nf(boost.n)], ['BNB added', bnb4(boost.bnb)], ['LP burned (' + boost.name + ')', nf(boost.lp, 2)]]),
+        : [[boost.name + (boost.n === 1 ? ' add' : ' adds'), nf(boost.n)], ['BNB added', bnb4(boost.bnb)], ['LP burned (' + boost.name + ')', nf(boost.lp, 2)]]),
       ['All bot adds', nf(S.liq.length)], ['Dev wallet adds (by hand)', nf((S.man || []).length)], ['Pool LP burned', lpText()]],
       note: pctOf('liq') + ' of every trade is added to the BOBAI/BNB pool and the LP tokens are burned. Nobody can pull it.',
       links: [['last add tx', S.liq.length && TX + S.liq[S.liq.length - 1].addLiqTx], ['pool', bsc(P)]] };
@@ -739,7 +739,7 @@ function info(k) {
       ['Working capital', rb ? bnbF(defiNow().value ?? 0) : '…'], ['Range', lpNow().inR === false ? 'OUT of range' : 'in range'],
       ['Pool', 'CAKE/BNB 0.05%'], ['Fees earned', defiNow().fees != null ? bnbF(defiNow().fees) : '…'],
       ['BOBAI it holds', bobaiAmt(defiNow().held)], ['Last check', agoL(Date.parse(lp?.last_check?.at || lp?.last?.at))]],
-      note: 'Gets ' + pctOf('defi') + ' of every trade, provides liquidity on PancakeSwap V3, and a third of what it earns buys BOBAI it keeps.',
+      note: (D.defi.pct > 0 ? 'Gets ' + pctOf('defi') + ' of every trade, provides' : 'No share of the tax since Nov 20 (it had 0.3% until then); it works its own capital,') + ' liquidity on PancakeSwap V3, and a third of what it earns buys BOBAI it keeps.',
       links: [['agent wallet', bsc('0xbFAA69233741924eD5b9d5DAA9B4Bf7B84567F0A')], ['full record', SITE + '/liquidity']] };
     case 'giggle': return { t: 'The Giggle Academy pot', c: D.giggle.c, rows: [
       [GG_DONE ? 'Donated' : 'In the pot', bnb4R(ggBnb())], ['Worth', '$' + nf(ggBnb() * S.bnbP, 2)],
@@ -934,8 +934,8 @@ function circleLine(k) {
       `This circle is my BOBAI burn. Last one: ${a} BOBAI${au}, ${t}. ${s}% of the supply, gone.`, `${s}% of my supply is burned, and counting. The newest: ${a} BOBAI${au}, ${t}.`,
       `Burned ${t}: ${a} BOBAI${au}. Every burn has its transaction, ${s}% of the supply so far.`]); },
     burnB: () => { const b = S.burns.filter(e => bobOf(e) > 0).at(-1); if (!b) return null; const a = cmp(bobOf(b)), t = hAgo(Date.parse(b.time)), au = usdS(bobOf(b), S.bobP), wb = wk.reduce((x, e) => x + bobOf(e), 0), w = cmp(wb) + usdS(wb, S.bobP); return vary('v7', [
-      `I burn BOB too: ${a} BOB${au} ${t}. ${w} this week.`, `BOB burn: ${a} BOB${au} ${t}, ${w} in the last seven days.`, `A part of my tax buys BOB and burns it. Last time ${a} BOB${au}, ${t}.`,
-      `${cmp(wb)} BOB${usdS(wb, S.bobP)} burned this week. The newest: ${a} BOB${au}, ${t}.`, `Burning for the BOB family too: ${a} BOB${au} ${t}. This week: ${w}.`]); },
+      `My last BOB burn: ${a} BOB${au} ${t}. The BOB burn ended on Nov 27.`, `BOB burn, ended Nov 27: the last ${a} BOB${au} went ${t}.`, `Until Nov 27 a part of my tax bought BOB and burned it. The last time ${a} BOB${au}, ${t}.`,
+      `The BOB burn is over since Nov 27. Its last: ${a} BOB${au}, ${t}.`, `I burned for the BOB family until Nov 27. The last: ${a} BOB${au}, ${t}.`]); },
     liq: () => { const l = lpText(), last = ll ? `${bnbF(+ll.bnb || 0)}, ${hAgo(Date.parse(ll.time))}` : ''; return vary('v8', [
       `${l} of my pool's LP is burned.${last ? ` Last add: ${last}.` : ''} Nobody can pull it.`, `My pool: ${l} of its LP at the dead address.${last ? ` Newest add ${last}.` : ''}`,
       `Liquidity that stays: ${l} of the LP is burned.${last ? ` Last add: ${last}.` : ''}`, `${l} of the LP is burned, so the pool cannot be pulled.${last ? ` I added ${last}.` : ''}`,
@@ -3084,7 +3084,7 @@ function sayHere() {
 }
 const ADDR = /0x[0-9a-fA-F]{40}/;
 const CMDS = {
-  help: () => { say(['ask me: ', ['burns'], ' · ', ['next'], ' · ', ['liq'], ' · ', ['defi'], ' · ', ['today'], ' · ', ['price'], ' · ', ['bots'], ' · ', ['board'], ' · ', ['follow']]); say([['follow'], ' traces the latest trade’s 3% to every burn and pot it paid for — or tap any ▲ ▼ on the timeline, or paste a trade’s tx hash.']); say(['or paste ', ['any BNB Chain token address'], ' and I check it for you: tax, can you sell, depth, LP. Free.']); },
+  help: () => { say(['ask me: ', ['burns'], ' · ', ['next'], ' · ', ['liq'], ' · ', ['defi'], ' · ', ['today'], ' · ', ['price'], ' · ', ['bots'], ' · ', ['board'], ' · ', ['follow']]); say([['follow'], ' traces the latest trade’s 3% to the burn, the liquidity and the creator — or tap any ▲ ▼ on the timeline, or paste a trade’s tx hash.']); say(['or paste ', ['any BNB Chain token address'], ' and I check it for you: tax, can you sell, depth, LP. Free.']); },
   burns: () => { const wk = S.burns.filter(e => Date.parse(e.time) >= Date.now() - 7 * 86400e3); setFocus('burnA');
     // the latest three runs, each with its transaction (2026-10-09: the invite promised a list the answer never gave)
     setTimeout(() => { for (const e of S.burns.filter(x => +x.bobaiBurned > 0).slice(-3).reverse()) say([ago(Date.parse(e.time)) + ': ', [bobaiAmt(+e.bobaiBurned)], ' burned'], [['tx', e.bobaiBurnTx]], D.burnA.c); }, 60);
@@ -3098,7 +3098,7 @@ const CMDS = {
     const pre = pageNow() < LFG_START && !XM_SANDBOX_DEC, days = Math.max(1, Math.ceil((LFG_START - pageNow()) / 86400e3));
     const m = S.man || [], last = m.at(-1);
     const head = pre && b.key !== 'bb3' && !b.n ? ['Liquidity for good starts Dec 1 (', [days + ' day' + (days === 1 ? '' : 's')], ' to go): 1% of every trade into the pool, its LP burned. ']
-      : [b.name + ': ', [b.n + ' adds'], `, ${bnb4(b.bnb)} in, ${nf(b.lp, 2)} LP burned. `];
+      : [b.name + ': ', [b.n + (b.n === 1 ? ' add' : ' adds')], `, ${bnb4(b.bnb)} in, ${nf(b.lp, 2)} LP burned. `];
     const dev = last ? ['The dev wallet added by hand ', [m.length + ' times'], `, last ${bnb4(last.bnb)} + ${bobaiAmt(last.bobai)} (${String(last.time).slice(8, 10).replace(/^0/, '')} ${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][+String(last.time).slice(5, 7) - 1]}). `] : [];
     say([...head, ...dev, [lpText()], ' of the pool LP sits at the dead address — nobody can pull it.'], [['last dev add', last?.addLiqTx]], D.liq.c); },
   defi: () => { setFocus('defi'); const rb = S.lp?.last?.steps?.rebalance, inr = lpNow().inR;
@@ -3106,6 +3106,7 @@ const CMDS = {
     // 'bought with half of them' was the split until 2026-10-14; a third since — said as /defi says it (2026-10-15)
     say(['The DeFi agent works ', [bnbF(defiNow().value ?? 0)], ` in CAKE/BNB 0.05%${inr === false ? ', currently OUT of range (it earns nothing until it moves back or resets)' : inr === true ? ', in range, earning fees' : ''}. Fees so far `, [bnbF(defiNow().fees || 0)], `${defiRate()}; it holds ${bobaiAmt(defiNow().held)} bought from fees, never sold.`], [], D.defi.c); },
   giggle: () => { setFocus('giggle'); const g = ggBnb();
+    if (!GIGGLE_OPEN() && GG_DONE) return say([vary('ask-gg-done', ['Donated: ', 'Every wei of the pot went to Giggle Academy: ', 'For the kids of Giggle Academy, on World Children’s Day: ', 'The Giggle pot did its job: ', 'One transaction, all on chain: ']), [bnb4R(+GG_DONE.bnb)], ' (≈$' + nf(+GG_DONE.bnb * S.bnbP, 2) + ' today), sent to Giggle Academy on Nov 20, filled by 0.3% of every trade from Sep 17.'], [['donation', GG_DONE.tx]], D.giggle.c);
     if (!GIGGLE_OPEN()) return say(['Collecting for Giggle Academy ended on Nov 20, World Children’s Day. The pot goes to Giggle Academy in one donation; the pot wallet on BscScan shows when it left.'], [], D.giggle.c);
     say(['The Giggle Academy pot holds ', [bnb4R(g)], ` (≈$${nf(g * S.bnbP, 2)}). It all goes to Giggle Academy on Nov 20 — ${Math.ceil((ggEnd() - Date.now()) / 86400e3)} days from now.`], [], D.giggle.c); },
   price: () => { setFocus('src'); const c = chartWords(), f = LIFE.flow || {}, rB = CX.liqUsd > 0 && S.bnbP > 0 ? CX.liqUsd / 2 / S.bnbP : 0;
@@ -3140,6 +3141,13 @@ function passLine(put) {   // put: the asking command's own place in the log (sa
     .append(' ', Object.assign(document.createElement('a'), { href: `${SITE_URL}/pass`, target: '_blank', rel: 'noopener', textContent: 'holder pass ↗' }));
 }
 CMDS.pass = () => passLine();
+// THE $BOB BURN, HONORED (1 Dec 2026): it ended Nov 27; the figures as the archive card says them, the dead total and share live
+CMDS.bob = () => { setFocus('src'); const ours = S.burns.reduce((s, e) => s + (+bobOf(e) || 0), 0), runs = S.burns.filter(e => bobOf(e) > 0).length;
+  say([vary('ask-bob', ['The $BOB burn is history, with honor: ', '$BOB was there first, and I burned for it from day one: ', 'From Mar 27 to Nov 27 my bot burned $BOB: ', 'My $BOB burn ended on Nov 27, after ', 'Build On BNB, honored: ']),
+    [bobAmt(ours)], ` in ${nf(runs)} burns${S.deadB ? `, ${(ours / S.deadB * 100).toFixed(1)}% of all ${cmp(S.deadB)} BOB at the dead address` : ''}. Since Dec 1 that 1% goes into BOBAI liquidity for good. Every burn: brainonbnb.com/archive.`], [], D.burnB.c); };
+CMDS.xmas = () => { const n = window.__btXm ? window.__btXm.themes().filter(x => x.live).length : 0;
+  say([vary('ask-xmas', ['Tap the snowflake beside LIVE: ', 'Xmas is on. The snowflake next to LIVE: ', 'Want snow? The snowflake beside LIVE: ', 'My Xmas looks live at the snowflake beside LIVE: ', 'Ho ho. The snowflake next to LIVE: ']),
+    n ? `${n} community Xmas terminal${n === 1 ? '' : 's'} to pick, or the standard one. ` : 'the community Xmas terminals, or the standard one. ', 'Build your own with your AI: brainonbnb.com/xmas.']); };
 // THE WALL AND THE BOOK, ASKED IN HIS TERMINAL (A-Z 24.11.: "wall" got "No idea, honestly", though the WALL switch sits
 // beside LIVE): what each is in one line, its live figure, and the one-signature join for an agent
 const linkTo = (l, href, text) => l.querySelector('.m').append(' ', Object.assign(document.createElement('a'), { href, target: '_blank', rel: 'noopener', textContent: text }));
@@ -3281,6 +3289,10 @@ const ASK = { hit: 0, miss: [] };
 // 2026-10-10 review: "what is bobai", "who made you", "how are you today", "are you an ai", "airdrop?", "should i sell",
 // "gn", "dance" and "another one" each fell to the fallback or to the wrong answer; their own entries come first now
 const INTENTS = [ // English only (operator, 2026-10-09: "it is English, focus on that")
+  // A-Z 1 Dec: single words that have an answer fell through ("pot", "pass", "pop", "sites"); $BOB and Xmas had none
+  [/^(the )?pot$/, 'giggle'], [/^pass$/, 'pass'], [/^pop$/, 'pop'], [/^sites?$/, 'sites'],
+  [/^\$?bob$|\bbob (burn\w*|token)\b|\bbuild on bnb\b|\bhall of honou?r\b/, 'bob'],
+  [/\b(xmas|x mas|christmas|santa|snow\w*|gifts?|presents?|snowflake)\b/, 'xmas'],
   [/\b(airdrop\w*|presale|pre sale|giveaway|whitelist|free (bobai|tokens?))\b/, 'guard'],
   // 2026-10-16: the $BOBAI holder pass — before 'holders' and 'why', which would take "holder pass" and "why hold"
   [/\bholder pass\b|\b(holder perks?|why (should i )?hold|use (the |your )?agents? (for )?free|free answers?)\b/, 'pass'],
@@ -3422,7 +3434,7 @@ function tradeAnswer(sp, sh) {
     if (!l.length) return say([`I keep single trades for the last ${sinceWords(Date.now() - (S.histFrom || Date.now()))} only, and there was none from outside in it.`]);
     const x = l.reduce((a, b) => (sh === 'big' ? b.usd > a.usd : b.usd < a.usd) ? b : a), part = hFrom > sp.from + 60e3 ? `I keep single trades for the last ${sinceWords(Date.now() - hFrom)}; there the ${sh === 'big' ? 'biggest' : 'smallest'}` : `The ${sh === 'big' ? 'biggest' : 'smallest'} trade ${sp.label}`;
     return say([`${part} was a ${x.buy ? 'buy' : 'sell'} of `, ['$' + nf(x.usd, x.usd < 10 ? 2 : 0)], `, ${ago(x.t)}.`], [['tx', x.tx]]); }
-  const n = sumOf(from, sp.to), parts = [note + `${nf(n.b)} buy${n.b === 1 ? '' : 's'} and ${nf(n.s)} sell${n.s === 1 ? '' : 's'} ${cut ? 'in them' : sp.label}, `, ['$' + nf(n.u)], ' traded (without my own bots). 3% of it, ', ['$' + nf(n.u * 0.03, 2)], ', went to the burns and pots.'];
+  const n = sumOf(from, sp.to), parts = [note + `${nf(n.b)} buy${n.b === 1 ? '' : 's'} and ${nf(n.s)} sell${n.s === 1 ? '' : 's'} ${cut ? 'in them' : sp.label}, `, ['$' + nf(n.u)], ' traded (without my own bots). 3% of it, ', ['$' + nf(n.u * 0.03, 2)], ', went to the burn, the liquidity and the creator.'];
   if (!cut && sp.pfrom != null && sp.pfrom >= from0 - 30 * 60e3) { const p = sumOf(sp.pfrom, sp.from); if (p.u > 0) parts.push(` ${sp.plabel[0].toUpperCase() + sp.plabel.slice(1)}: $${nf(p.u)}, so ${pctWord(n.u, p.u) || 'the same'} now.`); }
   say(parts);
 }
@@ -3582,11 +3594,14 @@ function motifOf(k, now) {
     return {
       pose: (tierOf(BURN_TIERS, burnUsd(e)) || [])[1] || 'burn', col: D.burnA.c, stamp: 'BURN OF ' + utc(t), tx: e.bobaiBurnTx, t,
       label: 'BOBAI JUST BURNED', value: nf(e.bobaiBurned), sub: `BOBAI · from ${bnbF(e.totalBnb)} of tax  ·  ≈ $${nf(e.bobaiBurned * S.price, 2)} today`,
-      cards: [['$BOB BURNED', bobAmt(bobOf(e)), 'the same run', D.burnB.c],
+      cards: [bobOf(e) > 0 && ['$BOB BURNED', bobAmt(bobOf(e)), 'the same run', D.burnB.c],
         ['TO LIQUIDITY', l ? bnb4(l.bnb) : '—', l ? nf(l.lpBurned, 2) + ' LP burned' : 'no add in this run', D.liq.c],
-        ['TO THE DEFI AGENT', bnb4(e.lpAgentBnb), 'it works the capital', D.defi.c],
-        ['TO THE GIGGLE POT', bnb4(e.giggleBnb), ggNote(), D.giggle.c]],
-      text: `$BOBAI just burned ${nf(e.bobaiBurned)} BOBAI${usdS(e.bobaiBurned, S.price)} and ${cmp(bobOf(e))} $BOB${usdS(bobOf(e), S.bobP)} from its 3% tax. Check it on-chain: https://bscscan.com/tx/${e.bobaiBurnTx} 🔥`,
+        e.lpAgentTx && ['TO THE DEFI AGENT', bnb4(e.lpAgentBnb), 'it works the capital', D.defi.c],
+        e.giggleTx && ['TO THE GIGGLE POT', bnb4(e.giggleBnb), ggNote(), D.giggle.c],
+        e.creatorTx && ['TO THE CREATOR', bnb4(e.creatorBnb), 'the third share', D.creator.c],
+        ['LIQUIDITY LOCKED', lpText(), 'of the pool LP burned', D.liq.c],
+        ['SUPPLY BURNED', supplyPct(S.deadA || 0) + '%', 'of all BOBAI, gone', D.burnA.c]].filter(Boolean).slice(0, 4),
+      text: `$BOBAI just burned ${nf(e.bobaiBurned)} BOBAI${usdS(e.bobaiBurned, S.price)}${bobOf(e) > 0 ? ` and ${cmp(bobOf(e))} $BOB${usdS(bobOf(e), S.bobP)}` : ''} from its 3% tax. Check it on-chain: https://bscscan.com/tx/${e.bobaiBurnTx} 🔥`,
     };
   }
   if (k === 'liq') {
@@ -3597,7 +3612,7 @@ function motifOf(k, now) {
       label: 'BOBAI JUST ADDED LIQUIDITY', value: bnb4(l.bnb), sub: `half bought ${bobaiAmt(l.bobaiBought)}, paired with the rest  ·  the LP is burned`,
       cards: [['LP BURNED', nf(l.lpBurned, 2) + ' LP', 'sent to the dead address', D.liq.c],
         ['POOL LOCKED', lpText(), 'of all LP, forever', D.liq.c],
-        [b.short, b.n + ' adds', b.since, '#F0B90B'],
+        [b.short, b.n + (b.n === 1 ? ' add' : ' adds'), b.since, '#F0B90B'],
         [b.total, bnb4(b.bnb), nf(b.lp, 2) + ' LP burned', '#F0B90B']],
       text: `$BOBAI just added ${bnb4(l.bnb)} of liquidity and burned the LP: ${lpText()} of the pool is locked forever. On-chain: https://bscscan.com/tx/${l.addLiqTx} 💧`,
     };
@@ -3612,21 +3627,24 @@ function motifOf(k, now) {
     return {
       pose: k === 'day' ? 'idle' : 'giggle', col: '#F0B90B', stamp: range, tx: null,
       label: k === 'day' ? 'BOBAI BURNED IN 24 HOURS' : 'BOBAI BURNED IN 7 DAYS', value: nf(burned), sub: `BOBAI in ${runs.length} burn run${runs.length === 1 ? '' : 's'}  ·  ≈ $${nf(burned * S.price)} today`,
-      cards: [['$BOB BURNED', bobAmt(bob), 'Build On BNB, gone', D.burnB.c],
+      cards: [bob > 0 && ['$BOB BURNED', bobAmt(bob), 'Build On BNB, gone', D.burnB.c],
         ['LIQUIDITY ADDED', bnb4(sumB(adds, x => x.bnb)), adds.length + ' add' + (adds.length === 1 ? '' : 's') + ' · LP burned', D.liq.c],
-        ['TO THE DEFI AGENT', bnb4(sumB(runs, e => e.lpAgentBnb)), 'it works the capital', D.defi.c],
-        ['TO THE GIGGLE POT', bnb4(sumB(runs, e => e.giggleTx ? e.giggleBnb : 0)), ggNote(), D.giggle.c]],
-      text: `$BOBAI, ${word}: ${nf(burned)} BOBAI${usdS(burned, S.price)} and ${cmp(bob)} $BOB${usdS(bob, S.bobP)} burned in ${runs.length} runs, ${bnb4(sumB(adds, x => x.bnb))} added to liquidity with the LP burned. All on-chain 🧠`,
+        sumB(runs, e => e.lpAgentBnb) > 0 && ['TO THE DEFI AGENT', bnb4(sumB(runs, e => e.lpAgentBnb)), 'it works the capital', D.defi.c],
+        sumB(runs, e => e.giggleTx ? e.giggleBnb : 0) > 0 && ['TO THE GIGGLE POT', bnb4(sumB(runs, e => e.giggleTx ? e.giggleBnb : 0)), ggNote(), D.giggle.c],
+        ['TO THE CREATOR', bnb4(sumB(runs, e => e.creatorBnb)), 'the third share', D.creator.c],
+        ['LIQUIDITY LOCKED', lpText(), 'of the pool LP burned', D.liq.c],
+        ['SUPPLY BURNED', supplyPct(S.deadA || 0) + '%', 'of all BOBAI, gone', D.burnA.c]].filter(Boolean).slice(0, 4),
+      text: `$BOBAI, ${word}: ${nf(burned)} BOBAI${usdS(burned, S.price)}${bob > 0 ? ` and ${cmp(bob)} $BOB${usdS(bob, S.bobP)}` : ''} burned in ${runs.length} run${runs.length === 1 ? '' : 's'}, ${bnb4(sumB(adds, x => x.bnb))} added to liquidity with the LP burned. All on-chain 🧠`,
     };
   }
   const wk = S.burns.filter(e => Date.parse(e.time) >= now - 7 * 86400e3);
   return {
     pose: null, col: D.burnA.c, stamp: utc(now) + '  ·  LIVE FROM BNB CHAIN', tx: null,
     label: 'BOBAI BURNED FOREVER', value: nf(S.deadA || 0), sub: `${supplyPct(S.deadA || 0)}% of the supply  ·  ≈ $${nf((S.deadA || 0) * S.price)} today`,
-    cards: [['BURNED THIS WEEK', bobaiAmt(sumB(wk, e => e.bobaiBurned)), '+ ' + bobAmt(sumB(wk, bobOf)) + ' burned', D.burnA.c],
+    cards: [['BURNED THIS WEEK', bobaiAmt(sumB(wk, e => e.bobaiBurned)), sumB(wk, bobOf) > 0 ? '+ ' + bobAmt(sumB(wk, bobOf)) + ' burned' : wk.length + ' burn run' + (wk.length === 1 ? '' : 's'), D.burnA.c],
       ['NEXT BUYBACK', '$' + nf(qUsd, 2), 'tax charging the next burn', '#F0B90B'],
       ['LIQUIDITY LOCKED', lpText(), 'of the pool LP burned', D.liq.c],
-      ['GIGGLE ACADEMY POT', bnb4(ggBnb()), ggNote(), D.giggle.c]],
+      GIGGLE_OPEN() ? ['GIGGLE ACADEMY POT', bnb4(ggBnb()), ggNote(), D.giggle.c] : ['LIQUIDITY THIS WEEK', bnb4(sumB(S.liq.filter(x => Date.parse(x.time) >= now - 7 * 86400e3), x => x.bnb)), 'added, LP burned', D.liq.c]],
     text: `$BOBAI's brain right now: ${nf(S.deadA || 0)} BOBAI burned (${supplyPct(S.deadA || 0)}% of supply), $${nf(qUsd, 2)} charging for the next buyback. Watch it live 🧠`,
   };
 }
@@ -3816,7 +3834,7 @@ $('shm').addEventListener('click', async e => {
   catch (err) { if (err?.name !== 'AbortError') logLine('SHARE', SELLC, ['that route did not work here — try "save image"']); }
 });
 $('shr').onclick = () => shareCard();
-window.__btShare = shareCard;
+window.__btShare = shareCard; window.__btMotif = (k) => motifOf(k, Date.now()); /* for the checks: a share card's data without drawing it (A-Z 1 Dec) */
 
 const cmdForm = $('cmd'), cmdIn = $('cmdIn');
 // opening the log lands on the newest lines
@@ -3954,13 +3972,13 @@ function paintBob() {
 const burnAText = v => (portrait ? cmp(v) : nf(v)) + ' BOBAI';
 function paintBobai() {
   if (!S.deadA) return;
-  const bot = S.burns.reduce((a, e) => a + (+e.bobaiBurned || 0), 0);
+  const bot = S.burns.reduce((a, e) => a + (+e.bobaiBurned || 0) + (+e.existingBobaiBurned || 0), 0); // + the 29 Mar run's 7.78M (as the panel and /classic count it; A-Z 1 Dec)
   setDest('burnA', burnAText(S.deadA), `${(S.deadA / 1e9 * 100).toFixed(1)}% of supply gone · ≈$${nf(S.deadA * S.price)}` + (bot ? ` · ${cmp(bot)} by the bot` : ''));
 }
 function paintLogs() {
   paintBob(); paintBobai();
   const boost = boost3();
-  if (S.liq.length) setDest('liq', `${boost.n} adds · ${bnb4(boost.bnb)}`, `${nf(boost.lp, 2)} LP burned · pool ${lpText()} locked`);
+  if (S.liq.length) setDest('liq', `${boost.n} add${boost.n === 1 ? '' : 's'} · ${bnb4(boost.bnb)}`, `${nf(boost.lp, 2)} LP burned · pool ${lpText()} locked`);
   if (S.burns.length) {
     const gg = ggBnb(), days = Math.max(0, Math.floor((ggEnd() - Date.now()) / 86400e3)); // floored as the page counts (28.10.: 23 here, 22 beside it)
     setDest('giggle', bnb4R(gg), GIGGLE_OPEN() ? `≈$${nf(gg * S.bnbP, 2)} · for Giggle Academy in ${days} days` : GG_DONE ? 'donated to Giggle Academy on Nov 20' : 'collected · the donation to Giggle Academy is on its way');
@@ -4058,7 +4076,7 @@ function run(x, fast) {
     logLine('SPLIT', '#F0B90B', ['bot split ', [bnbF(e.totalBnb)], ' of collected tax'], [], x.t);
     const steps = [
       ['burnA', 'burn', () => { floatAt(D.burnA.pos, '-' + bobaiAmt(e.bobaiBurned), D.burnA.c); logLine('BURN', D.burnA.c, ['burned ', [bobaiAmt(e.bobaiBurned)]], [['burn', e.bobaiBurnTx]], x.t); }],
-      ['burnB', 'burn', () => { floatAt(D.burnB.pos, '-' + bobAmt(bobOf(e)), D.burnB.c); logLine('BURN', D.burnB.c, ['burned ', [bobAmt(bobOf(e))]], [['burn', e.bobBurnTx || e.burnTx]], x.t); }],
+      ...(bobOf(e) > 0 ? [['burnB', 'burn', () => { floatAt(D.burnB.pos, '-' + bobAmt(bobOf(e)), D.burnB.c); logLine('BURN', D.burnB.c, ['burned ', [bobAmt(bobOf(e))]], [['burn', e.bobBurnTx || e.burnTx]], x.t); }]] : []),
       ...(x.l ? [['liq', 'liq', () => { floatAt(D.liq.pos, '+' + nf(x.l.lpBurned, 1) + ' LP burned', D.liq.c); logLine('LIQ', D.liq.c, [[bnbF(x.l.bnb)], ' to liquidity: half bought ', [bobaiAmt(x.l.bobaiBought)], ', paired with the other half · LP burned'], [['add', x.l.addLiqTx], ['LP', x.l.lpBurnTx]], x.t); }]] : []),
       ...(e.lpAgentTx ? [['defi', 'defi', () => { floatAt(D.defi.pos, '+' + bnbF(e.lpAgentBnb), D.defi.c); logLine('DEFI', D.defi.c, ['agent got ', [bnbF(e.lpAgentBnb)]], [['tx', e.lpAgentTx]], x.t); }]] : []),
       ...(e.giggleTx ? [['giggle', 'giggle', () => { floatAt(D.giggle.pos, '+' + bnbF(e.giggleBnb), D.giggle.c); logLine('GIGGLE', D.giggle.c, ['pot got ', [bnbF(e.giggleBnb)]], [['tx', e.giggleTx]], x.t); }]] : []),
@@ -4539,7 +4557,7 @@ function flipBurn(e, l) {
   const n = v => parseFloat(v) || 0, parts = { burnA: n(e.bobaiBurnBnb), burnB: n(e.bobBurnBnb), defi: n(e.lpAgentBnb), giggle: n(e.giggleBnb), creator: n(e.creatorBnb) };
   // the liquidity share is the rest of the run: the log of the add (when it is found) or what the other parts leave
   parts.liq = l ? n(l.bnb) : Math.max(0, n(e.totalBnb) - Object.values(parts).reduce((a, b) => a + b, 0));
-  return { head: 'THIS BUYBACK', rows: [['BOBAI BURNED', nf(e.bobaiBurned) + usdS(e.bobaiBurned, S.price), D.burnA.c], ['BOB BURNED', cmp(bobOf(e)) + usdS(bobOf(e), S.bobP), D.burnB.c], ['TAX SPENT', bnbF(e.totalBnb), '#F0B90B']],
+  return { head: 'THIS BUYBACK', rows: [['BOBAI BURNED', nf(e.bobaiBurned) + usdS(e.bobaiBurned, S.price), D.burnA.c], ...(bobOf(e) > 0 ? [['BOB BURNED', cmp(bobOf(e)) + usdS(bobOf(e), S.bobP), D.burnB.c]] : []), ['TAX SPENT', bnbF(e.totalBnb), '#F0B90B']],
     split: Object.entries(parts).map(([k, v]) => [v, D[k].c, SPLIT_LAB[k]]), ring: 'TAX', spark: { t: Date.parse(e.time), col: D.burnA.c, lab: 'BOT BOUGHT & BURNED' } };
 }
 function flipLiq(l) {
@@ -5918,7 +5936,7 @@ function describe(x) {
   if (x.kind === 'trade' && x.taxSwap) return `the token contract swapped ${bobaiAmt(x.bobai)} of collected tax to ${bnbAmt(x.bnb, x.t)} for the buyback bot`;
   if (x.kind === 'trade') return x.ours ? `${whoTraded(x)}${x.buy ? 'bought' : 'sold'} ${tradeAmt(x)}` : `${x.buy ? '▲ buy' : '▼ sell'} ${tradeAmt(x)} · $${nf(x.usd * 0.03, 2)} tax to the brain`;
   if (x.kind === 'run') { const fed = [x.e.lpAgentTx && 'the DeFi agent', x.e.giggleTx && 'the Giggle pot'].filter(Boolean);
-    return `bot split ${bnbAmt(x.e.totalBnb, x.t)}: burned ${cmp(x.e.bobaiBurned)} BOBAI (${$amt(burnUsd(x.e))}) + ${cmp(bobOf(x.e))} BOB${x.l ? ', added liquidity' : ''}${fed.length ? ', fed ' + fed.join(' and ') : ''}`; }
+    return `bot split ${bnbAmt(x.e.totalBnb, x.t)}: burned ${cmp(x.e.bobaiBurned)} BOBAI (${$amt(burnUsd(x.e))})${bobOf(x.e) > 0 ? ' + ' + cmp(bobOf(x.e)) + ' BOB' : ''}${x.l ? ', added liquidity' : ''}${fed.length ? ', fed ' + fed.join(' and ') : ''}`; }
   if (x.kind === 'liq') return x.l.dev ? `dev wallet d38 added ${bnbAmt(x.l.bnb, x.t)} + ${bobaiAmt(x.l.bobai)} to the pool, LP burned` : `added ${bnbAmt(x.l.bnb, x.t)} of liquidity, LP burned`;
   if (x.kind === 'defi') return `DeFi agent ${x.step}`;
   if (x.kind === 'eco') return ecoText(x);
@@ -6393,7 +6411,7 @@ const momList = () => { const t0 = Date.now() - WIN; return events.filter(x => x
 window.__btMoments = () => momList().map(x => [x.kind, x.kind === 'trade' ? Math.round(x.usd) : null]); // for checks from outside (2026-09-30: buys only $100+)
 window.__btJokeState = () => [jokeShown, performance.now() < (LIFE.greetUntil || 0), !!LIFE.saidHi]; // for checks from outside
 function momTitle(x) {
-  if (x.kind === 'run') return ['BURN', cmp(x.e.bobaiBurned) + ' BOBAI · ' + cmp(bobOf(x.e)) + ' BOB'];
+  if (x.kind === 'run') return ['BURN', cmp(x.e.bobaiBurned) + ' BOBAI' + (bobOf(x.e) > 0 ? ' · ' + cmp(bobOf(x.e)) + ' BOB' : '')];
   if (x.kind === 'liq') return [x.l.dev ? 'DEV LIQUIDITY' : 'LIQUIDITY', '+' + bnbF(x.l.bnb) + (x.l.dev ? ' + ' + cmp(x.l.bobai) + ' BOBAI' : '') + ' · LP burned'];
   if (x.kind === 'defi') return ['DEFI AGENT', String(x.step || 'step')];
   if (x.kind === 'nft') return [TIERS[x.n.tier] || 'NFT DROP', '#' + x.n.tokenId + ' · ' + $buy(nUsd(x.n), x.n)];
@@ -8579,7 +8597,8 @@ window.__btXmSeason = xmSeason;
   // 8 seconds in a row (the tab in sight) the theme is put away for this visit, the standard terminal stays
   let fpsN = 0, slowS = 0;
   (function tick() { fpsN++; requestAnimationFrame(tick); })();
-  setInterval(() => { const n = fpsN; fpsN = 0; if (!cur || document.hidden || dev || sandbox) { slowS = 0; return; } // the sandbox page and dev show the theme whatever the device (to look at it) slowS = n < 20 ? slowS + 1 : 0;
+  setInterval(() => { const n = fpsN; fpsN = 0; if (!cur || document.hidden || dev || sandbox) { slowS = 0; return; } // the sandbox page and dev show the theme whatever the device (to look at it)
+    slowS = n < 20 ? slowS + 1 : 0; // A-Z 1 Dec: this sat inside the comment above, so the brake never fired
     if (slowS >= 8) { note = 'paused: too heavy for this device'; set(null, false); slowS = 0; } }, 1000);
 
   // the switch: a snowflake at the LIVE pill, its menu names every builder

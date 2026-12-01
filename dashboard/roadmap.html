@@ -9,7 +9,7 @@
   <link rel="preload" href="/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/spacegrotesk-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/fonts.css?v=1">
-  <title>$BOBAI — the Brainmap</title>
+  <title>$BOBAI Brainmap — what is built, what comes | Brain On BNB AI</title>
   <meta name="description" content="Build, believe, brain: how the brain of $BOBAI grows, honestly. No dates, no moon.">
   <link rel="canonical" href="https://brainonbnb.com/roadmap">
   <link rel="icon" type="image/png" href="favicon.png?v=4">
@@ -52,6 +52,7 @@
         <li><span class="ck">&#x2713;</span><span>Every trade is a breath: 3% turns into work, each step with its transaction</span></li>
         <li><span class="ck">&#x2713;</span><span>The bot checks every 10 minutes and burns as soon as the contract has sent the collected tax over as BNB, even while you sleep</span></li>
         <li><span class="ck">&#x2713;</span><span>The pool grows, and its LP goes straight into the fire</span></li>
+        <li><span class="ck">&#x2713;</span><span>Since Dec 1, 2026 the third that burned $BOB deepens the pool for good; 777.59B $BOB burned, <a href="/archive#bob-burn-done">honored in the archive</a></span></li>
         <li><span class="ck">&#x2713;</span><span>A little of every breath was saved for the kids of Giggle Academy</span></li>
       </ul></div>
       <div class="rm rma fi"><div class="rp">03 &middot; Awake</div><h3>Brain</h3><ul>
@@ -100,7 +101,7 @@
       [/Four\.Meme/, () => ext('https://four.meme/token/' + CA, 'the launch on Four.Meme') + ' · ' + ext('https://bscscan.com/token/' + PAIR, 'the PancakeSwap pool')],
       [/owner renounced/, () => (owner ? 'owner() = ' + (nobody ? '<b>0x000…000</b> (nobody)' : '<b>' + owner + '</b>') + ', read from the contract just now' : 'reading owner() from the contract…') + (liq && liq.lp_burned_percent != null ? ' · LP at the dead address: <b>' + liq.lp_burned_percent + '%</b> ' + ext('https://bscscan.com/token/' + PAIR + '#balances', 'holders') : '')],
       [/day one/, () => firstBob ? 'the first $BOB burn, ' + dt(Date.parse(firstBob.time)) + ': ' + tx(firstBob.burnTx || firstBob.bobBurnTx, 'transaction') : ''],
-      [/Every trade is a breath/, () => lastRun ? 'the last split, ' + dt(Date.parse(lastRun.time)) + ': ' + [tx(lastRun.bobaiBurnTx, '$BOBAI burn'), tx(lastRun.bobBurnTx, '$BOB burn'), tx(lastRun.lpAgentTx, 'DeFi'), tx(lastRun.giggleTx, 'Giggle')].filter(Boolean).join(' · ') : ''],
+      [/Every trade is a breath/, () => lastRun ? 'the last split, ' + dt(Date.parse(lastRun.time)) + ': ' + [tx(lastRun.bobaiBurnTx, '$BOBAI burn'), tx(lastRun.bobBurnTx, '$BOB burn'), tx(lastRun.creatorTx, 'creator'), tx(lastRun.lpAgentTx, 'DeFi'), tx(lastRun.giggleTx, 'Giggle')].filter(Boolean).join(' · ') : ''],
       [/every 10 minutes/, () => bot ? 'its heartbeat: last check ' + Math.max(1, Math.round((Date.now() - bot) / 60e3)) + ' min ago — ' + ext('https://logs.brainonbnb.com/health', 'read it') : ''],
       [/into the fire/, () => lastLiq ? 'the last LP burn, ' + dt(Date.parse(lastLiq.time)) + ': ' + tx(lastLiq.lpBurnTx, 'transaction') : ''],
       // the pot donated (2026-11-20): the receipt is final, so it is written here as on the Classic archive card

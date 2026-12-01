@@ -13,7 +13,7 @@
 /buy https://pancakeswap.finance/swap?outputCurrency=0x245c386dcfed896f5c346107596141e5edcbffff&chain=bsc 302
 /liquidity /defi 301
 /defi-agent /defi 301
-/giggle /#giggle 301
+/giggle /#giggle-done 301
 /liquidity.html /defi 301
 /agents.html /defi 301
 /favicon.ico /favicon.png 301

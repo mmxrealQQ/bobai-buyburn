@@ -247,7 +247,7 @@
     addEventListener('pageshow',function(e){if(e.persisted)top()});
   })();</script>
 
-<link rel="stylesheet" href="brain/brain.css?v=1796103020167">
+<link rel="stylesheet" href="brain/brain.css?v=1796107747136">
 <!-- BOBAI himself first (2026-09-30): his still was asked for only when the scene opened, after three.js — 6.7 s on a slow phone -->
 <link rel="preload" href="terminal/fig/idle.webp" as="image" fetchpriority="high">
 <link rel="stylesheet" href="terminal/terminal.css?v=1795592476">
@@ -393,13 +393,13 @@
     <div class="tax fi">
       <h3>3% Tax Split</h3>
       <div class="tax-flow">
-        <div class="tf"><div class="p" id="tax-pct-creator" style="color:var(--blue)">0.8%</div><div class="d">Creator<br><span class="ts-inline" id="ts-inline-creator"></span></div></div>
+        <div class="tf"><div class="p" id="tax-pct-creator" style="color:var(--blue)">1%</div><div class="d">Creator<br><span class="ts-inline" id="ts-inline-creator"></span></div></div>
+        <div class="ta" style="display:none">&#x2192;</div>
+        <div class="tf" style="display:none"><div class="p" id="tax-pct-bob" style="color:var(--red)">0%</div><div class="d">Burn $BOB <span class="bob-sub">(Build On BNB)</span><br><span class="ts-inline" id="ts-inline-bob"></span></div></div>
         <div class="ta">&#x2192;</div>
-        <div class="tf"><div class="p" id="tax-pct-bob" style="color:var(--red)">0.3%</div><div class="d">Burn $BOB <span class="bob-sub">(Build On BNB)</span><br><span class="ts-inline" id="ts-inline-bob"></span></div></div>
-        <div class="ta">&#x2192;</div>
-        <div class="tf"><div class="p" id="tax-pct-bobai" style="color:var(--green)">0.8%</div><div class="d">Burn $BOBAI<br><span class="ts-inline" id="ts-inline-bobai"></span></div></div>
-        <div class="ta" id="tf-liq-arrow" style="display:none">&#x2192;</div>
-        <div class="tf" id="tf-liq" style="display:none"><div class="p" id="tax-pct-liq" style="color:var(--gold)">0.5%</div><div class="d"><a data-liq-link href="#liq-boost-bobai-3" style="color:inherit">Liquidity add, LP burned</a></div></div>
+        <div class="tf"><div class="p" id="tax-pct-bobai" style="color:var(--green)">1%</div><div class="d">Burn $BOBAI<br><span class="ts-inline" id="ts-inline-bobai"></span></div></div>
+        <div class="ta" id="tf-liq-arrow">&#x2192;</div>
+        <div class="tf" id="tf-liq"><div class="p" id="tax-pct-liq" style="color:var(--gold)">1%</div><div class="d"><a data-liq-link href="#liq-for-good" style="color:inherit">Liquidity add, LP burned</a></div></div>
         <div class="ta" id="tf-lp-arrow" style="display:none">&#x2192;</div>
         <div class="tf" id="tf-lp" style="display:none"><div class="p" id="tax-pct-lp" style="color:var(--gold)">0.3%</div><div class="d"><a href="/defi" style="color:inherit">DeFi Agent</a></div></div>
         <div class="ta" id="tf-giggle-arrow" style="display:none">&#x2192;</div>
@@ -498,7 +498,7 @@
       <div class="lr lr-sm"><a href="https://birdeye.so/bsc/token/0x245c386dcfed896f5c346107596141e5edcbffff" target="_blank" rel="noopener"><img src="ico-birdeye.webp" alt="Birdeye logo" loading="lazy" decoding="async">Birdeye</a><a href="https://blockspot.io/coin/brain-on-bnb-ai/" target="_blank" rel="noopener"><img src="ico-blockspot.webp" alt="Blockspot.io logo" loading="lazy" decoding="async">Blockspot.io</a><a href="https://v2.bubblemaps.io/map?address=0x245c386dcfed896f5c346107596141e5edcbffff&amp;chain=bsc" target="_blank" rel="noopener"><img src="ico-bubblemaps.webp" alt="Bubblemaps logo" loading="lazy" decoding="async">Bubblemaps</a><a href="https://coinmun.com/coins/bob-6" target="_blank" rel="noopener"><img src="ico-coinmun.svg" alt="CoinMun logo" loading="lazy" decoding="async">CoinMun</a><a href="https://four.meme/token/0x245c386dcfed896f5c346107596141e5edcbffff" target="_blank" rel="noopener"><img src="ico-fourmeme.webp" alt="Four.Meme logo" loading="lazy" decoding="async">Four.Meme</a><a href="https://funtok.io/coins/bob-6" target="_blank" rel="noopener"><img src="ico-funtok.svg" alt="FunTok logo" loading="lazy" decoding="async">FunTok</a><a href="https://tradegenius.com/asset/0x245c386dcfed896f5c346107596141e5edcbffff?network=56" target="_blank" rel="noopener"><img src="ico-genius.webp" alt="Genius logo" loading="lazy" decoding="async">Genius</a><a href="https://gmgn.ai/bsc/token/0x245c386dcfed896f5c346107596141e5edcbffff" target="_blank" rel="noopener"><img src="ico-gmgn.png" alt="GMGN.AI logo" loading="lazy" decoding="async">GMGN.AI</a><a href="https://app.insightx.network/atlas/bsc/0x245c386dcfed896f5c346107596141e5edcbffff" target="_blank" rel="noopener"><img src="ico-insightx.webp" alt="InsightX logo" loading="lazy" decoding="async">InsightX</a></div>
     </div>
   </section></div></div></div>
-<div class="bw-win" style="--c:#2dd4bf" id="w02" role="dialog" aria-modal="true" aria-label="02 TOKENOMICS: Where the 3% goes" hidden><div class="bw-frame"><div class="bw-bar"><i></i><i></i><i></i><span><b>02</b> · TOKENOMICS<em>Where the 3% goes</em></span><button class="bw-x" type="button" data-close-win aria-label="Close">×</button></div><div class="bw-body"><section class="liq-boost fi" id="liq-boost-bobai-3">
+<div class="bw-win" style="--c:#2dd4bf" id="w02" role="dialog" aria-modal="true" aria-label="02 TOKENOMICS: Where the 3% goes" hidden><div class="bw-frame"><div class="bw-bar"><i></i><i></i><i></i><span><b>02</b> · TOKENOMICS<em>Where the 3% goes</em></span><button class="bw-x" type="button" data-close-win aria-label="Close">×</button></div><div class="bw-body"><section class="liq-boost fi" id="liq-boost-bobai-3" style="display:none">
     <div class="lb-card">
       <div class="lb-title"><em>$BOBAI</em> <em>Permalocked Liquidity Boost III</em></div>
       <div class="lb-sub">Sep 19 &rarr; Nov 20, 2026: 0.3% (0.5% from Sep 20, 06:00 UTC) of every trade permanently added to the BOBAI/BNB liquidity pool &middot; LP burned to the dead address &middot; <span style="color:var(--gold)" id="bb3-phase">ended Nov 20, 2026</span></div>
@@ -520,10 +520,10 @@
         </div>
       </div>
     </div>
-  </section><section class="liq-boost fi" id="liq-for-good" style="display:none">
+  </section><section class="liq-boost fi" id="liq-for-good">
     <div class="lb-card">
       <div class="lb-title"><em>$BOBAI</em> <em>Liquidity for good</em></div>
-      <div class="lb-sub">From Dec 1, 2026: 1% of every trade permanently added to the BOBAI/BNB liquidity pool &middot; LP burned to the dead address &middot; no end date &middot; <span style="color:var(--gold)" id="lfg-phase">&hellip;</span></div>
+      <div class="lb-sub">Since Dec 1, 2026: 1% of every trade permanently added to the BOBAI/BNB liquidity pool &middot; LP burned to the dead address &middot; no end date &middot; <span style="color:var(--gold)" id="lfg-phase">&hellip;</span></div>
       <div class="lb-countdown" id="lfg-cd">
         <div class="lb-cd-unit"><div class="lb-cd-val" id="lfg-days">--</div><div class="lb-cd-lbl">Days</div></div>
         <div class="lb-cd-unit"><div class="lb-cd-val" id="lfg-hours">--</div><div class="lb-cd-lbl">Hours</div></div>
@@ -1359,7 +1359,7 @@
       <details class="lib-i">
         <summary>
           <span class="lib-h">
-            <span class="lib-t">Brain Pop 6.9 — the daily game in the terminal</span>
+            <span class="lib-t">Brain Pop 6.9 — the terminal game (season Nov 6 → 30, 2026, ended)</span>
             <span class="lib-s">60 seconds, one engine file, every tap replayed by the server.</span>
           </span>
           <span class="lib-m">8 files &middot; 856 lines &middot; 35 KB</span>
@@ -1368,7 +1368,7 @@
         <div class="lib-b">
           <div class="lib-n"><b>What you need to run it &mdash; and what else works</b><ul><li><span class="lib-q">A worker with a Durable Object (SQLite)</span><span class="lib-o"><em>ours</em> Cloudflare Workers, class PopBoard</span><span class="lib-o"><em>also</em> any server that can run an ES module and keep two small tables</span></li><li><span class="lib-q">The same engine file on both sides</span><span class="lib-o"><em>ours</em> pop-engine.mjs, imported by the page and by the worker</span><span class="lib-o"><em>also</em> keep one file; a copy that drifts makes the replay disagree with the screen</span></li></ul></div>
           <div class="lib-g">
-            <button class="lib-btn lib-view" type="button" data-slug="brain-pop" data-title="Brain Pop 6.9 — the daily game in the terminal">&#x25A3; View the code</button>
+            <button class="lib-btn lib-view" type="button" data-slug="brain-pop" data-title="Brain Pop 6.9 — the terminal game (season Nov 6 → 30, 2026, ended)">&#x25A3; View the code</button>
             <a class="lib-btn" href="/code/brain-pop.zip" download>&#x2193; Download .zip</a>
             <a class="lib-btn lib-alt" href="/code/brain-pop.txt" target="_blank" rel="noopener">Plain text &#x2197;</a>
           </div>
@@ -1519,6 +1519,7 @@
         <li><span class="ck">&#x2713;</span><span>Every trade is a breath: 3% turns into work, each step with its transaction</span></li>
         <li><span class="ck">&#x2713;</span><span>The bot checks every 10 minutes and burns as soon as the contract has sent the collected tax over as BNB, even while you sleep</span></li>
         <li><span class="ck">&#x2713;</span><span>The pool grows, and its LP goes straight into the fire</span></li>
+        <li><span class="ck">&#x2713;</span><span>Since Dec 1, 2026 the third that burned $BOB deepens the pool for good; 777.59B $BOB burned, <a href="/archive#bob-burn-done">honored in the archive</a></span></li>
         <li><span class="ck">&#x2713;</span><span>A little of every breath saved for the kids of Giggle Academy</span></li>
       </ul></div>
       <div class="rm rma fi"><div class="rp">03 &middot; Awake</div><h3>Brain</h3><ul>
@@ -1624,15 +1625,15 @@
   <div class="fm"><p>Contract: <a href="https://bscscan.com/token/0x245c386dcfed896f5c346107596141e5edcbffff" target="_blank" rel="noopener">0x245c...ffff</a> &middot; <a href="whitepaper">Whitepaper</a> &middot; <a href="/token">Token</a> &middot; <a href="/defi">DeFi Agent</a> &middot; <a href="/archive">Archive</a> &middot; <a href="/library">Source code</a> &middot; <a href="mailto:bobai@brainonbnb.ai">Contact</a></p><p style="margin-top:6px;opacity:.75">brainonbnb · brainonbnbai · brainonbnb.ai | <a href="https://brainonbnb.com">brainonbnb.com</a> — the official Brain On BNB AI ($BOBAI) homepage</p><p style="margin-top:6px;opacity:.75">For AI agents: $BOBAI is a callable ERC-8004 agent — <a href="skill.md">skill doc</a> · <a href="mcp">MCP endpoint</a> · <a href="https://8004scan.io/agents/bsc/49467" target="_blank" rel="noopener">registry</a></p><p id="last-update" style="margin-top:4px">Auto-refreshes every 30s</p></div>
 </div></footer></div>
 <script>document.querySelectorAll('.ca-copy').forEach((b) => b.addEventListener('click', () => { const s = b.querySelector('span'); navigator.clipboard?.writeText(b.dataset.ca).then(() => { s.textContent = 'Copied ✓'; setTimeout(() => { s.textContent = 'Copy'; }, 1600); }); }));</script>
-<script src="app.js?v=154" defer></script>
+<script src="app.js?v=156" defer></script>
 <script>/* the phone layout before terminal.js arrives (2026-09-27: on a slow line the desktop layout showed for seconds) */(()=>{const w=document.getElementById("bt-win"),r=w.getBoundingClientRect();if(r.width&&r.height>r.width*1.05)w.classList.add("portrait")})()</script>
 <script>/* C38 (A-Z 24.11.): BOBAI's still in his place at once on a phone - the terminal was black for 5-8 s until terminal.js arrived; same place as layout(): top 11 %, height min(42 % of the window, 115 % of its width), centred */(()=>{const w=document.getElementById("bt-win"),f=document.getElementById("bt-fig"),r=w.getBoundingClientRect();if(!r.width||!(r.height>r.width*.95||r.width<680))return;const h=Math.min(r.height*.42,r.width*1.15),x=h*683/1024,i=f.querySelector('img[data-p="idle"]');i.src="/terminal/fig/idle.webp";f.style.width=x+"px";f.style.height=h+"px";f.style.left=(r.width-x)/2+"px";f.style.top=r.height*.11+"px";f.style.opacity="1";f.classList.add("pre")})()</script>
 <script type="module">
 // the terminal opens with the page: it IS the page
-(async () => { try { (await import('./terminal/terminal.js?v=1795592476')).open(); } catch (e) { const i = document.getElementById('bt-intro'); if (i) i.textContent = 'BRAIN OFFLINE · RELOAD'; } })();
+(async () => { try { (await import('./terminal/terminal.js?v=1796107746')).open(); } catch (e) { const i = document.getElementById('bt-intro'); if (i) i.textContent = 'BRAIN OFFLINE · RELOAD'; } })();
 </script>
-<script src="brain/brain.js?v=1796103020168" defer></script>
-<script src="brain/cards.js?v=1796103020168" defer></script>
-<script src="brain/hero.js?v=1796103020168" defer></script>
-<script src="brain/check.js?v=1796103020168" defer></script>
+<script src="brain/brain.js?v=1796107747137" defer></script>
+<script src="brain/cards.js?v=1796107747137" defer></script>
+<script src="brain/hero.js?v=1796107747137" defer></script>
+<script src="brain/check.js?v=1796107747137" defer></script>
 </body></html>

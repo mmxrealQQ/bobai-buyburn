@@ -191,9 +191,9 @@
    "tagline": "Buy alerts, burn alerts, price, whale tracking, captcha.",
    "files": 12,
    "lines": 5918,
-   "zipBytes": 105240,
-   "txtBytes": 315025,
-   "sha256": "d43532de65e55b1f",
+   "zipBytes": 105246,
+   "txtBytes": 315038,
+   "sha256": "18edb0fd38376257",
    "reqs": [
     {
      "what": "A bot token",
@@ -519,13 +519,13 @@
   {
    "slug": "brain-pop",
    "group": "apps",
-   "title": "Brain Pop 6.9 — the daily game in the terminal",
+   "title": "Brain Pop 6.9 — the terminal game (season Nov 6 → 30, 2026, ended)",
    "tagline": "60 seconds, one engine file, every tap replayed by the server.",
    "files": 8,
    "lines": 856,
-   "zipBytes": 36085,
-   "txtBytes": 84309,
-   "sha256": "10371a82fa5a7792",
+   "zipBytes": 36105,
+   "txtBytes": 84331,
+   "sha256": "66a1ccc920eb22fe",
    "reqs": [
     {
      "what": "A worker with a Durable Object (SQLite)",
@@ -670,9 +670,9 @@
    "tagline": "What an AI agent sees when it asks this project a question.",
    "files": 5,
    "lines": 4815,
-   "zipBytes": 186010,
-   "txtBytes": 554076,
-   "sha256": "fe683f0175dc5c4c",
+   "zipBytes": 186071,
+   "txtBytes": 554176,
+   "sha256": "58eaaf8c2eda442f",
    "reqs": [
     {
      "what": "A machine that can run Node 18+",

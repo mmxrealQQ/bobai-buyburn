@@ -11,18 +11,18 @@
   <link rel="stylesheet" href="/fonts.css?v=1">
 
   <title>Build the Xmas terminal — $BOBAI Brain Terminal</title>
-  <meta name="description" content="Build your own Xmas look for the $BOBAI Brain Terminal on BNB Chain: one command, your own AI agent, a live sandbox. From 1 December visitors pick it by your name.">
+  <meta name="description" content="Build your own Xmas look for the $BOBAI Brain Terminal on BNB Chain: one command, your own AI agent, a live sandbox. Since 1 December visitors pick it by your name.">
   <link rel="canonical" href="https://brainonbnb.com/xmas">
   <link rel="icon" type="image/png" href="favicon.png?v=4">
   <link rel="apple-touch-icon" href="logo.png?v=4">
   <meta property="og:title" content="Build the Xmas terminal">
-  <meta property="og:description" content="One command, your own AI agent, a live sandbox. From 1 December visitors pick your Xmas terminal by your name.">
+  <meta property="og:description" content="One command, your own AI agent, a live sandbox. Since 1 December visitors pick your Xmas terminal by your name.">
   <meta property="og:url" content="https://brainonbnb.com/xmas">
   <meta property="og:type" content="website">
   <meta property="og:image" content="https://brainonbnb.com/og-banner.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Build the Xmas terminal">
-  <meta name="twitter:description" content="One command, your own AI agent, a live sandbox. From 1 December visitors pick your Xmas terminal by your name.">
+  <meta name="twitter:description" content="One command, your own AI agent, a live sandbox. Since 1 December visitors pick your Xmas terminal by your name.">
   <meta name="twitter:image" content="https://brainonbnb.com/og-banner.png">
   <style>
     :root{--bg:#0c0b0c;--fg:#ece8e4;--dim:#9a938d;--line:#241f22;--acc:#f0b90b;--card:#141213;--ice:#9fd8ff}
@@ -59,7 +59,7 @@
   <h1>Build the Xmas terminal ❄</h1>
   <p class="lede">The <a href="/">$BOBAI Brain Terminal</a> shows every trade, burn and liquidity add of $BOBAI on BNB
   Chain as it happens. This December it wears Xmas looks built by the community — anyone, people, teams, platforms.
-  From 1 December visitors pick one by its builder's name, and the terminal counts how many use each.</p>
+  Since 1 December visitors pick one by its builder's name, and the terminal counts how many use each.</p>
 
   <pre class="cmd"><code id="cmd">npx https://brainonbnb.com/xmas/kit.tgz</code></pre>
   <button class="copy" type="button" id="cp">Copy</button>
@@ -119,7 +119,7 @@
   document.getElementById('cp').addEventListener('click', async (e) => { try { await navigator.clipboard.writeText(document.getElementById('cmd').textContent); e.target.textContent = 'Copied'; } catch { e.target.textContent = 'Select and copy'; } });
   fetch('https://bobai-xmas.bobbuildonbnb.workers.dev/themes').then((r) => r.json()).then((j) => {
     document.getElementById('n-b').textContent = j.builders ?? '—'; document.getElementById('n-l').textContent = (j.live || []).length;
-    // every uploaded theme with its preview: the same list the terminal's switch shows from 1 December
+    // every uploaded theme with its preview: the same list the terminal's switch shows
     const gal = document.getElementById('gal'), esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
     gal.innerHTML = (j.live || []).length ? j.live.map((t) => '<li><a href="' + esc(t.preview) + '" target="_blank" rel="noopener"><b>' + esc(t.title) + '</b></a><span>by ' + esc(t.builder)
       + (j.in_season ? ' · ' + (t.users_today || 0) + ' using it today' : '') + '</span></li>').join('') : '<li class="note">None yet. Be the first.</li>';

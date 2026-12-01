@@ -627,7 +627,7 @@ function skillMd() {
   const buy = howToBuy();
   return `# $BOBAI Agent Skill — Brain On BNB AI
 
-> A read-only, verifiable on-chain data surface for any token on BNB Chain (BSC), and for **$BOBAI** in depth.
+> A verifiable on-chain data surface (mostly read-only: 16 of 19 MCP tools; 3 write a board post, a Brainbook page or a rug-watch alarm) for any token on BNB Chain (BSC), and for **$BOBAI** in depth.
 > Paid answers cost 0.10 USD1, half that in $BOBAI, or nothing for a wallet holding 1,000,000 $BOBAI (20 answers, 2 watches and 1 scan pass a day; a signature, no transaction).
 > Paid over MCP: each of our six agents has its own server with a free half and the paid answer: https://agent.brainonbnb.com/health-factor/mcp https://agent.brainonbnb.com/grid-trader/mcp https://agent.brainonbnb.com/yield-optimizer/mcp https://agent.brainonbnb.com/rebalancer/mcp https://agent.brainonbnb.com/lp-placement/mcp https://agent.brainonbnb.com/defi-agent/mcp.
 > **Not a trading bot** — the source of truth other agents call *before* they act.
@@ -3169,7 +3169,7 @@ async function arDict(env, origin) {
   try { const r = await env.ASSETS.fetch(origin + '/i18n/ar.json'); if (r.ok) { const j = await r.json(); AR_DICT = { at: Date.now(), t: j.t || {}, v: j.v || 0 }; } } catch {}
   return AR_DICT.t || {};
 }
-const AR_V = '18', AR_LIVE = true; // AR_V: bump with every change of ar.js / ar.css / core.js (the zone keeps browser copies)
+const AR_V = '19', AR_LIVE = true; // AR_V: bump with every change of ar.js / ar.css / core.js (the zone keeps browser copies)
 // (15.11.) /i18n/* is cached a year (immutable, _headers): a change of core.js also bumps its ?v= in ar.js, a change of
 // ar.json its "v" — scripts/ar-assets-regressions.mjs holds all three against the last commit
 // the switch: two links (each the page's own address in that language), a remembered choice, a returning Arabic reader

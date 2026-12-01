@@ -254,8 +254,8 @@ needs:
 zip: https://brainonbnb.com/code/browser-game.zip
 txt: https://brainonbnb.com/code/browser-game.txt
 
-Brain Pop 6.9 — the daily game in the terminal
-----------------------------------------------
+Brain Pop 6.9 — the terminal game (season Nov 6 → 30, 2026, ended)
+------------------------------------------------------------------
 60 seconds, one engine file, every tap replayed by the server.
 8 files, 856 lines
 needs:

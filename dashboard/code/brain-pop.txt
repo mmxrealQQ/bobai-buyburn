@@ -1,4 +1,4 @@
-# Brain Pop 6.9 — the daily game in the terminal — Brain On BNB AI
+# Brain Pop 6.9 — the terminal game (season Nov 6 → 30, 2026, ended) — Brain On BNB AI
 # 60 seconds, one engine file, every tap replayed by the server.
 #
 # This is the complete brain-pop bundle as a single file, so it can be read in

@@ -18,7 +18,7 @@ export const MOTIFS = ['now', 'burn', 'liq', 'day', 'week'];
 export const SIZES = { wide: [1600, 900], tall: [1080, 1350] };
 
 // the terminal's destination colours (DEST in terminal.js)
-const C = { burnA: '#ff8a1f', burnB: '#ffc247', liq: '#2ee6c8', defi: '#60a5fa', giggle: '#f472b6', gold: '#F0B90B' };
+const C = { burnA: '#ff8a1f', burnB: '#ffc247', liq: '#2ee6c8', defi: '#60a5fa', giggle: '#f472b6', gold: '#F0B90B', creator: '#c9b8a8' };
 const BURN_TIERS = [[250, 'burn-supernova'], [150, 'burn-apocalypse'], [50, 'burn-mega'], [15, 'burn-big'], [5, 'burn-nice'], [0, 'burn-small']];
 const GIGGLE_DAY = Date.parse('2026-11-20T00:01:00Z');
 const BB3 = { start: Date.parse('2026-09-19T18:00:00Z'), end: GIGGLE_DAY };
@@ -33,10 +33,16 @@ const supplyPct = v => (v / 1e9 * 100).toFixed(1);
 const bobOf = e => +(e.bob || e.bobBurned) || 0;
 const has = v => v != null && Number.isFinite(v);
 
-function boost3(liq) {
-  const list = liq.filter(l => { const t = Date.parse(l.time); return t >= BB3.start && t < BB3.end; });
-  return { n: list.length, bnb: list.reduce((a, l) => a + (parseFloat(l.bnb) || 0), 0), lp: list.reduce((a, l) => a + (parseFloat(l.lpBurned) || 0), 0) };
+// the liquidity program in force, as the terminal's liqProg(): Liq Boost III until Nov 20, liquidity for good from Dec 1
+const LFG_START = Date.parse('2026-12-01T00:01:00Z');
+function boost3(liq, now = Date.now()) {
+  const lfg = now >= GIGGLE_DAY, w = lfg ? { start: LFG_START, end: Infinity } : BB3;
+  const list = liq.filter(l => { const t = Date.parse(l.time); return t >= w.start && t < w.end; });
+  if (lfg) return { short: 'ADD LIQ', since: 'since Dec 1', total: 'FOR GOOD TOTAL', n: list.length, bnb: list.reduce((a, l) => a + (parseFloat(l.bnb) || 0), 0), lp: list.reduce((a, l) => a + (parseFloat(l.lpBurned) || 0), 0) };
+  return { short: 'LIQ BOOST III', since: 'since Sep 19', total: 'BOOST III TOTAL',
+    n: list.length, bnb: list.reduce((a, l) => a + (parseFloat(l.bnb) || 0), 0), lp: list.reduce((a, l) => a + (parseFloat(l.lpBurned) || 0), 0) };
 }
+const adds = n => n + (n === 1 ? ' add' : ' adds');
 const ggBnb = burns => burns.filter(e => e.giggleTx).reduce((a, e) => a + (parseFloat(e.giggleBnb) || 0), 0);
 
 // ---------- the five moments (terminal.js motifOf) ----------
@@ -53,23 +59,26 @@ export function motifOf(k, S, now = Date.now()) {
     return {
       pose: tier ? tier[1] : 'burn', col: C.burnA, stamp: 'BURN OF ' + utc(t), tx: e.bobaiBurnTx, t,
       label: 'BOBAI JUST BURNED', value: nf(e.bobaiBurned), sub: join(`BOBAI · from ${bnbF(e.totalBnb)} of tax`, usd(+e.bobaiBurned, 2)),
-      cards: [['$BOB BURNED', cmp(bobOf(e)) + ' BOB', 'the same run', C.burnB],
+      cards: [bobOf(e) > 0 && ['$BOB BURNED', cmp(bobOf(e)) + ' BOB', 'the same run', C.burnB],
         ['LIQUIDITY ADDED', l ? bnb4(l.bnb) : '—', l ? nf(l.lpBurned, 2) + ' LP burned' : 'no add in this run', C.liq],
-        ['TO THE DEFI AGENT', bnb4(e.lpAgentBnb), 'it works the capital', C.defi],
-        ['TO THE GIGGLE POT', bnb4(e.giggleBnb), 'donated on Nov 20', C.giggle]],
-      text: `$BOBAI just burned ${nf(e.bobaiBurned)} BOBAI and ${cmp(bobOf(e))} $BOB from its 3% tax. Check it on-chain: bscscan.com/tx/${e.bobaiBurnTx}`,
+        e.lpAgentTx && ['TO THE DEFI AGENT', bnb4(e.lpAgentBnb), 'it works the capital', C.defi],
+        e.giggleTx && ['TO THE GIGGLE POT', bnb4(e.giggleBnb), 'donated on Nov 20', C.giggle],
+        e.creatorTx && ['TO THE CREATOR', bnb4(e.creatorBnb), 'the third share', C.creator],
+        ['LIQUIDITY LOCKED', lpText, 'of the pool LP burned', C.liq],
+        has(S.deadA) && ['SUPPLY BURNED', supplyPct(S.deadA) + '%', 'of all BOBAI, gone', C.burnA]].filter(Boolean).slice(0, 4),
+      text: `$BOBAI just burned ${nf(e.bobaiBurned)} BOBAI${bobOf(e) > 0 ? ` and ${cmp(bobOf(e))} $BOB` : ''} from its 3% tax. Check it on-chain: bscscan.com/tx/${e.bobaiBurnTx}`,
     };
   }
   if (k === 'liq') {
     const l = S.liq.at(-1); if (!l) return null;
-    const b = boost3(S.liq), t = Date.parse(l.time);
+    const b = boost3(S.liq, now), t = Date.parse(l.time);
     return {
       pose: 'liq', col: C.liq, stamp: 'LIQUIDITY ADD OF ' + utc(t), tx: l.addLiqTx, t,
       label: 'BOBAI JUST ADDED LIQUIDITY', value: bnb4(l.bnb), sub: `+ ${cmp(l.bobaiBought)} BOBAI paired  ·  the LP is burned`,
       cards: [['LP BURNED', nf(l.lpBurned, 2) + ' LP', 'sent to the dead address', C.liq],
         ['POOL LOCKED', lpText, 'of all LP, forever', C.liq],
-        ['LIQ BOOST III', b.n + ' adds', 'since Sep 19', C.gold],
-        ['BOOST III TOTAL', bnb4(b.bnb), nf(b.lp, 2) + ' LP burned', C.gold]],
+        [b.short, adds(b.n), b.since, C.gold],
+        [b.total, bnb4(b.bnb), nf(b.lp, 2) + ' LP burned', C.gold]],
       text: `$BOBAI just added ${bnb4(l.bnb)} of liquidity and burned the LP` + (lpText ? `: ${lpText} of the pool is locked forever.` : '.') + ` On-chain: bscscan.com/tx/${l.addLiqTx}`,
     };
   }
@@ -85,11 +94,13 @@ export function motifOf(k, S, now = Date.now()) {
       pose: k === 'day' ? 'idle' : 'giggle', col: C.gold, stamp: range, tx: null, t: now,
       label: k === 'day' ? 'BOBAI BURNED IN 24 HOURS' : 'BOBAI BURNED IN 7 DAYS', value: nf(burned),
       sub: join(`BOBAI in ${runs.length} burn run${runs.length === 1 ? '' : 's'}`, usd(burned)),
-      cards: [['$BOB BURNED', cmp(bob) + ' BOB', 'Build On BNB, gone', C.burnB],
+      cards: [bob > 0 && ['$BOB BURNED', cmp(bob) + ' BOB', 'Build On BNB, gone', C.burnB],
         ['LIQUIDITY ADDED', S.liqOk ? bnb4(sumB(adds, x => x.bnb)) : null, adds.length + ' add' + (adds.length === 1 ? '' : 's') + ' · LP burned', C.liq],
-        ['TO THE DEFI AGENT', bnb4(sumB(runs, e => e.lpAgentBnb)), 'it works the capital', C.defi],
-        ['TO THE GIGGLE POT', bnb4(sumB(runs, e => e.giggleTx ? e.giggleBnb : 0)), 'donated on Nov 20', C.giggle]],
-      text: `$BOBAI, ${word}: ${nf(burned)} BOBAI and ${cmp(bob)} $BOB burned in ${runs.length} runs` + (S.liqOk ? `, ${bnb4(sumB(adds, x => x.bnb))} added to liquidity with the LP burned` : '') + '. All on-chain.',
+        sumB(runs, e => e.lpAgentBnb) > 0 && ['TO THE DEFI AGENT', bnb4(sumB(runs, e => e.lpAgentBnb)), 'it works the capital', C.defi],
+        sumB(runs, e => e.giggleTx ? e.giggleBnb : 0) > 0 && ['TO THE GIGGLE POT', bnb4(sumB(runs, e => e.giggleTx ? e.giggleBnb : 0)), 'donated on Nov 20', C.giggle],
+        ['TO THE CREATOR', bnb4(sumB(runs, e => e.creatorBnb)), 'the third share', C.creator],
+        ['LIQUIDITY LOCKED', lpText, 'of the pool LP burned', C.liq]].filter(Boolean).slice(0, 4),
+      text: `$BOBAI, ${word}: ${nf(burned)} BOBAI${bob > 0 ? ` and ${cmp(bob)} $BOB` : ''} burned in ${runs.length} run${runs.length === 1 ? '' : 's'}` + (S.liqOk ? `, ${bnb4(sumB(adds, x => x.bnb))} added to liquidity with the LP burned` : '') + '. All on-chain.',
     };
   }
   // 'now' — the page's headline block
@@ -100,12 +111,12 @@ export function motifOf(k, S, now = Date.now()) {
     pose: 'idle', col: C.burnA, stamp: utc(now) + '  ·  LIVE FROM BNB CHAIN', tx: null, t: now,
     label: dead ? 'BOBAI BURNED FOREVER' : null, value: dead ? nf(dead) : null,
     sub: dead ? join(`${supplyPct(dead)}% of the supply`, has(S.price) ? `≈ $${nf(dead * S.price)} today` : null) : null,
-    cards: [['BURNED THIS WEEK', S.logsOk ? cmp(sumB(wk, e => e.bobaiBurned)) + ' BOBAI' : null, '+ ' + cmp(sumB(wk, bobOf)) + ' $BOB burned', C.burnA],
+    cards: [['BURNED THIS WEEK', S.logsOk ? cmp(sumB(wk, e => e.bobaiBurned)) + ' BOBAI' : null, sumB(wk, bobOf) > 0 ? '+ ' + cmp(sumB(wk, bobOf)) + ' $BOB burned' : wk.length + ' burn run' + (wk.length === 1 ? '' : 's'), C.burnA],
       ['NEXT BUYBACK', qUsd != null ? '$' + nf(qUsd, 2) : null, 'tax charging the next burn', C.gold],
       ['LIQUIDITY LOCKED', lpText, 'of the pool LP burned', C.liq],
-      ['GIGGLE ACADEMY POT', S.logsOk ? bnb4(ggBnb(S.burns)) : null, 'donated on Nov 20', C.giggle]],
+      ['LIQUIDITY THIS WEEK', S.liqOk ? bnb4(sumB(S.liq.filter(x => Date.parse(x.time) >= now - 7 * 86400e3), x => x.bnb)) : null, 'added, LP burned', C.liq]],
     text: dead ? `$BOBAI's brain right now: ${nf(dead)} BOBAI burned (${supplyPct(dead)}% of supply)` + (qUsd != null ? `, $${nf(qUsd, 2)} charging for the next buyback` : '') + '. Watch it live.'
-      : '$BOBAI — every trade pays 3% into burns, liquidity and a donation pot. Watch it live on BNB Chain.',
+      : '$BOBAI — every trade pays 3%: 1% burns $BOBAI, 1% deepens its liquidity, 1% the creator. Watch it live on BNB Chain.',
   };
 }
 

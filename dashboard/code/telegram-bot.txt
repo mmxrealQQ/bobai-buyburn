@@ -4087,7 +4087,7 @@ async function handleCommand(msg, env) {
 💀 At the dead address: ${burn.burnedTokens === null ? '<i>the chain read failed, try again</i>' : `<b>${fmtAmt(burn.burnedTokens)} BOBAI</b>${approxUsd(burn.burnedTokens, bobaiPx)} · <b>${burn.percent}%</b> of supply`}
 
 👷 <b>$BOB</b> (Build On BNB)
-🤖 Burned by the bot: ${logOk ? `<b>${fmtAmt(ours.bob)} BOB</b>${approxUsd(ours.bob, bob.price)}${share(ours.bob, bob.burned)}${Date.now() >= LIQ_FOREVER_START ? ' <i>(ended Dec 1, 2026: that third adds liquidity now)</i>' : ''}` : '<i>the bot log did not answer</i>'}
+🤖 Burned by the bot: ${logOk ? `<b>${fmtAmt(ours.bob)} BOB</b>${approxUsd(ours.bob, bob.price)}${share(ours.bob, bob.burned)}${Date.now() >= LIQ_FOREVER_START ? ' <i>(last burn Nov 27, 2026; since Dec 1 that third adds liquidity)</i>' : ''}` : '<i>the bot log did not answer</i>'}
 💀 At the dead address: <b>${bob.burned === null ? '?' : fmtAmt(bob.burned)} BOB</b>${bob.burned === null ? '' : approxUsd(bob.burned, bob.price)}
 
 ⚙️ ${logOk ? `${ours.runs.toLocaleString('en-US')} bot runs in the log · ` : ''}checks every 10 minutes from <a href="https://bscscan.com/address/${BOT_WALLET}">${BOT_WALLET.slice(0, 6)}…${BOT_WALLET.slice(-4)}</a> · /bot shows the split

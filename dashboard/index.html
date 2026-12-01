@@ -296,7 +296,7 @@
        BOB-burn slice into the BOBAI/BNB pool, LP burned — beside the Giggle pot and the DeFi
        agent, ending with them Nov 20, 00:01 UTC. Own IDs (bb3-*); the adds come from the same
        bobai-liq-log.json as rounds I and II, split by window, so the two archives stay frozen. -->
-  <section class="liq-boost fi" id="liq-boost-bobai-3">
+  <section class="liq-boost fi" id="liq-boost-bobai-3" style="display:none">
     <div class="lb-card">
       <div class="lb-title"><em>$BOBAI</em> <em>Permalocked Liquidity Boost III</em></div>
       <div class="lb-sub">Sep 19 &rarr; Nov 20, 2026: 0.3% (0.5% from Sep 20, 06:00 UTC) of every trade permanently added to the BOBAI/BNB liquidity pool &middot; LP burned to the dead address &middot; <span style="color:var(--gold)" id="bb3-phase">ended Nov 20, 2026</span></div>
@@ -324,10 +324,10 @@
        the tax splits 1% $BOBAI burn / 1% creator / 1% into the BOBAI/BNB pool, LP burned — with no end date. app.js shows
        this card instead of Boost III from the moment the boost ends (Nov 20, 00:01 UTC; until Dec 1 it counts down to the
        start) and moves Boost III to the archive. Own IDs (lfg-*); the adds come from the same bobai-liq-log.json. -->
-  <section class="liq-boost fi" id="liq-for-good" style="display:none">
+  <section class="liq-boost fi" id="liq-for-good">
     <div class="lb-card">
       <div class="lb-title"><em>$BOBAI</em> <em>Liquidity for good</em></div>
-      <div class="lb-sub">From Dec 1, 2026: 1% of every trade permanently added to the BOBAI/BNB liquidity pool &middot; LP burned to the dead address &middot; no end date &middot; <span style="color:var(--gold)" id="lfg-phase">&hellip;</span></div>
+      <div class="lb-sub">Since Dec 1, 2026: 1% of every trade permanently added to the BOBAI/BNB liquidity pool &middot; LP burned to the dead address &middot; no end date &middot; <span style="color:var(--gold)" id="lfg-phase">&hellip;</span></div>
       <div class="lb-countdown" id="lfg-cd">
         <div class="lb-cd-unit"><div class="lb-cd-val" id="lfg-days">--</div><div class="lb-cd-lbl">Days</div></div>
         <div class="lb-cd-unit"><div class="lb-cd-val" id="lfg-hours">--</div><div class="lb-cd-lbl">Hours</div></div>
@@ -380,13 +380,13 @@
     <div class="tax fi">
       <h3>3% Tax Split</h3>
       <div class="tax-flow">
-        <div class="tf"><div class="p" id="tax-pct-creator" style="color:var(--blue)">0.8%</div><div class="d">Creator<br><span class="ts-inline" id="ts-inline-creator"></span></div></div>
+        <div class="tf"><div class="p" id="tax-pct-creator" style="color:var(--blue)">1%</div><div class="d">Creator<br><span class="ts-inline" id="ts-inline-creator"></span></div></div>
+        <div class="ta" style="display:none">&#x2192;</div>
+        <div class="tf" style="display:none"><div class="p" id="tax-pct-bob" style="color:var(--red)">0%</div><div class="d">Burn $BOB <span class="bob-sub">(Build On BNB)</span><br><span class="ts-inline" id="ts-inline-bob"></span></div></div>
         <div class="ta">&#x2192;</div>
-        <div class="tf"><div class="p" id="tax-pct-bob" style="color:var(--red)">0.3%</div><div class="d">Burn $BOB <span class="bob-sub">(Build On BNB)</span><br><span class="ts-inline" id="ts-inline-bob"></span></div></div>
-        <div class="ta">&#x2192;</div>
-        <div class="tf"><div class="p" id="tax-pct-bobai" style="color:var(--green)">0.8%</div><div class="d">Burn $BOBAI<br><span class="ts-inline" id="ts-inline-bobai"></span></div></div>
-        <div class="ta" id="tf-liq-arrow" style="display:none">&#x2192;</div>
-        <div class="tf" id="tf-liq" style="display:none"><div class="p" id="tax-pct-liq" style="color:var(--gold)">0.5%</div><div class="d"><a data-liq-link href="#liq-boost-bobai-3" style="color:inherit">Liquidity add, LP burned</a></div></div>
+        <div class="tf"><div class="p" id="tax-pct-bobai" style="color:var(--green)">1%</div><div class="d">Burn $BOBAI<br><span class="ts-inline" id="ts-inline-bobai"></span></div></div>
+        <div class="ta" id="tf-liq-arrow">&#x2192;</div>
+        <div class="tf" id="tf-liq"><div class="p" id="tax-pct-liq" style="color:var(--gold)">1%</div><div class="d"><a data-liq-link href="#liq-for-good" style="color:inherit">Liquidity add, LP burned</a></div></div>
         <div class="ta" id="tf-lp-arrow" style="display:none">&#x2192;</div>
         <div class="tf" id="tf-lp" style="display:none"><div class="p" id="tax-pct-lp" style="color:var(--gold)">0.3%</div><div class="d"><a href="/defi" style="color:inherit">DeFi Agent</a></div></div>
         <div class="ta" id="tf-giggle-arrow" style="display:none">&#x2192;</div>
@@ -1319,7 +1319,7 @@
       <details class="lib-i">
         <summary>
           <span class="lib-h">
-            <span class="lib-t">Brain Pop 6.9 — the daily game in the terminal</span>
+            <span class="lib-t">Brain Pop 6.9 — the terminal game (season Nov 6 → 30, 2026, ended)</span>
             <span class="lib-s">60 seconds, one engine file, every tap replayed by the server.</span>
           </span>
           <span class="lib-m">8 files &middot; 856 lines &middot; 35 KB</span>
@@ -1328,7 +1328,7 @@
         <div class="lib-b">
           <div class="lib-n"><b>What you need to run it &mdash; and what else works</b><ul><li><span class="lib-q">A worker with a Durable Object (SQLite)</span><span class="lib-o"><em>ours</em> Cloudflare Workers, class PopBoard</span><span class="lib-o"><em>also</em> any server that can run an ES module and keep two small tables</span></li><li><span class="lib-q">The same engine file on both sides</span><span class="lib-o"><em>ours</em> pop-engine.mjs, imported by the page and by the worker</span><span class="lib-o"><em>also</em> keep one file; a copy that drifts makes the replay disagree with the screen</span></li></ul></div>
           <div class="lib-g">
-            <button class="lib-btn lib-view" type="button" data-slug="brain-pop" data-title="Brain Pop 6.9 — the daily game in the terminal">&#x25A3; View the code</button>
+            <button class="lib-btn lib-view" type="button" data-slug="brain-pop" data-title="Brain Pop 6.9 — the terminal game (season Nov 6 → 30, 2026, ended)">&#x25A3; View the code</button>
             <a class="lib-btn" href="/code/brain-pop.zip" download>&#x2193; Download .zip</a>
             <a class="lib-btn lib-alt" href="/code/brain-pop.txt" target="_blank" rel="noopener">Plain text &#x2197;</a>
           </div>
@@ -1498,6 +1498,7 @@
         <li><span class="ck">&#x2713;</span><span>Every trade is a breath: 3% turns into work, each step with its transaction</span></li>
         <li><span class="ck">&#x2713;</span><span>The bot checks every 10 minutes and burns as soon as the contract has sent the collected tax over as BNB, even while you sleep</span></li>
         <li><span class="ck">&#x2713;</span><span>The pool grows, and its LP goes straight into the fire</span></li>
+        <li><span class="ck">&#x2713;</span><span>Since Dec 1, 2026 the third that burned $BOB deepens the pool for good; 777.59B $BOB burned, <a href="/archive#bob-burn-done">honored in the archive</a></span></li>
         <li><span class="ck">&#x2713;</span><span>A little of every breath saved for the kids of Giggle Academy</span></li>
       </ul></div>
       <div class="rm rma fi"><div class="rp">03 &middot; Awake</div><h3>Brain</h3><ul>
@@ -1620,7 +1621,7 @@
      gebraucht werden. defer = laedt parallel, laeuft nach dem Parsen, und
      wird beim Aktualisieren aus dem Cache bedient statt neu uebertragen.
      Bei Aenderungen an app.js die ?v= hochzaehlen. -->
-<script src="app.js?v=154" defer></script>
+<script src="app.js?v=156" defer></script>
 <!-- BOBAI BRAIN TERMINAL. The popup's shell is here; the 3D scene, three.js and the figure (≈1 MB)
      load on the first click only, so the homepage itself carries none of it. -->
 <link rel="stylesheet" href="terminal/terminal.css?v=1795592476">
@@ -1674,7 +1675,7 @@
 let mod = null;
 async function go() {
   const bt = document.getElementById('bt');
-  if (!mod) { bt.classList.add('on'); document.getElementById('bt-intro').textContent = 'BOOTING THE BRAIN…'; mod = import('./terminal/terminal.js?v=1795592476'); }
+  if (!mod) { bt.classList.add('on'); document.getElementById('bt-intro').textContent = 'BOOTING THE BRAIN…'; mod = import('./terminal/terminal.js?v=1796107746'); }
   try { (await mod).open(); }
   catch (e) { mod = null; document.getElementById('bt-intro').textContent = 'BRAIN OFFLINE · TAP TO RETRY'; }
 }

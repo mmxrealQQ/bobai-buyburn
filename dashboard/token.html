@@ -58,7 +58,7 @@
       <div class="about-text">
         <h3><em>Brain On BNB AI</em> — A Smart Drip on BSC</h3>
         <p>$BOBAI is an AI-built deflationary meme token on BNB Chain. Everything Brain On BNB AI runs — the buyback bot, this site, the games, the NFT drops — was designed and coded by AI. No dev tokens, and the owner is renounced: the 3% rate is fixed in the contract. The split of that 3% is not in the contract &mdash; our buyback bot makes it from the public wallet <a href="https://bscscan.com/address/0xdeFC0e900Dfc83e207902cF22265Ae63f94c01ce" target="_blank" rel="noopener">0xdeFC&hellip;01ce</a>, so it is our promise, kept in the open: every change announced and logged, every slice a transaction you can open.</p>
-        <p style="margin-top:10px">On chain the contract&rsquo;s name reads <b>BOB</b> and its symbol <b>BOBAI</b>, so a wallet may show &ldquo;BOB&rdquo;. Go by the address <b>0x245c&hellip;ffff</b>, never by the name: the $BOB the bot burns until Dec 1 is a different token.</p>
+        <p style="margin-top:10px">On chain the contract&rsquo;s name reads <b>BOB</b> and its symbol <b>BOBAI</b>, so a wallet may show &ldquo;BOB&rdquo;. Go by the address <b>0x245c&hellip;ffff</b>, never by the name: $BOB (Build On BNB), which the bot burned until Nov 27, is a different token.</p>
         <p style="margin-top:10px"><b>Before you buy:</b> a small meme token with a thin pool &mdash; the price moves fast on small trades, the tax costs 3% each way (set about 6% slippage), and nothing here is financial advice.</p>
         <p style="margin-top:10px">Holding it does something: with <b>1,000,000 $BOBAI</b> in your wallet our six agents answer free, 20 a day, one signature each and no transaction &mdash; <a href="/pass">the holder pass</a>.</p>
         <div class="about-tags">
@@ -81,13 +81,13 @@
     <div class="tax fi">
       <h3>3% Tax Split</h3>
       <div class="tax-flow">
-        <div class="tf"><div class="p" id="tax-pct-creator" style="color:var(--blue)">~1%</div><div class="d">Creator<br><span class="ts-inline" id="ts-inline-creator"></span></div></div>
+        <div class="tf"><div class="p" id="tax-pct-creator" style="color:var(--blue)">1%</div><div class="d">Creator<br><span class="ts-inline" id="ts-inline-creator"></span></div></div>
+        <div class="ta" style="display:none">&#x2192;</div>
+        <div class="tf" style="display:none"><div class="p" id="tax-pct-bob" style="color:var(--red)">0%</div><div class="d">Burn $BOB <span class="bob-sub">(Build On BNB)</span><br><span class="ts-inline" id="ts-inline-bob"></span></div></div>
         <div class="ta">&#x2192;</div>
-        <div class="tf"><div class="p" id="tax-pct-bob" style="color:var(--red)">~1%</div><div class="d">Burn $BOB <span class="bob-sub">(Build On BNB)</span><br><span class="ts-inline" id="ts-inline-bob"></span></div></div>
-        <div class="ta">&#x2192;</div>
-        <div class="tf"><div class="p" id="tax-pct-bobai" style="color:var(--green)">~1%</div><div class="d">Burn $BOBAI<br><span class="ts-inline" id="ts-inline-bobai"></span></div></div>
-        <div class="ta" id="tf-liq-arrow" style="display:none">&#x2192;</div>
-        <div class="tf" id="tf-liq" style="display:none"><div class="p" id="tax-pct-liq" style="color:var(--gold)">0.5%</div><div class="d"><a data-liq-link href="#liq-boost-bobai-3" style="color:inherit">Liquidity add, LP burned</a></div></div>
+        <div class="tf"><div class="p" id="tax-pct-bobai" style="color:var(--green)">1%</div><div class="d">Burn $BOBAI<br><span class="ts-inline" id="ts-inline-bobai"></span></div></div>
+        <div class="ta" id="tf-liq-arrow">&#x2192;</div>
+        <div class="tf" id="tf-liq"><div class="p" id="tax-pct-liq" style="color:var(--gold)">1%</div><div class="d"><a data-liq-link href="#liq-for-good" style="color:inherit">Liquidity add, LP burned</a></div></div>
         <div class="ta" id="tf-lp-arrow" style="display:none">&#x2192;</div>
         <div class="tf" id="tf-lp" style="display:none"><div class="p" id="tax-pct-lp" style="color:var(--gold)">0.3%</div><div class="d"><a href="/defi" style="color:inherit">DeFi Agent</a></div></div>
         <div class="ta" id="tf-giggle-arrow" style="display:none">&#x2192;</div>
@@ -310,7 +310,7 @@
   <section class="liq-boost fi" id="liq-for-good">
     <div class="lb-card">
       <div class="lb-title"><em>$BOBAI</em> <em>Liquidity for good</em></div>
-      <div class="lb-sub">From Dec 1, 2026: 1% of every trade permanently added to the BOBAI/BNB liquidity pool &middot; LP burned to the dead address &middot; no end date &middot; <span style="color:var(--gold)" id="lfg-phase">&hellip;</span></div>
+      <div class="lb-sub">Since Dec 1, 2026: 1% of every trade permanently added to the BOBAI/BNB liquidity pool &middot; LP burned to the dead address &middot; no end date &middot; <span style="color:var(--gold)" id="lfg-phase">&hellip;</span></div>
       <div class="lb-countdown" id="lfg-cd">
         <div class="lb-cd-unit"><div class="lb-cd-val" id="lfg-days">--</div><div class="lb-cd-lbl">Days</div></div>
         <div class="lb-cd-unit"><div class="lb-cd-val" id="lfg-hours">--</div><div class="lb-cd-lbl">Hours</div></div>
@@ -377,6 +377,6 @@
   }).catch(() => { box.innerHTML = ''; when.innerHTML = 'The log could not be read just now &mdash; <a href="https://logs.brainonbnb.com/logs/burns.json" target="_blank" rel="noopener">open it yourself</a>'; });
 })();
 </script>
-<script src="app.js?v=154" defer></script>
+<script src="app.js?v=156" defer></script>
 </body>
 </html>

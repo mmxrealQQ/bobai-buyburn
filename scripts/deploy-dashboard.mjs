@@ -166,7 +166,7 @@ export function ecoNav(html, rel = '', ecoV = '1') {
     // an app shows its short menu name (23.11.: "BOBAI Pool Scanner" was cut to "BOBAI …" beside EN | ع on a phone)
     + `<span class="eco-here${here ? ' is-app' : ''}"${here ? ` title="${name.trim().replace(/"/g, '&quot;')}"` : ''}>${here ? here[1] : name.trim()}</span>`
     + `<div class="eco-links" aria-label="BOBAI apps">${links()}</div>`
-    + `<details class="eco-m"><summary>Apps</summary><div class="eco-menu"><a class="eco-a" href="/">Brain Terminal</a>${links()}</div></details></div>`;
+    + `<details class="eco-m"><summary>Apps</summary><div class="eco-menu"><a class="eco-a" href="/">Brain Terminal</a>${links()}<a class="eco-a" href="/token">Token</a><a class="eco-a" href="/faq">Questions</a><a class="eco-a" href="https://t.me/bobai_official" target="_blank" rel="noopener">Telegram</a></div></details></div>`; // the basics and the community in the menu too (A-Z round 2: a stranger found neither)
   // The gold "Brain Plaza" button five pages carried was the only way to the Plaza from there; the bar has it now.
   let out = html.replace(PAIR, bar).replace(/\s*<a class="nb" href="\/registry">Brain Plaza<\/a>/, '');
   // THE SAME RIGHT END ON EVERY PAGE (2026-11-20, A-Z: /list, /session and /advantage lost their only button with Brain

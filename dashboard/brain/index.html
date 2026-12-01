@@ -107,7 +107,7 @@
     addEventListener('pageshow',function(e){if(e.persisted)top()});
   })();</script>
 
-<link rel="stylesheet" href="brain/brain.css?v=1796136034843">
+<link rel="stylesheet" href="brain/brain.css?v=1796142371306">
 <!-- BOBAI himself first (2026-09-30): his still was asked for only when the scene opened, after three.js — 6.7 s on a slow phone -->
 <link rel="preload" href="terminal/fig/idle.webp" as="image" fetchpriority="high">
 <link rel="stylesheet" href="terminal/terminal.css?v=1795592476">
@@ -413,7 +413,7 @@
         <div class="ts-rows">
           <div class="ts-row" data-phase="liq-boost">
             <div class="ts-when">until Jun 4, 2026</div>
-            <div class="ts-name">$BOB Liq Boost + $BOBAI Liq Boost</div>
+            <div class="ts-name">$BOB Liq Boost (from Apr 21) + $BOBAI Liq Boost (from Jun 1)</div>
             <div class="ts-split"><b>1%</b> BOBAI burn &middot; <b>0.5%</b> BOB burn &middot; <b>0.5%</b> Creator &middot; <b>0.5%</b> &rarr; <a href="#liq-boost-bob">BOB liq add + LP burn</a> &middot; <b>0.5%</b> &rarr; <a href="#liq-boost-bobai-1">BOBAI liq add + LP burn</a></div>
           </div>
           <div class="ts-row" data-phase="standard-pre">
@@ -1454,7 +1454,7 @@
             <span class="lib-t">The Agent Service — x402, Broker &amp; Census</span>
             <span class="lib-s">An agent that sells something, and gets paid without a human in the loop.</span>
           </span>
-          <span class="lib-m">87 files &middot; 27,125 lines &middot; 0.7 MB</span>
+          <span class="lib-m">87 files &middot; 27,133 lines &middot; 0.7 MB</span>
           <span class="lib-a">&#x25BE;</span>
         </summary>
         <div class="lib-b">
@@ -1630,10 +1630,10 @@
 <script>/* C38 (A-Z 24.11.): BOBAI's still in his place at once on a phone - the terminal was black for 5-8 s until terminal.js arrived; same place as layout(): top 11 %, height min(42 % of the window, 115 % of its width), centred */(()=>{const w=document.getElementById("bt-win"),f=document.getElementById("bt-fig"),r=w.getBoundingClientRect();if(!r.width||!(r.height>r.width*.95||r.width<680))return;const h=Math.min(r.height*.42,r.width*1.15),x=h*683/1024,i=f.querySelector('img[data-p="idle"]');i.src="/terminal/fig/idle.webp";f.style.width=x+"px";f.style.height=h+"px";f.style.left=(r.width-x)/2+"px";f.style.top=r.height*.11+"px";f.style.opacity="1";f.classList.add("pre")})()</script>
 <script type="module">
 // the terminal opens with the page: it IS the page
-(async () => { try { (await import('./terminal/terminal.js?v=1796136034')).open(); } catch (e) { const i = document.getElementById('bt-intro'); if (i) i.textContent = 'BRAIN OFFLINE · RELOAD'; } })();
+(async () => { try { (await import('./terminal/terminal.js?v=1796142370')).open(); } catch (e) { const i = document.getElementById('bt-intro'); if (i) i.textContent = 'BRAIN OFFLINE · RELOAD'; } })();
 </script>
-<script src="brain/brain.js?v=1796136034844" defer></script>
-<script src="brain/cards.js?v=1796136034844" defer></script>
-<script src="brain/hero.js?v=1796136034844" defer></script>
-<script src="brain/check.js?v=1796136034844" defer></script>
+<script src="brain/brain.js?v=1796142371307" defer></script>
+<script src="brain/cards.js?v=1796142371307" defer></script>
+<script src="brain/hero.js?v=1796142371307" defer></script>
+<script src="brain/check.js?v=1796142371307" defer></script>
 </body></html>

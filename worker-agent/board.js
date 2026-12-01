@@ -25,7 +25,7 @@ const REFUSALS_TO_PAUSE = 2, PAUSE_DAYS = 30;
 // A REFUSAL THAT SAYS "NEVER" PAUSES AT ONCE (2026-11-04): of 45 answers to our notices none was read, and most said in
 // so many words that the endpoint takes no such message — "unknown skill: plaza-board", "invalid seller skill",
 // "Method not found", a 404/405/401. Asking twice taught nothing; such an answer counts as REFUSALS_TO_PAUSE at once.
-export const flatRefusal = (result, answer) => /^answered (401|403|404|405)/.test(String(result || ''))
+export const flatRefusal = (result, answer) => /^answered (401|403|404|405)\b/.test(String(result || ''))
   || /unknown skill|invalid seller skill|no skill|method not found|unknownoperation|method not allowed|missing authentication/i.test(String(answer || ''));
 
 const REGISTRY = '0x8004A169FB4a3325136EB29fA0ceB6D2e539a432';

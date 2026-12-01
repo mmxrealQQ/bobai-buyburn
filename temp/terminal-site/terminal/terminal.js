@@ -2300,7 +2300,7 @@ const WORK = [
   ['defi', () => { const fees = +(defiNow().fees || 0), days = (Date.now() - Date.parse(S.lp?.flow?.since || '')) / 86400e3, cap = defiNow().value;
     if (!(fees > 0) || !(days >= 3) || !(cap > 0) || !(S.bnbP > 0)) return null; // the same figures as defiRate()
     const u = `$${nf(fees * S.bnbP, 2)}`, dd = `${Math.round(days)} days`, apr = `${(fees / cap / days * 365 * 100).toFixed(0)}%`;
-    return vary('w-fees', [`My DeFi agent has collected ${u} in fees in ${dd}. About ${apr} a year on its capital from fees alone, before what the price did.`, `${u} in pool fees over ${dd}, earned by my DeFi agent. The past, not a promise.`,
+    return vary('w-fees', [`My DeFi agent has collected ${u} in fees in ${dd}. About ${apr} a year on the capital it holds now, from fees alone, before what the price did.`, `${u} in pool fees over ${dd}, earned by my DeFi agent. The past, not a promise.`,
       `The pool pays my DeFi agent for sitting where people trade: ${u} in ${dd}.`, `Quiet work pays: ${u} in fees in ${dd}, about ${apr} a year so far.`,
       `Every CAKE/BNB trade in its range tips my DeFi agent. ${dd}: ${u}.`]); }],
   ['think', () => { const n = HB.agent || 0; if (n < 3) return null;
@@ -2892,6 +2892,8 @@ function thankSmall(x) {
   const why = r => (window.__btThankWhy = r, null);
   if (!(x.usd > 0) || Date.now() - (x.t || Date.now()) > 5 * 60e3) return why('not fresh'); // a fresh trade, not one read back from the history
   const now = performance.now(); if (now < (LIFE.reactAt || -1e9) + 90e3) return why('answered one under 90 s ago');
+  // a line on screen keeps its owed time (A-Z round 2: a thank-you replaced a 108-character line after 1-2 s; the rule is never to cut him off)
+  if (SHOWN && now < SHOWN.end) return why('a line is still on screen');
   // LOW VOLUME = THE DAY'S, TOO (same day: "when volume is low, comment the buys and sells more"): under $1,500 traded in
   // 24 hours (his chart's ledger), or under $30 in the half hour before, or no trade for 90 minutes — then every small
   // trade is answered, 90 s apart at least
@@ -3203,7 +3205,9 @@ CMDS.why = () => { const c = chartWords(), f = LIFE.flow || {}, now = Date.now()
   if (f.b || f.s) bits.push(`this hour ${nf(f.b)} buy${f.b === 1 ? '' : 's'} for $${nf(f.bu || 0)} against ${nf(f.s)} sell${f.s === 1 ? '' : 's'} for $${nf(f.su || 0)}`);
   if (big && big.usd >= 50) bits.push(`the largest trade this hour was a ${big.buy ? 'buy' : 'sell'} of $${nf(big.usd)}`);
   bits.push(runs ? `the burns kept going: ${runs} run${runs > 1 ? 's' : ''} in 24 hours` : 'no burn run in 24 hours yet');
-  say([vary('ask-why', ['No forecasts from me, only the record: ', 'Here is what moved it: ', 'The chain, not an opinion: ', 'What the trades say: ', 'Facts only: ']), [bits.join('; ')], '. In a thin pool one trade can move the price.']); };
+  // asked why it is down on a day it is up (A-Z round 2): that comes first
+  const notDown = c && c.ch > 0 && /\b(down|dump\w*|drop\w*|fall\w*|red|crash\w*)\b/.test(ASK.q || '') ? 'It is not down: ' + c.s + ' in 24 hours. ' : '';
+  say([notDown + vary('ask-why', ['No forecasts from me, only the record: ', 'Here is what moved it: ', 'The chain, not an opinion: ', 'What the trades say: ', 'Facts only: ']), [bits.join('; ')], '. In a thin pool one trade can move the price.']); };
 // WHY THE SITES DISAGREE (operator, 2026-10-09: terminal, Binance Web3 and DexScreener each showed another 24h %):
 // the honest answer with the figures behind it — each site prices BOBAI in dollars with its own BNB/USD rate and its
 // own "a day ago"; against BNB the pool's price is one number for everybody
@@ -3533,7 +3537,7 @@ function defiRate() {
   if (!(fees > 0) || !(days >= 3) || !(cap > 0)) return '';
   // 23.11.: bnbF already carries the USD (a second "(≈$…)" doubled it), and a fee rate alone read like a profit while the
   // log beside it showed the position down all in: say it is the fees alone, and where the whole P&L stands
-  return ` in ${Math.round(days)} days: the fees alone come to about ${(fees / cap / days * 365 * 100).toFixed(0)}% a year on its capital, before price moves (its full P&L: /defi)`;
+  return ` in ${Math.round(days)} days: the fees alone come to about ${(fees / cap / days * 365 * 100).toFixed(0)}% a year on the capital it holds now, before price moves (its full P&L and what was put in: /defi)`;
 }
 // HE ANSWERS WITH HIS BODY TOO (2026-10-09): a typed question got its answer in the log only; now he says one short line
 // with the move that shows it — only when nothing of the chain and no take of his own is running (a take is never cut),
@@ -3865,7 +3869,7 @@ cmdForm.addEventListener('submit', e => {
   // half an address (A-Z 24.11.: '0x1234' got 'that one I do not know yet'): say what a whole one looks like
   { const p0 = q.match(/(^|[^0-9a-z])(0x[0-9a-f]{1,39})(?![0-9a-z])/i); if (p0) return say(['that looks like part of an address: ', [p0[2]], ` has ${p0[2].length - 2} of the 40 characters after 0x. Paste the whole token address and I check it.`]); }
   if (precise(q)) { ASK.hit++; ASK.last = null; return; } // a span or a shape asked: that answer, not the topic's block
-  const w = intentOf(q);
+  const w = intentOf(q); ASK.q = String(q || '').toLowerCase(); // the words, for an answer that depends on how it was asked (why down on an up day)
   // answers that need no chain data are never held back by the boot (2026-10-10 review: "ca" or "tax" said "still reading")
   if (w && !['help', 'hi', 'thanks', 'who', 'joke', 'ca', 'tax', 'team', 'buy', 'mood', 'ai', 'guard', 'listing', 'advice', 'bye', 'love', 'rude', 'hype', 'move', 'agents', 'flip', 'wall', 'brainbook'].includes(w) && !S.burns.length) return say(['still reading the chain — ask again in a few seconds.']);
   if (w) ASK.last = w;
@@ -8596,9 +8600,10 @@ window.__btXmSeason = xmSeason;
 
   // A THEME NEVER TAKES THE TERMINAL DOWN: the page's own frame rate, measured while a theme is on; under 20 fps for
   // 8 seconds in a row (the tab in sight) the theme is put away for this visit, the standard terminal stays
-  let fpsN = 0, slowS = 0;
-  (function tick() { fpsN++; requestAnimationFrame(tick); })();
-  setInterval(() => { const n = fpsN; fpsN = 0; if (!cur || document.hidden || dev || sandbox) { slowS = 0; return; } // the sandbox page and dev show the theme whatever the device (to look at it)
+  // the counter runs only while a theme is on (A-Z round 2: it ran a frame loop the whole visit on the standard terminal)
+  let fpsN = 0, slowS = 0, ticking = false;
+  const tick = () => { fpsN++; if (cur) requestAnimationFrame(tick); else ticking = false; };
+  setInterval(() => { if (cur && !ticking) { ticking = true; fpsN = 0; requestAnimationFrame(tick); return; } const n = fpsN; fpsN = 0; if (!cur || document.hidden || dev || sandbox) { slowS = 0; return; } // the sandbox page and dev show the theme whatever the device (to look at it)
     slowS = n < 20 ? slowS + 1 : 0; // A-Z 1 Dec: this sat inside the comment above, so the brake never fired
     if (slowS >= 8) { note = 'paused: too heavy for this device'; set(null, false); slowS = 0; } }, 1000);
 

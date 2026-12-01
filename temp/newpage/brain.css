@@ -26,6 +26,8 @@ body.brainpage{margin:0;min-height:100vh;min-height:100svh;color:var(--bp-text);
 .bp-soc{display:flex;gap:6px}
 .bp-soc a{display:grid;place-items:center;width:28px;height:28px;border-radius:8px;border:1px solid var(--bp-line);color:var(--bp-muted);text-decoration:none;font:700 10px var(--bp-mono)}
 .bp-soc a:hover{color:var(--bp-gold);border-color:var(--bp-line2)}
+/* A-Z round 2 (1 Dec): the 28 px icons get a 44 px touch area, nothing changes on screen */
+.bp-soc a{position:relative}.bp-soc a::after{content:"";position:absolute;inset:-8px -4px}
 .bp-sw,.bp-buy,.bp-hire{padding:8px 13px;border-radius:10px;text-decoration:none;font:700 12px 'Space Grotesk',sans-serif;white-space:nowrap}
 .bp-sw{border:1px solid var(--bp-line2);color:var(--bp-text)}
 .bp-sw:hover{border-color:var(--bp-gold);color:var(--bp-gold)}

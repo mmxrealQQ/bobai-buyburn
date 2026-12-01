@@ -20,6 +20,7 @@ import { logsOf, rpcOf } from './holders.js';
 import { projectsTick, handleProjects, handlePreview } from './agent-id-projects.js';
 import { offerGift, giftTick, giftStatus } from './agent-id-gas.js';
 import { verifyMessage } from 'viem';
+import { incrCounter } from './claim-lock.js';
 
 export const BOOK = '0xEc2f55eD6b2304Bc4496f7b8E9Ab11B3Dae4C3ca';
 export const AGENT_ID_NFT = '0x60B9262456dE011F7d15a54CdD8c48bAaa8B022F';
@@ -227,6 +228,13 @@ export async function handleAgentId(request, env, path, url) {
     return J(await agentIdTick(env));
   }
   if (request.method !== 'GET') return J({ error: 'read-only: GET' }, 405);
+  // A FAIR SHARE OF THE CHAIN (A-Z round 2, 1 Dec): each of these reads BNB Chain 3-4 times per anonymous GET, and a flood
+  // could get the shared outgoing IPs limited at the public nodes the book and the gift depend on: 30 a minute per address
+  if (/^\/agent-id\/(onboard|gas\/ask|check\/)/.test(path)) {
+    const ip = request.headers.get('cf-connecting-ip') || 'none', minute = Math.floor(Date.now() / 60000);
+    const c = await incrCounter(env, `rl:aid:${ip}:${minute}`, 60e3, 30).catch(() => null);
+    if (c && !c.nolock && !c.ok) return J({ error: 'too many requests from this address: 30 a minute', retry_after_s: 60 - Math.floor((Date.now() / 1000) % 60) }, 429);
+  }
   const state = JSON.parse((await env.AGENT.get(STATE)) || 'null') || empty();
   if (path === '/agent-id' || path === '/agent-id/') {
     const book = Object.entries(state.signers).map(([holder, e]) => ({ place: e.place, holder, note: e.note, signed_block: e.signed_block, signed_tx: e.signed_tx, updated_block: e.updated_block })).sort((a, b) => a.place - b.place);

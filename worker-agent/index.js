@@ -2562,7 +2562,7 @@ export default {
       const dry = body?.dry_run === true || url.searchParams.get('dry') === '1';
       let ck = null;
       if (task && !dry) {
-        const h = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(task)))].map((b) => b.toString(16).padStart(2, '0')).join('');
+        const h = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(task + '\n' + JSON.stringify({ ...body, task: undefined, dry_run: undefined }) + '\n' + url.search)))].map((b) => b.toString(16).padStart(2, '0')).join(''); // the whole ask, not the task alone (A-Z round 2: other arguments could differ)
         ck = new Request(`https://agent.brainonbnb.com/__dispatch-cache/${h}`);
         const hit = await caches.default.match(ck).catch(() => null);
         if (hit) {

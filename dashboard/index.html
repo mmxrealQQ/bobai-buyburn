@@ -400,7 +400,7 @@
         <div class="ts-rows">
           <div class="ts-row" data-phase="liq-boost">
             <div class="ts-when">until Jun 4, 2026</div>
-            <div class="ts-name">$BOB Liq Boost + $BOBAI Liq Boost</div>
+            <div class="ts-name">$BOB Liq Boost (from Apr 21) + $BOBAI Liq Boost (from Jun 1)</div>
             <div class="ts-split"><b>1%</b> BOBAI burn &middot; <b>0.5%</b> BOB burn &middot; <b>0.5%</b> Creator &middot; <b>0.5%</b> &rarr; <a href="#liq-boost-bob">BOB liq add + LP burn</a> &middot; <b>0.5%</b> &rarr; <a href="#liq-boost-bobai-1">BOBAI liq add + LP burn</a></div>
           </div>
           <div class="ts-row" data-phase="standard-pre">
@@ -1414,7 +1414,7 @@
             <span class="lib-t">The Agent Service — x402, Broker &amp; Census</span>
             <span class="lib-s">An agent that sells something, and gets paid without a human in the loop.</span>
           </span>
-          <span class="lib-m">87 files &middot; 27,125 lines &middot; 0.7 MB</span>
+          <span class="lib-m">87 files &middot; 27,133 lines &middot; 0.7 MB</span>
           <span class="lib-a">&#x25BE;</span>
         </summary>
         <div class="lib-b">
@@ -1675,7 +1675,7 @@
 let mod = null;
 async function go() {
   const bt = document.getElementById('bt');
-  if (!mod) { bt.classList.add('on'); document.getElementById('bt-intro').textContent = 'BOOTING THE BRAIN…'; mod = import('./terminal/terminal.js?v=1796136034'); }
+  if (!mod) { bt.classList.add('on'); document.getElementById('bt-intro').textContent = 'BOOTING THE BRAIN…'; mod = import('./terminal/terminal.js?v=1796142370'); }
   try { (await mod).open(); }
   catch (e) { mod = null; document.getElementById('bt-intro').textContent = 'BRAIN OFFLINE · TAP TO RETRY'; }
 }

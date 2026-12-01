@@ -648,7 +648,7 @@ function verdictCard(d,pool,gp,gpOk,tax){
     // 0.05% pool with none.
     const tone=toll>0?(worst<=toll*1.5?'good':worst<=toll*3?'mid':'bad'):'mid';
     line(tone,'A $'+nf(ref.usd)+' trade costs you '+pc(ref.buyCost)+' to buy and '+pc(ref.sellCost)+' to sell.',
-      'That is the whole cost: the pool fee, any transfer tax, and how far your own trade moves the price. '
+      'That is the whole cost in this pool: the pool fee, any transfer tax, and how far your own trade moves the price. '
       +(toll>0?'About '+toll.toFixed(toll<1?2:1)+'% of it is unavoidable at any size in this pool; the rest is depth.'
              :'Round trip, that is about '+pc(ref.buyCost+ref.sellCost)+' before the price moves at all.')
       // the round trip in one figure (2026-10-09 review): what is left of the money if you sold straight back

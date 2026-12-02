@@ -672,7 +672,7 @@
    "lines": 4818,
    "zipBytes": 186653,
    "txtBytes": 556414,
-   "sha256": "7c48b01c5327506c",
+   "sha256": "4fd42b6ba89b2a0d",
    "reqs": [
     {
      "what": "A machine that can run Node 18+",

@@ -70,8 +70,11 @@
   }
   // STAGE 3: the site's own pages open in the page window, running their own code in the Brain look (?embed=1);
   // the apps (brainScreener, the game, the World Cup tip game) keep their own look and their own navigation inside
-  const PAGES = /^\/(scanner|registry|services|defi|liquidity|agents|nft|library|whitepaper|advantage|session|source|token|faq|roadmap|archive|brainscreener|game|worldcup|list|agent|screener|board|jobs|settle|venus|pass|set-and-earn|pancakeswap|brainbook|wall|pop|xmas|brain\/pop)(\/|$)/;
-  const NAMES = { brain: 'Brain Pop', pop: 'Brain Pop', xmas: 'Xmas Terminal', brainbook: 'Brainbook', wall: 'Agent Wall', scanner: 'Pool Scanner', registry: 'Brain Plaza', services: 'Agent Services', defi: 'DeFi Agent', liquidity: 'DeFi Agent', agents: 'DeFi Agent', nft: 'NFT Collection', library: 'The Library', whitepaper: 'Whitepaper', advantage: 'Agent Advantage Report', session: 'Session Keys', source: 'The Source', token: 'The Token', faq: 'Questions', roadmap: 'Roadmap', archive: 'Archive', brainscreener: 'brainScreener', game: 'The BOBAI Game', worldcup: "World Cup '26 Tip Game", board: 'Brain Board', jobs: 'Job Board', settle: 'Job Settler', venus: 'Venus Agents', pass: 'Holder Pass', 'set-and-earn': 'Set and Earn', pancakeswap: 'PancakeSwap Tools' };
+  const PAGES = /^\/(scanner|registry|services|defi|liquidity|agents|nft|library|whitepaper|advantage|session|source|token|faq|roadmap|archive|brainscreener|game|worldcup|list|agent|screener|board|jobs|settle|venus|pass|set-and-earn|pancakeswap|brainbook|wall|pop|xmas|brain\/pop|connect|agent-id)(\/|$)/;
+  // what is not a page (JSON, text for agents, the MCP endpoint, code files) opens in its own tab, on this page as in
+  // every window (embed.js holds the same list): it never shows raw JSON in place of the Brain page (2.12.)
+  const FILES = /\.(txt|json|pdf|md|xml|mp4)$|^\/(api|mcp|join|ask|fix|learn|source\.git)(\/|$)/i;
+  const NAMES = { connect: 'Connect', 'agent-id': 'Agent ID', list: 'Get Listed', agent: 'Agent Profile', screener: 'brainScreener', brain: 'Brain Pop', pop: 'Brain Pop', xmas: 'Xmas Terminal', brainbook: 'Brainbook', wall: 'Agent Wall', scanner: 'Pool Scanner', registry: 'Brain Plaza', services: 'Agent Services', defi: 'DeFi Agent', liquidity: 'DeFi Agent', agents: 'DeFi Agent', nft: 'NFT Collection', library: 'The Library', whitepaper: 'Whitepaper', advantage: 'Agent Advantage Report', session: 'Session Keys', source: 'The Source', token: 'The Token', faq: 'Questions', roadmap: 'Roadmap', archive: 'Archive', brainscreener: 'brainScreener', game: 'The BOBAI Game', worldcup: "World Cup '26 Tip Game", board: 'Brain Board', jobs: 'Job Board', settle: 'Job Settler', venus: 'Venus Agents', pass: 'Holder Pass', 'set-and-earn': 'Set and Earn', pancakeswap: 'PancakeSwap Tools' };
   function openPage(path, title) {
     const u = new URL(path, location.origin), key = u.pathname.split('/')[1];
     u.searchParams.set('embed', '1');
@@ -139,7 +142,8 @@
     if (c && c.dataset.open.startsWith('page:')) { e.preventDefault(); openPage(c.dataset.open.slice(5)); return; }
     if (c) { e.preventDefault(); show(c.dataset.open); return; }
     const pl = e.target.closest('a[href]:not(.pg-open)');
-    if (pl && !e.metaKey && !e.ctrlKey && !e.shiftKey) { const u = new URL(pl.getAttribute('href'), location.origin); if (u.origin === location.origin && PAGES.test(u.pathname)) { e.preventDefault(); openPage(u.pathname + u.search + u.hash, pl.textContent.trim()); return; } }
+    if (pl && !e.metaKey && !e.ctrlKey && !e.shiftKey) { const u = new URL(pl.getAttribute('href'), location.origin); if (u.origin === location.origin && PAGES.test(u.pathname)) { e.preventDefault(); openPage(u.pathname + u.search + u.hash, pl.textContent.trim()); return; }
+      if (u.origin === location.origin && FILES.test(u.pathname) && !pl.target && !pl.hasAttribute('download')) { pl.target = '_blank'; pl.rel = 'noopener'; } }
     if (e.target.closest('[data-close-win]')) { stepBack(); return; }
     if (e.target.classList.contains('bw-win')) { close(); return; }
     // an in-page link of the classic page ("#burns") opens the window that holds its target

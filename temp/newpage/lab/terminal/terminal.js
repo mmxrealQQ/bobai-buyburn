@@ -4070,9 +4070,17 @@ function buildEvents() {
 }
 
 // ---------- playing an event ----------
+// a liquidity add's scene: its clip, its board, the comet to the station and its log line (a lone add, or a run's third)
+function liqScene(l, t, fast) {
+  boardScene(t, D.liq.c, 'liq', l.dev ? 'THE DEV WALLET ADDS LIQUIDITY' : 'BOBAI ADDS LIQUIDITY', 'LIQUIDITY ADDED', flipLiq(l), 6.5); D.liq.boost = 1;
+  comet(A.core, D.liq.pos, D.liq.c, fast ? 0.7 : 1, () => { hitDest('liq'); floatAt(D.liq.pos, '+' + nf(l.lpBurned, 1) + ' LP burned', D.liq.c); });
+  if (l.dev) logLine('LIQ', D.liq.c, ['dev wallet d38 added ', [bnbF(l.bnb)], ' + ', [bobaiAmt(l.bobai)], ' to the pool · LP burned'], [['add', l.addLiqTx], ['LP', l.lpBurnTx]], t);
+  else logLine('LIQ', D.liq.c, [[bnbF(l.bnb)], ' to liquidity: half bought ', [bobaiAmt(l.bobaiBought)], ', paired with the other half · LP burned'], [['add', l.addLiqTx], ...(l.lpBurnTx ? [['LP', l.lpBurnTx]] : [])], t);
+}
 function run(x, fast) {
+  const fresh = mode === 'live' && !REOPEN;
   // only a fresh one is announced as happening now: a moment reopened from the list (replayMoment) is shown, not re-announced
-  if (mode === 'live' && !REOPEN && (x.kind === 'run' || x.kind === 'liq')) { lastMoment = { kind: x.kind === 'run' ? 'burn' : x.l?.dev ? 'now' : 'liq', t: Date.now() }; react(x.kind, x.kind === 'run' ? x.e : x.l); }
+  if (fresh && (x.kind === 'run' || x.kind === 'liq')) { lastMoment = { kind: x.kind === 'run' ? 'burn' : x.l?.dev ? 'now' : 'liq', t: Date.now() }; react(x.kind, x.kind === 'run' ? x.e : x.l); }
   const gap = fast ? 420 : 1000;
   if (x.kind === 'run') {
     const e = x.e;
@@ -4082,7 +4090,6 @@ function run(x, fast) {
     const steps = [
       ['burnA', 'burn', () => { floatAt(D.burnA.pos, '-' + bobaiAmt(e.bobaiBurned), D.burnA.c); logLine('BURN', D.burnA.c, ['burned ', [bobaiAmt(e.bobaiBurned)]], [['burn', e.bobaiBurnTx]], x.t); }],
       ...(bobOf(e) > 0 ? [['burnB', 'burn', () => { floatAt(D.burnB.pos, '-' + bobAmt(bobOf(e)), D.burnB.c); logLine('BURN', D.burnB.c, ['burned ', [bobAmt(bobOf(e))]], [['burn', e.bobBurnTx || e.burnTx]], x.t); }]] : []),
-      ...(x.l ? [['liq', 'liq', () => { floatAt(D.liq.pos, '+' + nf(x.l.lpBurned, 1) + ' LP burned', D.liq.c); logLine('LIQ', D.liq.c, [[bnbF(x.l.bnb)], ' to liquidity: half bought ', [bobaiAmt(x.l.bobaiBought)], ', paired with the other half · LP burned'], [['add', x.l.addLiqTx], ['LP', x.l.lpBurnTx]], x.t); }]] : []),
       ...(e.lpAgentTx ? [['defi', 'defi', () => { floatAt(D.defi.pos, '+' + bnbF(e.lpAgentBnb), D.defi.c); logLine('DEFI', D.defi.c, ['agent got ', [bnbF(e.lpAgentBnb)]], [['tx', e.lpAgentTx]], x.t); }]] : []),
       ...(e.giggleTx ? [['giggle', 'giggle', () => { floatAt(D.giggle.pos, '+' + bnbF(e.giggleBnb), D.giggle.c); logLine('GIGGLE', D.giggle.c, ['pot got ', [bnbF(e.giggleBnb)]], [['tx', e.giggleTx]], x.t); }]] : []),
       ...(e.creatorTx ? [['creator', null, () => { floatAt(D.creator.pos, '+' + bnbF(e.creatorBnb), D.creator.c); }]] : []),
@@ -4092,11 +4099,19 @@ function run(x, fast) {
       D[k].boost = 1;
       comet(A.core, D[k].pos, D[k].c, fast ? 0.7 : 1.1, () => { hitDest(k); done(); });
     }, gap * (i + 0.6)));
+    // BURN, THEN LIQUIDITY (operator 2.12.2026: "the burn animation comes — shall we make one for liq too?" "ja mach"):
+    // since 1 Dec every run is a burn third AND a liquidity third. The liquidity used to be one comet inside the burn
+    // scene; now it is its own scene with its own clip, board and line — but only once the burn's take has played to its
+    // end and its board has had its time (never cut, operator 6.10.). Same in the replay; nothing is a second event, so the
+    // log, the timeline and the moments list stay as they were. A stage still busy after 40 s lets it go.
+    if (x.l) { const t0 = performance.now(), go = () => {
+      if (performance.now() - t0 > 40e3) return;
+      if (stageBusy() || performance.now() < momentUntil || momentEl.classList.contains('held')) { setTimeout(go, 300); return; }
+      if (fresh) react('liq', x.l);
+      liqScene(x.l, x.t, fast);
+    }; setTimeout(go, gap * (steps.length + 0.6) + 1200); }
   } else if (x.kind === 'liq') {
-    boardScene(x.t, D.liq.c, 'liq', x.l.dev ? 'THE DEV WALLET ADDS LIQUIDITY' : 'BOBAI ADDS LIQUIDITY', 'LIQUIDITY ADDED', flipLiq(x.l), 6.5); D.liq.boost = 1;
-    comet(A.core, D.liq.pos, D.liq.c, 1, () => { hitDest('liq'); floatAt(D.liq.pos, '+' + nf(x.l.lpBurned, 1) + ' LP', D.liq.c); });
-    if (x.l.dev) logLine('LIQ', D.liq.c, ['dev wallet d38 added ', [bnbF(x.l.bnb)], ' + ', [bobaiAmt(x.l.bobai)], ' to the pool · LP burned'], [['add', x.l.addLiqTx], ['LP', x.l.lpBurnTx]], x.t);
-    else logLine('LIQ', D.liq.c, [[bnbF(x.l.bnb)], ' to liquidity: half bought ', [bobaiAmt(x.l.bobaiBought)], ', paired with the other half · LP burned'], [['add', x.l.addLiqTx]], x.t);
+    liqScene(x.l, x.t, fast);
   } else if (x.kind === 'defi') {
     defiScene(x, fast); sayMore('defi-' + x.key, x);
     const fees = x.s.produced_bnb ? ` ${bnbF(x.s.produced_bnb)}` : '';
@@ -4407,7 +4422,7 @@ function momentIn(kind, usd, sub, t, fast, card, sayKey, ctx) {
 // The replay's clock slows for exactly the same durations, so the past and the present move at one pace.
 function sceneMs(x, fast) {
   const holds = [5.2, 6.0, 7.5, 9.0], lvl = t => t ? t[4] : 0;
-  if (x.kind === 'run') return Math.max(holds[lvl(tierOf(BURN_TIERS, burnUsd(x.e)))] * 1000, (fast ? 420 : 1000) * 6.5);
+  if (x.kind === 'run') return Math.max(holds[lvl(tierOf(BURN_TIERS, burnUsd(x.e)))] * 1000, (fast ? 420 : 1000) * 6.5) + (x.l ? 6500 + 2700 : 0); // + its liquidity scene (2.12.)
   if (x.kind === 'nft') return holds[lvl(buyTierOf(nUsd(x.n) || 100, x.n))] * 1000;
   if (x.kind === 'trade') return x.ours ? 900 : holds[lvl(tierOf(BUY_TIERS, x.usd))] * 1000;
   if (x.kind === 'nftcard') return 5600 + (nftPaints() ? NFT_PAINT_MS : 0);

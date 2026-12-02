@@ -385,7 +385,7 @@
     // after the window (2026-11-09): "0 d left" said nothing; the pot is on its way, then donated once app.js has the tx
     const ggDone = typeof GG_DONE !== 'undefined' && GG_DONE;
     // the card's own line is ~30 characters wide (2026-11-20, A-Z: "… donated to Giggle Aca…" cut at 1366): short there
-    if (N.gg?.bnb != null && N.gg?.end && Date.now() >= N.gg.end) out.pot = short && ggDone ? `Giggle pot: ${N.gg.bnb.toFixed(3)} BNB donated` : `Giggle pot ${N.gg.bnb.toFixed(3)} BNB${bnbP ? ` ≈$${cmp(Math.round(N.gg.bnb * bnbP))}` : ''} · ${ggDone ? 'donated to Giggle Academy' : 'on its way to Giggle Academy'}`;
+    if (N.gg?.bnb != null && N.gg?.end && Date.now() >= N.gg.end) { if (!(short && ggDone)) out.pot = `Giggle pot ${N.gg.bnb.toFixed(3)} BNB${bnbP ? ` ≈$${cmp(Math.round(N.gg.bnb * bnbP))}` : ''} · ${ggDone ? 'donated to Giggle Academy' : 'on its way to Giggle Academy'}`; } // A-Z round 2: the Brainmap card rotates goals, not the done donation
     else if (N.gg?.bnb != null && N.gg?.end) { const d = Math.max(0, Math.floor((N.gg.end - Date.now()) / 86400e3)); out.pot = short ? `Giggle pot ${bnbP ? `≈$${cmp(Math.round(N.gg.bnb * bnbP))}` : `${N.gg.bnb.toFixed(3)} BNB`} · ${d} d left`
       : `Giggle pot ${N.gg.bnb.toFixed(3)} BNB${bnbP ? ` ≈$${cmp(Math.round(N.gg.bnb * bnbP))}` : ''} · ${d} d to the kids`; }
     return out;
@@ -405,9 +405,9 @@
       [/Four\.Meme/, () => `${ext(`https://four.meme/token/${CA}`, 'the launch on Four.Meme')} · ${ext(`https://bscscan.com/token/${PAIR}`, 'the PancakeSwap pool')}`],
       [/owner renounced/, () => `${owner05 ? `owner() = ${owner05.v === '0x' + '0'.repeat(40) ? '<b>0x000…000</b> (nobody)' : `<b class="bad">${owner05.v}</b>`}, read from the contract ${Math.max(1, Math.round((Date.now() - owner05.at) / 1000))} s ago` : 'reading owner() from the contract…'} · LP at the dead address: <b>${N.lpLocked || '…'}</b> ${ext(`https://bscscan.com/token/${PAIR}#balances`, 'holders')}`],
       [/\$BOB.*day one|from day one/, () => firstBob ? `the first $BOB burn, ${dt(Date.parse(firstBob.time))}: ${tx(firstBob.burnTx || firstBob.bobBurnTx, 'transaction')}` : ''],
-      [/Every trade is a breath/, () => lastRun ? `the last split, ${dt(Date.parse(lastRun.time))}: ${[tx(lastRun.bobaiBurnTx, '$BOBAI burn'), tx(lastRun.bobBurnTx, '$BOB burn'), tx(lastRun.lpAgentTx, 'DeFi'), tx(lastRun.giggleTx, 'Giggle')].filter(Boolean).join(' · ')}` : ''],
+      [/Every trade is a breath/, () => lastRun ? `the last split, ${dt(Date.parse(lastRun.time))}: ${[tx(lastRun.bobaiBurnTx, '$BOBAI burn'), tx(lastRun.bobBurnTx, '$BOB burn'), tx((lastLiq && Math.abs(Date.parse(lastLiq.time) - Date.parse(lastRun.time)) < 20 * 60e3 ? lastLiq.addLiqTx : null), 'liquidity'), tx(lastRun.creatorTx, 'creator'), tx(lastRun.lpAgentTx, 'DeFi'), tx(lastRun.giggleTx, 'Giggle')].filter(Boolean).join(' · ')}` : ''],
       [/every 10 minutes/, () => bot05 ? `its heartbeat: last check ${Math.max(1, Math.round((Date.now() - bot05) / 60e3))} min ago — ${ext('https://logs.brainonbnb.com/health', 'read it')}` : ''],
-      [/into the fire/, () => lastLiq ? `the last LP burn, ${dt(Date.parse(lastLiq.time))}: ${tx(lastLiq.lpBurnTx, 'transaction')} · ${N.bb3?.count ?? '…'} adds since Sep 19` : ''],
+      [/into the fire/, () => lastLiq ? `the last LP burn, ${dt(Date.parse(lastLiq.time))}: ${tx(lastLiq.lpBurnTx, 'transaction')} · ${N.lfg?.count ?? '…'} add${N.lfg?.count === 1 ? '' : 's'} since Dec 1` : ''],
       // the pot donated (2026-11-20): the new roadmap line and the pot's line point at the donation itself
       [/Giggle pot went/, () => { const g = typeof GG_DONE !== 'undefined' && GG_DONE; return g ? `${tx(g.tx, 'the donation')}: ${(+g.bnb).toFixed(4)} BNB to Giggle Academy, every wei of the pot` : ''; }],
       [/Giggle Academy/, () => typeof GG_DONE !== 'undefined' && GG_DONE && N.gg?.bnb != null ? `${N.gg.count} payments, ${N.gg.bnb.toFixed(4)} BNB, all donated on Nov 20 — ${tx(GG_DONE.tx, 'the donation')}` : N.gg?.bnb != null ? `the pot holds ${N.gg.bnb.toFixed(3)} BNB from ${N.gg.count} payments — ${ext(`https://bscscan.com/address/${POT}`, 'the pot on BscScan')}` : ''],
@@ -581,9 +581,9 @@
     if (!body || !calc || !proof || !about || body.dataset.shaped) return;
     body.dataset.shaped = '1';
     const k = document.createElement('div'); k.className = 'cx1'; k.dataset.nousd = '1';
-    k.innerHTML = `<p class="cx1-s">A meme token on BNB Chain whose 3% trade tax buys back and burns, pays the creator and, from Dec 1, deepens its liquidity for good — every step a transaction.</p>`
+    k.innerHTML = `<p class="cx1-s">A meme token on BNB Chain whose 3% trade tax buys back and burns $BOBAI, deepens its own liquidity for good and pays the creator — every step a transaction.</p>`
       + `<div class="cx1-row"><code title="the $BOBAI contract on BNB Chain">${CA}</code><button type="button" class="cx1-copy">Copy</button>`
-      + `<a class="cx1-buy" href="https://pancakeswap.finance/swap?outputCurrency=${CA}&chain=bsc" target="_blank" rel="noopener">Buy on PancakeSwap →</a></div>`;
+      + `<a class="cx1-buy" href="/buy?from=home" target="_blank" rel="noopener">Buy on PancakeSwap →</a></div>`;
     body.prepend(k);
     k.after(proof); proof.after(calc);
     const links = document.createElement('p'); links.className = 'cx1-l';

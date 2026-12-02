@@ -107,10 +107,10 @@
     addEventListener('pageshow',function(e){if(e.persisted)top()});
   })();</script>
 
-<link rel="stylesheet" href="brain/brain.css?v=1796218875901">
+<link rel="stylesheet" href="brain/brain.css?v=1796220680984">
 <!-- BOBAI himself first (2026-09-30): his still was asked for only when the scene opened, after three.js — 6.7 s on a slow phone -->
 <link rel="preload" href="terminal/fig/idle.webp" as="image" fetchpriority="high">
-<link rel="stylesheet" href="terminal/terminal.css?v=1796218450">
+<link rel="stylesheet" href="terminal/terminal.css?v=1796220652">
 <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -1033,7 +1033,7 @@
     <p class="ec-more fi"><span>Also built here</span>
       <a class="ec-also" href="brainscreener/" title="13 anonymous self-tests, free"><span class="ec-top"><img src="ico-brainscreener.png" alt="" loading="lazy" decoding="async"></span>brainScreener</a>
       <!-- the seasons stay here for good (operator, 2026-11-23: "Brainbook and the Agent Wall stay for ever, Brain Pop and the Xmas Terminal are temporary: take them out of the main row, put them beside brainScreener; they can stay there for good") -->
-      <a class="ec-also" href="/pop" title="The 60-second game of Brain Pop: its boards and the season’s result"><span class="ec-top"><img src="terminal/br/mini.webp" alt="" loading="lazy" decoding="async"></span>Brain Pop</a>
+      <a class="ec-also" href="/brain/pop?pop=play" title="Brain Pop: the 60-second game, a new top 10 every day"><span class="ec-top"><img src="terminal/br/mini.webp" alt="" loading="lazy" decoding="async"></span>Brain Pop</a>
       <a class="ec-also" href="/xmas" title="Xmas looks for this terminal, built by anyone with an AI agent"><span class="ec-top"><img src="xmas/icon.webp" alt="" loading="lazy" decoding="async"></span>Xmas Terminal</a>
       <a class="ec-also" href="game/" title="A browser game with a public highscore board"><span class="ec-top"><img src="game/score-96.webp" alt="" loading="lazy" decoding="async"></span>Burn &amp; Add Liq</a>
       <a class="ec-also" href="worldcup/" title="The 2026 World Cup tip game, paid out 8.94M $BOBAI"><span class="ec-top"><img src="worldcup/wclogo-96.webp" alt="" loading="lazy" decoding="async"></span>Worldcup '26 <em>archive</em></a>
@@ -1630,10 +1630,10 @@
 <script>/* C38 (A-Z 24.11.): BOBAI's still in his place at once on a phone - the terminal was black for 5-8 s until terminal.js arrived; same place as layout(): top 11 %, height min(42 % of the window, 115 % of its width), centred */(()=>{const w=document.getElementById("bt-win"),f=document.getElementById("bt-fig"),r=w.getBoundingClientRect();if(!r.width||!(r.height>r.width*.95||r.width<680))return;const h=Math.min(r.height*.42,r.width*1.15),x=h*683/1024,i=f.querySelector('img[data-p="idle"]');i.src="/terminal/fig/idle.webp";f.style.width=x+"px";f.style.height=h+"px";f.style.left=(r.width-x)/2+"px";f.style.top=r.height*.11+"px";f.style.opacity="1";f.classList.add("pre")})()</script>
 <script type="module">
 // the terminal opens with the page: it IS the page
-(async () => { try { (await import('./terminal/terminal.js?v=1796218450')).open(); } catch (e) { const i = document.getElementById('bt-intro'); if (i) i.textContent = 'BRAIN OFFLINE · RELOAD'; } })();
+(async () => { try { (await import('./terminal/terminal.js?v=1796220652')).open(); } catch (e) { const i = document.getElementById('bt-intro'); if (i) i.textContent = 'BRAIN OFFLINE · RELOAD'; } })();
 </script>
-<script src="brain/brain.js?v=1796218875902" defer></script>
-<script src="brain/cards.js?v=1796218875902" defer></script>
-<script src="brain/hero.js?v=1796218875902" defer></script>
-<script src="brain/check.js?v=1796218875902" defer></script>
+<script src="brain/brain.js?v=1796220680985" defer></script>
+<script src="brain/cards.js?v=1796220680985" defer></script>
+<script src="brain/hero.js?v=1796220680985" defer></script>
+<script src="brain/check.js?v=1796220680985" defer></script>
 </body></html>

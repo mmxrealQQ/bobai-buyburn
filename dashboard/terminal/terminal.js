@@ -7876,7 +7876,7 @@ window.__btBrSeason = brSeason;
   // from the operator himself (not the prize pool). Shown only on that day; before and after it is gone by itself.
   const F13 = () => new Date().toISOString().slice(0, 10) === '2026-11-13';
   const f13Html = () => F13() ? '<p class="br-pp-f13"><b>FRIDAY THE 13TH</b> <span>Today’s daily #1 wins <b>$13 USDT</b> (BEP-20) from the dev. Details on X: @BrainOnBNB</span></p>' : '';
-  const poolHtml = () => '<div class="br-pp-pool"><p><b>SEASON 1 IS OVER</b><br>Its overall #1 took the whole prize pool. Since 1 Dec: a new daily board every day, no prize, only glory. <a href="/pop" target="_blank" rel="noopener">Season 1 final board ↗</a></p></div>';
+  const poolHtml = () => '<div class="br-pp-pool"><p><b>SEASON 1 IS OVER</b><br>Its overall #1 took the whole prize pool. Since 1 Dec: a new daily board every day, no prize, only glory. <a href="/pop" target="_blank" rel="noopener" style="color:#ff3fd8;font-weight:700">Season 1 final board ↗</a></p></div>';
   async function openPanel() {
     if (RUN) return; pp.hidden = false; pp.innerHTML = '<div class="br-pp-c"><b>DAILY BRAIN POP</b><p>Loading the day…</p></div>';
     try {

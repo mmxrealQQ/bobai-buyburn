@@ -197,5 +197,30 @@ ${scripts.filter((s) => !s.includes('application/ld+json')).join('\n')}
 `;
 fs.mkdirSync(path.join(LAB, 'brain'), { recursive: true });
 fs.writeFileSync(path.join(LAB, 'brain', 'index.html'), page);
+// BRAIN POP IN THE PAGE WINDOW, LIKE THE OTHER GAME (operator 2.12.2026: "so wie das andere Spiel ... einfach im Game auf
+// der Page"): the same terminal markup alone on a page, opened with ?pop=play, so the Ecosystem's Brain Pop opens the game
+// in the window as "Burn & Add Liq" does — same game, same boards, nothing else around it
+const popPage = `<!DOCTYPE html>
+<html lang="en" style="background:#0c0b0c">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<base href="/">
+<title>Brain Pop 6.9 — play</title>
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://brainonbnb.com/pop">
+<link rel="icon" type="image/png" href="favicon.png?v=4">
+<link rel="stylesheet" href="/fonts.css?v=1">
+${termCss}
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#0c0b0c}.pp-stage{position:fixed;inset:0}</style>
+</head>
+<body>
+<div class="pp-stage">${bt}</div>
+<script type="module">
+(async () => { try { (await ${termJs}).open(); } catch (e) { const i = document.getElementById('bt-intro'); if (i) i.textContent = 'BRAIN OFFLINE · RELOAD'; } })();
+</script>
+</body></html>
+`;
+fs.writeFileSync(path.join(LAB, 'brain', 'pop.html'), popPage);
 for (const f of ['brain.css', 'brain.js', 'cards.js', 'hero.js', 'embed.css', 'embed.js', 'check.js']) fs.copyFileSync(path.join(HERE, f), path.join(LAB, 'brain', f));
 console.log('wrote', path.join(LAB, 'brain', 'index.html'), (page.length / 1024).toFixed(0) + ' KB', '·', socialLinks.length, 'social links');

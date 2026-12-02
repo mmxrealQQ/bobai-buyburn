@@ -993,7 +993,7 @@
     <p class="ec-more fi"><span>Also built here</span>
       <a class="ec-also" href="brainscreener/" title="13 anonymous self-tests, free"><span class="ec-top"><img src="ico-brainscreener.png" alt="" loading="lazy" decoding="async"></span>brainScreener</a>
       <!-- the seasons stay here for good (operator, 2026-11-23: "Brainbook and the Agent Wall stay for ever, Brain Pop and the Xmas Terminal are temporary: take them out of the main row, put them beside brainScreener; they can stay there for good") -->
-      <a class="ec-also" href="/pop" title="The 60-second game of Brain Pop: its boards and the season’s result"><span class="ec-top"><img src="terminal/br/mini.webp" alt="" loading="lazy" decoding="async"></span>Brain Pop</a>
+      <a class="ec-also" href="/brain/pop?pop=play" title="Brain Pop: the 60-second game, a new top 10 every day"><span class="ec-top"><img src="terminal/br/mini.webp" alt="" loading="lazy" decoding="async"></span>Brain Pop</a>
       <a class="ec-also" href="/xmas" title="Xmas looks for this terminal, built by anyone with an AI agent"><span class="ec-top"><img src="xmas/icon.webp" alt="" loading="lazy" decoding="async"></span>Xmas Terminal</a>
       <a class="ec-also" href="game/" title="A browser game with a public highscore board"><span class="ec-top"><img src="game/score-96.webp" alt="" loading="lazy" decoding="async"></span>Burn &amp; Add Liq</a>
       <a class="ec-also" href="worldcup/" title="The 2026 World Cup tip game, paid out 8.94M $BOBAI"><span class="ec-top"><img src="worldcup/wclogo-96.webp" alt="" loading="lazy" decoding="async"></span>Worldcup '26 <em>archive</em></a>
@@ -1624,7 +1624,7 @@
 <script src="app.js?v=156" defer></script>
 <!-- BOBAI BRAIN TERMINAL. The popup's shell is here; the 3D scene, three.js and the figure (≈1 MB)
      load on the first click only, so the homepage itself carries none of it. -->
-<link rel="stylesheet" href="terminal/terminal.css?v=1796218450">
+<link rel="stylesheet" href="terminal/terminal.css?v=1796220652">
 <div class="bt" id="bt" role="dialog" aria-modal="true" aria-label="BOBAI Brain Terminal">
   <div class="bt-back" data-close></div>
   <div class="bt-win" id="bt-win"><script>/* the phone layout before terminal.js arrives (2026-09-27: on a slow line the desktop layout showed for seconds) */(()=>{const w=document.getElementById("bt-win"),r=w.getBoundingClientRect();if(r.width&&r.height>r.width*1.05)w.classList.add("portrait")})()</script>
@@ -1675,7 +1675,7 @@
 let mod = null;
 async function go() {
   const bt = document.getElementById('bt');
-  if (!mod) { bt.classList.add('on'); document.getElementById('bt-intro').textContent = 'BOOTING THE BRAIN…'; mod = import('./terminal/terminal.js?v=1796218450'); }
+  if (!mod) { bt.classList.add('on'); document.getElementById('bt-intro').textContent = 'BOOTING THE BRAIN…'; mod = import('./terminal/terminal.js?v=1796220652'); }
   try { (await mod).open(); }
   catch (e) { mod = null; document.getElementById('bt-intro').textContent = 'BRAIN OFFLINE · TAP TO RETRY'; }
 }

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en" style="background:#0c0b0c">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<base href="/">
+<title>Brain Pop 6.9 — play</title>
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://brainonbnb.com/pop">
+<link rel="icon" type="image/png" href="favicon.png?v=4">
+<link rel="stylesheet" href="/fonts.css?v=1">
+<link rel="stylesheet" href="terminal/terminal.css?v=1796220652">
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#0c0b0c}.pp-stage{position:fixed;inset:0}</style>
+</head>
+<body>
+<div class="pp-stage"><div class="bt embed" id="bt" role="region" aria-label="BOBAI Brain Terminal">
+  <div class="bt-back" data-close></div>
+  <div class="bt-win" id="bt-win"><script>/* the phone layout before terminal.js arrives (2026-09-27: on a slow line the desktop layout showed for seconds) */(()=>{const w=document.getElementById("bt-win"),r=w.getBoundingClientRect();if(r.width&&r.height>r.width*1.05)w.classList.add("portrait")})()</script>
+    <canvas id="bt-gl"></canvas>
+    <div class="vign"></div>
+    <div class="fig" id="bt-fig">
+      <div class="shadow"></div>
+      <img data-p="idle" class="on" data-src="fig/idle.webp" alt="BOBAI">
+      <img data-p="burn" data-src="fig/burn.webp" alt="">
+      <img data-p="liq" data-src="fig/liq.webp" alt="">
+      <img data-p="defi" data-src="fig/defi.webp" alt="">
+      <img data-p="giggle" data-src="fig/giggle.webp" alt="">
+      <img class="rgb r" alt=""><img class="rgb b" alt="">
+    </div><script>/* C38 (A-Z 24.11.): BOBAI's still in his place at once on a phone - the terminal was black for 5-8 s until terminal.js arrived; same place as layout(): top 11 %, height min(42 % of the window, 115 % of its width), centred */(()=>{const w=document.getElementById("bt-win"),f=document.getElementById("bt-fig"),r=w.getBoundingClientRect();if(!r.width||!(r.height>r.width*.95||r.width<680))return;const h=Math.min(r.height*.42,r.width*1.15),x=h*683/1024,i=f.querySelector('img[data-p="idle"]');i.src="/terminal/fig/idle.webp";f.style.width=x+"px";f.style.height=h+"px";f.style.left=(r.width-x)/2+"px";f.style.top=r.height*.11+"px";f.style.opacity="1";f.classList.add("pre")})()</script>
+    <div id="bt-labs"></div>
+    <div class="detail" id="bt-detail" aria-live="polite"></div>
+    <div class="shm" id="bt-shm" role="dialog" aria-label="Share this moment">
+      <div class="shh"><b>Share this moment</b><button class="shx" type="button" aria-label="Close">&times;</button></div>
+      <div class="shk" role="group" aria-label="Which moment"><button type="button" data-motif="now">NOW</button><button type="button" data-motif="burn">LAST BURN</button><button type="button" data-motif="liq">LAST LIQ</button><button type="button" data-motif="day">24 H</button><button type="button" data-motif="week">7 DAYS</button><button type="button" data-motif="rot" hidden>MY ROT RANK</button></div>
+      <div class="shf" role="group" aria-label="Image format"><button type="button" data-fmt="wide">16:9 · X / desktop</button><button type="button" data-fmt="tall">4:5 · phone feed</button></div>
+      <img alt="The image you are about to share">
+      <div class="shb">
+        <button type="button" data-to="sheet" class="wide">Share… <small>to any app on this device</small></button>
+        <button type="button" data-to="x">X</button><button type="button" data-to="telegram">Telegram</button>
+        <button type="button" data-to="whatsapp">WhatsApp</button><button type="button" data-to="discord">Discord</button>
+        <button type="button" data-to="copy">Copy image</button><button type="button" data-to="save">Save image</button>
+      </div>
+    </div>
+    <div class="hud">
+      <div class="ttl"><b>$BOBAI</b> Brain Terminal<small>what BOBAI does with every trade, every burn, every BNB · live from BNB Chain</small></div>
+      <span class="live" id="bt-live"><span class="dot"></span><span>LIVE</span></span>
+      <span class="clk" id="bt-clk"></span>
+      <button class="shr" id="bt-shr" type="button" title="Save this moment as an image to post">SHARE THIS MOMENT</button>
+      <button class="x" type="button" data-close aria-label="Close">&times;</button>
+    </div>
+    <div class="phase" id="bt-phase"></div>
+    <div class="rclk" id="bt-rclk"><b>—</b><span>—</span></div>
+    <div class="term"><div class="hd"><i></i><i></i><i></i><span>brain.log · live</span></div><div class="bd" id="bt-log"></div><form class="cmd" id="bt-cmd" autocomplete="off"><label for="bt-cmdIn">bobai@bsc:~$</label><input id="bt-cmdIn" type="text" spellcheck="false" placeholder="ask: help · burns · next — or paste any token 0x…" aria-label="Ask BOBAI or check a token"></form></div>
+    <div class="mpanel" id="bt-mpanel" aria-live="polite"></div>
+    <div class="mtabs" id="bt-mtabs" role="tablist" aria-label="Terminal views"><button type="button" role="tab" aria-selected="true" data-v="brain" class="on">BRAIN</button><button type="button" role="tab" aria-selected="false" data-v="money">MONEY</button><button type="button" role="tab" aria-selected="false" data-v="bots">BOTS</button><button type="button" role="tab" aria-selected="false" data-v="log">LOG</button></div>
+    <div class="tl"><canvas id="bt-tlc"></canvas><div class="tlw"><button type="button" data-w="1H">1H</button><button type="button" data-w="6H">6H</button><button type="button" data-w="24H" class="on">24H</button><button type="button" data-w="7D">7D</button></div><span class="rpc" id="bt-rpc"><button id="bt-rpp" type="button" aria-label="Pause the replay">❚❚</button><button id="bt-rps" type="button" aria-label="Replay speed">×1</button></span><button id="bt-rp" type="button">↺ REPLAY 24H</button></div>
+    <div class="tip" id="bt-tip"></div>
+    <div class="cine" id="bt-cine"><div class="a"></div><div class="b"></div><div class="t"></div></div>
+    <div class="intro" id="bt-intro"></div>
+  </div>
+</div>
+</div>
+<script type="module">
+(async () => { try { (await import('./terminal/terminal.js?v=1796220652')).open(); } catch (e) { const i = document.getElementById('bt-intro'); if (i) i.textContent = 'BRAIN OFFLINE · RELOAD'; } })();
+</script>
+</body></html>

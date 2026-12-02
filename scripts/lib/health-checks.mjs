@@ -288,9 +288,14 @@ export function taskLogVerdict(text, now = Date.now()) {
   if (typeof text !== 'string' || !text.trim()) return { good: false, detail: 'no log' };
   const lines = text.split(/\r?\n/).filter((l) => /^\[\d{4}-\d\d-\d\d \d\d:\d\d:\d\d\]/.test(l));
   const at = (l) => Date.parse(l.slice(1, 20).replace(' ', 'T') + 'Z');
-  let start = -1; lines.forEach((l, i) => { if (/\] .*refresh started/.test(l)) start = i; });
-  if (start < 0) return { good: false, detail: 'no run in the log' };
-  const run = lines.slice(start), last = run[run.length - 1];
+  const starts = []; lines.forEach((l, i) => { if (/\] .*refresh started/.test(l)) starts.push(i); });
+  if (!starts.length) return { good: false, detail: 'no run in the log' };
+  // a run that only waited for a busy working tree (2.12.) is no failure: the verdict reads the run before it, and allows
+  // two days since that one was done (a tree busy longer turns red)
+  let k = starts.length - 1, waited = 0;
+  while (k > 0 && lines.slice(starts[k], starts[k + 1] ?? lines.length).some((l) => /\] waited before/.test(l))) { k--; waited++; }
+  const start = starts[k];
+  const run = lines.slice(start, starts[k + 1] ?? lines.length), last = run[run.length - 1];
   const doneLine = run.find((l) => /\] done/.test(l));
   if (!doneLine) {
     const stopLine = run.find((l) => /\] (stopped|FAIL live)/.test(l));
@@ -298,7 +303,7 @@ export function taskLogVerdict(text, now = Date.now()) {
     return { good: now - at(last) < 3 * 3600e3, detail: 'running since ' + run[0].slice(1, 17) + ' UTC' };
   }
   const age = (now - at(doneLine)) / 3600e3;
-  return { good: age <= 26, detail: `last run done ${age.toFixed(1)} h ago` };
+  return { good: age <= (waited ? 50 : 26), detail: `last run done ${age.toFixed(1)} h ago${waited ? ` (${waited} later run${waited === 1 ? '' : 's'} waited for a busy working tree)` : ''}` };
 }
 // THE AGENT ID PROJECTS COUNT (2026-11-28): /agent-id/projects is read by the 15-minute cron; red when the last read is
 // older than an hour, our two contracts are missing, or a listed contract lags more than 20,000 blocks (~3 h). Pure.

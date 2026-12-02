@@ -43,7 +43,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   for (const [name, cmd, args] of STEPS) {
     if (name === 'job scan' || name === 'deploy site') {
       const other = foreignChanges();
-      if (other.length) await stop(`stopped before "${name}": dashboard/ holds work this chain did not write (${other.slice(0, 5).join(', ')}${other.length > 5 ? ' …' : ''}) — nothing deployed`);
+      if (other.length) { say(`waited before "${name}": dashboard/ holds work this chain did not write (${other.slice(0, 5).join(', ')}${other.length > 5 ? ' …' : ''}) — nothing deployed, the next run tries again`); process.exit(0); } // no alarm for a busy tree (operator 2.12.)
     }
     const t0 = Date.now();
     const r = spawnSync(cmd, args, { cwd: ROOT, encoding: 'utf8', shell: process.platform === 'win32', timeout: 3600e3, maxBuffer: 64 * 1024 * 1024 });

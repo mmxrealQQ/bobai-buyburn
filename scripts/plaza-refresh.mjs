@@ -47,12 +47,16 @@ function foreignChanges() {
   return r.stdout.split('\n').filter(Boolean).map((l) => l.slice(3).trim().replace(/^"|"$/g, '')).filter((f) => !OWN_OUTPUT.test(f));
 }
 // a stopped run tells the operator (scripts/lib/task-alarm.mjs, 2026-11-28)
+// A BUSY TREE IS NO ALARM (operator 2.12.2026: "a TG alert came because of the plaza — make them not come"): work in
+// progress in the same folder is not a failure; the run logs "waited" and ends quietly, the next daily run tries again.
+// Only a tree busy for more than two days turns the health check red (taskLogVerdict), so a stuck chain is still seen.
+const wait = (msg) => { say(msg); process.exit(0); };
 const stop = async (msg) => { say(msg); await tellOperator('⚠️ Plaza refresh (local task): ' + msg + ' · log data/plaza-refresh.log'); process.exit(1); };
 say('Plaza refresh started');
 for (const [name, cmd, args, opt = {}] of STEPS) {
   if (name === 'scan' || name.startsWith('deploy')) {
     const other = foreignChanges();
-    if (other.length) { await stop(`stopped before "${name}": the working tree holds work this chain did not write (${other.slice(0, 5).join(', ')}${other.length > 5 ? ' …' : ''}) — nothing deployed`); }
+    if (other.length) await wait(`waited before "${name}": the working tree holds work this chain did not write (${other.slice(0, 5).join(', ')}${other.length > 5 ? ' …' : ''}) — nothing deployed, the next run tries again`);
   }
   const t0 = Date.now();
   const r = spawnSync(cmd, args, { cwd: ROOT, encoding: 'utf8', shell: process.platform === 'win32', timeout: 3 * 3600e3, maxBuffer: 64 * 1024 * 1024 });

@@ -22,7 +22,9 @@ import { handleHire, readJobNow, ERC8183 } from './hire.js';
 import { accountForAgent } from './agent-wallets.js';
 
 export const HIRES = [
+  // PAUSED 2.12.2026 (operator: "ja mach das wir niemanden mehr bezahlen"): every hire of an outside agent is off
   { by: 302257, slug: 'health-factor', seller: 341556, sellerName: 'Keel', site: 'Marque', needsOwn: 'its own health factor (the Venus log of the 05:00 run)',
+    paused: 'operator 2 Dec 2026: "mach dass wir niemanden mehr bezahlen" — no outside agent is paid any more',
     task: (w) => `Venus health factor of ${w} on BNB Chain: health factor, liquidation price and the repay that restores a safe level` },
   // PAUSED 23.10. (operator: "ja, 1"): Sluicegate accepted job 57047 (22.10.) and job 57055 (23.10.) — "delivery
   // started" — and submitted neither; Keel and Bound deliver within minutes. Nothing more is paid to it; both budgets
@@ -37,7 +39,12 @@ export const HIRES = [
       : `Best stablecoin yield on Venus on BNB Chain for the USDC and USDT of wallet ${w}: which market pays more today` },
   // Plinth keeper (#363619, 0.01 $U) was hired once on 22.10. (job 57045) and answered that it cannot read PancakeSwap
   // positions at all: paying it daily would buy nothing. Bound is Marque's own rebalancing reference (warranted MCS-REB-1).
+  // PAUSED 2.12.2026 (operator: "nuetzt uns das Bound ueberhaupt was?" … "also eigentlich aus, ausser wir brauchen ihn"):
+  // 41 hires, 29 agreed, 0 disagreed, 12 unclear; its answer decides nothing, and the DeFi agent already asks Mandate
+  // Range-1 every morning and before every new range (second-opinion.js, 0.01 $U) — Bound at 0.15 $U a day only
+  // repeated that. Switch on again by deleting this paused line.
   { by: 363709, slug: 'defi-agent', seller: 341553, sellerName: 'Bound', site: 'Marque', needsOwn: 'its own position and range (/lp/portfolio)',
+    paused: 'operator 2 Dec 2026: not needed — the DeFi agent asks Mandate Range-1 before every new range (0.01 $U), Bound repeated it daily at 0.15 $U',
     task: (_w, ctx) => `PancakeSwap V3 position ${ctx.position || ''} in pool 0xafb2da14056725e3ba3a30dd846b6bbbd7886c56 (CAKE/BNB 0.05%) on BNB Chain: is it in range, how far to each bound, does it need a rebalance` },
 ];
 export const MAX_U = parseEther('0.15'); // Bound asks 0.15 (22.10.)

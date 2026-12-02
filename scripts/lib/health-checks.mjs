@@ -340,12 +340,13 @@ export function hiresVerdict(j, now = Date.now()) {
     if (age < 3 && !/refused|failed|not delivered|not readable/.test(String(e.status))) { fine.push(`${h.seller_name} ${e.status}`); continue; }
     bad.push(`${h.seller_name} ${e.status}${e.reason ? ': ' + String(e.reason).slice(0, 90) : ''}`);
   }
-  return { good: !bad.length, detail: bad.length ? bad.join(' | ') : fine.join(', ') || 'no active hire' };
+  return { good: !bad.length, detail: bad.length ? bad.join(' | ') : fine.join(', ') || 'every hire paused (operator 2.12.: no outside agent is paid)' };
 }
 export function runwayVerdict(rows) {
   const short = rows.filter((r) => !(r.u != null && r.price > 0 && r.u / r.price >= HIRE_RUNWAY_DAYS));
   const say = (r) => `${r.name} ${r.u == null ? '? (unreadable)' : `${r.u.toFixed(2)} $U = ${Math.floor(r.u / r.price)} days`}`;
-  return { good: rows.length > 0 && !short.length, detail: rows.length ? (short.length ? `short: ${short.map(say).join(', ')} — top up 0x7380 from the NFT relayer (fund-provider-wallet.mjs, then the $U swap)` : rows.map(say).join(', ')) : 'no hiring wallet found' };
+  // no active hire (2.12.: every hire paused) needs no money: green
+  return { good: !short.length, detail: rows.length ? (short.length ? `short: ${short.map(say).join(', ')} — top up 0x7380 from the NFT relayer (fund-provider-wallet.mjs, then the $U swap)` : rows.map(say).join(', ')) : 'no hiring wallet found' };
 }
 const hiresHolds = () => {
   const now = Date.parse('2026-11-11T06:00:00Z');
@@ -363,7 +364,8 @@ const hiresHolds = () => {
     && runwayVerdict([{ name: 'Bound', u: 0, price: 0.15 }]).good === false
     && runwayVerdict([{ name: 'Bound', u: 0.6, price: 0.15 }]).good === false
     && runwayVerdict([{ name: 'Bound', u: null, price: 0.15 }]).good === false
-    && runwayVerdict([]).good === false;
+    && runwayVerdict([]).good === true // every hire paused (2.12.)
+    && hiresVerdict({ switched_on: true, hires: hires.map((h) => ({ ...h, paused: 'x' })), log: [] }, now).good === true; // nobody is paid (2.12.)
 };
 const refusedHolds = () => {
   const now = Date.parse('2026-10-25T16:00:00Z'), at = '2026-10-25T15:45:00Z';
@@ -1011,10 +1013,10 @@ ok('Health', 'the 808.41 rule passes its own pins (dust is fine, a cent off is n
   // the LP worker's own note of its last ask (2026-10-18: the 04:23 ask timed out and left no row, the red line said only "29.9 h ago")
   const ask = op?.last_ask, askNote = ask ? ` · last ask ${ask.at.slice(5, 16).replace('T', ' ')} UTC: ${ask.status}${ask.job ? ` job ${ask.job}` : ''}${ask.reason ? ` (${ask.reason})` : ''}` : '';
   const fresh = lastAge != null && lastAge < 26;
-  ok('Agents', 'the DeFi agent bought its second opinion in the last 26 h', fresh, (lastOk ? `${lastAge.toFixed(1)} h ago, job ${lastOk.job}` : `none answered — newest: ${ops[0] ? `${ops[0].status}: ${ops[0].reason || ''}` : 'no attempt yet'}`) + (fresh ? '' : askNote));
+  ok('Agents', 'the DeFi agent bought its second opinion in the last 26 h', fresh || !!op?.paused, (lastOk ? `${lastAge.toFixed(1)} h ago, job ${lastOk.job}` : `none answered — newest: ${ops[0] ? `${ops[0].status}: ${ops[0].reason || ''}` : 'no attempt yet'}`) + (fresh ? '' : askNote));
   // 3d. Our agents' daily hires on Marque (2026-11-11: Bound refused from 6.11. unseen) and each hiring wallet's runway
   const hj = (await getJ(`${AGENT}/hires`)).body, hv = hiresVerdict(hj);
-  ok('Agents', "every active daily hire of our agents was answered in the last 26 h (Keel, Bound)", hv.good, hv.detail);
+  ok('Agents', "every active daily hire of our agents was answered in the last 26 h (all paused since 2.12.: nobody is paid)", hv.good, hv.detail);
   const rows = [];
   for (const h of (hj?.hires || []).filter((x) => !x.paused)) {
     const mine = (hj.log || []).filter((x) => x.seller === h.seller), w = mine.find((x) => x.wallet)?.wallet;
@@ -1028,7 +1030,7 @@ ok('Health', 'the 808.41 rule passes its own pins (dust is fine, a cent off is n
   ok('Agents', `every hiring wallet holds $U for at least ${HIRE_RUNWAY_DAYS} more days of its hire`, rv.good, rv.detail);
   ok('Agents', 'the newest second opinion does not contradict the agent', !lastOk || lastOk.agrees !== false, lastOk ? `agrees ${lastOk.agrees} on #${(lastOk.answer || [])[0]?.position || '?'}` : 'none yet');
   const leashU = await fetch('https://bsc-dataseed1.defibit.io', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'eth_call', params: [{ to: '0xcE24439F2D9C6a2289F741120FE202248B666666', data: '0x70a08231000000000000000000000000c5a17b5295fc50badb1f9f9c09b412fe5e84f7d3' }, 'latest'] }) }).then((r) => r.json()).then((j) => (j.result ? Number(BigInt(j.result)) / 1e18 : null)).catch(() => null);
-  ok('Agents', 'the Altana leash holds $U for at least five more second opinions', leashU != null && leashU >= 0.05, leashU == null ? 'unreadable' : `${leashU.toFixed(2)} $U (top up: node scripts/fund-leash.mjs --send)`);
+  ok('Agents', 'the Altana leash holds $U for at least five more second opinions', !!op?.paused || (leashU != null && leashU >= 0.05), leashU == null ? 'unreadable' : `${leashU.toFixed(2)} $U (top up: node scripts/fund-leash.mjs --send)`);
   // BEFORE IT FAILS, NOT AFTER (2026-11-15): the Bound hire was skipped two days because 0x7380 had sunk under the 0.0015 BNB
   // gas floor, and the second opinion because the leash's session had expired — both were red only once a run had failed.
   // Every wallet that pays its own gas is read every morning; under two floors (0.003 BNB) is red while the work still runs.

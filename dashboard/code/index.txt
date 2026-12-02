@@ -257,7 +257,7 @@ txt: https://brainonbnb.com/code/browser-game.txt
 Brain Pop 6.9 — the terminal game (season Nov 6 → 30, 2026, ended)
 ------------------------------------------------------------------
 60 seconds, one engine file, every tap replayed by the server.
-8 files, 856 lines
+8 files, 861 lines
 needs:
   - A worker with a Durable Object (SQLite)
       ours: Cloudflare Workers, class PopBoard

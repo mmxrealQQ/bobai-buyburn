@@ -70,8 +70,8 @@
   }
   // STAGE 3: the site's own pages open in the page window, running their own code in the Brain look (?embed=1);
   // the apps (brainScreener, the game, the World Cup tip game) keep their own look and their own navigation inside
-  const PAGES = /^\/(scanner|registry|services|defi|liquidity|agents|nft|library|whitepaper|advantage|session|source|token|faq|roadmap|archive|brainscreener|game|worldcup|list|agent|screener|board|jobs|settle|venus|pass|set-and-earn|pancakeswap|brainbook|wall)(\/|$)/;
-  const NAMES = { brainbook: 'Brainbook', wall: 'Agent Wall', scanner: 'Pool Scanner', registry: 'Brain Plaza', services: 'Agent Services', defi: 'DeFi Agent', liquidity: 'DeFi Agent', agents: 'DeFi Agent', nft: 'NFT Collection', library: 'The Library', whitepaper: 'Whitepaper', advantage: 'Agent Advantage Report', session: 'Session Keys', source: 'The Source', token: 'The Token', faq: 'Questions', roadmap: 'Roadmap', archive: 'Archive', brainscreener: 'brainScreener', game: 'The BOBAI Game', worldcup: "World Cup '26 Tip Game", board: 'Brain Board', jobs: 'Job Board', settle: 'Job Settler', venus: 'Venus Agents', pass: 'Holder Pass', 'set-and-earn': 'Set and Earn', pancakeswap: 'PancakeSwap Tools' };
+  const PAGES = /^\/(scanner|registry|services|defi|liquidity|agents|nft|library|whitepaper|advantage|session|source|token|faq|roadmap|archive|brainscreener|game|worldcup|list|agent|screener|board|jobs|settle|venus|pass|set-and-earn|pancakeswap|brainbook|wall|pop|xmas)(\/|$)/;
+  const NAMES = { pop: 'Brain Pop', xmas: 'Xmas Terminal', brainbook: 'Brainbook', wall: 'Agent Wall', scanner: 'Pool Scanner', registry: 'Brain Plaza', services: 'Agent Services', defi: 'DeFi Agent', liquidity: 'DeFi Agent', agents: 'DeFi Agent', nft: 'NFT Collection', library: 'The Library', whitepaper: 'Whitepaper', advantage: 'Agent Advantage Report', session: 'Session Keys', source: 'The Source', token: 'The Token', faq: 'Questions', roadmap: 'Roadmap', archive: 'Archive', brainscreener: 'brainScreener', game: 'The BOBAI Game', worldcup: "World Cup '26 Tip Game", board: 'Brain Board', jobs: 'Job Board', settle: 'Job Settler', venus: 'Venus Agents', pass: 'Holder Pass', 'set-and-earn': 'Set and Earn', pancakeswap: 'PancakeSwap Tools' };
   function openPage(path, title) {
     const u = new URL(path, location.origin), key = u.pathname.split('/')[1];
     u.searchParams.set('embed', '1');
@@ -112,6 +112,7 @@
   addEventListener('message', (e) => {
     if (e.origin !== location.origin || !e.data || !e.data.bp) return;
     if (e.data.bp === 'page') openPage(e.data.path, e.data.title);
+    else if (e.data.bp === 'pop') { close(); const B = window.__btBr; if (B && B.popOpen) { const was = B.on; if (!was) B.set(true); document.getElementById('bt')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => B.popOpen(), was ? 300 : 1000); } else location.href = '/?pop=play'; }
     else if (e.data.bp === 'home') {
       const t = e.data.hash && document.getElementById(e.data.hash.slice(1)), w = t && t.closest('.bw-win');
       if (w) { hide(true); setTimeout(() => { show(w.id, true); setTimeout(() => t.scrollIntoView({ block: 'start' }), 60); }, 250); } else if (e.data.esc) stepBack(); else close();

@@ -3240,9 +3240,9 @@ CMDS.tax = () => say([vary('ask-tax', ['The tax, as the contract has it: ', 'Eve
   ['3% on every trade'], ': ' + splitWords() + ' (the split in force). The token swaps it to BNB at a sell once ', [bobaiAmt(MIN_DISPATCH)], ' are collected; the bot splits it within 10 minutes. Type ', ['next'], ' for the charge.']);
 CMDS.mood = () => say([moodLine()]);
 // "brain pop" (the pink button's name) answered "I do not know" (A-Z 2026-11-21); after the season it says so
-CMDS.pop = () => Date.now() >= Date.parse('2026-12-01T00:00:00Z')
-  ? say([vary('ask-pop-over', ['The Brain Pop season ended on 30 November. The final boards stay at brainonbnb.com/pop.', 'Brain Pop is over: the season closed on 30 November. Its boards are at brainonbnb.com/pop.', 'The rot season is done, it ended 30 November. Final scores: brainonbnb.com/pop.', 'Brain Pop closed on 30 November. Who won, and every board: brainonbnb.com/pop.', 'Season over since 30 November. The Brain Pop boards are kept at brainonbnb.com/pop.'])])
-  : say([vary('ask-pop', ['Brain Pop: tap the creatures fast, never the red RUG candle. The overall #1 on 30 November takes the prize pool. Tap the pink button to play.', 'My game! 60 seconds, tap the creatures, dodge the RUG candle. Whoever leads on 30 November takes the pool. The pink button starts it.', 'Brain Pop is on until 30 November: streaks multiply your points, a RUG candle breaks them. The season #1 takes the pool. Pink button.', 'Tap, streak, never the red candle. That is Brain Pop. Boards and the prize pool at brainonbnb.com/pop, or tap the pink button.', 'Free, one minute a run, a new daily board every day until 30 November. The overall #1 takes the pool. Hit the pink button.'])]);
+CMDS.pop = () => say([vary('ask-pop2', ['Brain Pop goes on: a new daily board every day, 60 seconds, no prize, only glory. Play here: ',
+  'My game, daily for good: tap the creatures, never the red RUG candle, beat today’s #1: ', 'Brain Pop never closes now. Every day a fresh top 10, the server replays every tap: ',
+  'Season 1 is done, the daily boards stay forever. Your turn: ', '60 seconds, streaks up to x10, one red candle to fear. Brain Pop: ']), ['brainonbnb.com/?pop=play']]);
 CMDS.ca = () => say([vary('ask-ca', ['The one and only contract: ', 'Here it is: ', 'BOBAI on BNB Chain: ', 'Copy it from here, never from a DM: ', 'The contract address: ']), [BOBAI],
   '. Ownership renounced. Paste any other token address here and I check it for you.']);
 CMDS.nft = () => { const n = S.nft; if (!n) return say(['Still reading the NFT drops — ask again in a few seconds.']);
@@ -7435,7 +7435,10 @@ const brSeason = (t = Date.now()) => t >= Date.UTC(2026, 10, 5) && t < Date.UTC(
 window.__btBrSeason = brSeason;
 (() => {
   const q = new URLSearchParams(location.search).get('br');
-  if (q === '0' || (q !== '1' && !brSeason())) return;
+  // DAILY BOARDS FOR GOOD (operator 2.12.2026: "Brain Pop should go on being playable in the ecosystem"): outside the
+  // brainrot season the game's own link (?pop=play, /m/pop, the app menu, /pop, a challenge) still opens the game
+  const popLink = new URLSearchParams(location.search).has('pop');
+  if (q === '0' || (q !== '1' && !brSeason() && !popLink)) return;
   // an Xmas theme asked for by link (a builder's preview, the sandbox page) shows on the standard terminal, not on brainrot
   if (q !== '1' && /[?&]xmas(-dev)?=/.test(location.search) && !/[?&]xmas=0\b/.test(location.search)) return;
   if (/^xmas\./i.test(location.hostname)) return; // the Xmas sandbox page: never brainrot
@@ -7815,7 +7818,6 @@ window.__btBrSeason = brSeason;
   // (remembered, as the ROT switch does) and opens the game
   pbtn.addEventListener('click', e => { e.stopPropagation(); if (!on) { set(true, true); setTimeout(openPanel, 900); } else openPanel(); });
   pbtn.title = 'Brain Pop: 60 seconds, a daily top 10 (turns the brainrot look on)';
-  if (new Date().toISOString().slice(0, 10) > '2026-11-30') pbtn.hidden = true; /* the season ends with 30 Nov; the boards stay on the server */
   // THE GAME LIVES IN THE TERMINAL (6.11. later): a new #1 of the day shows in the log like every other event, and BOBAI says
   // it now and then when he has nothing else to say; read every 90 s while the page is in sight
   let top1 = undefined;
@@ -7839,12 +7841,12 @@ window.__btBrSeason = brSeason;
   const board = rows => rows && rows.length ? '<ol class="br-pp-top">' + rows.map(r => '<li' + (r.name === myName() ? ' class="me"' : '') + '><span translate="no">' + esc(r.name) + badgeOf(r.badge) + '</span><b>' + sc7(r.score) + '</b></li>').join('') + '</ol>' : '<p class="br-pp-none">Nobody yet. The first run takes the crown.</p>';
   // DAILY | OVERALL (operator 6.11.: "a board for every day until 30 Nov, I can look at them — tomorrow the one of 6 Nov —
   // always the top 10; daily and then overall"); the daily board pages through the season's days
-  const FIRST = '2026-11-06', LASTD = '2026-11-30';
+  const FIRST = '2026-11-06';
   let bday = null;
-  const lastDay = () => { const t = (DAY && DAY.today) || new Date().toISOString().slice(0, 10); return t > LASTD ? LASTD : t; };
+  const lastDay = () => { const t = (DAY && DAY.today) || new Date().toISOString().slice(0, 10); return t; };
   const shift = (d, k) => new Date(Date.parse(d + 'T00:00:00Z') + k * 86400e3).toISOString().slice(0, 10);
   const fmtDay = d => new Date(d + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }).toUpperCase();
-  const tabs = () => '<div class="br-pp-tabs">' + [['day', 'DAILY'], ['all', 'OVERALL']].map(([k, t]) => '<button type="button" data-sc="' + k + '"' + (k === scope ? ' class="on"' : '') + '>' + t + '</button>').join('') + '</div>'
+  const tabs = () => '<div class="br-pp-tabs">' + [['day', 'DAILY'], ['all', 'ALL-TIME'], ['season', 'SEASON 1']].map(([k, t]) => '<button type="button" data-sc="' + k + '"' + (k === scope ? ' class="on"' : '') + '>' + t + '</button>').join('') + '</div>'
     + (scope === 'day' ? '<div class="br-pp-days"><button type="button" data-dd="-1" aria-label="Day before"' + (bday <= FIRST ? ' disabled' : '') + '>‹</button><span>DAY ' + (Math.round((Date.parse(bday + 'T00:00:00Z') - Date.parse(FIRST + 'T00:00:00Z')) / 86400e3) + 1) + ' · ' + fmtDay(bday) + (bday === lastDay() && bday === ((DAY && DAY.today) || '') ? ' · TODAY' : '') + '</span><button type="button" data-dd="1" aria-label="Day after"' + (bday >= lastDay() ? ' disabled' : '') + '>›</button></div>' : '<div class="br-pp-days"><span>BEST RUN OF THE SEASON · 6 TO 30 NOV</span></div>');
   let boardSeq = 0;
   // the days written on chain, read once a few minutes (GET agent.brainonbnb.com/pop/chain)
@@ -7855,17 +7857,17 @@ window.__btBrSeason = brSeason;
     /* only the latest ask may fill the board (7.11.: a slow answer to an earlier tab overwrote the board just picked) */
     const seq = ++boardSeq;
     try { const j = await api('top?scope=' + scope + (scope === 'day' ? '&d=' + bday : '')); if (!pp.contains(box) || seq !== boardSeq) return;
-      box.innerHTML = tabs() + '<div class="br-pp-board">' + board(j.rows) + '</div><p class="br-pp-n">' + nf0(j.players) + ' player' + (j.players === 1 ? '' : 's') + (scope === 'day' ? ' that day' : ' this season') + ' · top 10 · your best run counts · the server checks every hit</p>';
+      box.innerHTML = tabs() + '<div class="br-pp-board">' + board(j.rows) + '</div><p class="br-pp-n">' + nf0(j.players) + ' player' + (j.players === 1 ? '' : 's') + (scope === 'day' ? ' that day' : scope === 'all' ? ' since 1 Dec' : ' in season 1 (6–30 Nov)') + ' · top 10 · your best run counts · the server checks every hit</p>';
       /* ON CHAIN (10.11., operator): a closed day's champion and board hash are a transaction on BNB Chain (worker-agent/
          pop-chain.js, from 00:15 UTC); its link under that day's board. Today's board has none yet: it says when */
       if (scope === 'day') { const d = bday, rec = await chainOf(d); if (!pp.contains(box) || seq !== boardSeq) return;
         const n = box.querySelector('.br-pp-n');
         if (rec && rec.tx) n.insertAdjacentHTML('afterend', '<p class="br-pp-oc">⛓ On BNB Chain: <a href="https://bscscan.com/tx/' + esc(rec.tx) + '" target="_blank" rel="noopener">champion + board fingerprint ✓</a> <a class="br-pp-och" href="https://agent.brainonbnb.com/pop/chain?day=' + d + '" target="_blank" rel="noopener">check it</a></p>');
-        else if (j.rows.length && d === DAY?.today && d <= LASTD) n.insertAdjacentHTML('afterend', '<p class="br-pp-oc soon">⛓ This day goes on BNB Chain after midnight UTC: champion + board fingerprint.</p>'); } }
+        else if (j.rows.length && d === DAY?.today) n.insertAdjacentHTML('afterend', '<p class="br-pp-oc soon">⛓ This day goes on BNB Chain after midnight UTC: champion + board fingerprint.</p>'); } }
     catch { if (seq !== boardSeq || !pp.contains(box)) return; box.querySelector('.br-pp-board').innerHTML = '<p class="br-pp-none">The board did not answer. Try again in a moment.</p>'; }
   }
   // the player's private code: only this browser shows it; the overall winner shows it to claim the prize
-  const codeLine = () => { const c = lsGet('bt-pop-code'); return c ? '<p class="br-pp-n">Your player code: <b class="br-pp-code">' + esc(c) + '</b> · keep it private. The overall winner shows it to @BrainOnBNB on X to get the prize.</p>' : ''; };
+  const codeLine = () => ''; /* the player code was season 1's prize claim; no prize since 1 Dec (2.12.) */
   // THE PRIZE POOL (operator, 6.11.): the $BOBAI in the Giggle/prize wallet — 808.41 to start, every $BOBAI donated adds —
   // all of it to the overall #1 on 30 Nov; the bar's goal $10 (GOAL below); ONLY $BOBAI counts, anything
   // else sent there is lost (said plainly)
@@ -7874,14 +7876,7 @@ window.__btBrSeason = brSeason;
   // from the operator himself (not the prize pool). Shown only on that day; before and after it is gone by itself.
   const F13 = () => new Date().toISOString().slice(0, 10) === '2026-11-13';
   const f13Html = () => F13() ? '<p class="br-pp-f13"><b>FRIDAY THE 13TH</b> <span>Today’s daily #1 wins <b>$13 USDT</b> (BEP-20) from the dev. Details on X: @BrainOnBNB</span></p>' : '';
-  const poolHtml = () => f13Html() + '<div class="br-pp-pool"><p><b>PRIZE POOL</b> <span class="amt">…</span> <small class="usd"></small><br>The <b>overall #1</b> on 30 Nov (23:59 UTC) gets <b>ALL</b> of it.</p><div class="bar"><i></i><span>goal $' + GOAL + '</span></div>'
-    + '<p class="don">Grow it: send <b>only $BOBAI</b> to <code>0x5E41…D105</code> <button type="button" class="br-pp-copy">copy address</button></p><p class="warn">⚠ Only <b>$BOBAI</b> counts for the prize. The BNB that was in this wallet, the Giggle Academy pot from the trade tax, was donated to Giggle Academy on Nov 20; any other token sent here is not part of the prize.</p></div>';
-  async function fillPool() {
-    const box = pp.querySelector('.br-pp-pool'); if (!box) return;
-    try { const j = await api('pool'); if (!pp.contains(box) || j.bobai == null) return; const usd = j.bobai * (S.price || 0);
-      box.querySelector('.amt').textContent = nf0(Math.floor(j.bobai)) + ' $BOBAI'; box.querySelector('.usd').textContent = usd ? '≈ $' + usd.toLocaleString('en-US', { maximumFractionDigits: usd < 10 ? 2 : 0 }) : '';
-      box.querySelector('.bar i').style.width = Math.min(100, Math.max(1.5, usd / GOAL * 100)) + '%'; } catch {}
-  }
+  const poolHtml = () => '<div class="br-pp-pool"><p><b>SEASON 1 IS OVER</b><br>Its overall #1 took the whole prize pool. Since 1 Dec: a new daily board every day, no prize, only glory. <a href="/pop" target="_blank" rel="noopener">Season 1 final board ↗</a></p></div>';
   async function openPanel() {
     if (RUN) return; pp.hidden = false; pp.innerHTML = '<div class="br-pp-c"><b>DAILY BRAIN POP</b><p>Loading the day…</p></div>';
     try {
@@ -7896,7 +7891,7 @@ window.__btBrSeason = brSeason;
     const RL = E.rulesFor ? E.rulesFor(DAY && DAY.day) : null, W = E.WEAPONS.map((w, i) => (RL ? { ...w, need: RL.need[i] } : w)), n = v => Number(v).toLocaleString('en-US'), row = (img, h, t) => '<div class="br-gd-r">' + (img ? '<img alt="" src="' + pic(img) + '">' : '') + '<p><b>' + h + '</b>' + t + '</p></div>';
     const what = { burn: 'An explosion lands on the biggest crowd: everything in range pops at once (rugs are spared). Nothing on screen? Then your next tap explodes.', hammer: 'Your next 6 taps are huge: the hit area is 3 times bigger.', liq: 'Slow motion for 4 seconds: the creatures AND the clock run at half speed, so you win extra time (up to 12 extra seconds per round).', defi: 'A helper flies in and pops 6 creatures for you over 3 seconds. It always takes the one about to escape, never a rug.', giggle: 'Gold rush: triple points for 4 seconds.', creator: 'Every rug on screen blows up and pays ' + n(E.SLAY_PTS) + ' x your multiplier. For 5 seconds new rugs are golden and safe to tap.', trades: 'Cash bonus: your current streak x 2,500 points. It needs the most hits, so keep the streak high.' };
     return '<h4>🎯 THE GOAL</h4>'
-      + '<p>' + (E.RUN_MS / 1000) + ' seconds. The whole terminal is the field. Tap the brainrot creatures and score as much ROT as you can. Every day is equally hard, the same for everyone; every round brings its own creatures. The server replays every tap, so every score is real. Daily top 10; the overall #1 on 30 Nov wins the whole $BOBAI prize pool.</p>'
+      + '<p>' + (E.RUN_MS / 1000) + ' seconds. The whole terminal is the field. Tap the brainrot creatures and score as much ROT as you can. Every day is equally hard, the same for everyone; every round brings its own creatures. The server replays every tap, so every score is real. A new top 10 every day and an all-time board: no prize, only glory.</p>'
       + '<h4>💯 POINTS PER POP</h4>'
       + '<p><b>worth x multiplier x aim x speed</b></p><ul>'
       + '<li><b>Worth:</b> small creatures 800, big ones 500. Golden ones count 5 times.</li>'
@@ -7949,7 +7944,7 @@ window.__btBrSeason = brSeason;
       + '<p class="br-pp-prize">Daily prize: <b>NOOOOOOOOOOOOOOOOOTHING!</b></p>' + poolHtml()
       + '</div></div>'
       + '<div class="br-pp-b"><button type="button" class="br-pp-go">▶ PLAY</button><button type="button" class="br-pp-shg">📣 SHARE THE GAME</button>' + (past ? '<button type="button" class="br-pp-today">TODAY&rsquo;S DAILY</button>' : '') + '<button type="button" class="br-pp-x">Close</button></div></div>';
-    scope = 'day'; bday = DAY.day > lastDay() ? lastDay() : DAY.day; loadBoard(); fillPool(); fillWallet();
+    scope = 'day'; bday = DAY.day > lastDay() ? lastDay() : DAY.day; loadBoard(); fillWallet();
     setTimeout(() => pp.querySelector('.br-pp-go')?.focus({ preventScroll: true }), 50);
   }
   // the holder badge line in the start window: link (a signature, no transaction), what is linked, unlink
@@ -8240,11 +8235,11 @@ window.__btBrSeason = brSeason;
       // as the goal, BUY (counted as buy:pop-run) and LINK WALLET (the same signature flow as the start window) side by side
       + '<div class="br-pp-hold"><b>🧠 NEXT TO YOUR NAME</b><span>Hold 100,000 $BOBAI and the board shows 🧠 beside you · 💎 from 1,000,000</span>'
       + '<div class="br-pp-hb"><a href="/buy?from=pop-run" target="_blank" rel="noopener">BUY $BOBAI ↗</a><span class="br-pp-wl"></span></div>'
-      + '<small>The game is free. $BOBAI is the brain behind it: 3% of every trade is split by bots, every slice on chain. The prize pool is paid in $BOBAI.</small></div>'
+      + '<small>The game is free. $BOBAI is the brain behind it: 3% of every trade is split by bots, every slice on chain.</small></div>'
       + '<div class="br-pp-b">' + (res ? '<button type="button" class="br-pp-share">SHARE</button><button type="button" class="br-pp-dare">CHALLENGE A FRIEND</button>' : '') + '<button type="button" class="br-pp-again">PLAY AGAIN</button><button type="button" class="br-pp-x">Close</button></div></div>';
     scope = 'day'; bday = res ? res.day : null; loadBoard(); fillWallet();
-    // a reason to come back: the next day's plan, counted down (until the season's last day)
-    const nx = pp.querySelector('.br-pp-c'), tick = () => { if (!pp.contains(nx) || pp.hidden) return clearInterval(nx._t); const t = new Date(), ms = Date.UTC(t.getUTCFullYear(), t.getUTCMonth(), t.getUTCDate() + 1) - t, el2 = nx.querySelector('.br-pp-next'); if (el2) el2.textContent = t.toISOString().slice(0, 10) >= LASTD ? 'Last day of the season: it ends in ' + Math.floor(ms / 3600e3) + ' h ' + Math.floor(ms / 60e3) % 60 + ' min (23:59 UTC).' : 'Next daily in ' + Math.floor(ms / 3600e3) + ' h ' + Math.floor(ms / 60e3) % 60 + ' min (00:00 UTC). New creatures, new board.'; };
+    // a reason to come back: the next day's plan, counted down
+    const nx = pp.querySelector('.br-pp-c'), tick = () => { if (!pp.contains(nx) || pp.hidden) return clearInterval(nx._t); const t = new Date(), ms = Date.UTC(t.getUTCFullYear(), t.getUTCMonth(), t.getUTCDate() + 1) - t, el2 = nx.querySelector('.br-pp-next'); if (el2) el2.textContent = 'Next daily in ' + Math.floor(ms / 3600e3) + ' h ' + Math.floor(ms / 60e3) % 60 + ' min (00:00 UTC). New creatures, new board.'; };
     nx.querySelector('.br-pp-b')?.insertAdjacentHTML('beforebegin', '<p class="br-pp-next br-pp-n"></p>'); tick(); nx._t = setInterval(tick, 30000);
   }
 
@@ -8253,7 +8248,7 @@ window.__btBrSeason = brSeason;
   const LINES = ['My neurons left the chat. The burns did not.', 'Certified brainrot. The chain still checks out.',
     'A fridge on flamingo legs just went by. Normal day on BNB Chain.', 'I counted the eyes on that brain. Seven. I stopped counting.',
     'The spaghetti octopus says hi. Nobody asked it to.', 'Zero thoughts. Full liquidity.', 'If the snail has a rocket, why do I still wait for blocks?',
-    'Brainrot season until December. Then something sweet.', 'Tap a creature. It pops. Science.', 'This is fine. My brain is soup, the burns are on-chain.'];
+    'A new board every midnight UTC. My neurons reset too.', 'Tap a creature. It pops. Science.', 'This is fine. My brain is soup, the burns are on-chain.'];
   let lineT = 0, lastLine = -1;
   function rotLine() {
     lineT = setTimeout(rotLine, R(45000, 80000));
@@ -8562,6 +8557,8 @@ window.__btXmSeason = xmSeason;
   const sandbox = /^xmas\./i.test(location.hostname);
   if (want === '0') return;
   if (!dev && !sandbox && !slugOk(want) && !xmSeason()) return;
+  // the game link (2.12.): on that load the scene belongs to Brain Pop, not to an Xmas theme
+  if (qs.has('pop') && !dev && !sandbox && !slugOk(want) && !(window.__btBrSeason && window.__btBrSeason())) return;
   const calmDevice = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   let stored = null; try { stored = localStorage.getItem('bt-xmas'); } catch {}
   let THEMES = [], cur = null, note = '';

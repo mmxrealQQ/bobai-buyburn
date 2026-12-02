@@ -704,7 +704,7 @@ ok('Health', 'the 808.41 rule passes its own pins (dust is fine, a cent off is n
     ok('Ecosystem', 'the holder index equals the chain (top 25 read again with balanceOf)', top.length === 25 && offs.length === 0, top.length !== 25 ? `${top.length} in the top list` : offs.length ? offs.slice(0, 3).join(' · ') + (offs.length > 3 ? ` · +${offs.length - 3}` : '') : 'all 25 equal');
   }
   const wl = await getJson(`${SITE}/api/pop/wallet?pid=0000000000000000`); ok('Ecosystem', 'the holder badge endpoint answers', wl.json?.linked === false && Array.isArray(wl.json?.tiers), wl.error || '');
-  const top = await getJson(`${SITE}/api/pop/top?scope=all`), run = top.json?.rows?.[0]?.run;
+  const top = await getJson(`${SITE}/api/pop/top?scope=all`), run = top.json?.rows?.[0]?.run || (await getJson(`${SITE}/api/pop/top?scope=season`)).json?.rows?.[0]?.run; // 2.12.: the all-time board starts empty on 1 Dec, season 1 always has a run
   const card = run ? await page(`/og/pop/${run}.png`) : null;
   ok('Ecosystem', 'a run\'s share card is a picture', !!card && card.status === 200 && /image\/png/.test(card.ct), run ? `${run}: HTTP ${card?.status} ${card?.ct}` : 'no run on the board');
   const share = run ? await page(`/m/pop/${run}`, 'Twitterbot/1.0') : null;

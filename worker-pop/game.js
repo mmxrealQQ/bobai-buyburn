@@ -12,13 +12,15 @@
 
 export const RUN_MS = 60000;
 export const FIRST_DAY = '2026-11-06';
-// the season (operator, 6.11.): a board for every day until 30 Nov (the brainrot look ends 1 Dec); the overall winner of
-// the season gets ONE $BOBAI, every daily winner gets NOTHING (the operator's joke, said so on the page)
+// SEASON 1 (operator, 6.11.): a board for every day from 6 to 30 Nov; its overall #1 took the prize pool. Its final
+// overall board stays as it finished (scope=season).
 export const LAST_DAY = '2026-11-30';
-export const seasonOver = today => today > LAST_DAY;
-// the day a request means when it names none (15.11.): today, and once the season is over its last day — so old links
-// (/m/pop, ?pop=play, posts) still open the game (an unranked rematch of 30 Nov) instead of 400 "no such day"
-export const askedDay = (d, today) => d || (seasonOver(today) ? LAST_DAY : today);
+// DAILY BOARDS FOR GOOD (operator 2.12.2026: "the brain pop game should go on being playable in the ecosystem", choice
+// "daily boards forever"): from 1 Dec a new daily board every day, no prize, only glory; the all-time board counts the
+// runs from this day on, so nobody passes the paid season-1 winner on the season's own board.
+export const FOREVER_FROM = '2026-12-01';
+export const seasonOver = () => false; // nothing ends any more (kept for old callers: the answers still carry the key)
+export const askedDay = (d, today) => d || today;
 // the creatures and their moves, as the terminal's CREW (snail and kaiju come at fixed beats, not from this list)
 export const CREW = { octo: ['fly', 'pop', 'spin', 'float'], bulb: ['run'], astro: ['float', 'spin'], fridge: ['run', 'pop', 'rise'], sock: ['rise', 'pop'],
   shrimp: ['run', 'pop', 'spin'], eyeball: ['run', 'pop'], duck: ['fly', 'zoom'], banana: ['pop', 'rise', 'zoom'], pigeon: ['fly'], cactus: ['run', 'pop', 'rise'],
@@ -93,7 +95,7 @@ export const nameOf = v => {
 
 export const dayOf = ms => new Date(ms).toISOString().slice(0, 10);
 export const dayNo = day => Math.round((Date.parse(day + 'T00:00:00Z') - Date.parse(FIRST_DAY + 'T00:00:00Z')) / 86400e3) + 1;
-export const validDay = (day, today) => /^\d{4}-\d{2}-\d{2}$/.test(day || '') && day >= FIRST_DAY && day <= today && day <= LAST_DAY && dayOf(Date.parse(day + 'T00:00:00Z')) === day;
+export const validDay = (day, today) => /^\d{4}-\d{2}-\d{2}$/.test(day || '') && day >= FIRST_DAY && day <= today && dayOf(Date.parse(day + 'T00:00:00Z')) === day;
 
 function rng(seedText) {
   let h = 1779033703 ^ seedText.length; for (let i = 0; i < seedText.length; i++) { h = Math.imul(h ^ seedText.charCodeAt(i), 3432918353); h = h << 13 | h >>> 19; }

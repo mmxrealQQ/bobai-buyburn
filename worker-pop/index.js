@@ -11,7 +11,7 @@
 //   POST /api/pop/start  {pid, name, d?}             a run begins: its id; d = an older day is a rematch, not ranked
 //   POST /api/pop/finish {run, inputs:[[t,x,y]]}     the run is replayed and counted, its place told
 //   GET  /api/pop/run/<id>                           one finished run: name, day, score, timeline (ghost), its taps (replay)
-//   GET  /api/pop/top?scope=day|all[&d=]             the boards (top 10)
+//   GET  /api/pop/top?scope=day|all|season[&d=]      the boards (top 10): daily, all-time from 1 Dec, season 1
 //   GET  /api/pop/pool                               the prize pool: the $BOBAI in the Giggle/prize wallet, from the chain
 //   POST /api/pop/name {pid, name}                   a new name shows on the boards at once
 //   GET  /api/pop/claim/<code>                       the prize check (the player's private code)
@@ -21,7 +21,7 @@
 //
 // No free text anywhere: a name is three numbers into lists or the player's own (letters, digits, _), brainrotted.
 
-import { nameOf, dayOf, dayNo, validDay, seasonOver, askedDay, callerIp, viaSite, ADJ, NOUN, ROT, ROT_KIND, FIRST_DAY, LAST_DAY } from './game.js';
+import { nameOf, dayOf, dayNo, validDay, seasonOver, askedDay, callerIp, viaSite, ADJ, NOUN, ROT, ROT_KIND, FIRST_DAY, LAST_DAY, FOREVER_FROM } from './game.js';
 import { checkLink, balanceOf, tierOf, linkMessage, TIERS, STALE_MS } from './wallet.js';
 // 6.9 ONCE MORE (operator, 6.11.: 'back to the first 6.9, in the whole terminal, with super combos and helpers'): the tap game,
 // pop-engine.mjs, now with SUPER/MEGA/GOD combos and the DeFi helper; its boards (runs3/best3) began at 0 with it
@@ -80,10 +80,13 @@ export class PopBoard {
   bump(day, k, by = 1) { this.sql.exec(`INSERT INTO counts (day, k, n) VALUES (?, ?, ?) ON CONFLICT (day, k) DO UPDATE SET n = n + ?`, day, String(k).slice(0, 60), by, by); }
   top(scope, day, n = 10) {
     if (scope === 'day') return this.badged(rowsP(this.rows(`SELECT b.name, b.score, b.run, w.bobai FROM best3 b LEFT JOIN wallets w ON w.pid = b.pid WHERE b.day = ? ORDER BY b.score DESC, b.at ASC LIMIT ?`, day, n)));
-    // overall: a player's best single run of the season (under the name they play as now)
-    return this.badged(rowsP(this.rows(`SELECT b.name, b.score, b.run, w.bobai FROM best3 b JOIN (SELECT pid, MAX(score) s FROM best3 GROUP BY pid) m ON b.pid = m.pid AND b.score = m.s
-      LEFT JOIN wallets w ON w.pid = b.pid GROUP BY b.pid ORDER BY b.score DESC, MIN(b.at) ASC LIMIT ?`, n)));
+    // all-time (from 1 Dec) or season 1 (6-30 Nov): a player's best single run in that span (under the name they play as now)
+    const [a, z] = this.span(scope);
+    return this.badged(rowsP(this.rows(`SELECT b.name, b.score, b.run, w.bobai FROM best3 b JOIN (SELECT pid, MAX(score) s FROM best3 WHERE day >= ? AND day <= ? GROUP BY pid) m ON b.pid = m.pid AND b.score = m.s
+      LEFT JOIN wallets w ON w.pid = b.pid WHERE b.day >= ? AND b.day <= ? GROUP BY b.pid ORDER BY b.score DESC, MIN(b.at) ASC LIMIT ?`, a, z, a, z, n)));
   }
+  span(scope) { return scope === 'season' ? [FIRST_DAY, LAST_DAY] : [FOREVER_FROM, '9999-12-31']; }
+  spanPlayers(scope) { const [a, z] = this.span(scope); return this.rows('SELECT COUNT(DISTINCT pid) c FROM best3 WHERE day >= ? AND day <= ?', a, z)[0].c; }
   // the badge in place of the balance: a board never carries a wallet or an amount
   badged(L) { return L.map(({ bobai, ...r }) => ({ ...r, badge: bobai == null ? null : tierOf(bobai) })); }
   // a linked wallet read again when its reading is older than 6 h (a holder who sold loses the badge)
@@ -142,7 +145,7 @@ export class PopBoard {
       }
       if (req.method === 'GET' && p === 'pool') {
         const pl = await this.readPool();
-        return J({ wallet: POOL_WALLET, bobai: pl ? pl.bobai : null, read_at: pl ? new Date(pl.at).toISOString() : null, rule: 'Only $BOBAI counts. The overall #1 on 30 Nov gets all of it. Anything else sent to this wallet is lost.' }, 200, 'public, max-age=60');
+        return J({ wallet: POOL_WALLET, bobai: pl ? pl.bobai : null, read_at: pl ? new Date(pl.at).toISOString() : null, rule: 'Season 1 (6-30 Nov 2026) is over and its overall #1 took the pool. Since 1 Dec the game has no prize: a new daily board every day, only glory.', season_over: true }, 200, 'public, max-age=60');
       }
       // the operator hides a name from every board (it becomes a random one); needs the admin key (wrangler secret POP_ADMIN)
       if (req.method === 'POST' && p === 'hide') {
@@ -157,15 +160,16 @@ export class PopBoard {
         return J({ days: out });
       }
       if (req.method === 'GET' && p === 'top') {
-        const s = u.searchParams.get('scope') === 'all' ? 'all' : 'day', last = today > LAST_DAY ? LAST_DAY : today, d = u.searchParams.get('d') || last;
+        // scope day (default) | all (all-time, from 1 Dec) | season (season 1, 6-30 Nov, as it finished)
+        const sq = u.searchParams.get('scope'), s = sq === 'all' || sq === 'season' ? sq : 'day', last = s === 'season' ? LAST_DAY : today, d = u.searchParams.get('d') || last;
         if (s === 'day' && !validDay(d, today)) return J({ error: 'no such day' }, 400);
-        return J({ scope: s, day: s === 'day' ? d : last, no: dayNo(s === 'day' ? d : last), first: FIRST_DAY, last, rows: this.top(s, d, 10), players: s === 'day' ? this.players(d) : this.rows('SELECT COUNT(DISTINCT pid) c FROM best3')[0].c }, 200, 'public, max-age=20');
+        return J({ scope: s, day: s === 'day' ? d : last, no: dayNo(s === 'day' ? d : last), first: s === 'all' ? FOREVER_FROM : FIRST_DAY, last, rows: this.top(s, d, 10), players: s === 'day' ? this.players(d) : this.spanPlayers(s) }, 200, 'public, max-age=20');
       }
       // the prize check: which player has this code, and where they stand overall (no code is ever listed anywhere)
       if (req.method === 'GET' && p.startsWith('claim/')) {
         const code = p.slice(6).toUpperCase(); if (!/^[0-9A-F]{8}$/.test(code)) return J({ error: 'a code is 8 hex characters' }, 400);
-        const all = this.rows('SELECT pid, MAX(score) s FROM best3 GROUP BY pid ORDER BY s DESC');
-        for (let k = 0; k < all.length; k++) if (await claimOf(all[k].pid) === code) { const n = this.rows('SELECT name FROM best3 WHERE pid = ? ORDER BY score DESC LIMIT 1', all[k].pid)[0]; return J({ code, name: n && n.name, best: P7(all[k].s), overall_place: k + 1, players: all.length, season_over: seasonOver(today) }); }
+        const all = this.rows('SELECT pid, MAX(score) s FROM best3 WHERE day <= ? GROUP BY pid ORDER BY s DESC', LAST_DAY);
+        for (let k = 0; k < all.length; k++) if (await claimOf(all[k].pid) === code) { const n = this.rows('SELECT name FROM best3 WHERE pid = ? ORDER BY score DESC LIMIT 1', all[k].pid)[0]; return J({ code, name: n && n.name, best: P7(all[k].s), overall_place: k + 1, players: all.length, season_over: true, season: { first: FIRST_DAY, last: LAST_DAY } }); }
         return J({ code, found: false });
       }
       if (req.method === 'GET' && p.startsWith('run/')) {
@@ -200,7 +204,6 @@ export class PopBoard {
         if (b.v !== V) return J({ error: 'Brain Pop 6.9 is here: reload the page' }, 426);
         if (!/^[0-9a-f]{16}$/.test(pid)) return J({ error: 'pid (16 hex) needed' }, 400);
         if (!name) return J({ error: 'a name is 3 to 16 letters, digits or _ (no spaces, no dots)' }, 400);
-        if (seasonOver(today) && !b.d) return J({ error: 'the season is over (30 Nov); the boards stay' }, 410);
         const d = b.d || today; if (!validDay(d, today)) return J({ error: 'no such day' }, 400);
         if (ip && this.rows(`SELECT COUNT(*) c FROM runs3 WHERE day = ? AND ip = ?`, today, ip)[0].c >= STARTS_PER_IP_DAY) return J({ error: 'enough runs from here today, come back tomorrow (UTC)' }, 429);
         const id = crypto.randomUUID().replace(/-/g, '').slice(0, 12), test = test0(pid); /* our own checks play for real but never reach the board */

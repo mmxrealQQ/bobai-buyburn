@@ -33,7 +33,7 @@ const late = check(d, [...fair.slice(0, 3), [P[7].i, P[7].at + P[7].life + 3000]
 t(nameOf([0, 0, 42]) === 'TURBO LUMACONE 42' && nameOf([99, 0, 1]) === null && nameOf(['<b>', 0, 1]) === null, 'names come only from the lists');
 t(dayNo('2026-11-06') === 1 && dayNo('2026-11-07') === 2, 'day numbers');
 t(validDay('2026-11-06', '2026-11-07') && !validDay('2026-11-08', '2026-11-07') && !validDay('2026-11-05', '2026-11-07') && !validDay('2026-02-31', '2026-12-01'), 'only real days from the first to today');
-t(validDay('2026-11-30', '2026-12-05') && !validDay('2026-12-01', '2026-12-05') && seasonOver('2026-12-01') && !seasonOver('2026-11-30'), 'the season: boards until 30 Nov');
+t(validDay('2026-11-30', '2026-12-05') && validDay('2026-12-01', '2026-12-05') && !seasonOver('2026-12-01'), 'daily boards for good (2.12.): every day after season 1 is a board');
 t(nameOf({ own: 'mmx_QQ', v: 0 }) === 'Il Grande mmx_QQone' && nameOf({ own: ' mmx_QQ ', v: 1 }) === 'mmx_QQini Cervellini', 'an own name, as typed, brainrotted', nameOf({ own: 'mmx_QQ', v: 0 }));
 t(['ab', 'x'.repeat(17), 'evil.com', 'a/b', '<b>hi</b>', '1234', 'two words'].every(n => nameOf({ own: n, v: 0 }) === null) && ['BOBAI', 'admin', 'BOBAI_TEAM'].every(n => nameOf({ own: n, v: 0 }) !== null) && nameOf({ own: 'mmx', v: 999 }) === null && nameOf('plain text') === null, 'no short, long, link, rude, posing, digit-only name, no unknown form, no bare text');
 console.log(`pop test: ${pass} PASS, ${fail} FAIL`); process.exit(fail ? 1 : 0);

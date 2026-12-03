@@ -8000,6 +8000,9 @@ window.__btBrSeason = brSeason;
   pp.addEventListener('click', async e => {
     e.stopPropagation(); const b = e.target.closest('button'); if (!b) return;
     if (b.classList.contains('br-pp-x')) { pp.hidden = true; return; }
+    // THE PLAY TAB PLAYS (3.12.): "▶ PLAY" at the top is the biggest word in the window, and a tap on it did nothing while
+    // its page was open; now it starts the round, exactly as the PLAY button below (the name step included)
+    if (b.dataset.tab === 'play' && b.classList.contains('on')) { pp.querySelector('.br-pp-go')?.click(); return; }
     if (b.dataset.tab) { const g = b.dataset.tab === 'guide', gd = pp.querySelector('.br-pp-guide'); pp.querySelectorAll('[data-tab]').forEach(x => x.classList.toggle('on', x === b)); pp.querySelector('.br-pp-cols').hidden = g; gd.hidden = !g;
       if (g && !gd.firstChild) { try { await engine(); gd.innerHTML = guideHtml(); } catch (err) { gd.textContent = 'The guide did not load: ' + err.message; } } pp.querySelector('.br-pp-c').scrollTop = 0; return; }
     if (b.classList.contains('br-pp-snd')) { muted = !muted; lsSet('bt-pop-mute', muted ? '1' : '0'); b.textContent = muted ? '🔇 OFF' : '🔊 ON'; if (!muted) SFX.count(true); return; }
@@ -8474,12 +8477,17 @@ window.__btBrSeason = brSeason;
     const nb = document.createElement('div'); nb.className = 'br-ask'; nb.setAttribute('role', 'dialog'); nb.setAttribute('aria-modal', 'false'); nb.setAttribute('aria-labelledby', 'br-ask-h');
     // A CALM HINT (7.11., operator: "show them a calm hint"): a device set to reduce motion that came for the game (the Apps
     // menu, a shared link: ?pop) is told plainly what the game is before anything moves; the same two choices, its own words
-    const calmPop = calmDevice && new URLSearchParams(location.search).has('pop');
-    nb.innerHTML = '<div class="br-ask-c"><b id="br-ask-h">' + (calmPop ? 'Brain Pop is a fast game' : stored === '1' ? 'Brainrot mode is on' : 'Brainrot mode is available') + '</b>'   /* A-Z 23.11.: nothing moves before the choice, so a first visit is not "on" */
+    // CAME TO PLAY (3.12., operator "ja mach 1": more of those who open Brain Pop should play it): whoever comes for the
+    // game (?pop: the Ecosystem's Brain Pop, the Apps menu, a shared link) is told what the game is and asked to PLAY,
+    // not offered a "brainrot mode" of the terminal (since 1.12. the look exists only for the game; 30.11.: 4 of 9 picked
+    // the standard terminal and never saw the game). The health warning stays word for word; the date that passed is gone.
+    const popAsk = new URLSearchParams(location.search).has('pop'), calmPop = calmDevice && popAsk;
+    nb.innerHTML = '<div class="br-ask-c"><b id="br-ask-h">' + (popAsk ? 'Brain Pop is a fast game' : stored === '1' ? 'Brainrot mode is on' : 'Brainrot mode is available') + '</b>'   /* A-Z 23.11.: nothing moves before the choice, so a first visit is not "on" */
       + (calmPop ? '<p>Your device asks for reduced motion. Brain Pop runs with fast motion, creatures across the screen, shaking and bright colours.</p>'
-        : '<p>Until 1 December this terminal can run a wild look: fast motion, creatures running across the screen, shaking and bright colours.</p>')
+        : popAsk ? '<p>Brain Pop runs with fast motion, creatures across the screen, shaking and bright colours.</p>'
+        : '<p>This terminal can run a wild look: fast motion, creatures running across the screen, shaking and bright colours.</p>')
       + '<p class="br-ask-w">If you are sensitive to flashing lights or fast motion, for example with photosensitive epilepsy, please switch to the standard terminal.</p>'
-      + '<div class="br-ask-b"><button type="button" class="br-ask-yes">' + (calmPop ? 'Play anyway' : 'Stay in brainrot') + '</button><button type="button" class="br-ask-no">' + (calmPop ? 'No thanks, the standard terminal' : 'Switch to the standard terminal') + '</button></div>'
+      + '<div class="br-ask-b"><button type="button" class="br-ask-yes">' + (calmPop ? 'Play anyway' : popAsk ? '▶ PLAY' : 'Stay in brainrot') + '</button><button type="button" class="br-ask-no">' + (popAsk ? 'No thanks, the standard terminal' : 'Switch to the standard terminal') + '</button></div>'
       + '<small>You can change it any time with the ROT button next to LIVE.' + (calmDevice && !calmPop ? ' Your device asks for reduced motion: switching is recommended.' : '') + '</small></div>';
     win.appendChild(nb);
     const choose = v => { try { localStorage.setItem('bt-br', v ? '1' : '0'); } catch {} if (topWin) fetch(API + 'ask?c=' + (v ? 'stay' : 'std') + OWN, { cache: 'no-store' }).catch(() => {}); /* 11.11.: the choice at the notice, counted */ nb.remove(); set(v, false); if (v && CHQ) setTimeout(openPanel, 900); /* a challenge link: straight to the game */ };

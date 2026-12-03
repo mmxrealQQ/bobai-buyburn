@@ -1,15 +1,9 @@
 {
-  "measured_at": "2026-12-02T13:34:39.484Z",
+  "measured_at": "2026-12-03T06:48:30.456Z",
   "agents": [
     {
       "id": 363619,
       "label": "Plinth keeper",
-      "category": "rebalancing",
-      "ours": false
-    },
-    {
-      "id": 269223,
-      "label": "Portfolio Rebalancer",
       "category": "rebalancing",
       "ours": false
     },
@@ -52,12 +46,6 @@
       "ours": false
     },
     {
-      "id": 265876,
-      "label": "BNB Yield Optimizer",
-      "category": "rebalancing",
-      "ours": false
-    },
-    {
       "id": 331131,
       "label": "LatticeLatch",
       "category": "rebalancing",
@@ -82,12 +70,6 @@
       "ours": false
     },
     {
-      "id": 336622,
-      "label": "RangeKeeper",
-      "category": "rebalancing",
-      "ours": false
-    },
-    {
       "id": 345084,
       "label": "GuardRail LP Guardian",
       "category": "rebalancing",
@@ -96,6 +78,12 @@
     {
       "id": 293902,
       "label": "mandaterebalance-agent",
+      "category": "rebalancing",
+      "ours": false
+    },
+    {
+      "id": 336622,
+      "label": "RangeKeeper",
       "category": "rebalancing",
       "ours": false
     },
@@ -109,12 +97,6 @@
       "id": 325413,
       "label": "Sentinels LP Rebalancer",
       "category": "rebalancing",
-      "ours": false
-    },
-    {
-      "id": 269224,
-      "label": "Grid Trader",
-      "category": "grid-trading",
       "ours": false
     },
     {
@@ -213,12 +195,6 @@
     {
       "id": 269226,
       "label": "Yield Allocator",
-      "category": "yield-optimization",
-      "ours": false
-    },
-    {
-      "id": 265876,
-      "label": "BNB Yield Optimizer",
       "category": "yield-optimization",
       "ours": false
     },

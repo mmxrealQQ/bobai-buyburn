@@ -8,23 +8,23 @@
     "decimals": 18
   },
   "chain": "eip155:56",
-  "measured_at": "2026-12-02T13:35:28.268Z",
+  "measured_at": "2026-12-03T06:56:14.162Z",
   "jobs": {
     "job_counter": 57277,
     "read": 57277,
     "unread_after_retries": 0,
     "by_status": {
       "OPEN": 1052,
-      "COMPLETED": 28523,
-      "SUBMITTED": 27292,
+      "COMPLETED": 28525,
+      "SUBMITTED": 27290,
       "FUNDED": 300,
       "EXPIRED": 99,
       "REJECTED": 11
     },
     "ever_funded": 56204,
-    "escrow_released": 28514,
+    "escrow_released": 28516,
     "completed_with_zero_budget": 9,
-    "deliverable_never_released": 27292,
+    "deliverable_never_released": 27290,
     "never_funded": 1052,
     "total_escrowed_u": 651.341677,
     "distinct_buyers": 32866,
@@ -35,7 +35,7 @@
     "excluding_top_provider": {
       "excluded_address": "0xc0d7d888d8ff8925dc95fbb16c89217718bf7c8d",
       "jobs": 1110,
-      "completed": 338,
+      "completed": 340,
       "escrowed_u": 99.261677,
       "providers": 152
     }
@@ -87,8 +87,8 @@
       ],
       "jobs": 68,
       "funded": 64,
-      "completed": 54,
-      "submitted_not_released": 7,
+      "completed": 55,
+      "submitted_not_released": 6,
       "awaiting_delivery": 0,
       "expired": 3,
       "rejected": 0,
@@ -96,7 +96,7 @@
       "distinct_buyers": 15,
       "escrowed_u": 3.25,
       "median_budget_u": 0.05,
-      "delivery_rate": 0.8438,
+      "delivery_rate": 0.8594,
       "first_job_id": 56810,
       "last_job_id": 57276
     },
@@ -146,8 +146,8 @@
       ],
       "jobs": 44,
       "funded": 44,
-      "completed": 36,
-      "submitted_not_released": 7,
+      "completed": 37,
+      "submitted_not_released": 6,
       "awaiting_delivery": 0,
       "expired": 0,
       "rejected": 1,
@@ -155,7 +155,7 @@
       "distinct_buyers": 10,
       "escrowed_u": 6.6,
       "median_budget_u": 0.15,
-      "delivery_rate": 0.8182,
+      "delivery_rate": 0.8409,
       "first_job_id": 56809,
       "last_job_id": 57277
     },

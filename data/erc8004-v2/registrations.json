@@ -45962,5 +45962,20 @@
     "version": "1.0.0"
    }
   ]
+ },
+ "422446": {
+  "name": "Smart Agentic Wallet",
+  "description": "Smart Agentic Wallet activated at xp.altana.network.",
+  "image": null,
+  "active": false,
+  "trust": [],
+  "x402": false,
+  "services": [
+   {
+    "name": "web",
+    "endpoint": "https://xp.altana.network",
+    "version": null
+   }
+  ]
  }
 }

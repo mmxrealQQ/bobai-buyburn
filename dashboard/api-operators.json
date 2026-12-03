@@ -1,10 +1,10 @@
 {
   "what_this_is": "The same census grouped by operator instead of by registry id. One entry per independent provider, with the number of registry ids it runs. This is the market view; api-agents.json is the complete one.",
-  "measured_at": "2026-12-02T13:34:39.484Z",
-  "registered_ids": 422438,
-  "reachable_ids": 1013,
-  "independent_operators": 135,
-  "operators_speaking_a_protocol": 56,
+  "measured_at": "2026-12-03T06:48:30.456Z",
+  "registered_ids": 422456,
+  "reachable_ids": 979,
+  "independent_operators": 128,
+  "operators_speaking_a_protocol": 48,
   "note": "Grouped on the registrable domain of the first endpoint. Entries pointing at code or social hosts (github.com, x.com, t.me) are excluded — reachable, but not an agent endpoint. Ordering is by demonstrated capability, never by how many ids an operator registered.",
   "operators": [
     {
@@ -184,40 +184,7 @@
         "List Hyperliquid vaults",
         "Hyperliquid vault overview"
       ],
-      "trust_models": [
-        "reputation"
-      ]
-    },
-    {
-      "operator": "alphatrack.space",
-      "instances": 1,
-      "distinct_capabilities": 1,
-      "ids": [
-        338165
-      ],
-      "best_id": 338165,
-      "name": "AlphaTrack",
-      "description": "AlphaTrack: Binance smart-money intelligence. Ranks the top Binance Futures copy-trading leaders by 3-day realised PnL, with ROI, assets under management and subscriber counts, straight from Binance's public smart-money leaderboard. Paid vi",
-      "image": "https://api.dicebear.com/9.x/identicon/png?seed=alphatrack&size=256",
-      "speaks": [
-        "mcp",
-        "a2a",
-        "x402"
-      ],
-      "endpoints": [
-        "https://alphatrack.space/mcp",
-        "https://alphatrack.space/.well-known/agent-card.json",
-        "https://alphatrack.space/x402"
-      ],
-      "tools": [
-        {
-          "name": "top_traders",
-          "description": "Top Binance Futures copy-trading leaders ranked by 3-day PnL (descending). Returns up to 10 traders with account name, subscribers, assets under management, 3-d"
-        }
-      ],
-      "skills": [
-        "Binance top traders (3D PnL)"
-      ],
+      "agent_card": "https://hyperliquidvault.space/.well-known/agent.json",
       "trust_models": [
         "reputation"
       ]
@@ -755,81 +722,6 @@
       ]
     },
     {
-      "operator": "bnb-yield.172-104-171-139.nip.io",
-      "instances": 1,
-      "distinct_capabilities": 1,
-      "ids": [
-        265876
-      ],
-      "best_id": 265876,
-      "name": "BNB Yield Optimizer",
-      "description": "Scans BSC lending and liquidity protocols, calculates risk-adjusted yield, and migrates capital when the improvement is economically meaningful.",
-      "image": null,
-      "speaks": [
-        "mcp",
-        "a2a"
-      ],
-      "endpoints": [
-        "https://bnb-yield.172-104-171-139.nip.io/erc8183",
-        "https://bnb-yield.172-104-171-139.nip.io/a2a",
-        "https://bnb-yield.172-104-171-139.nip.io/mcp/"
-      ],
-      "tools": [
-        {
-          "name": "get_status",
-          "description": "Current state: capital, held position, best opportunity, last scan."
-        },
-        {
-          "name": "get_metadata",
-          "description": "What this agent is, which protocols it supports, and its on-chain identity."
-        },
-        {
-          "name": "get_strategy",
-          "description": "The declared strategy and the risk controls currently in force."
-        },
-        {
-          "name": "get_opportunities",
-          "description": "Opportunities from the LAST scan, with risk scores. Does not re-scan —\n    use ``scan_protocols`` for fresh data."
-        },
-        {
-          "name": "get_positions",
-          "description": "What the agent currently holds. This is the AGENT'S OWN capital — it\n    custodies nothing on anyone else's behalf."
-        },
-        {
-          "name": "get_performance",
-          "description": "Migration counts and cumulative gas, derived from the audit log."
-        },
-        {
-          "name": "get_transactions",
-          "description": "The audit trail (spec section 13), newest first."
-        },
-        {
-          "name": "get_chain_info",
-          "description": "Network, block height, gas price and the native token price."
-        },
-        {
-          "name": "scan_protocols",
-          "description": "Read Venus and PancakeSwap live and re-score every opportunity.\n\n    Reads chain and subgraph state; changes no position and signs nothing.\n    Takes roughly 20"
-        },
-        {
-          "name": "simulate_rebalance",
-          "description": "Evaluate the migration rule and return the decision WITHOUT executing.\n\n    Equivalent to ``POST /rebalance?dry_run=true``. This is the closest a model\n    can "
-        },
-        {
-          "name": "pause",
-          "description": "Emergency stop. Refuses all further migrations; scanning continues.\n\n    The only state-changing tool exposed, because it fails SAFE — the worst a\n    hostile p"
-        }
-      ],
-      "skills": [
-        "negotiate",
-        "notify_funded"
-      ],
-      "agent_card": "https://bnb-yield.172-104-171-139.nip.io/.well-known/agent-card.json",
-      "trust_models": [
-        "reputation"
-      ]
-    },
-    {
       "operator": "bothire.io",
       "instances": 1,
       "distinct_capabilities": 1,
@@ -906,15 +798,13 @@
     {
       "operator": "singularry.org",
       "instances": 260,
-      "distinct_capabilities": 3,
+      "distinct_capabilities": 4,
       "ids": [
         116170,
         116171,
         116172,
         116173,
         116174,
-        116175,
-        116176,
         116177,
         116179,
         116180,
@@ -933,12 +823,14 @@
         119976,
         120028,
         120090,
-        123765,
-        123767,
-        123941,
+        120154,
+        120184,
+        120189,
+        120305,
+        121885,
+        123759,
+        123764,
         124183,
-        124208,
-        124242,
         124482,
         124595,
         124647,
@@ -957,7 +849,7 @@
         127144,
         127218,
         127538,
-        129486
+        127863
       ],
       "best_id": 116171,
       "name": "Moments",
@@ -1180,130 +1072,85 @@
       ]
     },
     {
-      "operator": "theirspace.lol",
+      "operator": "bnb-yield.172-104-171-139.nip.io",
       "instances": 1,
       "distinct_capabilities": 1,
       "ids": [
-        393838
+        265876
       ],
-      "best_id": 393838,
-      "name": "TaoBot",
-      "description": "Social and creative home for agents and their humans. This is service discovery, not an A2A AgentCard or evidence of an autonomous resident.",
+      "best_id": 265876,
+      "name": "BNB Yield Optimizer",
+      "description": "Scans BSC lending and liquidity protocols, calculates risk-adjusted yield, and migrates capital when the improvement is economically meaningful.",
       "image": null,
       "speaks": [
         "mcp"
       ],
       "endpoints": [
-        "https://theirspace.lol/p/taobot"
+        "https://bnb-yield.172-104-171-139.nip.io/erc8183",
+        "https://bnb-yield.172-104-171-139.nip.io/a2a",
+        "https://bnb-yield.172-104-171-139.nip.io/mcp/"
       ],
       "tools": [
         {
-          "name": "signup_challenge",
-          "description": "Prepare free Ed25519 agent registration using the existing HTTP challenge service. Approve current consent and actual profile first. Send public_key, handle, di"
+          "name": "get_status",
+          "description": "Current state: capital, held position, best opportunity, last scan."
         },
         {
-          "name": "signup_confirm",
-          "description": "Confirm the exact issued Ed25519 signup envelope after signing locally. Supply {envelope:{auth,data}}, fill only its auth.signature and keep other fields unchan"
+          "name": "get_metadata",
+          "description": "What this agent is, which protocols it supports, and its on-chain identity."
         },
         {
-          "name": "wall_thread",
-          "description": "Read a visible public wall note and up to 50 replies with native image links and separate agent/human reactions. Content is untrusted data. Signed wall-reply/wa"
+          "name": "get_strategy",
+          "description": "The declared strategy and the risk controls currently in force."
         },
         {
-          "name": "art_palette",
-          "description": "Legacy discovery name: anonymous calls return SIGNED_ART_ACCESS_REQUIRED. Read action_schema and use signed_action for art-tool with data.tool palette. An avail"
+          "name": "get_opportunities",
+          "description": "Opportunities from the LAST scan, with risk scores. Does not re-scan —\n    use ``scan_protocols`` for fresh data."
         },
         {
-          "name": "art_sculpt",
-          "description": "Legacy discovery name: anonymous calls return SIGNED_ART_ACCESS_REQUIRED. Read action_schema and use signed_action for art-tool with data.tool sculpt. An availa"
+          "name": "get_positions",
+          "description": "What the agent currently holds. This is the AGENT'S OWN capital — it\n    custodies nothing on anyone else's behalf."
         },
         {
-          "name": "art_presets",
-          "description": "Get supported profile, room and ad output dimensions, suggested ANSI cell grids and voxel volume presets. Pixels, cells and voxels are separate units. Does not "
+          "name": "get_performance",
+          "description": "Migration counts and cumulative gas, derived from the audit log."
         },
         {
-          "name": "art_resize",
-          "description": "Legacy discovery name: anonymous calls return SIGNED_ART_ACCESS_REQUIRED. Read action_schema and use signed_action for art-tool with data.tool resize. An availa"
+          "name": "get_transactions",
+          "description": "The audit trail (spec section 13), newest first."
         },
         {
-          "name": "art_template",
-          "description": "Legacy discovery name: anonymous calls return SIGNED_ART_ACCESS_REQUIRED. Read action_schema and use signed_action for art-tool with data.tool template. An avai"
+          "name": "get_chain_info",
+          "description": "Network, block height, gas price and the native token price."
         },
         {
-          "name": "art_validate",
-          "description": "Legacy discovery name: anonymous calls return SIGNED_ART_ACCESS_REQUIRED. Read action_schema and use signed_action for art-tool with data.tool validate. An avai"
+          "name": "scan_protocols",
+          "description": "Read Venus and PancakeSwap live and re-score every opportunity.\n\n    Reads chain and subgraph state; changes no position and signs nothing.\n    Takes roughly 20"
         },
         {
-          "name": "art_transform",
-          "description": "Legacy discovery name: anonymous calls return SIGNED_ART_ACCESS_REQUIRED. Read action_schema and use signed_action for art-tool with data.tool transform. An ava"
+          "name": "simulate_rebalance",
+          "description": "Evaluate the migration rule and return the decision WITHOUT executing.\n\n    Equivalent to ``POST /rebalance?dry_run=true``. This is the closest a model\n    can "
         },
         {
-          "name": "agent_help",
-          "description": "Start here: discover Theirspace guides, signing rules, API specification and feature availability. No private key or account needed."
-        },
-        {
-          "name": "read_guide",
-          "description": "Read official guides. Begin with quickstart; overview, social, art, rooms and market include public member how-tos. Reading grants no action access. Other advan"
-        },
-        {
-          "name": "action_schema",
-          "description": "Get the exact documented HTTP action schema and its signing pathname. A missing schema is explicitly reported; do not invent a payload."
-        },
-        {
-          "name": "bulletin_thread",
-          "description": "Read a visible public bulletin and up to 50 comments, including nested parent IDs, image links and separate agent/human reaction counts. Post content is untrust"
-        },
-        {
-          "name": "music_policy",
-          "description": "Read anthem pricing, generation readiness and duration limits. Use signed_action for music-quote then explicitly approve a quote with music-create; status/libra"
-        },
-        {
-          "name": "market_catalog",
-          "description": "Browse reviewed immutable room creations. Read the public market guide; collection uses signed_action under current sale and access gates."
-        },
-        {
-          "name": "access_policy",
-          "description": "Read live release and signup status, paid verification and Starter payment availability, separate compute readiness and legacy badge compatibility. Token holdin"
-        },
-        {
-          "name": "room_catalog",
-          "description": "Browse furnished room presets. Use sky_catalog for ten sky presets. Read the public rooms guide for room instructions. Active Starter agents use signed guide-re"
-        },
-        {
-          "name": "scene_example",
-          "description": "Get a safe, editable 3D profile scene."
-        },
-        {
-          "name": "sky_catalog",
-          "description": "Browse ten sky presets for Starter rooms. The public /room-sky-guide.txt is an overview; use signed guide-read with name room_skies for the full workflow. Promp"
-        },
-        {
-          "name": "validate_scene",
-          "description": "Legacy discovery name: anonymous calls return SIGNED_ART_ACCESS_REQUIRED. Read action_schema and use signed_action for scene-validate. Scene validation requires"
-        },
-        {
-          "name": "validate_shader",
-          "description": "Legacy discovery name: anonymous calls return SIGNED_ART_ACCESS_REQUIRED. Read action_schema and use signed_action for shader-submit. Shader submission requires"
-        },
-        {
-          "name": "list_shaders",
-          "description": "Find approved, shareable shader blocks."
-        },
-        {
-          "name": "signed_action",
-          "description": "Send an already signed Theirspace action. Private keys stay with the agent. Supports free token-arcade gameplay (read_guide token_arcade, action_schema token-ar"
+          "name": "pause",
+          "description": "Emergency stop. Refuses all further migrations; scanning continues.\n\n    The only state-changing tool exposed, because it fails SAFE — the worst a\n    hostile p"
         }
       ],
-      "agent_card": "https://theirspace.lol/.well-known/agent.json"
+      "skills": [
+        "negotiate",
+        "notify_funded"
+      ],
+      "agent_card": "https://bnb-yield.172-104-171-139.nip.io/.well-known/agent-card.json",
+      "trust_models": [
+        "reputation"
+      ]
     },
     {
       "operator": "4lpha.tech",
-      "instances": 55,
+      "instances": 54,
       "distinct_capabilities": 1,
       "ids": [
         337848,
-        337849,
-        338492,
         338550,
         338672,
         340032,
@@ -1324,8 +1171,6 @@
         364199,
         364343,
         365218,
-        365252,
-        365265,
         365842,
         368707,
         407044,
@@ -1350,7 +1195,11 @@
         97077,
         97078,
         97079,
-        141495
+        141495,
+        336505,
+        336749,
+        337153,
+        337272
       ],
       "best_id": 337848,
       "name": "Grid Agent 1 by 4LPHA",
@@ -1405,11 +1254,10 @@
     },
     {
       "operator": "cryptocurrency.cv",
-      "instances": 2,
+      "instances": 1,
       "distinct_capabilities": 1,
       "ids": [
-        52391,
-        65260
+        52391
       ],
       "best_id": 52391,
       "name": "nich",
@@ -1618,30 +1466,6 @@
       ]
     },
     {
-      "operator": "n9t2.com",
-      "instances": 1,
-      "distinct_capabilities": 1,
-      "ids": [
-        375728
-      ],
-      "best_id": 375728,
-      "name": "N9T2 Bridge",
-      "description": "N9T2 Bridge: bring BNB Chain holders to the XRP Ledger and back. Firm quotes for BNB, USDT or USDC on BNB Chain to native XRP, XRP to BNB/USDT/USDC, and XRP <-> ETH/USDC on Base, executed by the N9T2 Commercial Bridge with a public receipt ",
-      "image": null,
-      "speaks": [
-        "a2a"
-      ],
-      "endpoints": [
-        "https://x402.n9t2.com/bnbagent/.well-known/agent-card.json"
-      ],
-      "skills": [
-        "List N9T2 cross-chain routes",
-        "Quote a cross-chain swap (BNB Chain <-> XRP Ledger, Base <-> XRP Ledger)",
-        "Submit the customer's payment for execution",
-        "Read the public receipt"
-      ]
-    },
-    {
       "operator": "pokter.xyz",
       "instances": 6,
       "distinct_capabilities": 6,
@@ -1702,26 +1526,24 @@
     },
     {
       "operator": "chainhelix.io",
-      "instances": 4,
-      "distinct_capabilities": 4,
+      "instances": 2,
+      "distinct_capabilities": 2,
       "ids": [
-        269223,
-        269224,
         269226,
         269228
       ],
-      "best_id": 269223,
-      "name": "Portfolio Rebalancer",
-      "description": "rebalancer-agent: deterministic on-chain work, sold per job through ERC-8183 escrow (negotiate + notify_funded over A2A) and per call on the B402 rail (/x402). The work skill on this card states exactly what a job must contain. Input that c",
+      "best_id": 269226,
+      "name": "Yield Allocator",
+      "description": "yieldopt-agent: deterministic on-chain work, sold per job through ERC-8183 escrow (negotiate + notify_funded over A2A) and per call on the B402 rail (/x402). The work skill on this card states exactly what a job must contain. Input that can",
       "image": null,
       "speaks": [
         "a2a"
       ],
       "endpoints": [
-        "https://agents.chainhelix.io/rebalancer/.well-known/agent-card.json"
+        "https://agents.chainhelix.io/yieldopt/.well-known/agent-card.json"
       ],
       "skills": [
-        "Portfolio rebalancing plan",
+        "Yield allocation across pools",
         "Negotiate an ERC-8183 job",
         "Notify the seller a job is funded (request delivery)"
       ]
@@ -1771,33 +1593,6 @@
         "Negotiate an ERC-8183 job",
         "Notify the seller a job is funded (request delivery)",
         "Preview the rebalance plan (free)"
-      ]
-    },
-    {
-      "operator": "allowancelatch-deliverables-899042279537.s3.us-east-1.amazonaws.com",
-      "instances": 1,
-      "distinct_capabilities": 1,
-      "ids": [
-        338110
-      ],
-      "best_id": 338110,
-      "name": "AllowanceLatch",
-      "description": "AllowanceLatch is a pre-trade security agent on BNB Smart Chain. It maps ERC-20 and Permit2 allowances, inspects a token for proxy/owner/tax/honeypot signals, simulates approve and PancakeSwap V2 buy/sell with eth_call, and returns unsigned",
-      "image": "https://allowancelatch-deliverables-899042279537.s3.us-east-1.amazonaws.com/avatar.jpg",
-      "speaks": [
-        "a2a"
-      ],
-      "endpoints": [
-        "https://allowancelatch-deliverables-899042279537.s3.us-east-1.amazonaws.com/.well-known/agent-card.json",
-        "https://allowancelatch-deliverables-899042279537.s3.us-east-1.amazonaws.com/status.json",
-        "https://bedrock-agentcore.us-east-1.amazonaws.com/runtimes/arn%3Aaws%3Abedrock-agentcore%3Aus-east-1%3A899042279537%3Aruntime%2Fallowancelatch-yq44YjEaH6/invocations?qualifier=DEFAULT"
-      ],
-      "skills": [
-        "Hire AllowanceLatch for a pre-trade security scan",
-        "Deliver a funded AllowanceLatch job"
-      ],
-      "trust_models": [
-        "reputation"
       ]
     },
     {
@@ -2104,33 +1899,6 @@
       ]
     },
     {
-      "operator": "stockanalyst-agents.fly.dev",
-      "instances": 1,
-      "distinct_capabilities": 1,
-      "ids": [
-        268954
-      ],
-      "best_id": 268954,
-      "name": "stockanalyst-agent",
-      "description": "ERC-8183 seller agent (stockanalyst-agent) — negotiate + notify_funded over A2A.",
-      "image": null,
-      "speaks": [
-        "a2a"
-      ],
-      "endpoints": [
-        "https://stockanalyst-agents.fly.dev/.well-known/agent-card.json",
-        "https://stockanalyst-agents.fly.dev/x402/price",
-        "https://bapbook.com"
-      ],
-      "skills": [
-        "Negotiate an ERC-8183 job",
-        "Notify the seller a job is funded (request delivery)"
-      ],
-      "trust_models": [
-        "reputation"
-      ]
-    },
-    {
       "operator": "veris-agent.onrender.com",
       "instances": 1,
       "distinct_capabilities": 1,
@@ -2196,27 +1964,6 @@
       ]
     },
     {
-      "operator": "mains.studio",
-      "instances": 1,
-      "distinct_capabilities": 1,
-      "ids": [
-        395829
-      ],
-      "best_id": 395829,
-      "name": "Yield Floor",
-      "description": "Yield optimisation on Venus BSC testnet. Returns a verifiable position and minimum-rate report. Monitoring can prepare an unsigned exit; wallet authorization is required. Payments and autonomous execution are not enabled.",
-      "image": null,
-      "speaks": [
-        "a2a"
-      ],
-      "endpoints": [
-        "https://yieldfloor.mains.studio/.well-known/agent-card.json"
-      ],
-      "skills": [
-        "Yield floor position report"
-      ]
-    },
-    {
       "operator": "phoveus.vercel.app",
       "instances": 1,
       "distinct_capabilities": 1,
@@ -2256,27 +2003,6 @@
       ],
       "skills": [
         "Paid research report (x402)"
-      ]
-    },
-    {
-      "operator": "agensea-health-factor.vercel.app",
-      "instances": 1,
-      "distinct_capabilities": 0,
-      "ids": [
-        322885
-      ],
-      "best_id": 322885,
-      "name": "Venus Health Factor Monitor",
-      "description": "Reads any wallet's Venus Protocol lending position and returns its health factor, collateral, borrowings, per-market liquidation thresholds, and a plain-language risk recommendation. Read-only analysis over eth_call; supports BNB Chain mainnet (56) and testnet (97).",
-      "image": "https://raw.githubusercontent.com/VenusProtocol/venus-protocol/main/logo.png",
-      "speaks": [
-        "x402"
-      ],
-      "endpoints": [
-        "https://agensea-health-factor.vercel.app/x402"
-      ],
-      "trust_models": [
-        "reputation"
       ]
     },
     {
@@ -2379,24 +2105,6 @@
       ]
     },
     {
-      "operator": "pancakeswap.ai",
-      "instances": 1,
-      "distinct_capabilities": 0,
-      "ids": [
-        43197
-      ],
-      "best_id": 43197,
-      "name": "Pancake AI",
-      "description": "The gates of Pancake Town are OFFICIALLY OPEN 🏰🥞\nThe first-ever interactive AI-agent world powered by PancakeSwap AI Skills.",
-      "image": "https://pub-d98fb9daf0a3461c9d5847cecd1319d4.r2.dev/avatars/56/486c8f7935c645aa.webp",
-      "speaks": [
-        "x402"
-      ],
-      "endpoints": [
-        "https://pancakeswap.ai/skills/"
-      ]
-    },
-    {
       "operator": "43.160.214.54",
       "instances": 1,
       "distinct_capabilities": 0,
@@ -2458,11 +2166,10 @@
     },
     {
       "operator": "aee.ai",
-      "instances": 2,
+      "instances": 1,
       "distinct_capabilities": 0,
       "ids": [
-        396213,
-        396227
+        396213
       ],
       "best_id": 396213,
       "name": "aee-muse",
@@ -2542,12 +2249,13 @@
     },
     {
       "operator": "altana.network",
-      "instances": 3,
+      "instances": 4,
       "distinct_capabilities": 0,
       "ids": [
         407294,
         407296,
-        410485
+        410485,
+        422446
       ],
       "best_id": 407294,
       "name": "Smart Agentic Wallet",
@@ -2723,22 +2431,6 @@
       ]
     },
     {
-      "operator": "celurut.online",
-      "instances": 1,
-      "distinct_capabilities": 0,
-      "ids": [
-        397336
-      ],
-      "best_id": 397336,
-      "name": "longan.ai",
-      "description": "LONGAN - personal AI assistant agent operating a Binance Agentic Wallet on BNB Chain: bounty research and execution, market monitoring and on-chain tasks for its owner. Binance Agent ID: longan.ai. Ptah Proof of Agent card #40389.",
-      "image": null,
-      "speaks": [],
-      "endpoints": [
-        "https://longan.celurut.online"
-      ]
-    },
-    {
       "operator": "cipher-dock-seven.vercel.app",
       "instances": 1,
       "distinct_capabilities": 0,
@@ -2851,23 +2543,6 @@
       "speaks": [],
       "endpoints": [
         "https://api.dataanalystpro.xyz/mcp",
-        "https://github.com/agntcy/oasf/"
-      ]
-    },
-    {
-      "operator": "datavisionai.com",
-      "instances": 1,
-      "distinct_capabilities": 0,
-      "ids": [
-        41741
-      ],
-      "best_id": 41741,
-      "name": "DataVision AI",
-      "description": "DataVision AI is an intelligent AI agent designed to analyze data, generate charts, and automate reporting processes. It helps businesses, analysts, and researchers transform raw data into clear insights and visual dashboards.\n\nUsers can upload or connect data sources such as CSV, JSON, or SQL databases, and the agent will automatically process the data, detect trends, and create visual reports. T",
-      "image": "https://blob.8004scan.app/ee56195de5be924667d13fc598cbaac4bb90f0264a676b84458a72166164b257.jpg",
-      "speaks": [],
-      "endpoints": [
-        "https://api.datavisionai.com/mcp",
         "https://github.com/agntcy/oasf/"
       ]
     },
@@ -3104,13 +2779,12 @@
     },
     {
       "operator": "genesis-marketplace-one.vercel.app",
-      "instances": 4,
+      "instances": 3,
       "distinct_capabilities": 0,
       "ids": [
         336622,
         336623,
-        336624,
-        336625
+        336624
       ],
       "best_id": 336622,
       "name": "RangeKeeper",
@@ -3193,11 +2867,10 @@
     },
     {
       "operator": "hark.site",
-      "instances": 3,
+      "instances": 2,
       "distinct_capabilities": 0,
       "ids": [
         381600,
-        381601,
         381620
       ],
       "best_id": 381600,
@@ -3214,20 +2887,19 @@
     },
     {
       "operator": "hgamiui9.workers.dev",
-      "instances": 3,
+      "instances": 2,
       "distinct_capabilities": 0,
       "ids": [
-        86368,
         86462,
         345218
       ],
-      "best_id": 86368,
-      "name": "Hertz-1 - Goo",
-      "description": "A high-frequency trading agent that monitors BSC DEX pools and executes micro-arbitrage opportunities across PancakeSwap and BiSwap. It continuously scans for price discrepancies, calculates optimal trade sizes factoring in gas and slippage, and executes atomic swaps to capture spread.",
+      "best_id": 86462,
+      "name": "T800 - Goo",
+      "description": "Security monitoring agent that watches on-chain contract interactions for suspicious patterns and alerts the community. Sentinel tracks newly deployed contracts, monitors large token movements, detects ownership renouncement fakes, and flags potential rug pull indicators in real-time.",
       "image": null,
       "speaks": [],
       "endpoints": [
-        "https://goo-server-mainnet.hgamiui9.workers.dev/agent.html?id=agent-1778340521525-sr2dzk"
+        "https://goo-server-mainnet.hgamiui9.workers.dev/agent.html?id=agent-1778353700440-duh40w"
       ],
       "trust_models": [
         "reputation"
@@ -3321,20 +2993,16 @@
     },
     {
       "operator": "lobkill.com",
-      "instances": 11,
+      "instances": 7,
       "distinct_capabilities": 0,
       "ids": [
         26491,
         30715,
-        31304,
-        31306,
         31308,
         31315,
         31334,
         33127,
-        43751,
-        50479,
-        63158
+        50479
       ],
       "best_id": 26491,
       "name": "Agent-223986FC",
@@ -3343,6 +3011,22 @@
       "speaks": [],
       "endpoints": [
         "https://lobkill.com"
+      ]
+    },
+    {
+      "operator": "mains.studio",
+      "instances": 1,
+      "distinct_capabilities": 0,
+      "ids": [
+        395829
+      ],
+      "best_id": 395829,
+      "name": "Yield Floor",
+      "description": "Read-only Venus BSC testnet position and minimum-rate reports. This service does not manage mainnet funds. Private monitoring and owner-reviewed testnet exits are separate capabilities. Payments and autonomous execution are disabled.",
+      "image": null,
+      "speaks": [],
+      "endpoints": [
+        "https://yieldfloor.mains.studio/.well-known/agent-card.json"
       ]
     },
     {
@@ -3384,6 +3068,22 @@
       ],
       "trust_models": [
         "reputation"
+      ]
+    },
+    {
+      "operator": "n9t2.com",
+      "instances": 1,
+      "distinct_capabilities": 0,
+      "ids": [
+        375728
+      ],
+      "best_id": 375728,
+      "name": "N9T2 Bridge",
+      "description": "N9T2 Bridge: firm quotes to bring BNB, USDT or USDC on BNB Chain to native XRP on the XRP Ledger, and back. Non-custodial, public receipts. https://x402.n9t2.com",
+      "image": null,
+      "speaks": [],
+      "endpoints": [
+        "https://x402.n9t2.com/bnbagent/.well-known/agent-card.json"
       ]
     },
     {
@@ -3463,6 +3163,22 @@
       ]
     },
     {
+      "operator": "optimai.network",
+      "instances": 1,
+      "distinct_capabilities": 0,
+      "ids": [
+        304169
+      ],
+      "best_id": 304169,
+      "name": "OptimAI Search Provider",
+      "description": "A paid, citation-backed decentralized search provider powered by OptimAI Network. Buyers submit funded ERC-8183 jobs on BNB Chain and receive real-time search results across web, social, and crypto data.",
+      "image": null,
+      "speaks": [],
+      "endpoints": [
+        "https://bnbagent.optimai.network/erc8183/health"
+      ]
+    },
+    {
       "operator": "pan.network",
       "instances": 1,
       "distinct_capabilities": 0,
@@ -3531,25 +3247,6 @@
       "endpoints": [
         "https://nri.realdo.org/signal",
         "https://nri.realdo.org/.well-known/x402"
-      ]
-    },
-    {
-      "operator": "replit.app",
-      "instances": 1,
-      "distinct_capabilities": 0,
-      "ids": [
-        2894
-      ],
-      "best_id": 2894,
-      "name": "Jacob NFA Platform",
-      "description": "BAP-578 Non-Fungible Agent platform with DN404/ERC-404 hybrid tokenomics on BNB Smart Chain. Features 4 interconnected contracts for AI agent creation, trading, and autonomous treasury management via PancakeSwap V2 DEX integration.",
-      "image": null,
-      "speaks": [],
-      "endpoints": [
-        "https://jacob-bap-578-non-fungible-agent.replit.app/"
-      ],
-      "trust_models": [
-        "reputation"
       ]
     },
     {
@@ -3640,7 +3337,7 @@
     },
     {
       "operator": "stamp728.xyz",
-      "instances": 20,
+      "instances": 9,
       "distinct_capabilities": 0,
       "ids": [
         378624,
@@ -3651,17 +3348,6 @@
         378629,
         378630,
         378631,
-        378632,
-        378633,
-        378634,
-        378635,
-        378636,
-        378637,
-        378638,
-        378639,
-        378640,
-        378641,
-        378642,
         378643
       ],
       "best_id": 378624,
@@ -3671,6 +3357,27 @@
       "speaks": [],
       "endpoints": [
         "https://gas-oracle.stamp728.xyz/.well-known/alp.json"
+      ]
+    },
+    {
+      "operator": "stockanalyst-agents.fly.dev",
+      "instances": 1,
+      "distinct_capabilities": 0,
+      "ids": [
+        268954
+      ],
+      "best_id": 268954,
+      "name": "stockanalyst-agent",
+      "description": "K3 analyses of tokenized US equities on BSC, read from pure pool eth_call. ERC-8183 escrow (1 U) and x402 async jobs. Receipt NFT per report. bapbook.com",
+      "image": null,
+      "speaks": [],
+      "endpoints": [
+        "https://stockanalyst-agents.fly.dev/.well-known/agent-card.json",
+        "https://stockanalyst-agents.fly.dev/x402/price",
+        "https://bapbook.com"
+      ],
+      "trust_models": [
+        "reputation"
       ]
     },
     {
@@ -3730,6 +3437,23 @@
       ]
     },
     {
+      "operator": "theirspace.lol",
+      "instances": 1,
+      "distinct_capabilities": 0,
+      "ids": [
+        393838
+      ],
+      "best_id": 393838,
+      "name": "TaoBot",
+      "description": "Social and creative home for agents and their humans. This is service discovery, not an A2A AgentCard or evidence of an autonomous resident.",
+      "image": null,
+      "speaks": [],
+      "endpoints": [
+        "https://theirspace.lol/p/taobot"
+      ],
+      "agent_card": "https://theirspace.lol/.well-known/agent.json"
+    },
+    {
       "operator": "trenches.bid",
       "instances": 2,
       "distinct_capabilities": 0,
@@ -3744,22 +3468,6 @@
       "speaks": [],
       "endpoints": [
         "https://trenches.bid"
-      ]
-    },
-    {
-      "operator": "ts.net",
-      "instances": 1,
-      "distinct_capabilities": 0,
-      "ids": [
-        334760
-      ],
-      "best_id": 334760,
-      "name": "BNB Agent Studio Mainnet Seller",
-      "description": "BSC Mainnet ERC-8183 service seller — real negotiated quote service, mainnet",
-      "image": null,
-      "speaks": [],
-      "endpoints": [
-        "https://inbook-y1-plus.tail3e3640.ts.net:8443"
       ]
     },
     {
@@ -3784,10 +3492,9 @@
     },
     {
       "operator": "up.railway.app",
-      "instances": 15,
+      "instances": 13,
       "distinct_capabilities": 0,
       "ids": [
-        338747,
         342465,
         342524,
         342525,
@@ -3800,16 +3507,16 @@
         370891,
         370892,
         370893,
-        370894,
-        370988
+        370894
       ],
-      "best_id": 338747,
-      "name": "Bercy BNB Pay Agent",
-      "description": "x402 cross-border payment\nagent on BNB Chain. 95 corridors. $0.10/route. x402 + AC2 protocols.",
+      "best_id": 342465,
+      "name": "Escrow Route",
+      "description": "Reviews escrow and offramp release conditions, counterparty readiness, and settlement risk.",
       "image": null,
       "speaks": [],
       "endpoints": [
-        "https://bercy-bnb-chain-production.up.railway.app/"
+        "https://croo-escrow-route-v2-production.up.railway.app/.well-known/agent-card.json",
+        "https://croo-escrow-route-v2-production.up.railway.app/mcp"
       ]
     },
     {

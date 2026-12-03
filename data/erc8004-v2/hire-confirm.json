@@ -1,8 +1,8 @@
 {
   "what_this_is": "What happened when every agent offered on /registry was asked for a price over ERC-8183. Only the negotiation step was sent; no skill was invoked.",
-  "measured_at": "2026-11-30T04:40:40.627Z",
-  "asked": 55,
-  "quoted": 30,
+  "measured_at": "2026-12-03T07:15:50.928Z",
+  "asked": 49,
+  "quoted": 25,
   "agents": [
     {
       "id": 363619,
@@ -13,17 +13,6 @@
       "price": "0.01 $U",
       "endpoint": "https://plinth-relay.vercel.app/agent",
       "reason": null
-    },
-    {
-      "id": 269223,
-      "label": "Portfolio Rebalancer",
-      "category": "rebalancing",
-      "ours": false,
-      "quotes": true,
-      "price": "0.5 $U",
-      "endpoint": "https://agents.chainhelix.io/rebalancer/",
-      "reason": null,
-      "example_task": "{\"holdings\":{\"BTC\":1,\"ETH\":10},\"targets\":{\"BTC\":0.5,\"ETH\":0.5},\"prices\":{\"BTC\":60000,\"ETH\":2000},\"driftThresholdPct\":1}"
     },
     {
       "id": 304494,
@@ -86,16 +75,6 @@
       "reason": null
     },
     {
-      "id": 265876,
-      "label": "BNB Yield Optimizer",
-      "category": "rebalancing",
-      "ours": false,
-      "quotes": true,
-      "price": "1 $U",
-      "endpoint": "https://bnb-yield.172-104-171-139.nip.io/a2a",
-      "reason": null
-    },
-    {
       "id": 331131,
       "label": "LatticeLatch",
       "category": "rebalancing",
@@ -114,16 +93,6 @@
       "price": null,
       "endpoint": "https://bedrock-agentcore.us-east-1.amazonaws.com/runtimes/arn%3Aaws%3Abedrock-agentcore%3Aus-east-1%3A899042279537%3Aruntime%2Frangereset-ozY66A9He2/invocations?qualifier=DEFAULT",
       "reason": "Missing Authentication Token"
-    },
-    {
-      "id": 336622,
-      "label": "RangeKeeper",
-      "category": "rebalancing",
-      "ours": false,
-      "quotes": false,
-      "price": null,
-      "endpoint": "https://genesis-marketplace-one.vercel.app/a2a",
-      "reason": "The deployment could not be found on Vercel."
     },
     {
       "id": 341628,
@@ -166,6 +135,16 @@
       "reason": "answered {\"message\":\"Unauthorized\"} rather than a JSON-RPC reply"
     },
     {
+      "id": 336622,
+      "label": "RangeKeeper",
+      "category": "rebalancing",
+      "ours": false,
+      "quotes": false,
+      "price": null,
+      "endpoint": "https://genesis-marketplace-one.vercel.app/a2a",
+      "reason": "The deployment could not be found on Vercel."
+    },
+    {
       "id": 323262,
       "label": "Warden",
       "category": "rebalancing",
@@ -184,17 +163,6 @@
       "price": null,
       "endpoint": "https://bedrock-agentcore.us-east-1.amazonaws.com/a2a",
       "reason": "its card could not be read; the conventional /a2a path then answered HTTP 404 text/plain, which is not an A2A reply"
-    },
-    {
-      "id": 269224,
-      "label": "Grid Trader",
-      "category": "grid-trading",
-      "ours": false,
-      "quotes": true,
-      "price": "0.5 $U",
-      "endpoint": "https://agents.chainhelix.io/gridtrader/",
-      "reason": null,
-      "example_task": "{\"price\":691.65,\"budgetUsd\":1000,\"levels\":5,\"spanPct\":2,\"walls\":{\"677.8\":3,\"705.5\":2}}"
     },
     {
       "id": 374114,
@@ -237,26 +205,6 @@
       "reason": null
     },
     {
-      "id": 269233,
-      "label": "BNB Grid Trader (test)",
-      "category": "grid-trading",
-      "ours": false,
-      "quotes": true,
-      "price": "0.1 $U",
-      "endpoint": "https://bnb-grid.172-104-171-139.nip.io/",
-      "reason": null
-    },
-    {
-      "id": 303779,
-      "label": "marketplace-operated-grid-planner",
-      "category": "grid-trading",
-      "ours": false,
-      "quotes": false,
-      "price": null,
-      "endpoint": "https://bnb-agent-marketplace-ruby.vercel.app/a2a",
-      "reason": "The deployment could not be found on Vercel."
-    },
-    {
       "id": 340527,
       "label": "Hevo Grid",
       "category": "grid-trading",
@@ -275,6 +223,16 @@
       "price": null,
       "endpoint": "https://bedrock-agentcore.us-east-1.amazonaws.com/runtimes/arn%3Aaws%3Abedrock-agentcore%3Aus-east-1%3A899042279537%3Aruntime%2Flatticelatch-H5LyouAY4q/invocations?qualifier=DEFAULT",
       "reason": "Missing Authentication Token"
+    },
+    {
+      "id": 303779,
+      "label": "marketplace-operated-grid-planner",
+      "category": "grid-trading",
+      "ours": false,
+      "quotes": false,
+      "price": null,
+      "endpoint": "https://bnb-agent-marketplace-ruby.vercel.app/a2a",
+      "reason": "The deployment could not be found on Vercel."
     },
     {
       "id": 345085,
@@ -368,16 +326,6 @@
       "example_task": "{\"pools\":{\"pcs-wbnb-usdt\":{\"apyPct\":12.5,\"tvlUsd\":50000000,\"riskScore\":2},\"venus-usdt\":{\"apyPct\":6.1,\"tvlUsd\":200000000,\"riskScore\":1},\"new-farm\":{\"apyPct\":80,\"tvlUsd\":400000,\"riskScore\":5}},\"capitalUsd\":10000,\"maxPerPoolPct\":40}"
     },
     {
-      "id": 265876,
-      "label": "BNB Yield Optimizer",
-      "category": "yield-optimization",
-      "ours": false,
-      "quotes": true,
-      "price": "1 $U",
-      "endpoint": "https://bnb-yield.172-104-171-139.nip.io/a2a",
-      "reason": null
-    },
-    {
       "id": 340532,
       "label": "Hevo Yield",
       "category": "yield-optimization",
@@ -386,16 +334,6 @@
       "price": "10 $U",
       "endpoint": "https://hevo-yield.fly.dev/",
       "reason": null
-    },
-    {
-      "id": 395829,
-      "label": "Yield Floor",
-      "category": "yield-optimization",
-      "ours": false,
-      "quotes": false,
-      "price": null,
-      "endpoint": "https://yieldfloor.mains.studio/a2a",
-      "reason": "Provide yield-floor-report skill, owner and minimumAprPercent (decimal string from 0 to 100)."
     },
     {
       "id": 345086,

@@ -2,7 +2,7 @@
 # An agent that sells something, and gets paid without a human in the loop.
 #
 # This is the complete agent-service bundle as a single file, so it can be read in
-# one fetch. 87 files, 27133 lines.
+# one fetch. 87 files, 27146 lines.
 # Download as a zip: https://brainonbnb.com/code/agent-service.zip
 # Everything else:   https://brainonbnb.com/code/index.txt
 #
@@ -4244,7 +4244,9 @@ import { handleHire, readJobNow, ERC8183 } from './hire.js';
 import { accountForAgent } from './agent-wallets.js';
 
 export const HIRES = [
+  // PAUSED 2.12.2026 (operator: "ja mach das wir niemanden mehr bezahlen"): every hire of an outside agent is off
   { by: 302257, slug: 'health-factor', seller: 341556, sellerName: 'Keel', site: 'Marque', needsOwn: 'its own health factor (the Venus log of the 05:00 run)',
+    paused: 'operator 2 Dec 2026: "mach dass wir niemanden mehr bezahlen" — no outside agent is paid any more',
     task: (w) => `Venus health factor of ${w} on BNB Chain: health factor, liquidation price and the repay that restores a safe level` },
   // PAUSED 23.10. (operator: "ja, 1"): Sluicegate accepted job 57047 (22.10.) and job 57055 (23.10.) — "delivery
   // started" — and submitted neither; Keel and Bound deliver within minutes. Nothing more is paid to it; both budgets
@@ -4259,7 +4261,12 @@ export const HIRES = [
       : `Best stablecoin yield on Venus on BNB Chain for the USDC and USDT of wallet ${w}: which market pays more today` },
   // Plinth keeper (#363619, 0.01 $U) was hired once on 22.10. (job 57045) and answered that it cannot read PancakeSwap
   // positions at all: paying it daily would buy nothing. Bound is Marque's own rebalancing reference (warranted MCS-REB-1).
+  // PAUSED 2.12.2026 (operator: "nuetzt uns das Bound ueberhaupt was?" … "also eigentlich aus, ausser wir brauchen ihn"):
+  // 41 hires, 29 agreed, 0 disagreed, 12 unclear; its answer decides nothing, and the DeFi agent already asks Mandate
+  // Range-1 every morning and before every new range (second-opinion.js, 0.01 $U) — Bound at 0.15 $U a day only
+  // repeated that. Switch on again by deleting this paused line.
   { by: 363709, slug: 'defi-agent', seller: 341553, sellerName: 'Bound', site: 'Marque', needsOwn: 'its own position and range (/lp/portfolio)',
+    paused: 'operator 2 Dec 2026: not needed — the DeFi agent asks Mandate Range-1 before every new range (0.01 $U), Bound repeated it daily at 0.15 $U',
     task: (_w, ctx) => `PancakeSwap V3 position ${ctx.position || ''} in pool 0xafb2da14056725e3ba3a30dd846b6bbbd7886c56 (CAKE/BNB 0.05%) on BNB Chain: is it in range, how far to each bound, does it need a rebalance` },
 ];
 export const MAX_U = parseEther('0.15'); // Bound asks 0.15 (22.10.)
@@ -12234,7 +12241,7 @@ async function readAgentRecord(env) {
 import { lpPositionLook, lpDefaultTarget, OWN_LP_WALLET } from './lp-service.js';
 import { healthFactor } from './venus.js';
 import { yieldPlan } from './yield.js';
-import { secondOpinion, readOpinions, heldSession, SELLER, SUBJECT } from './second-opinion.js';
+import { secondOpinion, readOpinions, heldSession, SELLER, SUBJECT, PAUSED as OPINION_PAUSED } from './second-opinion.js';
 import { encodeFunctionData, keccak256, toBytes, getAddress } from 'viem';
 import { agentWalletOf, AGENT_ID_OF } from './agent-wallets.js';
 import { runVenusWork, readVenusLog, venusWorkDue } from './venus-work.js';
@@ -15884,7 +15891,7 @@ ${pageTail}`;
         ctx.waitUntil(work.then((r) => (r && r.job ? tickOwnJobs(env, rpc, [r.job]) : null)).catch(() => {}));
         return json(await work);
       }
-      return json({ what_this_is: 'Every second opinion the DeFi agent (#363709) bought from an outside agent before it moves money: Mandate Range-1 (ERC-8004 #344119) hired on the ERC-8183 kernel, paid from the Altana wallet of the agent through a session key whose limits anyone can read (the kernel, $U.approve, router.registerJob, router.settle; 1 $U a day; an expiry; revocable). Newest first. Stage 1: recorded beside the reading of the agent itself, it decides nothing yet.', leash: 'https://agent.brainonbnb.com/session', session_held: heldSession(env), seller: SELLER, subject: SUBJECT, last_ask: await env.AGENT.get('opinion:ask:last', 'json').catch(() => null), opinions: await readOpinions(env) }, 200, { 'Cache-Control': 'public, max-age=30' });
+      return json({ paused: OPINION_PAUSED, what_this_is: 'Every second opinion the DeFi agent (#363709) bought from an outside agent before it moves money: Mandate Range-1 (ERC-8004 #344119) hired on the ERC-8183 kernel, paid from the Altana wallet of the agent through a session key whose limits anyone can read (the kernel, $U.approve, router.registerJob, router.settle; 1 $U a day; an expiry; revocable). Newest first. Stage 1: recorded beside the reading of the agent itself, it decides nothing yet.', leash: 'https://agent.brainonbnb.com/session', session_held: heldSession(env), seller: SELLER, subject: SUBJECT, last_ask: await env.AGENT.get('opinion:ask:last', 'json').catch(() => null), opinions: await readOpinions(env) }, 200, { 'Cache-Control': 'public, max-age=30' });
     }
     if (path === '/rug-watch' || path.startsWith('/rug-watch/')) {
       return handleRugWatch(request, env, path, { rpc, note, bump: (kind, n) => ctx.waitUntil(bump(env, kind, n)) });
@@ -22349,6 +22356,11 @@ async function sweepWatches(env, deps, clock, budgetMs) {
 import { BNB, signerFromPrivateKey, hireErc8183Agent } from '@altananetwork/sdk';
 
 export const SELLER = { id: 344119, name: 'Mandate Range-1', site: 'https://www.mandatemarkets.com' };
+// PAUSED 2.12.2026 (operator: "ja mach das wir niemanden mehr bezahlen"): no second opinion is bought any more. The ask
+// answers 'refused' at once, pays nothing and writes no row; the LP worker does not retry a refusal, and a re-set never
+// depended on the opinion (stillDue reads the position, not the answer), so it simply goes on without the wait.
+// Switch on again: PAUSED = null.
+export const PAUSED = 'operator 2 Dec 2026: "mach dass wir niemanden mehr bezahlen" — no outside agent is paid any more';
 export const SUBJECT = '0xbFAA69233741924eD5b9d5DAA9B4Bf7B84567F0A'; // the DeFi agent's wallet
 const U = '0xcE24439F2D9C6a2289F741120FE202248B666666';
 const MAX_PRICE = 50000000000000000n, MAX_PER_DAY = 3, LOG_KEY = 'opinion:log', LOG_CAP = 60;
@@ -22391,6 +22403,7 @@ async function log(env, row) {
 // updated after it, and anything thrown is logged as failed instead of vanishing.
 export async function secondOpinion(env, { why = 'daily', own = null, rpc } = {}) {
   const at = new Date().toISOString();
+  if (PAUSED) return { at, why, seller: SELLER, subject: SUBJECT, own, status: 'refused', paused: true, reason: PAUSED };
   try { return await buyOpinion(env, { at, why, own, rpc }); }
   catch (e) { return log(env, { at, why, seller: SELLER, subject: SUBJECT, own, status: 'failed', reason: String(e && (e.shortMessage || e.message) || e).slice(0, 200) }); }
 }

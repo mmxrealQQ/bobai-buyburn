@@ -323,6 +323,14 @@
       "addLiqTx": "0xf99f38dbaa775d563869b92c2724d1a484ff741229a9842f789d612137948117",
       "lpBurnTx": "0x384cefffad63c4a293a3890b4444e5bfb742d3ad44ab51d5bd54c0f0401e3057",
       "from": "bnb"
+    },
+    {
+      "time": "2026-12-03T16:04:02.143Z",
+      "lp": "124.205649067902578458",
+      "bobai": "289300.5730807122",
+      "bnb": "0.062964478649272906",
+      "addLiqTx": "0x550600cab8a03120fbadec72f6d9c58e96b6b6ea01edab6d0d92b76428a4b818",
+      "lpBurnTx": "0xb98d646f2fd7695bb0d386e245a79bba2959859f293f16827ae044aa29a3175d"
     }
   ]
 }

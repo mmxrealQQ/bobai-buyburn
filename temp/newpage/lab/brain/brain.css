@@ -765,3 +765,7 @@ details.faq-item.faq-hit{box-shadow:0 0 0 1px var(--gold,#f0b90b),0 0 22px rgba(
   .brainpage .bp-h{position:relative}
   .bp-center{height:calc(100svh - 16px);scroll-snap-align:start;scroll-margin-top:8px}
 }
+/* A ROUND OF BRAIN POP IN THE PAGE WINDOW (3.12., brain.js resting): while the window covers the whole screen, the page
+   behind it is not seen, so it rests (no blur over it, nothing of it painted) and the game gets the phone to itself */
+body.bp-rest>:not(#wpage){visibility:hidden}
+body.bp-rest #wpage{backdrop-filter:none;-webkit-backdrop-filter:none}

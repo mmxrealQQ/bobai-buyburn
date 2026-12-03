@@ -7802,6 +7802,11 @@ window.__btBrSeason = brSeason;
   const OWN = pid.startsWith('f00d') ? '&own=1' : '';
   let topWin = true; try { topWin = window.top === window && !new URLSearchParams(location.search).has('embed'); } catch { topWin = false; }
   if (topWin) fetch(API + 'visit?p=' + pid + '&from=' + FROM + OWN, { cache: 'no-store' }).catch(() => {});
+  // THE PAGE BEHIND RESTS WHILE A ROUND RUNS (3.12., operator: "auf dem mobile muss das brain pop auch noch spielbar
+  // sein"): in the Brain page's window the game ran at ~11 frames a second on a phone, because the page behind (its
+  // own terminal, under a blur) kept drawing. The game tells its page when a round starts and ends; brain.js lets the
+  // page behind rest while the window covers the whole screen (nothing of it is seen then).
+  if (window.parent !== window) { let playing = false; new MutationObserver(() => { const v = win.classList.contains('br-run'); if (v !== playing) { playing = v; try { parent.postMessage({ bp: 'play', on: v }, location.origin); } catch {} } }).observe(win, { attributes: true, attributeFilter: ['class'] }); }
   const ri = n => Math.floor(Math.random() * n);
   let pname = null; try { pname = JSON.parse(lsGet('bt-pop-name') || 'null'); } catch {}
   const okName = v => (Array.isArray(v) && v.length === 3) || (v && typeof v === 'object' && typeof v.own === 'string' && Number.isInteger(v.v));
@@ -8164,9 +8169,18 @@ window.__btBrSeason = brSeason;
   // a super combo: a band across the whole terminal
   function combo3(head, sub, cls) { const b = document.createElement('div'); b.className = 'br-combo ' + cls; b.innerHTML = '<b>' + esc(head) + '</b><span>' + esc(sub) + '</span>'; arena.appendChild(b); setTimeout(() => b.remove(), 1800); }
   // a station's power fires by itself: its name and what it does slam in, its creature on the scene jumps
+  // THE POWER CARD ABOVE THE SCORE (3.12., a phone in the Brain page's window: the card stood at 16 % from the bottom,
+  // right on the score bar, which a phone keeps at the bottom): on a phone it stands just above the score bar and the
+  // effects list; runHud() keeps it there while chips come and go. Wide screens keep it where it was.
+  function placeBan() {
+    if (banner.hidden || !portrait) { banner.style.top = ''; banner.style.bottom = ''; return; }
+    const wr = win.getBoundingClientRect(); let top = hud.classList.contains('on') ? hud.getBoundingClientRect().top : wr.bottom;
+    if (!act.hidden) { const r = act.getBoundingClientRect(); if (r.height) top = Math.min(top, r.top); }
+    banner.style.bottom = 'auto'; banner.style.top = Math.max(banner.offsetHeight / 2 + 8, Math.round(top - wr.top - 14 - banner.offsetHeight * 0.54)) + 'px'; /* translate(-50%,-50%) and its 1.08 pop: the visible bottom sits at top + 0.54 of its height */
+  }
   function power(k) {
     const w = E.WEAPONS[k]; SFX.power(); flyHelper(k); banner.hidden = false; banner.innerHTML = '<img alt="" src="' + pic(w.pic) + '"><span><b>' + esc(w.name) + '</b>' + esc(w.say) + '</span>';
-    banner.classList.remove('on'); void banner.offsetWidth; banner.classList.add('on'); clearTimeout(banner._t); banner._t = setTimeout(() => { banner.classList.remove('on'); banner.hidden = true; }, 2200);
+    banner.classList.remove('on'); void banner.offsetWidth; banner.classList.add('on'); placeBan(); clearTimeout(banner._t); banner._t = setTimeout(() => { banner.classList.remove('on'); banner.hidden = true; }, 2200);
     const stn = ST.find(s => s.k === WST[w.k]); if (stn) { stn.e.classList.remove('jump'); void stn.e.offsetWidth; stn.e.classList.add('jump'); }
     discoOn();
   }
@@ -8191,7 +8205,7 @@ window.__btBrSeason = brSeason;
       if (S.armed === 'burn') P('stburn', 'NEXT TAP EXPLODES', 'burn');
       if (tw < S.superTo) P('mini', 'SUPER x2 ' + sec(S.superTo - tw), 'super');
       if (tw < S.godTo) P('kaiju', 'BRAINROT GOD ' + sec(S.godTo - tw), 'god');
-      act.innerHTML = A2.join(''); act.hidden = !A2.length; const hr = hud.getBoundingClientRect(), wr2 = win.getBoundingClientRect(); act.style.top = (portrait ? hr.top - wr2.top - (act.offsetHeight || 30) - 6 : hr.bottom - wr2.top + 6) + 'px'; }
+      act.innerHTML = A2.join(''); act.hidden = !A2.length; const hr = hud.getBoundingClientRect(), wr2 = win.getBoundingClientRect(); act.style.top = (portrait ? hr.top - wr2.top - (act.offsetHeight || 30) - 6 : hr.bottom - wr2.top + 6) + 'px'; placeBan(); }
     hud.innerHTML = '<s class="br-pt">0:' + String(left).padStart(2, '0') + '</s><b>' + E.fmt(S.score) + '</b><i>x' + E.multOf(S.combo) + '</i><s>' + S.combo + ' in a row</s>' + (S.misses ? '<s class="br-pm">' + S.misses + ' miss' + (S.misses === 1 ? '' : 'es') + '</s>' : '') + (g != null ? '<s class="br-pg">' + (CH ? 'GHOST ' : '#1 ') + E.fmt(g) + '</s>' : (lsGet('bt-pop-pb') ? '<s class="br-pg">PB ' + Number(lsGet('bt-pop-pb')).toLocaleString('en-US', { maximumFractionDigits: 0 }) + '</s>' : ''));
     hud.classList.add('on'); clearTimeout(hudT);
     // NEW #1 (operator, 2026-11-08): the moment the run passes today's first place, once per run — not when the first is

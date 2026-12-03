@@ -6312,7 +6312,9 @@ export async function open() {
   layout(); opened = true; introStart = performance.now(); last = performance.now();
   // focus on the window itself, not the close button: Space pauses the replay, and on a focused X it closed the terminal
   // (A5, 2026-09-25); not the prompt either: that would open the log over the scene. Tab still reaches every button.
-  setTimeout(() => { win.tabIndex = -1; win.focus({ preventScroll: true }); }, 900);
+  // (3.12., brfocus1116: the game's notice had put the focus on "▶ PLAY" at 50 ms, and this took it away at 900 ms, so
+  // Enter played nothing: a button of the notice or of the game's window keeps it)
+  setTimeout(() => { win.tabIndex = -1; if (!document.activeElement?.closest?.('.br-ask, .br-pp')) win.focus({ preventScroll: true }); }, 900);
   applyPhase();
   intro();
   if (loaded) return; loaded = true;

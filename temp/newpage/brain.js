@@ -36,7 +36,8 @@
     back = back || document.activeElement; open = w; w.hidden = false;
     document.body.classList.add('bp-winon');
     // the page behind a window takes no focus (2026-10-10: Tab left the dialog for the header and the cards)
-    $$('.bp-h, .bp-grid').forEach((e) => { e.inert = true; });
+    // (3.12., windows1010: Tab still reached the CA button of the buy line under the header, 5 of 40 steps left the window)
+    $$('.bp-h, .bp-grid, .bp-buyline').forEach((e) => { e.inert = true; });
     requestAnimationFrame(() => { w.classList.add('on'); if (w.querySelector('.ts-rows')) window.__bobaiFitSchedule?.(); });
     w.querySelector('.bw-x')?.focus({ preventScroll: true });
     // the classic sections fade in on scroll (class "fi"); inside a window everything is simply there
@@ -61,7 +62,7 @@
   function hide(switching) {
     if (!open) return;
     const w = open; open = null; w.classList.remove('on'); resting(false);
-    if (!switching) { document.body.classList.remove('bp-winon'); $$('.bp-h, .bp-grid').forEach((e) => { e.inert = false; }); back?.focus?.({ preventScroll: true }); back = null; }
+    if (!switching) { document.body.classList.remove('bp-winon'); $$('.bp-h, .bp-grid, .bp-buyline').forEach((e) => { e.inert = false; }); back?.focus?.({ preventScroll: true }); back = null; }
     setTimeout(() => { if (open !== w) w.hidden = true; }, 220);
   }
   // closed by the × / the backdrop / Esc: close, then give the history step back

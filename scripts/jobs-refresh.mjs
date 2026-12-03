@@ -31,6 +31,20 @@ function foreignChanges() {
   return r.stdout.split('\n').filter(Boolean).map((l) => l.slice(3).trim().replace(/^"|"$/g, '')).filter((f) => !OWN_OUTPUT.test(f));
 }
 
+// THE PLAZA REFRESH STILL RUNNING (3.12.2026): it starts at 05:00 and is usually done long before this run, but on
+// 3.12. it took over two hours; this run then published between its census and its list ("census says 1013
+// reachable, the list holds 846 — different runs"), stopped and sent an alarm. While the Plaza log's last word is
+// "started" (and not older than 6 hours, a crashed run does not block for ever), this run waits without an alarm:
+// the Plaza refresh publishes and deploys the same files itself.
+export function plazaRunning(logText, now = Date.now()) {
+  const marks = String(logText || '').split('\n').map((l) => l.match(/^\[(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d)\] (Plaza refresh started|done|stopped|waited)/)).filter(Boolean);
+  const last = marks[marks.length - 1];
+  if (!last || last[2] !== 'Plaza refresh started') return false;
+  const t = Date.parse(last[1].replace(' ', 'T') + 'Z');
+  return now - t >= 0 && now - t < 6 * 3600e3;
+}
+const plazaBusy = () => { try { return plazaRunning(fs.readFileSync(path.join(ROOT, 'data', 'plaza-refresh.log'), 'utf8')); } catch { return false; } };
+
 const STEPS = [
   ['job scan', 'node', ['scripts/erc8183-job-scan.mjs']],
   ['agent jobs', 'node', ['scripts/agent-jobs-export.mjs']],
@@ -41,6 +55,7 @@ const STEPS = [
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   say('jobs refresh started');
   for (const [name, cmd, args] of STEPS) {
+    if (plazaBusy()) { say(`waited before "${name}": the Plaza refresh is still running (data/plaza-refresh.log) — it publishes and deploys these files itself; the next run tries again`); process.exit(0); } // no alarm
     if (name === 'job scan' || name === 'deploy site') {
       const other = foreignChanges();
       if (other.length) { say(`waited before "${name}": dashboard/ holds work this chain did not write (${other.slice(0, 5).join(', ')}${other.length > 5 ? ' …' : ''}) — nothing deployed, the next run tries again`); process.exit(0); } // no alarm for a busy tree (operator 2.12.)

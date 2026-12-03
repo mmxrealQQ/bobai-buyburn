@@ -53,7 +53,8 @@ for (const sz of SIZES) {
   const st = E.WEAPONS.every((x, i) => G.text.includes(x.name + ' · every ' + (RL ? RL.need[i] : x.need) + ' hits'));
   // 12.11.: a creature's worth in the points the score shows (the engine multiplies by 100), not the raw 8/5/25/120
   const worth = /small creatures 800, big ones 500/.test(G.text) && /Worth 2,500/.test(G.text) && /worth 12,000/.test(G.text);
-  const must = ['THE GOAL', 'POINTS PER POP', 'STREAK AND MULTIPLIER', 'COMBOS', 'SUPER', 'MEGA', 'GOD MODE', 'THE 7 STATIONS', 'by itself', 'A MISS', 'THE RUG', 'OCTOPUS', 'SNAIL', 'THE BOSS', 'CONTROLS', E.MISS_COST + ' points', 'up to x10', 'prize pool'].filter(k => !G.text.includes(k));
+  /* 3.12.: no 'prize pool' any more — season 1 ended 30.11., no prize since 2.12. (Brain Pop for good) */
+  const must = ['THE GOAL', 'POINTS PER POP', 'STREAK AND MULTIPLIER', 'COMBOS', 'SUPER', 'MEGA', 'GOD MODE', 'THE 7 STATIONS', 'by itself', 'A MISS', 'THE RUG', 'OCTOPUS', 'SNAIL', 'THE BOSS', 'CONTROLS', E.MISS_COST + ' points', 'up to x10'].filter(k => !G.text.includes(k));
   await shot('guide-guide-' + sz);
   say(worth, `${sz} rule 2b: a creature is worth the points the score shows (800 / 500 / 2,500 / 12,000)`);
   say(G.vis && G.cols && G.on && st && !must.length && !/undefined|NaN|null/.test(G.text) && G.imgs >= 11 && !G.broken.length && G.play, `${sz} rule 2: HOW TO PLAY shows the whole guide (the 7 stations with the engine's numbers, combos, don'ts, creatures), PLAY stays`, JSON.stringify({ ...G, text: G.text.length, st, missing: must }));

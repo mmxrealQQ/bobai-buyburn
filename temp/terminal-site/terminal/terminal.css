@@ -1563,6 +1563,11 @@
 #bt .portrait .br-wban img{width:48px;height:48px}
 #bt .portrait .br-wban b{font-size:1.15rem}
 #bt .portrait .br-wban span{font-size:.68rem}
+/* THE SCORE BAR ON A PHONE (3.12.): it hung from left:50%, so it had only half the field's width and broke "18 in a row"
+   and "11 misses" word by word into a tower. It takes the width it needs (up to the field's) and, when that is not
+   enough, moves a whole part to a second line. The power card stands above it and the effects (terminal.js placeBan). */
+#bt .portrait .br-hud{width:max-content;max-width:calc(100% - 20px);flex-wrap:wrap;justify-content:center;column-gap:9px;row-gap:3px}
+#bt .portrait .br-hud>*{white-space:nowrap}
 
 /* ===== THE COMMUNITY XMAS TERMINAL (2026-11-17): a builder's two pages in sandboxed frames, never a click of their own.
    Behind BOBAI at z 1 (the Halloween night's place), in front of him at z 4: under the labels' boxes, the top row, the log

@@ -1,6 +1,9 @@
 // CARD 04 BRAIN POP CHECK (2026-11-06, operator: "then the ecosystem, number one"): the daily game is the 7th app of the
 // Ecosystem card: live with today's #1, its logo opens the game in the terminal on the same page (from the standard
 // terminal too), and on 1 Dec it leaves by itself (data-until).
+// RETIRED 3.12.2026: Brain Pop left card 04 on 22.11. (operator: "take Brain Pop out — eight stay on 04"); since 2.12. it
+// opens from the Ecosystem's "Also built here" in the page window -> eco-popup.mjs and pop-mobile.mjs check it now.
+console.log('card04pop: retired (Brain Pop is not on card 04 since 22.11.) — run eco-popup.mjs and pop-mobile.mjs'); process.exit(0);
 // usage: node card04pop.mjs [base=https://golive.bobai-dashboard.pages.dev]   SIZES=1440x900,390x844m
 import fs from 'node:fs'; import path from 'node:path'; import { spawn } from 'node:child_process';
 const BASE = (process.argv[2] || 'https://golive.bobai-dashboard.pages.dev').replace(/\/$/, '');

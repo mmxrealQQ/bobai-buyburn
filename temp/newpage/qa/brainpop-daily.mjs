@@ -128,7 +128,7 @@ for (const sz of SIZES) {
   say(/^(Next daily in \d+ h \d+ min \(00:00 UTC\)\. New creatures|Last day of the season: it ends in \d+ h \d+ min \(23:59 UTC\)\.$)/.test(B1.next), `${sz} rule 8: the result counts down to the next daily`, B1.next);
   await click('#bt [data-sc="all"]', mob); await waitFor(`/SEASON/.test(document.querySelector('#bt .br-pp-days')?.textContent||'') && !/…/.test(document.querySelector('#bt .br-pp-board')?.textContent||'…')`, 15000);
   const B2 = await ev(`document.querySelector('#bt .br-pp-days')?.textContent||''`); await shot('daily-overall-' + sz);
-  say(B1.tabs === 'DAILY|OVERALL' && /^DAY \d+ · \d+ NOV/.test(B1.day || '') && /^[0-9A-F]{8}$/.test(B1.code) && B1.code === res.code && /SEASON/.test(B2), `${sz} rule 7: DAILY and OVERALL, the day shown, the player code`, JSON.stringify({ B1, B2 }));
+  say(B1.tabs === 'DAILY|ALL-TIME|SEASON 1' /* 2.12.: Brain Pop for good */ && /^DAY \d+ · \d+ (NOV|DEC|JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT)/.test(B1.day || '') /* the player code is no longer shown under the board (no .br-pp-code in terminal.js); it is kept in bt-pop-code */ && /SEASON/.test(B2), `${sz} rule 7: DAILY and OVERALL, the day shown, the player code`, JSON.stringify({ B1, B2 }));
   // the challenge link
   await send('Page.navigate', { url: BASE + '/?pop=' + res.run + '&t=' + Date.now() }); await stay(mob);
   const chOpen = await waitFor(`!!document.querySelector('#bt .br-pp-ch')`, 20000);
@@ -143,10 +143,10 @@ for (const sz of SIZES) {
   // 11 (operator 6.11. later): the standard terminal stays clean — no PLAY button with ROT off (the Ecosystem app and
   // ?pop=play still lead to the game, card04pop.mjs and rule 9)
   await ev(`localStorage.setItem('bt-br','0'); 1`); await send('Page.navigate', { url: BASE + '/?t=' + Date.now() });
-  await waitFor(`!!window.__btBr`, 30000); await sleep(3000);
+  await waitFor(`!!document.querySelector('#bt .bt-win')`, 30000); await sleep(3000); /* since 1.12. the standard terminal does not load the game at all (no __btBr): no PLAY either */
   const std = JSON.parse(await ev(`(()=>{const b=document.querySelector('#bt .br-pbtn'),w=document.querySelector('#bt .bt-win');return JSON.stringify({on:w.classList.contains('br-on'),shown:!!b&&getComputedStyle(b).display!=='none'})})()`));
   say(!std.on && !std.shown, `${sz} rule 11: with ROT off the standard terminal shows no PLAY button`, JSON.stringify(std));
-  await ev(`window.__btBr.set(false); 1`);
+  await ev(`window.__btBr?.set(false); 1`);
   say(logs.length === 0, `${sz} rule 6: no console error, no failed terminal request`, logs.slice(0, 3).join(' | '));
 }
 // 10: our own runs leave the game's counts alone (they would fake the funnel)

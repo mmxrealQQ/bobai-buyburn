@@ -49,9 +49,18 @@
     dispatchEvent(new CustomEvent('bp:open', { detail: id }));
   }
   // switching = closing one window for the next: the history step stays, the focus goes back only at the very end
+  // A ROUND OF BRAIN POP IN THE PAGE WINDOW (3.12., operator: "auf dem mobile muss das brain pop auch noch spielbar
+  // sein"): the game says when a round runs (terminal.js, bp:'play'). While the window covers the whole screen (a phone)
+  // nothing behind it is seen, so the page behind rests: no blur over it, nothing of it painted. A smaller window on a
+  // desktop keeps its look. The rest ends with the round and with the window.
+  function resting(on) {
+    const w = document.getElementById('wpage'), r = w && $('.bw-frame', w)?.getBoundingClientRect();
+    const covers = !!r && open === w && r.left <= 1 && r.top <= 1 && r.right >= innerWidth - 1 && r.bottom >= innerHeight - 1;
+    document.body.classList.toggle('bp-rest', on && covers);
+  }
   function hide(switching) {
     if (!open) return;
-    const w = open; open = null; w.classList.remove('on');
+    const w = open; open = null; w.classList.remove('on'); resting(false);
     if (!switching) { document.body.classList.remove('bp-winon'); $$('.bp-h, .bp-grid').forEach((e) => { e.inert = false; }); back?.focus?.({ preventScroll: true }); back = null; }
     setTimeout(() => { if (open !== w) w.hidden = true; }, 220);
   }
@@ -114,7 +123,8 @@
   { const f = $('#wpage .pg-f'); if (f) watchFrame(f); }
   addEventListener('message', (e) => {
     if (e.origin !== location.origin || !e.data || !e.data.bp) return;
-    if (e.data.bp === 'page') openPage(e.data.path, e.data.title);
+    if (e.data.bp === 'play') resting(!!e.data.on);
+    else if (e.data.bp === 'page') openPage(e.data.path, e.data.title);
     else if (e.data.bp === 'home') {
       const t = e.data.hash && document.getElementById(e.data.hash.slice(1)), w = t && t.closest('.bw-win');
       if (w) { hide(true); setTimeout(() => { show(w.id, true); setTimeout(() => t.scrollIntoView({ block: 'start' }), 60); }, 250); } else if (e.data.esc) stepBack(); else close();

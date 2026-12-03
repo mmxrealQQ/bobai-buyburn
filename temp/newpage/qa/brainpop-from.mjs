@@ -47,9 +47,9 @@ const waitDay = async (t, n = 1, ms = 30000) => { for (let i = 0; i < ms; i += 3
   say(fromOf(d) === 'challenge', '3 /?pop=<run> without a referrer sends from=challenge', d ? 'from=' + fromOf(d) : 'no /day request');
   t.ws.close(); }
 // 5 the step before the game (11.11.): the front page says once who arrived and from where, the notice's choice too
-{ const t = await tabOpen(); await t.send('Page.navigate', { url: BASE + '/?from=x' });
+{ const t = await tabOpen(); await t.send('Page.navigate', { url: BASE + '/?pop=play&from=x' }); /* 3.12.: since 1.12. the game, and with it this count, loads only for who comes to play */
   let v = null, a = null; for (let i = 0; i < 100 && !(v && a); i++) { await sleep(300); v = t.reqs.find(r => /\/visit\?/.test(r.url)); a = t.reqs.find(r => /\/ask\?/.test(r.url)); if (!a) await t.ev(`(document.querySelector('.br-ask-yes')||{click(){}}).click(), 1`).catch(() => {}); }
-  say(fromOf(v) === 'x' && t.reqs.filter(r => /\/visit\?/.test(r.url)).length === 1, '5 the front page sends one visit with from=x', v ? v.url.replace(/^.*\/api/, '/api') : 'no /visit request');
-  say(!!a && /c=stay/.test(a.url), '5 "Stay in brainrot" is counted as ask=stay', a ? a.url.replace(/^.*\/api/, '/api') : 'no /ask request');
+  say(fromOf(v) === 'x' && t.reqs.filter(r => /\/visit\?/.test(r.url)).length === 1, '5 the game link sends one visit with from=x', v ? v.url.replace(/^.*\/api/, '/api') : 'no /visit request');
+  say(!!a && /c=stay/.test(a.url), '5 PLAY at the notice is counted as ask=stay', a ? a.url.replace(/^.*\/api/, '/api') : 'no /ask request');
   t.ws.close(); }
 console.log(`\n${pass} PASS · ${fail} FAIL`); ch.kill(); process.exit(fail ? 1 : 0);

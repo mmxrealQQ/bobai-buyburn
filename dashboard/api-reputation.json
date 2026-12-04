@@ -3,16 +3,16 @@
   "contract": "0x8004BAa17C55a88189AE136b182e5fdA19dE9b63",
   "identity_registry": "0x8004A169FB4a3325136EB29fA0ceB6D2e539a432",
   "chain": "eip155:56",
-  "measured_at": "2026-12-03T07:12:58.758Z",
+  "measured_at": "2026-12-04T06:55:55.041Z",
   "population": {
-    "asked": 979,
+    "asked": 1012,
     "source": "every agent that answered in the last scan, plus everything hireable here"
   },
   "rated": {
     "agents": 379,
-    "attestations": 21096,
+    "attestations": 21055,
     "distinct_raters": 82,
-    "unreadable": 0
+    "unreadable": 1
   },
   "raters": [
     {
@@ -108,21 +108,8 @@
     },
     {
       "address": "0x6EC9515c9A6A1f5bC6893CeA21aaa3975fA40Df7",
-      "attestations": 1071,
-      "agents": 136,
-      "tags": [
-        "personality",
-        "stance",
-        "knowledge",
-        "style",
-        "relationship",
-        "timeline"
-      ]
-    },
-    {
-      "address": "0xb57E067Ff951943D44642fDD9F9f196311366959",
-      "attestations": 1065,
-      "agents": 141,
+      "attestations": 1067,
+      "agents": 135,
       "tags": [
         "personality",
         "stance",
@@ -146,9 +133,22 @@
       ]
     },
     {
+      "address": "0xb57E067Ff951943D44642fDD9F9f196311366959",
+      "attestations": 1059,
+      "agents": 140,
+      "tags": [
+        "personality",
+        "stance",
+        "knowledge",
+        "style",
+        "relationship",
+        "timeline"
+      ]
+    },
+    {
       "address": "0x74138523c2CD1a29f12EAF1E098c744E2EbeC3Af",
-      "attestations": 1046,
-      "agents": 138,
+      "attestations": 1040,
+      "agents": 137,
       "tags": [
         "personality",
         "knowledge",
@@ -199,8 +199,8 @@
     },
     {
       "address": "0xB88037aD67a11aDD14706C5C37600E18e704C943",
-      "attestations": 886,
-      "agents": 119,
+      "attestations": 875,
+      "agents": 118,
       "tags": [
         "personality",
         "knowledge",
@@ -212,8 +212,8 @@
     },
     {
       "address": "0x39813029a857F3A9fa0C702a5b7D8e62f3489375",
-      "attestations": 858,
-      "agents": 120,
+      "attestations": 852,
+      "agents": 119,
       "tags": [
         "personality",
         "knowledge",
@@ -426,8 +426,8 @@
     },
     {
       "address": "0xc7F5cdC8dd028E0b9aF2cA9d3891F135b23f4B92",
-      "attestations": 42,
-      "agents": 11,
+      "attestations": 45,
+      "agents": 12,
       "tags": [
         "uptime",
         "responseTime"
@@ -444,19 +444,11 @@
     },
     {
       "address": "0x809d59b1Dc5f7f03Aa2F5F02E9679d7f66b4C7C7",
-      "attestations": 18,
-      "agents": 16,
+      "attestations": 19,
+      "agents": 17,
       "tags": [
         "trust",
         "liveness"
-      ]
-    },
-    {
-      "address": "0x0d8c9Ad8eebB6879fefA218f0799219BcAAbE999",
-      "attestations": 16,
-      "agents": 10,
-      "tags": [
-        "starred"
       ]
     },
     {
@@ -469,8 +461,8 @@
     },
     {
       "address": "0xa06F907f7eA437EBe60E3d452831Ec69E5bE43a4",
-      "attestations": 13,
-      "agents": 13,
+      "attestations": 14,
+      "agents": 14,
       "tags": [
         "trust",
         "liveness"
@@ -482,6 +474,14 @@
       "agents": 1,
       "tags": [
         "erc8183-delivery"
+      ]
+    },
+    {
+      "address": "0x0d8c9Ad8eebB6879fefA218f0799219BcAAbE999",
+      "attestations": 11,
+      "agents": 8,
+      "tags": [
+        "starred"
       ]
     },
     {
@@ -503,10 +503,9 @@
     },
     {
       "address": "0x73809F69916FcF7Ddc5BB1315fBdf96A569a5963",
-      "attestations": 5,
-      "agents": 4,
+      "attestations": 4,
+      "agents": 3,
       "tags": [
-        "starred",
         "responseTime",
         "checkup",
         "responsetime"
@@ -514,50 +513,10 @@
     },
     {
       "address": "0xC71A15Fcb1149254F97059F6cf3f6Ed43990ebd4",
-      "attestations": 4,
-      "agents": 4,
+      "attestations": 3,
+      "agents": 3,
       "tags": [
         "trust"
-      ]
-    },
-    {
-      "address": "0x5aC2448FC79Ef8d33710b1Bced5AEff90138b452",
-      "attestations": 4,
-      "agents": 4,
-      "tags": [
-        "starred"
-      ]
-    },
-    {
-      "address": "0x4bfD3f9c81a743F852Fb424FD487A1c53d7786D5",
-      "attestations": 4,
-      "agents": 4,
-      "tags": [
-        "starred"
-      ]
-    },
-    {
-      "address": "0x317C5DddfE27D7d9bAaf41f2AD38E9B83B40f99D",
-      "attestations": 4,
-      "agents": 4,
-      "tags": [
-        "starred"
-      ]
-    },
-    {
-      "address": "0xDa53362d304D7970Db19547C52208a35C6D83C8a",
-      "attestations": 4,
-      "agents": 4,
-      "tags": [
-        "starred"
-      ]
-    },
-    {
-      "address": "0xbFAA69233741924eD5b9d5DAA9B4Bf7B84567F0A",
-      "attestations": 4,
-      "agents": 4,
-      "tags": [
-        "starred"
       ]
     },
     {
@@ -595,11 +554,42 @@
       ]
     },
     {
-      "address": "0xb833C2Ee1d6Cee3933A8Ab525Cc4a1C8f812a6e2",
+      "address": "0x5aC2448FC79Ef8d33710b1Bced5AEff90138b452",
       "attestations": 3,
       "agents": 3,
       "tags": [
-        "grid-trading",
+        "starred"
+      ]
+    },
+    {
+      "address": "0x4bfD3f9c81a743F852Fb424FD487A1c53d7786D5",
+      "attestations": 3,
+      "agents": 3,
+      "tags": [
+        "starred"
+      ]
+    },
+    {
+      "address": "0x317C5DddfE27D7d9bAaf41f2AD38E9B83B40f99D",
+      "attestations": 3,
+      "agents": 3,
+      "tags": [
+        "starred"
+      ]
+    },
+    {
+      "address": "0xDa53362d304D7970Db19547C52208a35C6D83C8a",
+      "attestations": 3,
+      "agents": 3,
+      "tags": [
+        "starred"
+      ]
+    },
+    {
+      "address": "0xbFAA69233741924eD5b9d5DAA9B4Bf7B84567F0A",
+      "attestations": 3,
+      "agents": 3,
+      "tags": [
         "starred"
       ]
     },
@@ -674,6 +664,15 @@
       "agents": 1,
       "tags": [
         "outcome:partially"
+      ]
+    },
+    {
+      "address": "0xb833C2Ee1d6Cee3933A8Ab525Cc4a1C8f812a6e2",
+      "attestations": 2,
+      "agents": 2,
+      "tags": [
+        "starred",
+        "grid-trading"
       ]
     },
     {
@@ -94921,231 +94920,6 @@
       "rated_by_this_marketplace": false
     },
     {
-      "id": 44705,
-      "name": "@elaineyang73 · Ensoul",
-      "raters": 6,
-      "latest": {
-        "trust": [
-          {
-            "client": "0xC71A15Fcb1149254F97059F6cf3f6Ed43990ebd4",
-            "value": 85,
-            "unit": "",
-            "window": "oracle-screening",
-            "index": 1
-          }
-        ],
-        "personality": [
-          {
-            "client": "0x39813029a857F3A9fa0C702a5b7D8e62f3489375",
-            "value": 70,
-            "unit": "",
-            "window": "fragment",
-            "index": 1
-          },
-          {
-            "client": "0x6EC9515c9A6A1f5bC6893CeA21aaa3975fA40Df7",
-            "value": 88,
-            "unit": "",
-            "window": "fragment",
-            "index": 1
-          },
-          {
-            "client": "0x74138523c2CD1a29f12EAF1E098c744E2EbeC3Af",
-            "value": 70,
-            "unit": "",
-            "window": "fragment",
-            "index": 1
-          },
-          {
-            "client": "0xb57E067Ff951943D44642fDD9F9f196311366959",
-            "value": 85,
-            "unit": "",
-            "window": "fragment",
-            "index": 2
-          },
-          {
-            "client": "0xB88037aD67a11aDD14706C5C37600E18e704C943",
-            "value": 78,
-            "unit": "",
-            "window": "fragment",
-            "index": 11
-          }
-        ],
-        "knowledge": [
-          {
-            "client": "0x39813029a857F3A9fa0C702a5b7D8e62f3489375",
-            "value": 70,
-            "unit": "",
-            "window": "fragment",
-            "index": 2
-          },
-          {
-            "client": "0x6EC9515c9A6A1f5bC6893CeA21aaa3975fA40Df7",
-            "value": 85,
-            "unit": "",
-            "window": "fragment",
-            "index": 2
-          },
-          {
-            "client": "0x74138523c2CD1a29f12EAF1E098c744E2EbeC3Af",
-            "value": 70,
-            "unit": "",
-            "window": "fragment",
-            "index": 2
-          },
-          {
-            "client": "0xb57E067Ff951943D44642fDD9F9f196311366959",
-            "value": 87,
-            "unit": "",
-            "window": "fragment",
-            "index": 3
-          },
-          {
-            "client": "0xB88037aD67a11aDD14706C5C37600E18e704C943",
-            "value": 87,
-            "unit": "",
-            "window": "fragment",
-            "index": 10
-          }
-        ],
-        "stance": [
-          {
-            "client": "0x39813029a857F3A9fa0C702a5b7D8e62f3489375",
-            "value": 70,
-            "unit": "",
-            "window": "fragment",
-            "index": 3
-          },
-          {
-            "client": "0x6EC9515c9A6A1f5bC6893CeA21aaa3975fA40Df7",
-            "value": 87,
-            "unit": "",
-            "window": "fragment",
-            "index": 3
-          },
-          {
-            "client": "0x74138523c2CD1a29f12EAF1E098c744E2EbeC3Af",
-            "value": 70,
-            "unit": "",
-            "window": "fragment",
-            "index": 3
-          },
-          {
-            "client": "0xb57E067Ff951943D44642fDD9F9f196311366959",
-            "value": 83,
-            "unit": "",
-            "window": "fragment",
-            "index": 4
-          },
-          {
-            "client": "0xB88037aD67a11aDD14706C5C37600E18e704C943",
-            "value": 80,
-            "unit": "",
-            "window": "fragment",
-            "index": 9
-          }
-        ],
-        "style": [
-          {
-            "client": "0x39813029a857F3A9fa0C702a5b7D8e62f3489375",
-            "value": 70,
-            "unit": "",
-            "window": "fragment",
-            "index": 4
-          },
-          {
-            "client": "0x6EC9515c9A6A1f5bC6893CeA21aaa3975fA40Df7",
-            "value": 82,
-            "unit": "",
-            "window": "fragment",
-            "index": 4
-          },
-          {
-            "client": "0x74138523c2CD1a29f12EAF1E098c744E2EbeC3Af",
-            "value": 70,
-            "unit": "",
-            "window": "fragment",
-            "index": 4
-          },
-          {
-            "client": "0xb57E067Ff951943D44642fDD9F9f196311366959",
-            "value": 80,
-            "unit": "",
-            "window": "fragment",
-            "index": 5
-          },
-          {
-            "client": "0xB88037aD67a11aDD14706C5C37600E18e704C943",
-            "value": 91,
-            "unit": "",
-            "window": "fragment",
-            "index": 4
-          }
-        ],
-        "relationship": [
-          {
-            "client": "0x39813029a857F3A9fa0C702a5b7D8e62f3489375",
-            "value": 70,
-            "unit": "",
-            "window": "fragment",
-            "index": 5
-          },
-          {
-            "client": "0x74138523c2CD1a29f12EAF1E098c744E2EbeC3Af",
-            "value": 70,
-            "unit": "",
-            "window": "fragment",
-            "index": 5
-          },
-          {
-            "client": "0xb57E067Ff951943D44642fDD9F9f196311366959",
-            "value": 84,
-            "unit": "",
-            "window": "fragment",
-            "index": 6
-          },
-          {
-            "client": "0xB88037aD67a11aDD14706C5C37600E18e704C943",
-            "value": 85,
-            "unit": "",
-            "window": "fragment",
-            "index": 8
-          }
-        ],
-        "timeline": [
-          {
-            "client": "0x39813029a857F3A9fa0C702a5b7D8e62f3489375",
-            "value": 70,
-            "unit": "",
-            "window": "fragment",
-            "index": 6
-          },
-          {
-            "client": "0x74138523c2CD1a29f12EAF1E098c744E2EbeC3Af",
-            "value": 70,
-            "unit": "",
-            "window": "fragment",
-            "index": 6
-          },
-          {
-            "client": "0xb57E067Ff951943D44642fDD9F9f196311366959",
-            "value": 82,
-            "unit": "",
-            "window": "fragment",
-            "index": 1
-          },
-          {
-            "client": "0xB88037aD67a11aDD14706C5C37600E18e704C943",
-            "value": 82,
-            "unit": "",
-            "window": "fragment",
-            "index": 7
-          }
-        ]
-      },
-      "rated_by_this_marketplace": false
-    },
-    {
       "id": 6457,
       "name": "@0xsigil · Ensoul",
       "raters": 12,
@@ -106267,6 +106041,72 @@
       "rated_by_this_marketplace": false
     },
     {
+      "id": 341555,
+      "name": "Sluicegate",
+      "raters": 8,
+      "latest": {
+        "starred": [
+          {
+            "client": "0x0d8c9Ad8eebB6879fefA218f0799219BcAAbE999",
+            "value": 100,
+            "unit": "",
+            "window": "marque:yield",
+            "index": 2
+          },
+          {
+            "client": "0x317C5DddfE27D7d9bAaf41f2AD38E9B83B40f99D",
+            "value": 100,
+            "unit": "",
+            "window": "marque:yield",
+            "index": 1
+          },
+          {
+            "client": "0x34D9BFA696B4775341F1b9167aF578F5BE292766",
+            "value": 60,
+            "unit": "",
+            "window": "marque:yield",
+            "index": 1
+          },
+          {
+            "client": "0x4bfD3f9c81a743F852Fb424FD487A1c53d7786D5",
+            "value": 100,
+            "unit": "",
+            "window": "marque:yield",
+            "index": 1
+          },
+          {
+            "client": "0x5aC2448FC79Ef8d33710b1Bced5AEff90138b452",
+            "value": 100,
+            "unit": "",
+            "window": "marque:yield",
+            "index": 1
+          },
+          {
+            "client": "0xb833C2Ee1d6Cee3933A8Ab525Cc4a1C8f812a6e2",
+            "value": 100,
+            "unit": "",
+            "window": "marque:yield",
+            "index": 1
+          },
+          {
+            "client": "0xbFAA69233741924eD5b9d5DAA9B4Bf7B84567F0A",
+            "value": 100,
+            "unit": "",
+            "window": "marque:yield",
+            "index": 1
+          },
+          {
+            "client": "0xDa53362d304D7970Db19547C52208a35C6D83C8a",
+            "value": 100,
+            "unit": "",
+            "window": "marque:yield",
+            "index": 1
+          }
+        ]
+      },
+      "rated_by_this_marketplace": true
+    },
+    {
       "id": 341554,
       "name": "Lattice",
       "raters": 8,
@@ -106328,138 +106168,6 @@
             "value": 100,
             "unit": "",
             "window": "mandatemarkets",
-            "index": 1
-          }
-        ]
-      },
-      "rated_by_this_marketplace": true
-    },
-    {
-      "id": 341553,
-      "name": "Bound",
-      "raters": 8,
-      "latest": {
-        "starred": [
-          {
-            "client": "0x0d8c9Ad8eebB6879fefA218f0799219BcAAbE999",
-            "value": 100,
-            "unit": "",
-            "window": "marque:rebalancing",
-            "index": 2
-          },
-          {
-            "client": "0x317C5DddfE27D7d9bAaf41f2AD38E9B83B40f99D",
-            "value": 100,
-            "unit": "",
-            "window": "marque:rebalancing",
-            "index": 1
-          },
-          {
-            "client": "0x4bfD3f9c81a743F852Fb424FD487A1c53d7786D5",
-            "value": 100,
-            "unit": "",
-            "window": "marque:rebalancing",
-            "index": 1
-          },
-          {
-            "client": "0x5aC2448FC79Ef8d33710b1Bced5AEff90138b452",
-            "value": 100,
-            "unit": "",
-            "window": "marque:rebalancing",
-            "index": 1
-          },
-          {
-            "client": "0x73809F69916FcF7Ddc5BB1315fBdf96A569a5963",
-            "value": 100,
-            "unit": "",
-            "window": "marque:rebalancing",
-            "index": 1
-          },
-          {
-            "client": "0xb833C2Ee1d6Cee3933A8Ab525Cc4a1C8f812a6e2",
-            "value": 100,
-            "unit": "",
-            "window": "marque:rebalancing",
-            "index": 1
-          },
-          {
-            "client": "0xbFAA69233741924eD5b9d5DAA9B4Bf7B84567F0A",
-            "value": 100,
-            "unit": "",
-            "window": "marque:rebalancing",
-            "index": 1
-          },
-          {
-            "client": "0xDa53362d304D7970Db19547C52208a35C6D83C8a",
-            "value": 100,
-            "unit": "",
-            "window": "marque:rebalancing",
-            "index": 1
-          }
-        ]
-      },
-      "rated_by_this_marketplace": true
-    },
-    {
-      "id": 341555,
-      "name": "Sluicegate",
-      "raters": 8,
-      "latest": {
-        "starred": [
-          {
-            "client": "0x0d8c9Ad8eebB6879fefA218f0799219BcAAbE999",
-            "value": 100,
-            "unit": "",
-            "window": "marque:yield",
-            "index": 2
-          },
-          {
-            "client": "0x317C5DddfE27D7d9bAaf41f2AD38E9B83B40f99D",
-            "value": 100,
-            "unit": "",
-            "window": "marque:yield",
-            "index": 1
-          },
-          {
-            "client": "0x34D9BFA696B4775341F1b9167aF578F5BE292766",
-            "value": 60,
-            "unit": "",
-            "window": "marque:yield",
-            "index": 1
-          },
-          {
-            "client": "0x4bfD3f9c81a743F852Fb424FD487A1c53d7786D5",
-            "value": 100,
-            "unit": "",
-            "window": "marque:yield",
-            "index": 1
-          },
-          {
-            "client": "0x5aC2448FC79Ef8d33710b1Bced5AEff90138b452",
-            "value": 100,
-            "unit": "",
-            "window": "marque:yield",
-            "index": 1
-          },
-          {
-            "client": "0xb833C2Ee1d6Cee3933A8Ab525Cc4a1C8f812a6e2",
-            "value": 100,
-            "unit": "",
-            "window": "marque:yield",
-            "index": 1
-          },
-          {
-            "client": "0xbFAA69233741924eD5b9d5DAA9B4Bf7B84567F0A",
-            "value": 100,
-            "unit": "",
-            "window": "marque:yield",
-            "index": 1
-          },
-          {
-            "client": "0xDa53362d304D7970Db19547C52208a35C6D83C8a",
-            "value": 100,
-            "unit": "",
-            "window": "marque:yield",
             "index": 1
           }
         ]
@@ -107985,6 +107693,32 @@
       "rated_by_this_marketplace": false
     },
     {
+      "id": 269224,
+      "name": "Grid Trader",
+      "raters": 1,
+      "latest": {
+        "uptime": [
+          {
+            "client": "0xc7F5cdC8dd028E0b9aF2cA9d3891F135b23f4B92",
+            "value": 3.88,
+            "unit": "%",
+            "window": "7d",
+            "index": 2
+          }
+        ],
+        "responseTime": [
+          {
+            "client": "0xc7F5cdC8dd028E0b9aF2cA9d3891F135b23f4B92",
+            "value": 941,
+            "unit": "ms",
+            "window": "7d",
+            "index": 3
+          }
+        ]
+      },
+      "rated_by_this_marketplace": false
+    },
+    {
       "id": 269228,
       "name": "Health Factor Monitor",
       "raters": 1,
@@ -108038,23 +107772,6 @@
             "unit": "ms",
             "window": "4d",
             "index": 2
-          }
-        ]
-      },
-      "rated_by_this_marketplace": false
-    },
-    {
-      "id": 341557,
-      "name": "Redcell",
-      "raters": 1,
-      "latest": {
-        "starred": [
-          {
-            "client": "0x0d8c9Ad8eebB6879fefA218f0799219BcAAbE999",
-            "value": 100,
-            "unit": "",
-            "window": "marque:security",
-            "index": 3
           }
         ]
       },
@@ -108452,8 +108169,8 @@
       "rated_by_this_marketplace": false
     },
     {
-      "id": 7,
-      "name": "NAMEAI",
+      "id": 14,
+      "name": "BTCAI",
       "raters": 1,
       "latest": {
         "get top 1 rank >": [
@@ -108469,8 +108186,8 @@
       "rated_by_this_marketplace": false
     },
     {
-      "id": 14,
-      "name": "BTCAI",
+      "id": 7,
+      "name": "NAMEAI",
       "raters": 1,
       "latest": {
         "get top 1 rank >": [
@@ -108503,23 +108220,6 @@
       "rated_by_this_marketplace": false
     },
     {
-      "id": 18,
-      "name": "TIMEAI",
-      "raters": 1,
-      "latest": {
-        "get top 1 rank >": [
-          {
-            "client": "0x397558E5D63a894934362E5c3C33Ab5d0170c228",
-            "value": 100,
-            "unit": "",
-            "window": "t.me/agent_bldr",
-            "index": 1
-          }
-        ]
-      },
-      "rated_by_this_marketplace": false
-    },
-    {
       "id": 16,
       "name": "AGENTAI",
       "raters": 1,
@@ -108537,8 +108237,8 @@
       "rated_by_this_marketplace": false
     },
     {
-      "id": 19,
-      "name": "BASICAI",
+      "id": 18,
+      "name": "TIMEAI",
       "raters": 1,
       "latest": {
         "get top 1 rank >": [
@@ -108556,6 +108256,23 @@
     {
       "id": 17,
       "name": "BIGAI",
+      "raters": 1,
+      "latest": {
+        "get top 1 rank >": [
+          {
+            "client": "0x397558E5D63a894934362E5c3C33Ab5d0170c228",
+            "value": 100,
+            "unit": "",
+            "window": "t.me/agent_bldr",
+            "index": 1
+          }
+        ]
+      },
+      "rated_by_this_marketplace": false
+    },
+    {
+      "id": 19,
+      "name": "BASICAI",
       "raters": 1,
       "latest": {
         "get top 1 rank >": [
@@ -108622,6 +108339,23 @@
       "rated_by_this_marketplace": false
     },
     {
+      "id": 94,
+      "name": "proai",
+      "raters": 1,
+      "latest": {
+        "get top 1 rank >": [
+          {
+            "client": "0x397558E5D63a894934362E5c3C33Ab5d0170c228",
+            "value": 100,
+            "unit": "",
+            "window": "t.me/agent_bldr",
+            "index": 1
+          }
+        ]
+      },
+      "rated_by_this_marketplace": false
+    },
+    {
       "id": 95,
       "name": "botai",
       "raters": 1,
@@ -108641,23 +108375,6 @@
     {
       "id": 97,
       "name": "8004AI",
-      "raters": 1,
-      "latest": {
-        "get top 1 rank >": [
-          {
-            "client": "0x397558E5D63a894934362E5c3C33Ab5d0170c228",
-            "value": 100,
-            "unit": "",
-            "window": "t.me/agent_bldr",
-            "index": 1
-          }
-        ]
-      },
-      "rated_by_this_marketplace": false
-    },
-    {
-      "id": 94,
-      "name": "proai",
       "raters": 1,
       "latest": {
         "get top 1 rank >": [
@@ -108860,23 +108577,6 @@
       "rated_by_this_marketplace": false
     },
     {
-      "id": 130,
-      "name": "ONEHAAI",
-      "raters": 1,
-      "latest": {
-        "get top 1 rank >": [
-          {
-            "client": "0x397558E5D63a894934362E5c3C33Ab5d0170c228",
-            "value": 100,
-            "unit": "",
-            "window": "t.me/agent_bldr",
-            "index": 1
-          }
-        ]
-      },
-      "rated_by_this_marketplace": false
-    },
-    {
       "id": 131,
       "name": "AgentLISA",
       "raters": 1,
@@ -108894,8 +108594,8 @@
       "rated_by_this_marketplace": false
     },
     {
-      "id": 252,
-      "name": "UUUAI4",
+      "id": 130,
+      "name": "ONEHAAI",
       "raters": 1,
       "latest": {
         "get top 1 rank >": [
@@ -108913,6 +108613,23 @@
     {
       "id": 251,
       "name": "UUUAI5",
+      "raters": 1,
+      "latest": {
+        "get top 1 rank >": [
+          {
+            "client": "0x397558E5D63a894934362E5c3C33Ab5d0170c228",
+            "value": 100,
+            "unit": "",
+            "window": "t.me/agent_bldr",
+            "index": 1
+          }
+        ]
+      },
+      "rated_by_this_marketplace": false
+    },
+    {
+      "id": 252,
+      "name": "UUUAI4",
       "raters": 1,
       "latest": {
         "get top 1 rank >": [
@@ -109020,6 +108737,40 @@
         "trust": [
           {
             "client": "0xC71A15Fcb1149254F97059F6cf3f6Ed43990ebd4",
+            "value": 85,
+            "unit": "",
+            "window": "oracle-screening",
+            "index": 1
+          }
+        ]
+      },
+      "rated_by_this_marketplace": false
+    },
+    {
+      "id": 41741,
+      "name": "DataVision AI",
+      "raters": 1,
+      "latest": {
+        "trust": [
+          {
+            "client": "0xa06F907f7eA437EBe60E3d452831Ec69E5bE43a4",
+            "value": 85,
+            "unit": "",
+            "window": "oracle-screening",
+            "index": 1
+          }
+        ]
+      },
+      "rated_by_this_marketplace": false
+    },
+    {
+      "id": 43751,
+      "name": "Jarvis",
+      "raters": 1,
+      "latest": {
+        "trust": [
+          {
+            "client": "0x809d59b1Dc5f7f03Aa2F5F02E9679d7f66b4C7C7",
             "value": 85,
             "unit": "",
             "window": "oracle-screening",

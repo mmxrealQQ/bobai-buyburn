@@ -2,16 +2,16 @@
   "what_this_is": "A census of the ERC-8004 identity registry on BNB Smart Chain: how many agents are registered, how many of those registrations are readable, how many name an endpoint, and how many of those endpoints answer.",
   "registry": "0x8004A169FB4a3325136EB29fA0ceB6D2e539a432",
   "chain": "eip155:56",
-  "measured_at": "2026-12-03T06:48:30.456Z",
-  "registered_ids": 422456,
-  "ids_scanned": 422456,
+  "measured_at": "2026-12-04T06:48:14.961Z",
+  "registered_ids": 422485,
+  "ids_scanned": 422485,
   "registrations": {
-    "parses": 173713,
+    "parses": 173720,
     "unparsable": 4837,
-    "empty": 12640,
-    "points_offchain": 231266,
+    "empty": 12642,
+    "points_offchain": 231286,
     "unread_after_retries": 0,
-    "active_flag": 171050,
+    "active_flag": 171057,
     "names_a_service": 2620,
     "has_http_endpoint": 2095,
     "endpoint_on_a_real_tld": 1640,
@@ -22,31 +22,31 @@
   "reachability": {
     "claim_an_endpoint": 2095,
     "probed": 2095,
-    "reachable": 979,
-    "dead": 1116,
-    "answering_mcp": 276,
+    "reachable": 1008,
+    "dead": 1087,
+    "answering_mcp": 269,
     "serving_an_agent_card": 347,
     "a2a_callable": 336,
-    "a2a_confirmed_by_probe": 4
+    "a2a_confirmed_by_probe": 5
   },
-  "independent_operators": 128,
+  "independent_operators": 134,
   "method": {
     "registrations": "Every id read via tokenURI() on the registry. Ids the nodes refused are retried until they answer; the count above reports what remained unreadable after that, so a percentage here is never a statement about node availability.",
     "reachability": "Every claimed HTTP endpoint contacted once. Any HTTP response counts as reachable, including 401, 403 and 404 — only a failed connection counts as dead. MCP endpoints were sent a real tools/list; agent cards had to parse as JSON.",
     "caveat": "Reachability is a snapshot. An endpoint down at that moment is counted as dead, and one that answers may still do nothing useful."
   },
   "source": "https://brainonbnb.com/registry",
-  "hireable_here": 48,
-  "hire_buttons": 49,
+  "hireable_here": 46,
+  "hire_buttons": 48,
   "categories": [
     "rebalancing",
     "grid-trading",
     "yield-optimization",
     "health-factor"
   ],
-  "quote_asks": 49,
-  "quote_agents_asked": 48,
-  "quoted_when_asked": 25,
+  "quote_asks": 48,
+  "quote_agents_asked": 46,
+  "quoted_when_asked": 26,
   "quoted_of_hireable": 25,
-  "quotes_measured_at": "2026-12-03T07:15:50.928Z"
+  "quotes_measured_at": "2026-12-04T06:59:05.515Z"
 }

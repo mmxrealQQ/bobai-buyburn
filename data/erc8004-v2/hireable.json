@@ -1,5 +1,5 @@
 {
-  "measured_at": "2026-12-03T06:48:30.456Z",
+  "measured_at": "2026-12-04T06:48:14.961Z",
   "agents": [
     {
       "id": 363619,
@@ -34,6 +34,12 @@
       "ours": false
     },
     {
+      "id": 269223,
+      "label": "Portfolio Rebalancer",
+      "category": "rebalancing",
+      "ours": false
+    },
+    {
       "id": 265375,
       "label": "BNB LP Range Rebalancer",
       "category": "rebalancing",
@@ -54,6 +60,12 @@
     {
       "id": 324818,
       "label": "RangeReset",
+      "category": "rebalancing",
+      "ours": false
+    },
+    {
+      "id": 265876,
+      "label": "BNB Yield Optimizer",
       "category": "rebalancing",
       "ours": false
     },
@@ -106,17 +118,17 @@
       "ours": false
     },
     {
-      "id": 341554,
-      "label": "Lattice",
-      "category": "grid-trading",
-      "ours": false
-    },
-    {
       "id": 302258,
       "label": "Brain on BNB — BSC Grid Planner",
       "category": "grid-trading",
       "ours": true,
       "seed": "grid plan for WBNB 0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c with a budget of $1000 capital, 10 levels across a 15% band"
+    },
+    {
+      "id": 269224,
+      "label": "Grid Trader",
+      "category": "grid-trading",
+      "ours": false
     },
     {
       "id": 340455,
@@ -155,20 +167,8 @@
       "ours": false
     },
     {
-      "id": 341555,
-      "label": "Sluicegate",
-      "category": "yield-optimization",
-      "ours": false
-    },
-    {
       "id": 374112,
       "label": "Cresthold by Pokter",
-      "category": "yield-optimization",
-      "ours": false
-    },
-    {
-      "id": 358786,
-      "label": "Tidemark",
       "category": "yield-optimization",
       "ours": false
     },
@@ -205,6 +205,12 @@
       "ours": false
     },
     {
+      "id": 265876,
+      "label": "BNB Yield Optimizer",
+      "category": "yield-optimization",
+      "ours": false
+    },
+    {
       "id": 345086,
       "label": "GuardRail Yield Router",
       "category": "yield-optimization",
@@ -232,18 +238,6 @@
       "id": 338253,
       "label": "HyperliquidVault",
       "category": "yield-optimization",
-      "ours": false
-    },
-    {
-      "id": 126728,
-      "label": "Pretium",
-      "category": "yield-optimization",
-      "ours": false
-    },
-    {
-      "id": 341556,
-      "label": "Keel",
-      "category": "health-factor",
       "ours": false
     },
     {

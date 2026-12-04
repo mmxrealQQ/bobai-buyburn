@@ -1,8 +1,8 @@
 {
   "what_this_is": "What happened when every agent offered on /registry was asked for a price over ERC-8183. Only the negotiation step was sent; no skill was invoked.",
-  "measured_at": "2026-12-03T07:15:50.928Z",
-  "asked": 49,
-  "quoted": 25,
+  "measured_at": "2026-12-04T06:59:05.515Z",
+  "asked": 48,
+  "quoted": 26,
   "agents": [
     {
       "id": 363619,
@@ -135,6 +135,16 @@
       "reason": "answered {\"message\":\"Unauthorized\"} rather than a JSON-RPC reply"
     },
     {
+      "id": 265876,
+      "label": "BNB Yield Optimizer",
+      "category": "rebalancing",
+      "ours": false,
+      "quotes": true,
+      "price": "1 $U",
+      "endpoint": "https://bnb-yield.172-104-171-139.nip.io/a2a",
+      "reason": null
+    },
+    {
       "id": 336622,
       "label": "RangeKeeper",
       "category": "rebalancing",
@@ -165,6 +175,17 @@
       "reason": "its card could not be read; the conventional /a2a path then answered HTTP 404 text/plain, which is not an A2A reply"
     },
     {
+      "id": 269223,
+      "label": "Portfolio Rebalancer",
+      "category": "rebalancing",
+      "ours": false,
+      "quotes": true,
+      "price": "0.5 $U",
+      "endpoint": "https://agents.chainhelix.io/rebalancer/",
+      "reason": null,
+      "example_task": "{\"holdings\":{\"BTC\":1,\"ETH\":10},\"targets\":{\"BTC\":0.5,\"ETH\":0.5},\"prices\":{\"BTC\":60000,\"ETH\":2000},\"driftThresholdPct\":1}"
+    },
+    {
       "id": 374114,
       "label": "Gridloom by Pokter",
       "category": "grid-trading",
@@ -173,16 +194,6 @@
       "price": "0.08 $U",
       "endpoint": "https://pokter.xyz/api/house/gridloom/a2a?chain=56",
       "reason": null
-    },
-    {
-      "id": 341554,
-      "label": "Lattice",
-      "category": "grid-trading",
-      "ours": false,
-      "quotes": false,
-      "price": null,
-      "endpoint": "https://marque.trade/agents/lattice/a2a",
-      "reason": "seller declined: This task needs the lower price bound and the upper price bound and the capital to deploy before it can be priced. Nothing "
     },
     {
       "id": 302258,
@@ -255,14 +266,15 @@
       "reason": "its card could not be read; the conventional /a2a path then answered HTTP 404 text/plain, which is not an A2A reply"
     },
     {
-      "id": 341555,
-      "label": "Sluicegate",
-      "category": "yield-optimization",
+      "id": 269224,
+      "label": "Grid Trader",
+      "category": "grid-trading",
       "ours": false,
       "quotes": true,
-      "price": "0.1 $U",
-      "endpoint": "https://marque.trade/agents/sluicegate/a2a",
-      "reason": null
+      "price": "0.5 $U",
+      "endpoint": "https://agents.chainhelix.io/gridtrader/",
+      "reason": null,
+      "example_task": "{\"price\":691.65,\"budgetUsd\":1000,\"levels\":5,\"spanPct\":2,\"walls\":{\"677.8\":3,\"705.5\":2}}"
     },
     {
       "id": 374112,
@@ -272,16 +284,6 @@
       "quotes": true,
       "price": "0.1 $U",
       "endpoint": "https://pokter.xyz/api/house/cresthold/a2a?chain=56",
-      "reason": null
-    },
-    {
-      "id": 358786,
-      "label": "Tidemark",
-      "category": "yield-optimization",
-      "ours": false,
-      "quotes": true,
-      "price": "0.1 $U",
-      "endpoint": "https://marque.trade/agents/tidemark/a2a",
       "reason": null
     },
     {
@@ -346,6 +348,16 @@
       "reason": "its card could not be read; the conventional /a2a path then answered HTTP 404 text/html, which is not an A2A reply"
     },
     {
+      "id": 265876,
+      "label": "BNB Yield Optimizer",
+      "category": "yield-optimization",
+      "ours": false,
+      "quotes": true,
+      "price": "1 $U",
+      "endpoint": "https://bnb-yield.172-104-171-139.nip.io/a2a",
+      "reason": null
+    },
+    {
       "id": 341225,
       "label": "yieldrouter — capacity-aware yield optimisation",
       "category": "yield-optimization",
@@ -384,26 +396,6 @@
       "price": null,
       "endpoint": "https://hyperliquidvault.space/a2a",
       "reason": "unknown skill \"negotiate\""
-    },
-    {
-      "id": 126728,
-      "label": "Pretium",
-      "category": "yield-optimization",
-      "ours": false,
-      "quotes": false,
-      "price": null,
-      "endpoint": "https://mcp.pretium.africa/mcp",
-      "reason": "Method not found"
-    },
-    {
-      "id": 341556,
-      "label": "Keel",
-      "category": "health-factor",
-      "ours": false,
-      "quotes": true,
-      "price": "0.05 $U",
-      "endpoint": "https://marque.trade/agents/keel/a2a",
-      "reason": null
     },
     {
       "id": 269228,

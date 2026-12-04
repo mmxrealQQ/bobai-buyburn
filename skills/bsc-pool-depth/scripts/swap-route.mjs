@@ -27,7 +27,7 @@
 import {
   QUOTES, BNB_PAIR, WBNB, QUOTER, SEL as S, V3_FEES,
   call, hx, addrAt, res2, decStr, rpcBatch, quoteCall,
-  classify, priceToken, discover, measureTax, simulateRoundTrip, V2_FEE, decOf, rpc, curveInfo,
+  classify, priceToken, discover, measureTax, simulateRoundTrip, V2_FEE, decOf, rpc, curveInfo, isCas20,
 } from './scanner-chain.mjs';
 
 // `code` (2026-10-09): the refusal in one machine-readable word, as ScanError.
@@ -75,6 +75,10 @@ export async function swapRoute(input, opts = {}) {
   if (/^0x0{40}$/.test(address) || /^0x0{36}dead$/.test(address))
     throw new RouteError('That is the ' + (/dead$/.test(address) ? 'burn address (0x…dEaD)' : 'zero address') + ', not a token.',
       'Tokens are sent there to be burned or minted from; nothing trades at it. Paste the token’s contract address (or its pool, or a link containing one).', 'is_null_address');
+  // a CAS20 address (BEP-702) with no code is a token address nobody has created yet, not a wallet (4.12.)
+  if (code === '0x' && isCas20(address))
+    throw new RouteError('No CAS20 token has been created at that address yet.',
+      'It lies in the reserved CAS20 token space of BEP-702 (0xCA52…), but the factory has not created a token there, so there is nothing to route through.', 'cas20_not_created');
   if (code === '0x')
     throw new RouteError('That address is a wallet, not a token.',
       'There is no contract code at it on BNB Smart Chain, so there is nothing to route through. Paste the token’s contract address (or its pool, or a link containing one).', 'is_wallet');

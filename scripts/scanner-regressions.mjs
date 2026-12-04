@@ -262,6 +262,12 @@ ok('V3 signed amounts: token out is a buy, token in is a sell', act.buys === 1 &
   e = null;
   try { await R.swapRoute(W, { usd: 250 }); } catch (x) { e = x; }
   ok('swapRoute(): the same, code is_wallet', e?.code === 'is_wallet' && /a wallet, not a token/.test(e?.headline || ''), String(e?.headline || e));
+  // A CAS20 address (BEP-702, 0xCA52 + eight zero bytes) with no code is a token not created yet, never "a wallet" (4.12.)
+  const C20 = '0xca52' + '0'.repeat(16) + '01' + 'ab'.repeat(9);
+  e = null; try { await S.scan(C20); } catch (x) { e = x; }
+  ok('scan(): an empty CAS20 address is "no CAS20 token created yet", code cas20_not_created', e?.code === 'cas20_not_created' && !/wallet/.test(e?.headline || ''), String(e?.headline || e));
+  e = null; try { await R.swapRoute(C20, { usd: 250 }); } catch (x) { e = x; }
+  ok('swapRoute(): the same, code cas20_not_created', e?.code === 'cas20_not_created', String(e?.headline || e));
   chain.answers = {}; chain.code = {};
 }
 

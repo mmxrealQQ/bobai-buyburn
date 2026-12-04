@@ -2,7 +2,7 @@
 # What an AI agent sees when it asks this project a question.
 #
 # This is the complete agent-tools bundle as a single file, so it can be read in
-# one fetch. 5 files, 4843 lines.
+# one fetch. 5 files, 4844 lines.
 # Download as a zip: https://brainonbnb.com/code/agent-tools.zip
 # Everything else:   https://brainonbnb.com/code/index.txt
 #
@@ -1076,6 +1076,7 @@ function errorAnswer(e) {
     bad_usd: 'Send the size as a positive number of dollars (usd; capitalUsd for pancakeswap_range_plan), e.g. 250, or leave it out for the default.',
     bad_limit: 'Send limit as a whole number from 1 to 25, or leave it out for 10.',
     is_null_address: 'The zero or the burn address is no token and no wallet anybody holds (A-Z 1 Dec: told apart from is_wallet). Send the token’s contract address instead.', is_wallet: 'No token contract at this address (a wallet, or the zero or burn address). Send the token’s contract address instead (or its pool, or a link containing one).',
+    cas20_not_created: 'A CAS20 address (BEP-702, 0xCA52…) at which no token has been created yet: nothing to measure. Check the address the issuer published; once the factory creates the token there, this answers.',
     is_wbnb: 'WBNB converts 1:1 with BNB on its own contract (deposit / withdraw); no route to quote. Ask about the token you want to buy with it.',
     not_a_token: 'Nothing at this address behaves like a token. Check that the address is the token contract, not a router, an NFT or another contract.',
     on_launch_curve: 'The token is still on its four.meme launch curve and has no PancakeSwap pool: call bsc_token_preflight, which measures buying and selling on the curve.',

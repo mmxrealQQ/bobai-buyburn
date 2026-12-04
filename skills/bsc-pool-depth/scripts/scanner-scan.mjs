@@ -21,7 +21,7 @@ import {
   infinityFind, infinityPool, infReachUsd,
   ladderV2, onePctV2, ladderV3, onePctV3, ladderInf, onePctInf, measureTax, venues, measureVenues, simulateRoundTrip,
   STEPS, curveInfo, curveLadder, decOf,
-  readHolders, lpCustody, contractAges, readActivity, readFlow,
+  readHolders, lpCustody, contractAges, readActivity, readFlow, isCas20,
 } from './scanner-chain.mjs';
 
 const parseInput = (s) => {
@@ -254,6 +254,10 @@ export async function scan(input, env, timing = null) {
   if (/^0x0{40}$/.test(input) || /^0x0{36}dead$/.test(input))
     throw new ScanError('That is the ' + (/dead$/.test(input) ? 'burn address (0x…dEaD)' : 'zero address') + ', not a token.',
       'Tokens are sent there to be burned or minted from; nothing trades at it. Paste the token’s contract address (or its pool, or a link containing one).', 'is_null_address');
+  // a CAS20 address (BEP-702) with no code is a token address nobody has created yet, not a wallet (4.12.)
+  if (code === '0x' && isCas20(input))
+    throw new ScanError('No CAS20 token has been created at that address yet.',
+      'It lies in the reserved CAS20 token space of BEP-702 (0xCA52…), but the factory has not created a token there, so there is nothing to trade or measure.', 'cas20_not_created');
   if (code === '0x')
     throw new ScanError(
       'That address is a wallet, not a token.',

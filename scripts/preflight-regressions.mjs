@@ -421,5 +421,39 @@ ok('through the pool that was read, a refused sell still STOPS', codes(o.stop).i
   const taxed = shape(scan({ ...formalScan, address: '0x0e09fabb73bd3ade0a17ecc321fd13a19e81ce82', tax: { buyPct: 12, sellPct: 12, measured: true, source: 'measured from executed trades on-chain' } }), route({ transfer_tax: { buy_pct: 12, sell_pct: 12, source: 'measured from executed trades on-chain' } }), 250);
   ok('… and a measured risk on an established token is still weighed', taxed.gate !== 'no_known_stop' && taxed.caution.length > 0, JSON.stringify({ gate: taxed.gate, c: codes(taxed.caution) })); }
 
+// CAS20 (BEP-702, Jenner hard fork 8.12.2026; 4.12.: operator "ja mach 1"). A CAS20 token has no bytecode — the
+// owner()/mint-selector read saw nothing, so before this an issuer who paused transfers or listed who may receive read
+// "no_known_stop". Its storage words decide: address prefix, sentinel code, admin count, policy lanes, pause mask.
+{ const C = await import(pathToFileURL(path.resolve(import.meta.dirname, '../dashboard/scanner-chain.js')).href);
+  const { cas20Points, controlBlock } = await import(pathToFileURL(path.resolve(import.meta.dirname, '../dashboard/preflight.js')).href);
+  const T = '0xca52' + '0'.repeat(16) + '01' + 'ab'.repeat(9);   // a stablecoin
+  const w = (n) => '0x' + BigInt(n).toString(16).padStart(64, '0');
+  const lanes = (...ids) => w(ids.reduce((a, id, i) => a | (BigInt(id) << (64n * BigInt(i))), 0n));
+  // [code, supply, admins, transfer, mint, paused, cap, seize]
+  const words = (o = {}) => [o.code ?? '0xef', w(10n ** 12n), w(o.admins ?? 0), o.transfer ?? w(0), w(0), w(o.paused ?? 0), w((1n << 128n) - 1n), o.seize ?? w(0)];
+  ok('isCas20: the 0xCA52 + eight zero bytes prefix, any variant; not an ordinary token, not the factory 0xCA5F…', C.isCas20?.(T) && C.isCas20('0xca52' + '0'.repeat(16) + '00' + '11'.repeat(9)) && !C.isCas20('0x0e09fabb73bd3ade0a17ecc321fd13a19e81ce82') && !C.isCas20('0xca5f' + '0'.repeat(36)));
+  ok('the storage root is the one BEP-702 lists for bsc.cas20', C.CAS20_ROOT === 0x562aafeb82006b6968827b59606253289ba8bc22c7d434d71765d5b3a068af00n);
+  const fresh = C.cas20From(T, words());
+  ok('cas20From: an open token with no admin — variant, nothing paused, every policy open, no cap', fresh.variant === 'stablecoin' && fresh.exists && fresh.admin_count === 0 && fresh.paused.length === 0 && Object.values(fresh.policies).every((p) => p.open) && fresh.supply_cap_raw === null, JSON.stringify(fresh));
+  const pts0 = cas20Points(fresh);
+  ok('… and gives no point at all (an immutable, open CAS20 token is not weighed)', pts0.stop.length === 0 && pts0.caution.length === 0, JSON.stringify(pts0));
+  const paused = cas20Points(C.cas20From(T, words({ paused: 0b0001, admins: 1 })));
+  ok('transfers paused (bit 0 of the mask) -> stop cas20_transfers_paused, the admin weighed', codes(paused.stop) === 'cas20_transfers_paused' && codes(paused.caution).includes('cas20_admin'), JSON.stringify(paused));
+  const mintOnly = C.cas20From(T, words({ paused: 0b0010 }));
+  ok('only mint paused (bit 1) -> no stop', mintOnly.paused.join() === 'mint' && cas20Points(mintOnly).stop.length === 0);
+  const allow = cas20Points(C.cas20From(T, words({ transfer: lanes(0, 0x0100000000000007n) })));
+  ok('receiver policy an allowlist (top byte 0x01) -> caution cas20_allowlist naming the buy side', codes(allow.caution) === 'cas20_allowlist' && /buy or receive/.test(allow.caution[0].why), JSON.stringify(allow));
+  const block = cas20Points(C.cas20From(T, words({ transfer: lanes(0x0100000000000001n, 0) })));
+  ok('sender policy ALWAYS_BLOCK -> stop cas20_transfers_blocked', codes(block.stop) === 'cas20_transfers_blocked', JSON.stringify(block));
+  const blk = cas20Points(C.cas20From(T, words({ transfer: lanes(5, 0), seize: lanes(0x0100000000000009n, 0) })));
+  ok('sender blocklist + a seize-holder policy -> caution cas20_blocklist and cas20_seizable', codes(blk.caution) === 'cas20_blocklist,cas20_seizable', JSON.stringify(blk));
+  const un = C.cas20From(T, [null, null, null, null, null, null, null, null]);
+  ok('storage not answered -> cas20_unread, never an open token', !un.read && codes(cas20Points(un).caution) === 'cas20_unread');
+  ok('an ordinary address -> no CAS20 read', C.cas20From('0x' + 'a'.repeat(40), words()) === null);
+  const ctlP = { read: true, block: 1, owner: null, proxy: null, mint_selector: false, cas20: C.cas20From(T, words({ paused: 1, admins: 2 })) };
+  const o = shape(scan({ address: T }), route(), 250, null, ctlP);
+  ok('shape: a paused CAS20 token reads gate "stop" with the pool otherwise clean; control carries the cas20 block', o.gate === 'stop' && codes(o.stop).includes('cas20_transfers_paused') && o.control?.cas20?.admin_count === 2, JSON.stringify({ gate: o.gate, stop: codes(o.stop), c: o.control?.cas20 }));
+  ok('controlBlock without a CAS20 read stays as it was (no cas20 key)', !('cas20' in controlBlock({ read: true, owner: null, proxy: null, mint_selector: false }))); }
+
 console.log(fails ? `\n${fails} FAILED` : '\npreflight: all pins hold');
 process.exit(fails ? 1 : 0);

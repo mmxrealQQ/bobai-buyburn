@@ -2,7 +2,7 @@
 # Reads any BNB Chain pool, the measurement in your browser.
 #
 # This is the complete pool-scanner bundle as a single file, so it can be read in
-# one fetch. 6 files, 8095 lines.
+# one fetch. 6 files, 8141 lines.
 # Download as a zip: https://brainonbnb.com/code/pool-scanner.zip
 # Everything else:   https://brainonbnb.com/code/index.txt
 #
@@ -306,8 +306,52 @@ export function controlFrom(r1,r2){
     ...(impl&&(mintHere||mintImpl)?{mint_selector_in:mintHere&&mintImpl?'proxy and implementation':mintImpl?'implementation':mintHere?'proxy':null}:{}),
   };
 }
+// CAS20 (BEP-702, BSC's Jenner hard fork, 8 Dec 2026; operator 4.12.: "ja mach 1"). A protocol-native token with
+// compliance built in: no bytecode (one sentinel byte 0xEF), its powers are roles an issuer holds — pause transfers,
+// send/receive lists, seize balances — and none of them shows as a function in code, so the owner()/mint-selector
+// read above sees nothing on such a token. Its address says what it is (bytes 0-9 = 0xCA52 + eight zero bytes, byte 10
+// the variant), and its state lies in plain storage under an ERC-7201 root, so the powers are read from storage at
+// this block: the admin count, the six policy slots, the pause mask, the supply cap. No call to the precompile, so
+// the read is the same whether a node exposes the view methods or not. Slots and lanes: BEP-702 §"Storage layout".
+export const CAS20_ROOT=0x562aafeb82006b6968827b59606253289ba8bc22c7d434d71765d5b3a068af00n;
+export const CAS20_SLOTS={supply:3,admins:8,transfer:9,mint:10,paused:11,cap:12,seize:14};
+export const CAS20_UNCAPPED=(1n<<128n)-1n;
+export const isCas20=a=>/^0xca520{16}[0-9a-f]{20}$/.test(String(a||'').toLowerCase());
+const slotHex=n=>'0x'+(CAS20_ROOT+BigInt(n)).toString(16).padStart(64,'0');
+const PAUSABLE=['transfer','mint','burn','seize'];
+const POLICY_TYPES=['blocklist','allowlist','union','intersect'];
+// A policy id names its own type in its top byte (0 blocklist, 1 allowlist, 2 union, 3 intersect); 0 is ALWAYS_ALLOW
+// (an empty blocklist: everyone), 0x0100000000000001 ALWAYS_BLOCK (an empty allowlist: no one).
+export function cas20Policy(id){
+  id=BigInt(id);
+  if(id===0n)return {id:'0',type:'blocklist',open:true,note:'always allow'};
+  if(id===0x0100000000000001n)return {id:'0x0100000000000001',type:'allowlist',open:false,closed:true,note:'always block'};
+  const t=Number(id>>56n);
+  return {id:'0x'+id.toString(16).padStart(16,'0'),type:POLICY_TYPES[t]??'invalid',open:false};
+}
+const lane=(w,i)=>(BigInt(w&&w!=='0x'?w:'0x0')>>(64n*BigInt(i)))&0xffffffffffffffffn;
+// words: [code, supply, admins, transfer, mint, paused, cap, seize] as the node returned them (null = not answered)
+export function cas20From(token,words){
+  token=String(token||'').toLowerCase();
+  if(!isCas20(token))return null;
+  const vb=parseInt(token.slice(22,24),16);
+  const variant=vb===0?'asset':vb===1?'stablecoin':'unknown variant 0x'+token.slice(22,24);
+  if(!words||words.some(w=>w==null))return {standard:'CAS20 (BEP-702)',variant,read:false};
+  const [code,supply,admins,transfer,mint,paused,cap,seize]=words;
+  const big=w=>BigInt(w&&w!=='0x'?w:'0x0');
+  const mask=Number(big(paused)&0xfn),capN=big(cap);
+  return {standard:'CAS20 (BEP-702)',variant,read:true,
+    exists:String(code).toLowerCase()==='0xef',
+    admin_count:Number(big(admins)),
+    paused:PAUSABLE.filter((_,i)=>mask&(1<<i)),
+    policies:{transfer_sender:cas20Policy(lane(transfer,0)),transfer_receiver:cas20Policy(lane(transfer,1)),transfer_executor:cas20Policy(lane(transfer,2)),
+      mint_receiver:cas20Policy(lane(mint,0)),seize_holder:cas20Policy(lane(seize,0)),seize_receiver:cas20Policy(lane(seize,1))},
+    supply_raw:big(supply).toString(),
+    supply_cap_raw:capN===CAS20_UNCAPPED||capN===0n?null:capN.toString()};
+}
 export async function readControl(token){
   token=String(token||'').toLowerCase();
+  const cas=isCas20(token);
   const r1=await mixedBatch([
     {method:'eth_blockNumber',params:[]},
     {method:'eth_getCode',params:[token,'latest']},
@@ -315,13 +359,15 @@ export async function readControl(token){
     {method:'eth_call',params:[{to:token,data:'0x893d20e8'},'latest']},
     {method:'eth_getStorageAt',params:[token,EIP1967_IMPL,'latest']},
     {method:'eth_getStorageAt',params:[token,EIP1967_ADMIN,'latest']},
+    ...(cas?['supply','admins','transfer','mint','paused','cap','seize'].map(k=>CAS20_SLOTS[k]).map(n=>({method:'eth_getStorageAt',params:[token,slotHex(n),'latest']})):[]),
   ]).catch(()=>null);
   if(!r1)return controlFrom(null);
   const pre=controlFrom(r1,null);
   const addrs=[...new Set([pre.owner?.address,pre.proxy?.implementation,pre.proxy?.admin].filter(a=>a&&!DEADS.has(a)))];
   let r2=null;
   if(addrs.length){const c=await mixedBatch(addrs.map(a=>({method:'eth_getCode',params:[a,'latest']}))).catch(()=>null);if(c)r2={addrs,codes:c}}
-  return controlFrom(r1,r2);
+  const out=controlFrom(r1,r2);
+  return cas?{...out,cas20:cas20From(token,[r1[1],...r1.slice(6,13)])}:out;
 }
 
 // === WHAT IS THIS ADDRESS? ===

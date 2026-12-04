@@ -104,6 +104,7 @@ export function shape(s, r, usd, routeError = null, control = null) {
   const head = { tool: 'bsc_token_preflight', kind, token: { address: s.address, symbol: s.symbol ?? null, name: s.name ?? null, price_usd: priceUsd }, size_usd: usd,
     block: s.block ?? (control?.read ? control.block : null) ?? null, measured_at: s.measuredAt ?? new Date().toISOString() };
   const ctl = controlBlock(control);
+  { const p = cas20Points(control?.cas20); stop.push(...p.stop); caution.push(...p.caution); }
   // The verdict word sits next to stop/caution, worked out once both are final.
   // AN ESTABLISHED TOKEN'S FORMAL POINTS ARE INFO (A-Z 24.11., operator: "formale Punkte als info"): CAKE, ETH, BTCB, WBNB and
   // the dollar coins all read "weigh" — GoPlus mint labels, the Binance-Peg owner, exchange and staking wallets — so the verdict
@@ -434,6 +435,29 @@ export function shape(s, r, usd, routeError = null, control = null) {
   });
 }
 
+// CAS20 (BEP-702, 4.12.2026): what an issuer's roles can do to a trade on this token, from its storage at this
+// block (scanner-chain.js cas20From). A paused transfer or a send/receive list that admits no one ends the trade;
+// a list that admits only some, a seize policy and an admin who can still change all of it are weighed. Nothing
+// here is a label: each sentence names the slot it read.
+export function cas20Points(c) {
+  const stop = [], caution = [];
+  if (!c) return { stop, caution };
+  if (!c.read) { caution.push({ code: 'cas20_unread', why: `This is a CAS20 token (BEP-702, ${c.variant}), whose issuer can pause transfers, list who may send or receive, and seize balances — and its storage could not be read at this block, so none of that is known.` }); return { stop, caution }; }
+  if (!c.exists) return { stop, caution };
+  if (c.paused.includes('transfer')) stop.push({ code: 'cas20_transfers_paused', why: 'Transfers of this CAS20 token are paused by its issuer (pause mask, BEP-702): no buy, sell or transfer goes through until they are unpaused.' });
+  const P = c.policies, side = { transfer_sender: 'send', transfer_receiver: 'receive' };
+  for (const k of ['transfer_sender', 'transfer_receiver']) {
+    const p = P[k];
+    if (p.open) continue;
+    if (p.closed) stop.push({ code: 'cas20_transfers_blocked', why: `The ${k.replace('_', ' ')} policy of this CAS20 token is ALWAYS_BLOCK: no address may ${side[k]} it.` });
+    else if (p.type === 'blocklist') caution.push({ code: 'cas20_blocklist', why: `The issuer has a blocklist on who may ${side[k]} this CAS20 token (policy ${p.id}): an address on it cannot ${side[k]}, and its admin can add one at any block.` });
+    else caution.push({ code: 'cas20_allowlist', why: `Only addresses the issuer admits may ${side[k]} this CAS20 token (${p.type} policy ${p.id}): a wallet not on it cannot ${k === 'transfer_receiver' ? 'buy or receive it' : 'sell or send it'}.` });
+  }
+  if (!P.seize_holder.open) caution.push({ code: 'cas20_seizable', why: `This CAS20 token has a seize policy set (${P.seize_holder.type} ${P.seize_holder.id}): a holder it does not authorise can have the balance taken by the issuer's SEIZE_ROLE.` });
+  if (c.admin_count > 0) caution.push({ code: 'cas20_admin', why: `This CAS20 token has ${c.admin_count} admin${c.admin_count === 1 ? '' : 's'} (DEFAULT_ADMIN_ROLE): at any block the issuer can pause transfers, put send/receive lists in place and make balances seizable — protocol powers of the standard, not code you can read.`, ...fig(c.admin_count, 0, 'admins') });
+  return { stop, caution };
+}
+
 // The control read as the answer states it (2026-10-09): own eth_call /
 // eth_getStorageAt / eth_getCode reads, no label. null when it was not run.
 export function controlBlock(c) {
@@ -452,6 +476,7 @@ export function controlBlock(c) {
     proxy: c.proxy ? { standard: c.proxy.standard, implementation: c.proxy.implementation, admin: c.proxy.admin ?? null, admin_kind: c.proxy.admin_kind ?? null } : null,
     mint_selector: !!c.mint_selector,
     ...(c.mint_selector_in ? { mint_selector_in: c.mint_selector_in } : {}),
+    ...(c.cas20 ? { cas20: c.cas20, cas20_source: 'the token’s own storage at this block under the BEP-702 root (admin count, the six policy slots, the pause mask, the supply cap); a CAS20 token has no bytecode, so owner() and the mint selector say nothing about it' } : {}),
     source: 'own reads at this block: owner() and getOwner(), the EIP-1967 implementation and admin slots, eth_getCode on each address found, and the bytecode searched for the mint(address,uint256) selector 0x40c10f19 (a function by that name exists; who may call it is not read)',
   };
 }

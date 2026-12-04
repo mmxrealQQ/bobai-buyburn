@@ -329,10 +329,10 @@
    "title": "Pool Scanner",
    "tagline": "Reads any BNB Chain pool, the measurement in your browser.",
    "files": 6,
-   "lines": 8095,
-   "zipBytes": 186246,
-   "txtBytes": 554886,
-   "sha256": "7b52ca8ce23a347b",
+   "lines": 8141,
+   "zipBytes": 187683,
+   "txtBytes": 558387,
+   "sha256": "2cd5a90844879656",
    "reqs": [
     {
      "what": "A static host",
@@ -669,10 +669,10 @@
    "title": "Agent Tools — MCP & llms.txt",
    "tagline": "What an AI agent sees when it asks this project a question.",
    "files": 5,
-   "lines": 4818,
-   "zipBytes": 186653,
-   "txtBytes": 556414,
-   "sha256": "4fd42b6ba89b2a0d",
+   "lines": 4843,
+   "zipBytes": 187882,
+   "txtBytes": 559925,
+   "sha256": "17f73fcabe07ebb2",
    "reqs": [
     {
      "what": "A machine that can run Node 18+",

@@ -548,6 +548,8 @@ const ALLOWED_HEX64 = new Set([
   // EIP-1967 proxy storage slots (2026-10-09, the scanner's control read): fixed by the standard, the same on every proxy
   '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc', // implementation slot
   '0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103', // admin slot
+  // BEP-702 CAS20 storage root (2026-12-04, the scanner's CAS20 read): ERC-7201 root of "bsc.cas20", fixed by the standard
+  '0x562aafeb82006b6968827b59606253289ba8bc22c7d434d71765d5b3a068af00',
 ]);
 
 const FORBIDDEN = [

@@ -1105,11 +1105,15 @@ ok('Health', 'the 808.41 rule passes its own pins (dust is fine, a cent off is n
     // Marque answers 503 "owner_unavailable … try again in a minute" now and then (17.11.: 503, then 200 five seconds
     // later): one more ask before a red, so their hiccup is not read as our agents being off the list
     const mqUrl = 'https://marque.trade/api/v1/phase2/owner/0xbFAA69233741924eD5b9d5DAA9B4Bf7B84567F0A';
+    // 3.12. and 4.12.: still "owner_unavailable" after the second ask, green minutes later -> three asks 20 s apart, and an
+    // owner list Marque could not compute is reported as unread, not judged (as the warrant check above): red only when
+    // Marque answers the list and one of ours is missing from it or under 5/5 — that one is ours to fix.
     let mqR = await getJ(mqUrl);
-    if (!Array.isArray(mqR.body?.agents)) { await new Promise((r) => setTimeout(r, 5000)); mqR = await getJ(mqUrl); }
+    for (let t = 1; t < 3 && !Array.isArray(mqR.body?.agents); t++) { await new Promise((r) => setTimeout(r, 20000)); mqR = await getJ(mqUrl); }
+    const mqRead = Array.isArray(mqR.body?.agents);
     const mq = mqR.body?.agents || [];
     const notListed = ['363709', '302257', '302258', '304493', '304494', '310460'].filter((id) => !mq.some((a) => String(a.agentId) === id && a.listedOnMarque && a.quality?.passed === 5));
-    ok('Agents', 'all six agents listed on Marque, 5/5', mq.length > 0 && !notListed.length, notListed.length ? `not listed or under 5/5: #${notListed.join(', #')} — ${mq.filter((a) => notListed.includes(String(a.agentId))).map((a) => (a.quality?.checks || []).filter((c) => !c.pass).map((c) => c.reason).join('; ')).join(' | ').slice(0, 160)}` : 'six of six');
+    ok('Agents', 'all six agents listed on Marque, 5/5', !mqRead || !notListed.length, !mqRead ? `Marque's owner list unread after 3 tries (${String(mqR.body?.error || mqR.status || 'no answer').slice(0, 40)}) — not judged` : notListed.length ? `not listed or under 5/5: #${notListed.join(', #')} — ${mq.filter((a) => notListed.includes(String(a.agentId))).map((a) => (a.quality?.checks || []).filter((c) => !c.pass).map((c) => c.reason).join('; ')).join(' | ').slice(0, 160)}` : 'six of six');
     // asked twice when the first answer is empty (15 Oct: one run read none of the seven, the next all seven)
     // 22 Oct: the registry took 12-39 s to answer this search and the 30 s read came back empty — read as "all seven
     // missing" while all seven were there. Now 60 s, and a registry that does not answer is said as unread, not missing.

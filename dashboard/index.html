@@ -339,6 +339,12 @@
         <div class="lb-stat"><div class="l">Total BNB</div><div class="v" id="lfg-bnb">--</div></div>
         <div class="lb-stat"><div class="l">LP Burned</div><div class="v" id="lfg-lp">--</div></div>
       </div>
+      <div class="lb-stats lfg-depth" style="margin-top:12px">
+        <div class="lb-stat"><div class="l">Locked for good</div><div class="v" id="lfg-locked">--</div></div>
+        <div class="lb-stat"><div class="l">A $100 sell moves</div><div class="v" id="lfg-s100">--</div></div>
+        <div class="lb-stat"><div class="l">A $1,000 sell moves</div><div class="v" id="lfg-s1k">--</div></div>
+      </div>
+      <p class="lb-note lfg-depth-cap" id="lfg-depth-cap" style="margin-top:8px">Read from the pool now&hellip;</p>
       <div class="lb-table" style="margin-top:20px">
         <div class="txw">
           <table><thead><tr><th style="width:38%">Time</th><th style="width:18%" title="The whole liquidity slice: about half of it buys $BOBAI first, the rest goes into the pool as BNB">BNB slice</th><th style="width:24%">LP Burned</th><th style="width:20%">TX</th></tr></thead>
@@ -1621,7 +1627,7 @@
      gebraucht werden. defer = laedt parallel, laeuft nach dem Parsen, und
      wird beim Aktualisieren aus dem Cache bedient statt neu uebertragen.
      Bei Aenderungen an app.js die ?v= hochzaehlen. -->
-<script src="app.js?v=156" defer></script>
+<script src="app.js?v=157" defer></script>
 <!-- BOBAI BRAIN TERMINAL. The popup's shell is here; the 3D scene, three.js and the figure (≈1 MB)
      load on the first click only, so the homepage itself carries none of it. -->
 <link rel="stylesheet" href="terminal/terminal.css?v=1796304428">

@@ -710,6 +710,14 @@ ok('Health', 'the 808.41 rule passes its own pins (dust is fine, a cent off is n
     }
     ok('Ecosystem', 'the holder index equals the chain (top 25 read again with balanceOf)', top.length === 25 && offs.length === 0, top.length !== 25 ? `${top.length} in the top list` : offs.length ? offs.slice(0, 3).join(' · ') + (offs.length > 3 ? ` · +${offs.length - 3}` : '') : 'all 25 equal');
   }
+  // WHERE LIQUIDITY IS LEAVING (2026-12-05): the 15-minute tick ran within the last 40 minutes without an error, the
+  // 24 h window is read, and the list answers (an empty list on a quiet day is fine, a missing one is not)
+  {
+    const last = (await getJson(`${AGENT}/liquidity-exits/last`).catch(() => null))?.json || {};
+    const age = last.at ? (Date.now() - Date.parse(last.at)) / 60000 : Infinity;
+    const lx = (await getJson(`${AGENT}/liquidity-exits?limit=3`).catch(() => null))?.json;
+    ok('Ecosystem', 'liquidity exits: the tick runs and the 24 h list answers', age < 40 && !last.error && Array.isArray(lx?.pools) && lx.hours_covered >= 23, last.error ? `last tick: ${last.error}` : `tick ${Number.isFinite(age) ? Math.round(age) + ' min ago' : 'never'} · ${lx ? lx.hours_covered + ' h covered, ' + lx.pools.length + ' pools' : 'no list'}`);
+  }
   const wl = await getJson(`${SITE}/api/pop/wallet?pid=0000000000000000`); ok('Ecosystem', 'the holder badge endpoint answers', wl.json?.linked === false && Array.isArray(wl.json?.tiers), wl.error || '');
   const top = await getJson(`${SITE}/api/pop/top?scope=all`), run = top.json?.rows?.[0]?.run || (await getJson(`${SITE}/api/pop/top?scope=season`)).json?.rows?.[0]?.run; // 2.12.: the all-time board starts empty on 1 Dec, season 1 always has a run
   const card = run ? await page(`/og/pop/${run}.png`) : null;

@@ -1,5 +1,5 @@
 // Pins for worker-agent/liq-exits.js (where liquidity is leaving on BSC, 2026-12-05). Offline, no argument.
-import { decodeBurn, valueOf, v3OtherInQuote, rankExits, publicView, sizeOf, V2_BURN, V3_BURN, V2_MINT, V3_MINT } from '../worker-agent/liq-exits.js';
+import { decodeString, decodeBurn, valueOf, v3OtherInQuote, rankExits, publicView, sizeOf, V2_BURN, V3_BURN, V2_MINT, V3_MINT } from '../worker-agent/liq-exits.js';
 
 let pass = 0, fail = 0;
 const ok = (c, what) => { if (c) pass++; else { fail++; console.log('FAIL', what); } };
@@ -48,6 +48,14 @@ const v = publicView({ pools: { b: { ...pools.b, dex: 'PancakeSwap V2', tok: '0x
 ok(v.pools.length === 1 && v.pools[0].net_out_usd === 8000 && v.pools[0].quote === 'WBNB' && v.pools[0].share_removed === 100 && v.pools[0].largest.to === TO, 'public row: net, quote name, share in %, largest removal');
 ok(v.hours_covered === 6, 'hours_covered says how much of the window is read yet');
 ok(Math.abs(sizeOf(10, 1e9, 1, 2) - 40) < 1e-9, 'pool size: the token side counts at most as much as the quote side');
+
+// 19-20 symbols: an ABI string in Chinese is kept (first live run: four.meme symbols came back empty), bytes32 too
+{
+  const b = new TextEncoder().encode('狗狗币');
+  const hex = '0x' + w(32) + w(b.length) + [...b].map((x) => x.toString(16).padStart(2, '0')).join('').padEnd(64, '0');
+  ok(decodeString(hex) === '狗狗币', 'a Chinese symbol is decoded, not emptied');
+  ok(decodeString('0x' + Buffer.from('MKR').toString('hex').padEnd(64, '0')) === 'MKR', 'a bytes32 symbol is decoded without its zero padding');
+}
 
 console.log(fail ? `${fail} FAIL, ${pass} pass` : `all pass (${pass})`);
 process.exit(fail ? 1 : 0);

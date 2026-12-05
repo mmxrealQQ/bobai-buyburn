@@ -65,7 +65,7 @@ export const ESTABLISHED = new Map([
   ['0x8d0d000ee44948fc98c9b98a4fa4921476f08b0d', 'USD1'], ['0x0e09fabb73bd3ade0a17ecc321fd13a19e81ce82', 'CAKE'],
   ['0x2170ed0880ac9a755fd29b2688956bd959f933f8', 'ETH (Binance-Peg)'], ['0x7130d2a12b9bcbfae4f2634d864a1ee1ce3ead9c', 'BTCB (Binance-Peg)'],
 ]);
-export const FORMAL = new Set(['contract_flags', 'owner_is_eoa', 'holders_concentrated', 'holders_unknown']);   // holders_unknown: USDT's list is too long to read — a gap, not a risk, on these
+export const FORMAL = new Set(['contract_flags', 'owner_is_eoa', 'holders_concentrated', 'holders_unknown', 'liquidity_leaving']);   // holders_unknown: USDT's list is too long to read — a gap, not a risk, on these
 
 // The cost of a size the ladder does not carry, read between the two rungs
 // around it. Used only when the route check could not answer (a venue outside
@@ -84,7 +84,24 @@ export function costAtSize(rows, usd, key) {
 // The shaping, apart from the chain, so it can be pinned offline: `s` is a
 // pool-scan answer, `r` a route answer or null, `routeError` why it is null,
 // `control` the own read of who controls the contract (readControl) or null.
-export function shape(s, r, usd, routeError = null, control = null) {
+// LIQUIDITY LEAVING IN THE LAST 24 H (2026-12-05, the market falling): the agent worker's ledger of every liquidity
+// removal and add on BSC (liq-exits.js, ?token=) — the pool that lost the most, net of what came back. A caution when
+// it lost at least $1,000 net AND a quarter of what it held; its size is the ledger's, or for the pool scanned here
+// twice its hard side (the ledger values a V2 removal at twice its BNB/stable side, the same basis). Informative only:
+// owners move and rebalance pools too, the sentence says so, and on an established token it is info (FORMAL).
+export const EXITS_LINE_PCT = 25, EXITS_MIN_USD = 1000;
+export function exitsPoint(exits, s) {
+  const top = exits && Array.isArray(exits.pools) ? exits.pools[0] : null;
+  if (!top || !(top.net_out_usd >= EXITS_MIN_USD)) return null;
+  const scanned = s?.pool?.address && String(s.pool.address).toLowerCase() === String(top.pool).toLowerCase();
+  const now = top.pool_now_usd != null ? top.pool_now_usd : scanned && s.pool.liquidityUsd != null ? 2 * s.pool.liquidityUsd : null;
+  if (now == null) return null;
+  const share = Math.round((top.net_out_usd / (top.net_out_usd + now)) * 1000) / 10;
+  if (share < EXITS_LINE_PCT) return null;
+  const big = top.largest ? `; the largest single removal $${top.largest.usd} (tx ${top.largest.tx})` : '';
+  return { code: 'liquidity_leaving', why: `In the last ${exits.hours_covered < exits.window_hours ? exits.hours_covered : exits.window_hours} h, $${top.net_out_usd} more liquidity was taken out of this token’s ${top.dex} ${top.quote || ''} pool (${top.pool}) than was put back — ${share}% of what it held (line drawn at ${EXITS_LINE_PCT}%)${big}. A removal is not a rug by itself: owners move and rebalance pools too.`, ...fig(share, EXITS_LINE_PCT, 'pct'), pool: top.pool };
+}
+export function shape(s, r, usd, routeError = null, control = null, exits = null) {
   const stop = [], caution = [];
   const details = {
     pool_scan: `https://brainonbnb.com/api/pool-scan?address=${s.address}`,
@@ -238,6 +255,7 @@ export function shape(s, r, usd, routeError = null, control = null) {
   // review, had 99.9% of all the LP ever minted withdrawn — the pool the scan
   // measured is what was left behind.
   const gone = (cu?.withdrawnSinceCreation || [])[0];
+  { const lx = exitsPoint(exits, s); if (lx) caution.push(lx); }
   if (gone && gone.pctOfLpEverMinted >= 50)
     caution.push({ code: 'lp_withdrawn', why: `${gone.pctOfLpEverMinted}% of all the LP ever minted for this pair has already been withdrawn, by ${gone.address}${gone.tokenCreator ? ' (the token’s creator)' : gone.addedFirstLiquidity ? ' (the wallet that added the first liquidity)' : ''}. The pool measured here is what is left.`, ...fig(gone.pctOfLpEverMinted, 50, 'pct') });
   // WHO IS SELLING (2026-09-27, the scan's flow block): the three sellers a buyer
@@ -499,10 +517,12 @@ export async function preflight(input, opts = {}, env) {
   // other, not side by side: both walk the same pools, and an account cut off
   // at fifty outbound calls a request should lose the route — which has a
   // fallback in the scan's own ladder — and never the scan.
+  // the liquidity-exit ledger beside the route: one small read of our own agent worker, at most 3 s, nothing on failure
+  const exitsP = s.quotable && /^0x[0-9a-f]{40}$/.test(String(s.address || '')) ? fetch(`https://agent.brainonbnb.com/liquidity-exits?token=${String(s.address).toLowerCase()}`, { signal: AbortSignal.timeout(3000) }).then((x) => (x.ok ? x.json() : null)).catch(() => null) : Promise.resolve(null);
   let r = null, routeError = null;
   if (s.quotable) {
     try { r = await swapRoute(address, { usd, codeChecked: true }); }
     catch (e) { routeError = e?.headline || e?.message || 'route check failed'; }
   }
-  return shape(s, r, usd, routeError, await ctl2P);
+  return shape(s, r, usd, routeError, await ctl2P, await exitsP);
 }

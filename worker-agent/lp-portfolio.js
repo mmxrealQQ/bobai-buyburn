@@ -129,8 +129,11 @@ export function sinceRange(points, { position, wbnbIs0 = false } = {}) {
 
 // sinceRange over the last `days` of the series (an hour of slack, so the run of a week ago is the start); the range
 // standing now only — after a re-set inside the window it covers the days since that re-set, and `days` says so
+// counted back from the newest point of the series, not from now (first live read 5.12.: the daily runs stand at 04:23,
+// read at 06:50 "7 days" began after the run of a week ago and covered 6)
 export function lastDays(points, days, { position, wbnbIs0 = false, now = Date.now() } = {}) {
-  const from = now - days * 864e5 - 36e5;
+  const newest = Math.max(...(points || []).map((p) => Date.parse(p && p.at) || 0));
+  const from = Math.min(now, newest > 0 ? newest : now) - days * 864e5 - 36e5;
   return sinceRange((points || []).filter((p) => p && Date.parse(p.at) >= from), { position, wbnbIs0 });
 }
 

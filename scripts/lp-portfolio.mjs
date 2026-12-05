@@ -113,9 +113,10 @@ if (process.argv.includes('--self-test')) {
     is('since this range: the fees are what accrued since the mint (collected + owed), and fees + price = vs holding', sr && Math.abs(sr.fees_bnb - 0.004) < 1e-9 && Math.abs(sr.fees_bnb + sr.price_bnb - sr.vs_holding_bnb) < 2e-5);
     is('since this range: one point (just minted) or no position is no line', sinceRange(R.slice(0, 1), { position: '9' }) === null && sinceRange(R, { position: null }) === null);
     // THE LAST DAYS (2026-12-05): the same measure from the point a window ago (an hour of slack), not from the mint
-    const l2 = lastDays(R, 2, { position: '9', now: NOW }); // 48 h + 1 h: at(40) and at(20), not at(60)
-    is('last days: starts at the first point inside the window, not at the mint', l2 && l2.since === at(40) && Math.abs(l2.price_move_pct - Math.round((1.1 / 1.05 - 1) * 1000) / 10) < 1e-9);
-    is('last days: fees + price = vs holding, and one point in the window is no line', l2 && Math.abs(l2.fees_bnb + l2.price_bnb - l2.vs_holding_bnb) < 2e-5 && lastDays(R, 1, { position: '9', now: NOW }) === null);
+    // counted back from the newest point at(20), not from NOW: one day + 1 h reaches at(45) -> at(40) and at(20), not at(60)
+    const l2 = lastDays(R, 1, { position: '9', now: NOW });
+    is('last days: from the newest point back, starting at the first point inside the window, not at the mint', l2 && l2.since === at(40) && Math.abs(l2.price_move_pct - Math.round((1.1 / 1.05 - 1) * 1000) / 10) < 1e-9);
+    is('last days: fees + price = vs holding, and one point in the window is no line', l2 && Math.abs(l2.fees_bnb + l2.price_bnb - l2.vs_holding_bnb) < 2e-5 && lastDays(R, 0.2, { position: '9', now: NOW }) === null);
   }
   // THE OPERATOR'S THIRD (2026-10-14): fees paid out to the operator were produced by the position, so they stand beside it and are not a loss.
   {

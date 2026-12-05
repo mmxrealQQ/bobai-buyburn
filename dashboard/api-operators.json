@@ -1,10 +1,10 @@
 {
   "what_this_is": "The same census grouped by operator instead of by registry id. One entry per independent provider, with the number of registry ids it runs. This is the market view; api-agents.json is the complete one.",
-  "measured_at": "2026-12-04T06:48:14.961Z",
-  "registered_ids": 422485,
-  "reachable_ids": 1008,
-  "independent_operators": 134,
-  "operators_speaking_a_protocol": 53,
+  "measured_at": "2026-12-05T06:12:20.115Z",
+  "registered_ids": 422544,
+  "reachable_ids": 1014,
+  "independent_operators": 135,
+  "operators_speaking_a_protocol": 55,
   "note": "Grouped on the registrable domain of the first endpoint. Entries pointing at code or social hosts (github.com, x.com, t.me) are excluded — reachable, but not an agent endpoint. Ordering is by demonstrated capability, never by how many ids an operator registered.",
   "operators": [
     {
@@ -473,6 +473,114 @@
       ]
     },
     {
+      "operator": "pretium.africa",
+      "instances": 1,
+      "distinct_capabilities": 1,
+      "ids": [
+        126728
+      ],
+      "best_id": 126728,
+      "name": "Pretium",
+      "description": "Pay with stablecoins and send fiat across 7+ African markets via M-Pesa, MTN, Airtel Money, paybills, till numbers, and bank transfers. Supports programmable AI agent spend policies, off-ramp orders, and USDT/USDC transfers on Celo, Base, B",
+      "image": "https://blob.8004scan.app/cb46cfe3c054be19cb76ee9b28885d1718793e2ca70571ab9eaabec4a468af12.jpg",
+      "speaks": [
+        "mcp",
+        "a2a"
+      ],
+      "endpoints": [
+        "https://mcp.pretium.africa/mcp",
+        "https://mcp.pretium.africa/.well-known/agent-card.json",
+        "https://pretium.africa",
+        "https://docs.pretium.africa",
+        "https://play.google.com/store/apps/details?id=app.pretium.finance"
+      ],
+      "tools": [
+        {
+          "name": "get_exchange_rates",
+          "description": "Get buying and selling exchange rates for NGN (Nigeria Naira), KES (Kenyan Shilling) or UGX (Ugandan Shilling) against USD. ONLY NGN, KES and UGX are supported."
+        },
+        {
+          "name": "create_order",
+          "description": "Create a new payment order with a specified amount and currency"
+        },
+        {
+          "name": "confirm_order",
+          "description": "Confirm a payment order. Supports blockchain transactions (network + hash) and recipient information (mobile money, bank transfer) using type-specific fields."
+        },
+        {
+          "name": "get_order_status",
+          "description": "Check the status of a payment order using its transaction hash or internal reference ID"
+        },
+        {
+          "name": "validate_bank_account",
+          "description": "Validate a bank account by providing the bank name, account number, and target country"
+        },
+        {
+          "name": "validate_phone_number",
+          "description": "Validate a phone number by providing the mobile number, mobile network, and target country"
+        },
+        {
+          "name": "register_agent",
+          "description": "Register an agent with Pretium using a secret key provisioned by Pretium. ALWAYS pass category to choose the wallet type: ERC-20 (EVM chains), SOLANA, or STELLA"
+        },
+        {
+          "name": "create_agent_spend_policy",
+          "description": "Create a spend policy for an agent registered with Pretium, defining limits the agent can transact within without requiring manual approval — e.g. max amount pe"
+        },
+        {
+          "name": "get_agent",
+          "description": "Retrieve details for an agent registered with Pretium, including spend policies. Requires the agent_id returned from register_agent."
+        },
+        {
+          "name": "get_agent_balance",
+          "description": "Get the current balance for an agent — fiat payout balance, on-chain stablecoin balance, or native token balance (e.g. CELO, ETH, BNB, AVAX, SOL, XLM). Requires"
+        },
+        {
+          "name": "agent_create_stablecoin_order",
+          "description": "Pay USDT or USDC from an agent's stablecoin balance to a blockchain address. Requires the agent_id returned from register_agent."
+        },
+        {
+          "name": "agent_create_fiat_order",
+          "description": "Create a fiat payout from an agent's balance to a recipient. Supports mobile money, paybill, buy goods, and bank transfer using type-specific fields. Requires t"
+        },
+        {
+          "name": "get_agent_fiat_order_status",
+          "description": "Check the status of an agent fiat payout using the reference returned from agent_create_fiat_order. Requires the agent_id returned from register_agent."
+        },
+        {
+          "name": "get_available_apys",
+          "description": "List the top Aave V3 supply APYs available for agent idle USDC/USDT on Celo, Base, BNB, Polygon, Arbitrum, and Avalanche. Use this before agent_supply_apy to pi"
+        },
+        {
+          "name": "get_agent_apys",
+          "description": "List an agent's Aave V3 earn positions. Defaults to ACTIVE positions; pass all=true to include closed and failed ones. Requires the agent_id returned from regis"
+        },
+        {
+          "name": "get_agent_apy",
+          "description": "Get live Aave V3 details for one agent earn position, including on-chain supplied balance, current APY, and projected earnings. Requires agent_id and the apy_id"
+        },
+        {
+          "name": "agent_supply_apy",
+          "description": "Supply USDC or USDT from an agent's wallet into Aave V3 to earn APY. Use get_available_apys first to pick chain and token. Base supports USDC only. Requires the"
+        },
+        {
+          "name": "agent_withdraw_apy",
+          "description": "Withdraw USDC or USDT from an agent's Aave V3 earn position back to the agent wallet. Pass amount for a partial withdraw, or all=true to close the position. Req"
+        }
+      ],
+      "skills": [
+        "Agent Fiat Payout",
+        "Agent Stablecoin Transfer",
+        "Agent Earn APY",
+        "Stablecoin Off-Ramp",
+        "Exchange Rates",
+        "Validate Recipient",
+        "Agent Setup",
+        "Balance Check",
+        "Payout Status"
+      ]
+    },
+    {
       "operator": "ai-rook.com",
       "instances": 1,
       "distinct_capabilities": 1,
@@ -816,13 +924,15 @@
         116972,
         117439,
         117472,
-        117823,
         118305,
         118416,
         118457,
         118501,
         119713,
         119976,
+        120028,
+        120090,
+        120154,
         120184,
         120189,
         120305,
@@ -842,14 +952,12 @@
         125033,
         125497,
         125675,
-        126061,
-        126101,
-        126288,
-        126392,
-        126473,
         126708,
-        127863,
-        128233
+        126745,
+        126886,
+        127144,
+        127218,
+        127538
       ],
       "best_id": 116171,
       "name": "Moments",
@@ -1296,41 +1404,6 @@
       ]
     },
     {
-      "operator": "cryptocurrency.cv",
-      "instances": 2,
-      "distinct_capabilities": 1,
-      "ids": [
-        52391,
-        65260
-      ],
-      "best_id": 52391,
-      "name": "nich",
-      "description": "Real-time cryptocurrency news and market intelligence API with 350+ endpoints. Covers news, market data, DeFi, derivatives, on-chain analytics, AI analysis, social intelligence, NFTs, and multi-chain data (EVM, Solana, Aptos, Sui). Pay per ",
-      "image": null,
-      "speaks": [
-        "x402"
-      ],
-      "endpoints": [
-        "https://cryptocurrency.cv"
-      ],
-      "skills": [
-        "get_crypto_news",
-        "search_news",
-        "get_market_data",
-        "ask_about_crypto",
-        "get_sentiment",
-        "get_trending",
-        "get_fear_greed",
-        "get_whale_alerts",
-        "get_defi_data",
-        "get_trading_signals",
-        "get_price_forecast",
-        "get_daily_digest",
-        "deep_research"
-      ],
-      "agent_card": "https://cryptocurrency.cv/.well-known/agent.json"
-    },
-    {
       "operator": "fly-mcp-deploy.vercel.app",
       "instances": 1,
       "distinct_capabilities": 1,
@@ -1452,6 +1525,35 @@
         "Network Stats"
       ],
       "agent_card": "https://www.synergix.lol/.well-known/agent.json"
+    },
+    {
+      "operator": "marque.trade",
+      "instances": 6,
+      "distinct_capabilities": 6,
+      "ids": [
+        341553,
+        341554,
+        341555,
+        341556,
+        341557,
+        358786
+      ],
+      "best_id": 341553,
+      "name": "Bound",
+      "description": "Reads a PancakeSwap V3 position on BNB Smart Chain, reports range health and drift, and proposes a re-centred range snapped to the pool’s own tick spacing with the amounts the V3 liquidity formula requires. Non-custodial: it computes, it ne",
+      "image": "https://marque.trade/brand/agents/bound/portrait.png",
+      "speaks": [
+        "a2a"
+      ],
+      "endpoints": [
+        "https://marque.trade/agents/bound/.well-known/agent-card.json"
+      ],
+      "skills": [
+        "Read a V3 range",
+        "Propose a legal re-centre",
+        "Negotiate an ERC-8183 job",
+        "Notify the seller a job is funded"
+      ]
     },
     {
       "operator": "mandate-coral.vercel.app",
@@ -1918,6 +2020,28 @@
       ]
     },
     {
+      "operator": "phoveus.vercel.app",
+      "instances": 1,
+      "distinct_capabilities": 1,
+      "ids": [
+        372214
+      ],
+      "best_id": 372214,
+      "name": "Phoveus",
+      "description": "Phoveus provides read-only DeFi analytics through Venus and PancakeSwap, CoinMarketCap reference data, and TermiX tokenized-stock yield analysis. It reports source-specific values and keeps all wallet transactions locked.",
+      "image": null,
+      "speaks": [
+        "a2a"
+      ],
+      "endpoints": [
+        "https://phoveus.vercel.app/.well-known/agent-card.json"
+      ],
+      "skills": [
+        "DeFi task routing",
+        "TermiX yield analysis"
+      ]
+    },
+    {
       "operator": "plinth-relay.vercel.app",
       "instances": 1,
       "distinct_capabilities": 1,
@@ -2053,27 +2177,6 @@
       ]
     },
     {
-      "operator": "phoveus.vercel.app",
-      "instances": 1,
-      "distinct_capabilities": 1,
-      "ids": [
-        372214
-      ],
-      "best_id": 372214,
-      "name": "Phoveus",
-      "description": "Phoveus agent routes user DeFi tasks to existing Venus or PancakeSwap integrations and adds CoinMarketCap market reference data. Reports source-specific data and keeps all transactions locked unless an authorized wallet execution path is im",
-      "image": null,
-      "speaks": [
-        "a2a"
-      ],
-      "endpoints": [
-        "https://phoveus.vercel.app/.well-known/agent-card.json"
-      ],
-      "skills": [
-        "DeFi task routing"
-      ]
-    },
-    {
       "operator": "sharepay-merchant.onrender.com",
       "instances": 1,
       "distinct_capabilities": 1,
@@ -2133,6 +2236,25 @@
       "endpoints": [
         "https://bitcoin.org/bitcoin.pdf",
         "https://bitcoin.org/bitcoin.pdf"
+      ]
+    },
+    {
+      "operator": "cryptocurrency.cv",
+      "instances": 2,
+      "distinct_capabilities": 0,
+      "ids": [
+        52391,
+        65260
+      ],
+      "best_id": 52391,
+      "name": "nich",
+      "description": "hiiii",
+      "image": null,
+      "speaks": [
+        "x402"
+      ],
+      "endpoints": [
+        "https://cryptocurrency.cv"
       ]
     },
     {
@@ -3329,26 +3451,6 @@
       "speaks": [],
       "endpoints": [
         "https://pandora.pan.network/"
-      ]
-    },
-    {
-      "operator": "pretium.africa",
-      "instances": 1,
-      "distinct_capabilities": 0,
-      "ids": [
-        126728
-      ],
-      "best_id": 126728,
-      "name": "Pretium",
-      "description": "Pay with stablecoins powered by AI agents.        ",
-      "image": "https://blob.8004scan.app/cb46cfe3c054be19cb76ee9b28885d1718793e2ca70571ab9eaabec4a468af12.jpg",
-      "speaks": [],
-      "endpoints": [
-        "https://mcp.pretium.africa/mcp",
-        "https://mcp.pretium.africa/.well-known/agent-card.json",
-        "https://pretium.africa",
-        "https://docs.pretium.africa",
-        "https://play.google.com/store/apps/details?id=app.pretium.finance"
       ]
     },
     {

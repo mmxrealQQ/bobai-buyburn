@@ -127,6 +127,13 @@ export function sinceRange(points, { position, wbnbIs0 = false } = {}) {
   };
 }
 
+// sinceRange over the last `days` of the series (an hour of slack, so the run of a week ago is the start); the range
+// standing now only — after a re-set inside the window it covers the days since that re-set, and `days` says so
+export function lastDays(points, days, { position, wbnbIs0 = false, now = Date.now() } = {}) {
+  const from = now - days * 864e5 - 36e5;
+  return sinceRange((points || []).filter((p) => p && Date.parse(p.at) >= from), { position, wbnbIs0 });
+}
+
 // The return in words, ONE wording for every surface (2026-09-19): the card
 // said '-1.2% since 3 Sep' and the page '-1.2% on the capital' of the same
 // figure — one named the period, the other the base, neither both. It is the
@@ -299,6 +306,11 @@ export function lpPortfolio(rec, series, { now = Date.now(), bobaiUsd = null, bn
       vs_holding: vsHold,
       // the same line for the range standing now alone (sinceRange), with its width
       since_range: (() => { const s = sinceRange(pts, { position, wbnbIs0 }); return s ? { ...s, width_pct: widthPct } : null; })(),
+      // THE LAST SEVEN DAYS, THE SAME WAY (2026-12-05, operator, the market falling: "is it worth showing what the agent
+      // does in a crash?"): measured first — 2-5 Dec, BNB $565 -> $431, the fees ran at ~5x a normal day and the range
+      // stood +0.42 % against holding; a calm week reads small, a bad one negative (week of 31 Oct: -0.48 %). Whatever the
+      // week was, shown beside "this range"; in dollars the position still moves with BNB, the page says so
+      last_7d: lastDays(pts, 7, { position, wbnbIs0, now }),
       in_range_runs: n(sum.days_in_range), runs: n(sum.runs_with_a_position), since: String(sum.since || '').slice(0, 10),
       // The share of time, from the ten-minute tape; the run counts beside it lean high (D3).
       time_in_range_pct: sum.time_in_range ? sum.time_in_range.in_range_pct : null,

@@ -455,5 +455,24 @@ ok('through the pool that was read, a refused sell still STOPS', codes(o.stop).i
   ok('shape: a paused CAS20 token reads gate "stop" with the pool otherwise clean; control carries the cas20 block', o.gate === 'stop' && codes(o.stop).includes('cas20_transfers_paused') && o.control?.cas20?.admin_count === 2, JSON.stringify({ gate: o.gate, stop: codes(o.stop), c: o.control?.cas20 }));
   ok('controlBlock without a CAS20 read stays as it was (no cas20 key)', !('cas20' in controlBlock({ read: true, owner: null, proxy: null, mint_selector: false }))); }
 
+// LIQUIDITY LEAVING (2026-12-05): the exit ledger's pool with the largest net outflow, a caution from $1,000 net AND 25%
+{
+  const P = '0x' + 'b'.repeat(40), X = (over = {}) => ({ window_hours: 24, hours_covered: 24, pools: [{ pool: P, dex: 'PancakeSwap V2', quote: 'WBNB', net_out_usd: 40000, pool_now_usd: 60000, largest: { usd: 30000, tx: '0x' + 'c'.repeat(64) }, ...over }] });
+  let q = shape(scan(), route(), 250, null, null, X());
+  const lx = q.caution.find((c) => c.code === 'liquidity_leaving');
+  ok('liquidity leaving: $40k net out of a pool now $60k = 40% -> caution with the figure and its line', lx && lx.value === 40 && lx.line === 25 && lx.unit === 'pct' && /\$40000 more liquidity was taken out/.test(lx.why) && /largest single removal \$30000/.test(lx.why) && q.gate === 'weigh');
+  q = shape(scan(), route(), 250, null, null, X({ net_out_usd: 10000, pool_now_usd: 60000 }));
+  ok('… 14.3% is under the line: no caution', !codes(q.caution).includes('liquidity_leaving'));
+  q = shape(scan(), route(), 250, null, null, X({ net_out_usd: 900, pool_now_usd: 100 }));
+  ok('… under $1,000 net is no caution whatever its share', !codes(q.caution).includes('liquidity_leaving'));
+  q = shape(scan({ pool: { address: P, venue: 'PancakeSwap V2', liquidityUsd: 10000, shareOfLiquidity: 1, partialMarket: false } }), route(), 250, null, null, X({ net_out_usd: 20000, pool_now_usd: null }));
+  ok('… a pool the ledger did not size is sized by the scan when it is the pool scanned (2 x $10k hard side = $20k now: 20k / 40k = 50%)', q.caution.find((c) => c.code === 'liquidity_leaving')?.value === 50);
+  q = shape(scan(), route(), 250, null, null, X({ pool: '0x' + 'd'.repeat(40), pool_now_usd: null }));
+  ok('… another pool with no size read is left out, not guessed', !codes(q.caution).includes('liquidity_leaving'));
+  ok('… no ledger answer (null, empty) changes nothing', !codes(shape(scan(), route(), 250, null, null, null).caution).includes('liquidity_leaving') && !codes(shape(scan(), route(), 250, null, null, { pools: [] }).caution).includes('liquidity_leaving'));
+  q = shape(scan({ address: '0x7130d2a12b9bcbfae4f2634d864a1ee1ce3ead9c' }), route(), 250, null, null, X());
+  ok('… on an established token (BTCB: a market maker moving its range) it is info, not caution', !codes(q.caution).includes('liquidity_leaving') && (q.info || []).some((c) => c.code === 'liquidity_leaving'));
+}
+
 console.log(fails ? `\n${fails} FAILED` : '\npreflight: all pins hold');
 process.exit(fails ? 1 : 0);

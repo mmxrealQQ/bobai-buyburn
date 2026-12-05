@@ -1,5 +1,5 @@
 // Pins for worker-agent/liq-exits.js (where liquidity is leaving on BSC, 2026-12-05). Offline, no argument.
-import { decodeString, decodeBurn, valueOf, v3OtherInQuote, rankExits, publicView, sizeOf, V2_BURN, V3_BURN, V2_MINT, V3_MINT } from '../worker-agent/liq-exits.js';
+import { tokenExits, decodeString, decodeBurn, valueOf, v3OtherInQuote, rankExits, publicView, sizeOf, V2_BURN, V3_BURN, V2_MINT, V3_MINT } from '../worker-agent/liq-exits.js';
 
 let pass = 0, fail = 0;
 const ok = (c, what) => { if (c) pass++; else { fail++; console.log('FAIL', what); } };
@@ -55,6 +55,14 @@ ok(Math.abs(sizeOf(10, 1e9, 1, 2) - 40) < 1e-9, 'pool size: the token side count
   const hex = '0x' + w(32) + w(b.length) + [...b].map((x) => x.toString(16).padStart(2, '0')).join('').padEnd(64, '0');
   ok(decodeString(hex) === '狗狗币', 'a Chinese symbol is decoded, not emptied');
   ok(decodeString('0x' + Buffer.from('MKR').toString('hex').padEnd(64, '0')) === 'MKR', 'a bytes32 symbol is decoded without its zero padding');
+}
+
+// 21-22 one token (for the preflight): its pools only, any size, the market maker's net too
+{
+  const st = { coveredFrom: now - 24 * 3600, pools: { p1: { tok: '0xt', dex: 'PancakeSwap V2', q: '0xbb4cdb9cbd36b01bd1cbaebf2de08d9173bc095c', hours: { 1000: [3000, 1, 0] }, nowUsd: 1000 }, p2: { tok: '0xt', dex: 'PancakeSwap V3', hours: { 1000: [500, 1, 400] } }, p3: { tok: '0xother', hours: { 1000: [9e6, 1, 0] } } } };
+  const t = tokenExits(st, '0xT', { nowSec: now });
+  ok(t.pools.length === 2 && t.pools[0].pool === 'p1' && t.pools[0].net_out_usd === 3000 && t.pools[0].share_removed === 75 && t.pools[0].quote === 'WBNB', 'token view: only its pools, largest net first, share from the size read');
+  ok(t.pools[1].net_out_usd === 100 && t.pools[1].pool_now_usd === null && t.net_out_usd === 3100 && t.hours_covered === 24, 'token view: a small pool is kept (any size), unsized is null, the total sums the nets');
 }
 
 console.log(fail ? `${fail} FAIL, ${pass} pass` : `all pass (${pass})`);

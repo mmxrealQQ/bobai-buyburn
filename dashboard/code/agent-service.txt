@@ -2,7 +2,7 @@
 # An agent that sells something, and gets paid without a human in the loop.
 #
 # This is the complete agent-service bundle as a single file, so it can be read in
-# one fetch. 88 files, 27447 lines.
+# one fetch. 88 files, 27452 lines.
 # Download as a zip: https://brainonbnb.com/code/agent-service.zip
 # Everything else:   https://brainonbnb.com/code/index.txt
 #
@@ -17110,7 +17110,7 @@ export function publicView(state, { hours = 24, minUsd = LX.default_min_usd, lim
   const covered = state && state.coveredFrom ? Math.min(hours, Math.max(0, (nowSec - state.coveredFrom) / 3600)) : 0;
   const rows = rankExits(state?.pools, nowSec, { hours, minUsd, limit });
   return {
-    what_this_is: 'Where liquidity is leaving on BNB Chain: every removal of liquidity from a PancakeSwap V2/V3, Uniswap V2/V3 or Biswap pool with a BNB or dollar-stable side, valued in USD and summed per pool, largest first. Read from the chain by our own node (eth_getLogs), no third-party API.',
+    what_this_is: 'Where liquidity is leaving on BNB Chain: every removal of liquidity from a PancakeSwap V2/V3, Uniswap V2/V3 or Biswap pool with a BNB or dollar-stable side, valued in USD, netted against the liquidity added back to the same pool and ranked by that net outflow, largest first. Read from the chain by our own node (eth_getLogs), no third-party API.',
     window_hours: hours,
     hours_covered: Number(covered.toFixed(1)),
     min_usd: minUsd,
@@ -17144,11 +17144,12 @@ async function rpcBatch(url, calls) {
   return out;
 }
 const call = (to, data) => ['eth_call', [{ to, data }, 'latest']];
-function decodeString(hex) {
+export function decodeString(hex) {
   try {
     if (!hex || hex === '0x') return null;
     const bytes = (h) => Uint8Array.from(h.match(/../g) || [], (b) => parseInt(b, 16));
-    const clean = (s) => s.replace(/[^\x20-\x7e]/g, '').trim().slice(0, 24) || null;
+    // control characters out, every other letter kept (first live run 5.12.: four.meme symbols in Chinese came back empty)
+    const clean = (s) => [...s.replace(/[\u0000-\u001f\u007f�]/g, '').trim()].slice(0, 24).join('') || null;
     if (hex.length === 66) return clean(new TextDecoder().decode(bytes(hex.slice(2)))); // bytes32
     const len = Number(word(hex, 1));
     return clean(new TextDecoder().decode(bytes(hex.slice(130, 130 + len * 2))));
@@ -17252,6 +17253,10 @@ export async function liqExitsTick(env, { now = Date.now() } = {}) {
     }
     // the size now of the leaders (what share of the pool left)
     const lead = rankExits(state.pools, nowSec, { minUsd: 1000, limit: LX.sized }).map((r) => r.pool);
+    // a leader without a symbol is asked again (the decoder dropped non-Latin symbols until 5.12.)
+    const noSym = lead.filter((p) => !state.pools[p].sym && Array.isArray(meta[p]));
+    const sy = await rpcBatch(url, noSym.map((p) => call(meta[p][2], SEL.symbol)));
+    noSym.forEach((p, i) => { const s = decodeString(sy[i]); if (s) { state.pools[p].sym = s; meta[p][3] = s; } });
     const sz = await rpcBatch(url, lead.flatMap((p) => { const P = state.pools[p], m = meta[p]; return [call(P.q, SEL.balanceOf + p.slice(2).padStart(64, '0')), call(P.tok, SEL.balanceOf + p.slice(2).padStart(64, '0')), m[6] === 3 ? call(p, SEL.slot0) : call(p, SEL.getReserves)]; }));
     lead.forEach((p, i) => {
       const P = state.pools[p], m = meta[p], quoteUsd = P.q === WBNB ? bnbUsd : 1;

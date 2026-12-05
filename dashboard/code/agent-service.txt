@@ -2,7 +2,7 @@
 # An agent that sells something, and gets paid without a human in the loop.
 #
 # This is the complete agent-service bundle as a single file, so it can be read in
-# one fetch. 88 files, 27467 lines.
+# one fetch. 88 files, 27490 lines.
 # Download as a zip: https://brainonbnb.com/code/agent-service.zip
 # Everything else:   https://brainonbnb.com/code/index.txt
 #
@@ -17130,6 +17130,24 @@ export function publicView(state, { hours = 24, minUsd = LX.default_min_usd, lim
   };
 }
 
+// ONE TOKEN (2026-12-05, for bsc_token_preflight): every pool of this token in the ledger over the window, any size,
+// largest net outflow first. A pool outside the leaders has no size read (pool_now_usd null): the caller has its own.
+export function tokenExits(state, token, { hours = 24, nowSec = Math.floor(Date.now() / 1000) } = {}) {
+  const t = String(token || '').toLowerCase();
+  const pools = Object.fromEntries(Object.entries(state?.pools || {}).filter(([pool, p]) => p.tok === t || pool === t));
+  const rows = rankExits(pools, nowSec, { hours, minUsd: -Infinity, limit: 20 });
+  const covered = state && state.coveredFrom ? Math.min(hours, Math.max(0, (nowSec - state.coveredFrom) / 3600)) : 0;
+  return {
+    token: t, window_hours: hours, hours_covered: Number(covered.toFixed(1)), updated: state?.at || null,
+    net_out_usd: Math.round(rows.reduce((a, r) => a + r.usd, 0)),
+    pools: rows.map(({ pool, usd, removed, added, n, share, p }) => ({
+      pool, dex: p.dex, quote: QUOTES[p.q]?.sym || null, net_out_usd: Math.round(usd), removed_usd: Math.round(removed), added_usd: Math.round(added), removals: n,
+      pool_now_usd: p.nowUsd != null ? Math.round(p.nowUsd) : null, share_removed: share != null ? Number((share * 100).toFixed(1)) : null,
+      largest: p.big ? { usd: Math.round(p.big.usd), tx: p.big.tx, to: p.big.to || null, block: p.big.block } : null,
+    })),
+  };
+}
+
 // ---------- chain ----------
 async function rpcBatch(url, calls) {
   if (!calls.length) return [];
@@ -17288,6 +17306,11 @@ export async function handleLiqExits(request, env) {
   const minUsd = Math.max(1000, Number(u.searchParams.get('min_usd')) || LX.default_min_usd);
   const limit = Math.min(100, Math.max(1, Number(u.searchParams.get('limit')) || 50));
   const state = await env.AGENT.get('lx:state', 'json');
+  const tok = String(u.searchParams.get('token') || '').trim().toLowerCase();
+  if (tok) {
+    if (!/^0x[0-9a-f]{40}$/.test(tok)) return new Response(JSON.stringify({ error: 'token must be a BSC address (0x + 40 hex)' }), { status: 400, headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*' } });
+    return new Response(JSON.stringify(tokenExits(state, tok, { hours }), null, 2), { headers: { 'content-type': 'application/json; charset=utf-8', 'access-control-allow-origin': '*', 'cache-control': 'public, max-age=120' } });
+  }
   const body = publicView(state, { hours, minUsd, limit });
   body.docs = `${ORIGIN}/liquidity-exits`;
   return new Response(JSON.stringify(body, null, 2), { headers: { 'content-type': 'application/json; charset=utf-8', 'access-control-allow-origin': '*', 'cache-control': 'public, max-age=120' } });

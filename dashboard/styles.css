@@ -711,6 +711,9 @@
     .lb-stat{background:rgba(0,230,118,.03);border:1px solid rgba(0,230,118,.08);border-radius:10px;padding:16px 12px;text-align:center}
     .lb-stat .l{font-size:.58rem;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);font-weight:600;margin-bottom:4px}
     .lb-stat .v{font-family:'Space Grotesk',sans-serif;font-size:1.05rem;font-weight:700;color:var(--green)}
+    /* what the pool can take (2026-12-05): its labels are longer than the stats above them — on a folded phone (344 px)
+       "LOCKED FOR GOOD" and "99.99%" ran past their cells; tighter there, the figures still one line */
+    @media (max-width:420px){.lfg-depth{gap:8px}.lfg-depth .lb-stat{padding:12px 4px}.lfg-depth .lb-stat .l{letter-spacing:.5px}.lfg-depth .lb-stat .v{font-size:.9rem;white-space:nowrap}}
 
     /* LIQ BOOST ARCHIVE — collapsible card, sits under Live Burns */
     .lb-archive summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:24px 28px;user-select:none}

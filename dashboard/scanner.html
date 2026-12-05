@@ -428,6 +428,12 @@
         <div class="sc-feed-h"><b>On four.meme right now</b><span>The tokens traded on the launch curve in the last few minutes, and what $100 costs to buy and to sell there &mdash; before any pool exists. Read from four.meme&rsquo;s contract when you ask.</span><button id="sc-feed-go" type="button">Show me</button></div>
         <div id="sc-feed-body"></div>
       </div>
+      <!-- WHERE LIQUIDITY IS LEAVING (2026-12-05, the whole market falling): the same box, the whole chain — every
+           removal of liquidity in the last 24 h, net of the adds, ranked (agent worker liq-exits.js, read by our node) -->
+      <div class="sc-feed" id="sc-exits">
+        <div class="sc-feed-h"><b>Where liquidity is leaving</b><span>The BSC pools that lost the most liquidity in the last 24 hours, net of what was added back, and how much of each pool that was. Read from the chain by our own node.</span><button id="sc-exits-go" type="button">Show me</button></div>
+        <div id="sc-exits-body"></div>
+      </div>
     </div>
 
     <!-- The empty state. Without it the page is a headline and a blank box, and
@@ -497,6 +503,6 @@
 </div></footer>
 </div>
 <!-- Bump both ?v= when editing: the files are cached for a week. -->
-<script src="scanner.js?v=96" type="module"></script>
+<script src="scanner.js?v=97" type="module"></script>
 </body>
 </html>

@@ -2024,6 +2024,45 @@ function drawFeed(){
   });
 }
 drawFeed();
+// ---- where liquidity is leaving, the whole chain (2026-12-05) ---------------
+// The quiet exits of a falling market: every liquidity removal on PancakeSwap V2/V3, Uniswap V2/V3 and Biswap in the
+// last 24 h, net of the adds into the same pool, ranked — kept by the agent worker (liq-exits.js) from its own log
+// reads. Behind a button like the four.meme list; one tap on a row scans the token.
+function drawExits(){
+  const btn=$('sc-exits-go'),body=$('sc-exits-body');if(!btn||!body)return;
+  const H=['Token','Pool','Net out','Of the pool','Pool now','Largest'];
+  btn.addEventListener('click',async()=>{
+    btn.disabled=true;btn.textContent='Reading…';body.textContent='';
+    try{
+      const d=await fetch('https://agent.brainonbnb.com/liquidity-exits?limit=15',{signal:AbortSignal.timeout(20000)}).then(r=>r.json());
+      if(!d.pools||!d.pools.length){body.appendChild(el('p','sc-feed-note','No pool lost more than $'+nf(d.min_usd||5000)+' net in the hours read so far.'));return}
+      const t=el('table','sc-feed-t');
+      const hd=el('tr');H.forEach(h=>hd.appendChild(el('th',null,h)));t.appendChild(hd);
+      for(const x of d.pools){
+        const r=el('tr');r.tabIndex=0;r.setAttribute('role','button');r.setAttribute('aria-label','Scan '+(x.symbol||x.token));r.title='Scan '+x.token;
+        const name=el('td');name.setAttribute('translate','no');name.appendChild(el('b',null,x.symbol||short(x.token)));name.appendChild(el('span','sc-feed-a',short(x.token)));r.appendChild(name);
+        {const p=el('td','sc-feed-m',x.dex+' · '+x.quote);p.setAttribute('translate','no');r.appendChild(p)}
+        r.appendChild(el('td',null,'$'+nf(x.net_out_usd)));
+        const sh=x.share_removed;
+        r.appendChild(el('td','sc-feed-c'+(sh==null?'':sh>=80?' bad':sh>=40?' mid':' good'),sh==null?'—':sh.toFixed(sh>=99.95?0:1)+'%'));
+        r.appendChild(el('td',null,x.pool_now_usd==null?'—':'$'+nf(x.pool_now_usd)));
+        const big=el('td','sc-feed-m');
+        if(x.largest&&x.largest.tx){const a=el('a',null,'$'+nf(x.largest.usd)+' ↗');a.href='https://bscscan.com/tx/'+x.largest.tx;a.target='_blank';a.rel='noopener';a.addEventListener('click',e=>e.stopPropagation());big.appendChild(a)}else big.textContent='—';
+        r.appendChild(big);
+        const go=()=>{$('sc-in').value=x.token;showClear();scan(x.token);window.scrollTo({top:0,behavior:'smooth'})};
+        r.addEventListener('click',go);r.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}});
+        [...r.children].forEach((td,i)=>td.setAttribute('data-l',H[i]));
+        t.appendChild(r);
+      }
+      body.appendChild(t);
+      const cov=d.hours_covered<d.window_hours?' (the first '+d.hours_covered+' of '+d.window_hours+' hours read so far)':'';
+      body.appendChild(el('p','sc-feed-note','Net out = removed minus added back over the last '+d.window_hours+' h'+cov+'; “of the pool” = that net against what the pool held before it. Pools with a BNB or dollar-stable side; the token side never counts for more than that side. A removal is not a rug by itself — tap a row to scan the token. Also as a tool for agents: bsc_liquidity_exits. Not a recommendation of anything.'));
+    }catch(e){
+      body.appendChild(el('p','sc-feed-note','The ledger did not answer just now. Try again in a few seconds.'));
+    }finally{btn.disabled=false;btn.textContent='Refresh'}
+  });
+}
+drawExits();
 (function(){const raw=new URLSearchParams(location.search).get('token'),t=parseInput(raw);
   // A link that carries something that is not an address gets the same answer
   // a typed one does, instead of a page that silently shows nothing.

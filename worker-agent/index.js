@@ -3754,6 +3754,9 @@ ${pageTail}`;
       }
       return json({ paused: OPINION_PAUSED, what_this_is: 'Every second opinion the DeFi agent (#363709) bought from an outside agent before it moves money: Mandate Range-1 (ERC-8004 #344119) hired on the ERC-8183 kernel, paid from the Altana wallet of the agent through a session key whose limits anyone can read (the kernel, $U.approve, router.registerJob, router.settle; 1 $U a day; an expiry; revocable). Newest first. Stage 1: recorded beside the reading of the agent itself, it decides nothing yet.', leash: 'https://agent.brainonbnb.com/session', session_held: heldSession(env), seller: SELLER, subject: SUBJECT, last_ask: await env.AGENT.get('opinion:ask:last', 'json').catch(() => null), opinions: await readOpinions(env) }, 200, { 'Cache-Control': 'public, max-age=30' });
     }
+    // WHERE LIQUIDITY IS LEAVING on BSC, the last 24 h (liq-exits.js, 2026-12-05); /liquidity-exits/last = the last tick
+    if (path === '/liquidity-exits') return import('./liq-exits.js').then((m) => m.handleLiqExits(request, env));
+    if (path === '/liquidity-exits/last') return new Response((await env.AGENT.get('lx:last')) || '{}', { headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*', 'cache-control': 'no-store' } });
     if (path === '/rug-watch' || path.startsWith('/rug-watch/')) {
       return handleRugWatch(request, env, path, { rpc, note, bump: (kind, n) => ctx.waitUntil(bump(env, kind, n)) });
     }
@@ -4204,6 +4207,9 @@ ${pageTail}`;
     if (event.cron === '*/15 * * * *') ctx.waitUntil(import('./agent-id.js').then((m) => m.agentIdTick(env)).catch(() => {}));
     // THE PULSE (pulse.js, agent chart phase 1): the next agents of the census index, each once a day, kept 90 days
     ctx.waitUntil(runPulseTick(env).catch(() => {}));
+    // WHERE LIQUIDITY IS LEAVING (liq-exits.js, 2026-12-05): every liquidity removal and add on BSC's main AMMs since the
+    // last tick, one address-less log read on NodeReal; holds its own KV lock
+    if (event.cron === '*/15 * * * *') ctx.waitUntil(import('./liq-exits.js').then((m) => m.liqExitsTick(env)).then((r) => env.AGENT.put('lx:last', JSON.stringify({ at: new Date().toISOString(), ...r }))).catch((e) => env.AGENT.put('lx:last', JSON.stringify({ at: new Date().toISOString(), error: String(e?.message || e).slice(0, 200) }))));
     // Listed agents every hour (agent-watch alarms within the hour), on the tick at minute 0
     if (new Date(event.scheduledTime || Date.now()).getUTCMinutes() < 5) ctx.waitUntil(runListedLive(env).catch(() => {}));
     // Listed agents are asked once a day from 05:00 UTC (listing.js runListingMonitor keeps the day in KV)

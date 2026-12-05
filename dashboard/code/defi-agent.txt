@@ -2,7 +2,7 @@
 # A concentrated-liquidity range and its reserve, kept by a cron: collect, re-set, grow. No human in the loop.
 #
 # This is the complete defi-agent bundle as a single file, so it can be read in
-# one fetch. 17 files, 7685 lines.
+# one fetch. 17 files, 7689 lines.
 # Download as a zip: https://brainonbnb.com/code/defi-agent.zip
 # Everything else:   https://brainonbnb.com/code/index.txt
 #
@@ -1664,9 +1664,10 @@ if (process.argv.includes('--self-test')) {
     is('since this range: the fees are what accrued since the mint (collected + owed), and fees + price = vs holding', sr && Math.abs(sr.fees_bnb - 0.004) < 1e-9 && Math.abs(sr.fees_bnb + sr.price_bnb - sr.vs_holding_bnb) < 2e-5);
     is('since this range: one point (just minted) or no position is no line', sinceRange(R.slice(0, 1), { position: '9' }) === null && sinceRange(R, { position: null }) === null);
     // THE LAST DAYS (2026-12-05): the same measure from the point a window ago (an hour of slack), not from the mint
-    const l2 = lastDays(R, 2, { position: '9', now: NOW }); // 48 h + 1 h: at(40) and at(20), not at(60)
-    is('last days: starts at the first point inside the window, not at the mint', l2 && l2.since === at(40) && Math.abs(l2.price_move_pct - Math.round((1.1 / 1.05 - 1) * 1000) / 10) < 1e-9);
-    is('last days: fees + price = vs holding, and one point in the window is no line', l2 && Math.abs(l2.fees_bnb + l2.price_bnb - l2.vs_holding_bnb) < 2e-5 && lastDays(R, 1, { position: '9', now: NOW }) === null);
+    // counted back from the newest point at(20), not from NOW: one day + 1 h reaches at(45) -> at(40) and at(20), not at(60)
+    const l2 = lastDays(R, 1, { position: '9', now: NOW });
+    is('last days: from the newest point back, starting at the first point inside the window, not at the mint', l2 && l2.since === at(40) && Math.abs(l2.price_move_pct - Math.round((1.1 / 1.05 - 1) * 1000) / 10) < 1e-9);
+    is('last days: fees + price = vs holding, and one point in the window is no line', l2 && Math.abs(l2.fees_bnb + l2.price_bnb - l2.vs_holding_bnb) < 2e-5 && lastDays(R, 0.2, { position: '9', now: NOW }) === null);
   }
   // THE OPERATOR'S THIRD (2026-10-14): fees paid out to the operator were produced by the position, so they stand beside it and are not a loss.
   {
@@ -5465,8 +5466,11 @@ export function sinceRange(points, { position, wbnbIs0 = false } = {}) {
 
 // sinceRange over the last `days` of the series (an hour of slack, so the run of a week ago is the start); the range
 // standing now only — after a re-set inside the window it covers the days since that re-set, and `days` says so
+// counted back from the newest point of the series, not from now (first live read 5.12.: the daily runs stand at 04:23,
+// read at 06:50 "7 days" began after the run of a week ago and covered 6)
 export function lastDays(points, days, { position, wbnbIs0 = false, now = Date.now() } = {}) {
-  const from = now - days * 864e5 - 36e5;
+  const newest = Math.max(...(points || []).map((p) => Date.parse(p && p.at) || 0));
+  const from = Math.min(now, newest > 0 ? newest : now) - days * 864e5 - 36e5;
   return sinceRange((points || []).filter((p) => p && Date.parse(p.at) >= from), { position, wbnbIs0 });
 }
 

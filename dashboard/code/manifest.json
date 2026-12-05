@@ -53,10 +53,10 @@
    "title": "DeFi Agent — a PancakeSwap V3 range that runs itself",
    "tagline": "A concentrated-liquidity range and its reserve, kept by a cron: collect, re-set, grow. No human in the loop.",
    "files": 17,
-   "lines": 7685,
-   "zipBytes": 202765,
-   "txtBytes": 630024,
-   "sha256": "04fb2f95c170a40a",
+   "lines": 7689,
+   "zipBytes": 202914,
+   "txtBytes": 630455,
+   "sha256": "dcda68d479a29479",
    "reqs": [
     {
      "what": "A wallet that holds the position",
@@ -704,10 +704,10 @@
    "title": "The Agent Service — x402, Broker & Census",
    "tagline": "An agent that sells something, and gets paid without a human in the loop.",
    "files": 88,
-   "lines": 27464,
-   "zipBytes": 721737,
-   "txtBytes": 2033180,
-   "sha256": "d2d279edd7e975b5",
+   "lines": 27467,
+   "zipBytes": 721847,
+   "txtBytes": 2033498,
+   "sha256": "a76aac444d6d7195",
    "reqs": [
     {
      "what": "A wallet to be paid into",

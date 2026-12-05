@@ -530,6 +530,8 @@ const REDACT = [
 // The only 64-hex constants allowed through: public event topic hashes, which
 // every contract on the chain shares. Anything else that shape is treated as a key.
 const ALLOWED_HEX64 = new Set([
+  '0x0c396cd989a39f4459b5fa1aed6a9a8dcdbc45908acfd67e028cd568da98982c', // Burn (V3 pool) — liq-exits.js, 2026-12-05
+  '0x7a53080ba414158be7ec69b987b5fb7d07dee101fe85488f0853ae16239d0bde', // Mint (V3 pool) — liq-exits.js
   '0xd78ad95fa46c994b6551d0da85fc275fe613ce37657fb8d5e3d130840159d822', // Swap (V2)
   '0x19b47279256b2a23a1665c810c8d55a1758940ee09377d4f8d26497a3577dc83', // Swap (PancakeSwap V3)
   '0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67', // Swap (Uniswap V3)

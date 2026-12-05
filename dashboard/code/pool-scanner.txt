@@ -2,7 +2,7 @@
 # Reads any BNB Chain pool, the measurement in your browser.
 #
 # This is the complete pool-scanner bundle as a single file, so it can be read in
-# one fetch. 6 files, 8145 lines.
+# one fetch. 6 files, 8193 lines.
 # Download as a zip: https://brainonbnb.com/code/pool-scanner.zip
 # Everything else:   https://brainonbnb.com/code/index.txt
 #
@@ -3792,8 +3792,8 @@ export async function scan(input, env, timing = null) {
        has been there already has it in cache. Nav, footer, section frame, the
        colour tokens and the aurora all come from it — this page is part of the
        site rather than a lookalike. Bump this ?v= together with index.html. -->
-  <link rel="preload" href="styles.css?v=85" as="style">
-  <link rel="stylesheet" href="styles.css?v=85">
+  <link rel="preload" href="styles.css?v=86" as="style">
+  <link rel="stylesheet" href="styles.css?v=86">
   <style>
     /* Only what the dashboard has no equivalent for: the search field, the
        result header, the ladder and the flag grid. Everything reuses the
@@ -4188,6 +4188,12 @@ export async function scan(input, env, timing = null) {
         <div class="sc-feed-h"><b>On four.meme right now</b><span>The tokens traded on the launch curve in the last few minutes, and what $100 costs to buy and to sell there &mdash; before any pool exists. Read from four.meme&rsquo;s contract when you ask.</span><button id="sc-feed-go" type="button">Show me</button></div>
         <div id="sc-feed-body"></div>
       </div>
+      <!-- WHERE LIQUIDITY IS LEAVING (2026-12-05, the whole market falling): the same box, the whole chain — every
+           removal of liquidity in the last 24 h, net of the adds, ranked (agent worker liq-exits.js, read by our node) -->
+      <div class="sc-feed" id="sc-exits">
+        <div class="sc-feed-h"><b>Where liquidity is leaving</b><span>The BSC pools that lost the most liquidity in the last 24 hours, net of what was added back, and how much of each pool that was. Read from the chain by our own node.</span><button id="sc-exits-go" type="button">Show me</button></div>
+        <div id="sc-exits-body"></div>
+      </div>
     </div>
 
     <!-- The empty state. Without it the page is a headline and a blank box, and
@@ -4257,7 +4263,7 @@ export async function scan(input, env, timing = null) {
 </div></footer>
 </div>
 <!-- Bump both ?v= when editing: the files are cached for a week. -->
-<script src="scanner.js?v=96" type="module"></script>
+<script src="scanner.js?v=97" type="module"></script>
 </body>
 </html>
 
@@ -6291,6 +6297,45 @@ function drawFeed(){
   });
 }
 drawFeed();
+// ---- where liquidity is leaving, the whole chain (2026-12-05) ---------------
+// The quiet exits of a falling market: every liquidity removal on PancakeSwap V2/V3, Uniswap V2/V3 and Biswap in the
+// last 24 h, net of the adds into the same pool, ranked — kept by the agent worker (liq-exits.js) from its own log
+// reads. Behind a button like the four.meme list; one tap on a row scans the token.
+function drawExits(){
+  const btn=$('sc-exits-go'),body=$('sc-exits-body');if(!btn||!body)return;
+  const H=['Token','Pool','Net out','Of the pool','Pool now','Largest'];
+  btn.addEventListener('click',async()=>{
+    btn.disabled=true;btn.textContent='Reading…';body.textContent='';
+    try{
+      const d=await fetch('https://agent.brainonbnb.com/liquidity-exits?limit=15',{signal:AbortSignal.timeout(20000)}).then(r=>r.json());
+      if(!d.pools||!d.pools.length){body.appendChild(el('p','sc-feed-note','No pool lost more than $'+nf(d.min_usd||5000)+' net in the hours read so far.'));return}
+      const t=el('table','sc-feed-t');
+      const hd=el('tr');H.forEach(h=>hd.appendChild(el('th',null,h)));t.appendChild(hd);
+      for(const x of d.pools){
+        const r=el('tr');r.tabIndex=0;r.setAttribute('role','button');r.setAttribute('aria-label','Scan '+(x.symbol||x.token));r.title='Scan '+x.token;
+        const name=el('td');name.setAttribute('translate','no');name.appendChild(el('b',null,x.symbol||short(x.token)));name.appendChild(el('span','sc-feed-a',short(x.token)));r.appendChild(name);
+        {const p=el('td','sc-feed-m',x.dex+' · '+x.quote);p.setAttribute('translate','no');r.appendChild(p)}
+        r.appendChild(el('td',null,'$'+nf(x.net_out_usd)));
+        const sh=x.share_removed;
+        r.appendChild(el('td','sc-feed-c'+(sh==null?'':sh>=80?' bad':sh>=40?' mid':' good'),sh==null?'—':sh.toFixed(sh>=99.95?0:1)+'%'));
+        r.appendChild(el('td',null,x.pool_now_usd==null?'—':'$'+nf(x.pool_now_usd)));
+        const big=el('td','sc-feed-m');
+        if(x.largest&&x.largest.tx){const a=el('a',null,'$'+nf(x.largest.usd)+' ↗');a.href='https://bscscan.com/tx/'+x.largest.tx;a.target='_blank';a.rel='noopener';a.addEventListener('click',e=>e.stopPropagation());big.appendChild(a)}else big.textContent='—';
+        r.appendChild(big);
+        const go=()=>{$('sc-in').value=x.token;showClear();scan(x.token);window.scrollTo({top:0,behavior:'smooth'})};
+        r.addEventListener('click',go);r.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}});
+        [...r.children].forEach((td,i)=>td.setAttribute('data-l',H[i]));
+        t.appendChild(r);
+      }
+      body.appendChild(t);
+      const cov=d.hours_covered<d.window_hours?' (the first '+d.hours_covered+' of '+d.window_hours+' hours read so far)':'';
+      body.appendChild(el('p','sc-feed-note','Net out = removed minus added back over the last '+d.window_hours+' h'+cov+'; “of the pool” = that net against what the pool held before it. Pools with a BNB or dollar-stable side; the token side never counts for more than that side. A removal is not a rug by itself — tap a row to scan the token. Also as a tool for agents: bsc_liquidity_exits. Not a recommendation of anything.'));
+    }catch(e){
+      body.appendChild(el('p','sc-feed-note','The ledger did not answer just now. Try again in a few seconds.'));
+    }finally{btn.disabled=false;btn.textContent='Refresh'}
+  });
+}
+drawExits();
 (function(){const raw=new URLSearchParams(location.search).get('token'),t=parseInput(raw);
   // A link that carries something that is not an address gets the same answer
   // a typed one does, instead of a page that silently shows nothing.
@@ -7023,6 +7068,9 @@ export { flagsCard, verdictCard };
     .lb-stat{background:rgba(0,230,118,.03);border:1px solid rgba(0,230,118,.08);border-radius:10px;padding:16px 12px;text-align:center}
     .lb-stat .l{font-size:.58rem;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);font-weight:600;margin-bottom:4px}
     .lb-stat .v{font-family:'Space Grotesk',sans-serif;font-size:1.05rem;font-weight:700;color:var(--green)}
+    /* what the pool can take (2026-12-05): its labels are longer than the stats above them — on a folded phone (344 px)
+       "LOCKED FOR GOOD" and "99.99%" ran past their cells; tighter there, the figures still one line */
+    @media (max-width:420px){.lfg-depth{gap:8px}.lfg-depth .lb-stat{padding:12px 4px}.lfg-depth .lb-stat .l{letter-spacing:.5px}.lfg-depth .lb-stat .v{font-size:.9rem;white-space:nowrap}}
 
     /* LIQ BOOST ARCHIVE — collapsible card, sits under Live Burns */
     .lb-archive summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:24px 28px;user-select:none}

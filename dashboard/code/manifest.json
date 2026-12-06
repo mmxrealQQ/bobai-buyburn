@@ -704,10 +704,10 @@
    "title": "The Agent Service — x402, Broker & Census",
    "tagline": "An agent that sells something, and gets paid without a human in the loop.",
    "files": 88,
-   "lines": 27490,
-   "zipBytes": 722192,
-   "txtBytes": 2035458,
-   "sha256": "0aa8ec90c63ea7cc",
+   "lines": 27491,
+   "zipBytes": 722240,
+   "txtBytes": 2035589,
+   "sha256": "14dbbc39ad282b7c",
    "reqs": [
     {
      "what": "A wallet to be paid into",

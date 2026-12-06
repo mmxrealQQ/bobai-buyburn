@@ -133,7 +133,8 @@ const READ_INDICATORS = new Set([
 
 // Mutating words that are never a noun a reader would need to measure. Seeing
 // one of these in a description is enough on its own.
-const UNAMBIGUOUS_ACTIONS = new Set([
+// exported for scripts/dispatch-safety.mjs, which names this veto when it refuses one of our own tools (2026-12-06)
+export const UNAMBIGUOUS_ACTIONS = new Set([
   'sign', 'signs', 'execute', 'executes', 'broadcast', 'broadcasts',
   'submit', 'submits', 'revoke', 'revokes', 'authorize', 'authorizes',
   'deploy', 'deploys', 'calldata',
@@ -149,7 +150,7 @@ const STATE_CHANGE = /\bstate[- ]?chang|\bchanges?\s+(the\s+)?state\b|\bemergenc
 const ACTION_ON_OBJECT = /\b(sign|send|execute|submit|broadcast|approve|transfer|withdraw|deposit|stake|unstake|swap|trade|buy|sell|mint|burn|bridge|deploy|revoke|cancel|claim|redeem|pay|rebalance|liquidate|harvest|repay|place|close|add|remove|compound|migrate)s?\s+(a|an|the|your|their|our|his|her|its|funds?|tokens?|assets?|money|transactions?|orders?|positions?|liquidity|collateral|balances?|wallets?|calldata|portfolios?|rewards?|loans?|debts?|trades?)\b/i;
 
 // "get_swap_calldata" -> [get, swap, calldata]; "getSwapCalldata" -> the same.
-const segments = (name) => String(name)
+export const segments = (name) => String(name)
   .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
   .split(/[^a-zA-Z0-9]+/)
   .filter(Boolean)

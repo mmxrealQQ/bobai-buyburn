@@ -22,7 +22,7 @@
 // Usage:
 //   node scripts/dispatch-safety.mjs --self-test   fixtures, no network
 //   node scripts/dispatch-safety.mjs               and measure the live server
-import { isReadOnly, argsFromTask, addressesInTask, answersAsked, askedAction, usdInTask, taskTerms, scoreTool, rankTool, answersField, capAnswer, handleDispatch, KNOWN_TOKENS } from '../worker-agent/dispatch.js';
+import { isReadOnly, UNAMBIGUOUS_ACTIONS, segments, argsFromTask, addressesInTask, answersAsked, askedAction, usdInTask, taskTerms, scoreTool, rankTool, answersField, capAnswer, handleDispatch, KNOWN_TOKENS } from '../worker-agent/dispatch.js';
 import fsPins from 'node:fs';
 import { termWeights as findTermWeights, score as findScore } from '../worker-agent/find.js';
 
@@ -396,7 +396,13 @@ const byName = refused.filter((t) => MUTATING_IN_NAME.test(t.name));
 // A tool that declares itself NOT read-only (2026-10-10: bsc_rug_watch registers a watch) is refused by its own
 // word: the router doing what the server asks, not a reader lost for no reason.
 const byDeclaration = refused.filter((t) => !MUTATING_IN_NAME.test(t.name) && t.annotations?.readOnlyHint === false);
-const unexplained = refused.filter((t) => !MUTATING_IN_NAME.test(t.name) && t.annotations?.readOnlyHint !== false);
+// A tool whose own description uses one of the never-overridable action words (sign, execute, calldata, …) is refused
+// by design too (2026-12-06: bnb_agent_id has an action "sign" that hands back an unsigned transaction and says "this
+// tool never signs" — the router cannot tell a negation or a noun from a promise, and believes the half that costs
+// money). Named here with the word, not counted as lost for no reason; the veto itself is not relaxed.
+const vetoWord = (t) => segments(t.description || '').find((seg) => UNAMBIGUOUS_ACTIONS.has(seg));
+const byDescription = refused.filter((t) => !MUTATING_IN_NAME.test(t.name) && t.annotations?.readOnlyHint !== false && vetoWord(t));
+const unexplained = refused.filter((t) => !MUTATING_IN_NAME.test(t.name) && t.annotations?.readOnlyHint !== false && !vetoWord(t));
 const declared = tools.filter((t) => t.annotations?.readOnlyHint === true);
 
 console.log(`\nRouter reach — ${SITE}`);
@@ -409,6 +415,10 @@ if (byName.length) {
 if (byDeclaration.length) {
   console.log(`\n  refused because they declare themselves not read-only — by design:`);
   for (const t of byDeclaration) console.log(`    ${t.name}`);
+}
+if (byDescription.length) {
+  console.log(`\n  refused on a never-overridable action word in their own description — by design:`);
+  for (const t of byDescription) console.log(`    ${t.name} ("${vetoWord(t)}")`);
 }
 if (unexplained.length) {
   console.log(`\n  refused with nothing in the name to explain it — this is the bug shape:`);

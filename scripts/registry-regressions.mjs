@@ -126,7 +126,7 @@ check('page has the four categories', boxes.length === 4, `${boxes.length} categ
     const lead = (b.body.match(/<p class="rg-catlead">([\s\S]*?)<\/p>/) || [])[1];
     const first = b.arts.find((a) => !a.folds.includes('rgc-maybe'));
     if (!lead) { bad.push(`${b.id}: no leader line`); continue; }
-    if (first && !lead.includes(`Best evidence: ${first.label}${first.ours ? ' (ours)' : ''}</b>`)) bad.push(`${b.id}: leader line does not name ${first.label}`);
+    if (first && !lead.includes(`Best evidence: <span translate="no">${first.label}</span>${first.ours ? ' (ours)' : ''}</b>`)) bad.push(`${b.id}: leader line does not name ${first.label}`);
     if (!first && !/No other operator/.test(lead)) bad.push(`${b.id}: no other operator's row, and the line does not say so`);
   }
   check('3 leader: one "Best evidence" sentence per category, naming the first row', !bad.length, bad.join('; '));

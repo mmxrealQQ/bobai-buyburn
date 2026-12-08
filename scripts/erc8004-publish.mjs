@@ -1024,7 +1024,8 @@ const leaderLine = (cat, rows) => {
       bits.push(`${!e.own && (providerAgentCount.get(e.address) || 0) > 1 ? 'its provider ' : ''}hired ${fmt(e.funded_outside)}&times;${e.outside_buyers ? ` by ${fmt(e.outside_buyers)} ${e.outside_buyers === 1 ? 'buyer' : 'buyers'}` : ''}`);
       bits.push(e.completed_outside ? `${fmt(e.completed_outside)} paid out` : 'none paid out yet');
     } else bits.push('never hired');
-    parts.push(`<b>Best evidence: ${esc(lead.label)}${lead.ours ? ' (ours)' : ''}</b> &mdash; ${rowScore(lead, cat.id) >= 0 ? `score ${rowScore(lead, cat.id)}, ` : ''}${bits.join(', ')}`);
+    // the agent's name in its own node, never translated (8.12., Arabic: "Best evidence: Plinth keeper" was one key per agent)
+    parts.push(`<b>Best evidence: <span translate="no">${esc(lead.label)}</span>${lead.ours ? ' (ours)' : ''}</b> &mdash; ${rowScore(lead, cat.id) >= 0 ? `score ${rowScore(lead, cat.id)}, ` : ''}${bits.join(', ')}`);
   } else {
     parts.push('<b>No other operator&rsquo;s agent here yet</b> &mdash; only ours');
   }
@@ -1078,8 +1079,8 @@ const categorySections = categorised.map(({ cat, rows, maybe }) => {
       facts.push(qs === 'quotes'
         ? `<li class="rgc-ok">Answers with a price when asked: <b>${esc(q.price || 'a price')}</b>${q.example_task ? ' &mdash; for a JSON task in its own format, not a sentence; Hire opens with its example filled in' : ''}</li>`
         : qs === 'input'
-          ? `<li>Answered when we asked it for a price, without one &mdash; ${esc(q.reason || 'no price')}</li>`
-          : `<li class="rgc-bad">Did not answer when we asked it for a price &mdash; ${esc(q.reason || 'no answer')}</li>`);
+          ? `<li>Answered when we asked it for a price, without one &mdash; <span translate="no">${esc(q.reason || 'no price')}</span></li>`
+          : `<li class="rgc-bad">Did not answer when we asked it for a price &mdash; <span translate="no">${esc(q.reason || 'no answer')}</span></li>`);
     }
     if (r.employment) {
       // An agent with its own job record is counted from it (2026-11-01): 302257 and 304493 moved to wallets of their own
@@ -1130,7 +1131,7 @@ const categorySections = categorised.map(({ cat, rows, maybe }) => {
       : `<button class="rg-hirebtn" data-hire="${r.agentId}" data-name="${esc(r.label)}" data-cat="${cat.id}"${(r.seed || q?.example_task) ? ` data-seed="${esc(r.seed || q.example_task)}"` : ''} title="${q && q.quotes && q.price ? `Quoted ${esc(q.price)} when asked on ${esc(String(hireConfirm?.measured_at || '').slice(0, 10))}; the panel asks again for today's price` : 'The panel asks the agent for its price'}">Hire${q && q.quotes && q.price ? ` &mdash; last quote ${esc(q.price)}` : ''} &rarr;</button>`)
     : '<span class="rgc-nohire">Not hireable</span>'}
           </div>
-          <p class="rgc-what${d.weak && !caps.length ? ' rg-weak' : ''}"${d.full ? ` title="${esc(d.full)}"` : ''}>${d.text ? esc(d.text) : caps.length ? esc('From its skills: ' + caps.slice(0, 3).map((c) => c.name).join(', ') + '.') : esc(d.why)}</p>
+          <p class="rgc-what${d.weak && !caps.length ? ' rg-weak' : ''}"${d.full ? ` title="${esc(d.full)}"` : ''}>${d.text ? `<span translate="no">${esc(d.text)}</span>` : caps.length ? `From its skills: <span translate="no">${esc(caps.slice(0, 3).map((c) => c.name).join(', ') + '.')}</span>` : esc(d.why)}</p>
           ${chips.length ? `<ul class="rgc-strip">${chips.join('')}</ul>` : ''}
           ${r.tele ? '<div class="rg-live" hidden></div>' : ''}
           ${r.example ? exampleBlock(r.example) : ''}
@@ -1165,7 +1166,7 @@ ${rest.map(card).join(NL)}
       </details>` : '';
   const maybeBlock = (maybe || []).length ? `
       <details class="rgc-maybe">
-        <summary>Possibly related: ${maybe.map((r) => esc(r.label)).join(', ')} <span class="rg-note">&mdash; matched on one loose word, not counted above</span></summary>
+        <summary>Possibly related: <span translate="no">${maybe.map((r) => esc(r.label)).join(', ')}</span> <span class="rg-note">&mdash; matched on one loose word, not counted above</span></summary>
         <div class="rgc-list">
 ${maybe.map(card).join(NL)}
         </div>
@@ -2276,7 +2277,7 @@ ${jobCensus.providers.slice(0, 40).map((p) => {
               return '<code>'+esc(t)+'</code>';}).join(' ')+
             (ours?' &middot; '+ours+' of those our daily check':'')+
             (outside!=null?' &middot; '+outside+' from outside callers':'')+
-            (r.recent_failures&&r.recent_failures.length?' &middot; last failure: '+esc(failureInWords(r.recent_failures[0])):'')+
+            (r.recent_failures&&r.recent_failures.length?' &middot; last failure: <span translate="no">'+esc(failureInWords(r.recent_failures[0]))+'</span>':'')+
             '</div></div>';
         });
         body.innerHTML=rows.join('')+

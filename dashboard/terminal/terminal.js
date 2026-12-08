@@ -6390,21 +6390,26 @@ const loopLine = (o, p) => {
   const pct = Number(pn.change_pct), pair = String(pool.label || '').split(' ')[0] || 'the pair';
   const whole = Number.isFinite(pct) ? [' · ', [`${pct >= 0 ? '+' : '−'}${Math.abs(pct).toFixed(1)}%`], ' on its capital in all' + (pn.from_price_bnb < 0 && -pn.from_price_bnb > fees ? ` — the ${pair} price cost more than the fees brought` : '')] : [];
   logLine('LOOP', '#7fd1ff', ['DeFi agent earned ', [bnbF(fees)], ' in pool fees' + (since ? ` since ${since}` : ''), ...whole,
-    held > 0 ? ' · holds ' : '', held > 0 ? [bobaiAmt(held)] : '', ' · bought an outside check for ', [`${o.price_u} $U (≈$${Number(o.price_u).toFixed(2)})`],
-    o.agrees === true ? ' · it agrees · ' : o.agrees === false ? ' · it disagrees, the agent keeps its own reading · ' : ' · ', [does]],
+    held > 0 ? ' · holds ' : '', held > 0 ? [bobaiAmt(held)] : '', ...(o ? [' · bought an outside check for ', [`${o.price_u} $U (≈$${Number(o.price_u).toFixed(2)})`],
+    o.agrees === true ? ' · it agrees · ' : o.agrees === false ? ' · it disagrees, the agent keeps its own reading · ' : ' · '] : [' · ']), [does]],
   [], Date.now()); // the portfolio's figures are read now
 };
 async function opinions(first) {
   const j = await fetch(AG + '/second-opinion').then((r) => (r.ok ? r.json() : null)).catch(() => null);
   const list = j && Array.isArray(j.opinions) ? j.opinions.filter((o) => o.status === 'answered' && o.at) : [];
   if (!list.length) return;
-  const told = first || opSeen == null, fresh = told ? [list[0]] : list.filter((x) => x.at > opSeen).reverse();
+  const told = first || opSeen == null;
+  // NO OLD HIRE AT THE VISIT (8.12., operator: "im brain.log steht immer noch was vom Marque und am Mittwoch — wir machen
+  // das ja nicht mehr"): second opinions are paused since 2.12. (second-opinion.js PAUSED), so an opinion older than 36 h
+  // is not told at the visit; the loop line keeps the fees and the position, without the check it no longer buys
+  const stale = told && Date.now() - Date.parse(list[0].at) > 36 * 3600e3;
+  const fresh = stale ? [] : told ? [list[0]] : list.filter((x) => x.at > opSeen).reverse();
   opSeen = list[0].at;
-  if (!fresh.length) return;
+  if (!fresh.length && !stale) return;
   // the portfolio is read before the lines are written, so the loop stands right under its opinion
   const p = await fetch(AG + '/lp/portfolio').then((r) => (r.ok ? r.json() : null)).catch(() => null);
   for (const o of fresh) opLine(o, told);
-  loopLine(fresh[fresh.length - 1], p);
+  loopLine(fresh.length ? fresh[fresh.length - 1] : null, p);
 }
 function close() {
   if (EMBED) return;

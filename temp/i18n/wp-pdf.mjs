@@ -1,6 +1,6 @@
 // Arabic A-Z: the whitepaper PDF in Arabic, printed by Chrome from the Arabic whitepaper page itself (its own print
 // styles), so the PDF says exactly what /ar/whitepaper says. Writes dashboard/whitepaper-ar.pdf.
-// Usage: node wp-pdf.mjs [origin]
+// Usage: node wp-pdf.mjs [origin] [en]   (en: the English page into dashboard/whitepaper.pdf, 8.12. — it had stood at 20.11. while the page moved on)
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -13,12 +13,12 @@ let id = 0; const pend = {};
 ws.onmessage = (m) => { const d = JSON.parse(m.data); if (d.id && pend[d.id]) { pend[d.id](d); delete pend[d.id]; } };
 const send = (method, params = {}) => new Promise((r) => { const i = ++id; pend[i] = r; ws.send(JSON.stringify({ id: i, method, params })); });
 await send('Page.enable'); await send('Runtime.enable');
-await send('Page.navigate', { url: base + '/ar/whitepaper?r=' + Date.now() }); await sleep(12000);
+await send('Page.navigate', { url: base + (process.argv[3]==='en'?'/whitepaper':'/ar/whitepaper') + '?r=' + Date.now() }); await sleep(12000);
 const ready = (await send('Runtime.evaluate', { expression: 'window.__arReady === true && (window.__arMiss ? window.__arMiss.size : 0)', returnByValue: true })).result.result.value;
-if (ready === false) { console.error('ar.js did not run'); process.exit(1); }
+if (process.argv[3]!=='en' && ready === false) { console.error('ar.js did not run'); process.exit(1); }
 const r = await send('Page.printToPDF', { printBackground: true, preferCSSPageSize: true, paperWidth: 8.27, paperHeight: 11.69, marginTop: 0.4, marginBottom: 0.4, marginLeft: 0.4, marginRight: 0.4 });
 const buf = Buffer.from(r.result.data, 'base64');
-fs.writeFileSync('D:/ai/fourmeme/dashboard/whitepaper-ar.pdf', buf);
+const OUT = process.argv[3]==='en' ? 'whitepaper.pdf' : 'whitepaper-ar.pdf'; fs.writeFileSync('D:/ai/fourmeme/dashboard/' + OUT, buf);
 const pages = (buf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length;
-console.log(`whitepaper-ar.pdf: ${Math.round(buf.length / 1024)} KB, ${pages} pages, ${ready} texts without Arabic on the page`);
+console.log(`${OUT}: ${Math.round(buf.length / 1024)} KB, ${pages} pages, ${ready} texts without Arabic on the page`);
 ws.close(); ch.kill(); process.exit(0);

@@ -818,7 +818,11 @@
 #bt .talk-over .say{z-index:6}
 #bt .portrait .say.top{z-index:6}
 /* the chip lives inside the title row, which hides while he speaks: the row goes invisible, the chip alone stays at half */
-#bt .portrait.talking .ttl{opacity:1;visibility:hidden}
+#bt .portrait.talking .ttl{opacity:1;visibility:hidden;transition:none}
+/* 8.12. (operator: "mach die Begruessungsblase auf dem Handy"): when his line ended the title came back at once while the
+   bubble still faded (.25s) and shrank over it — both on top of each other for a moment. It hides at once, and comes
+   back only once the bubble is gone */
+#bt .portrait .ttl{transition:opacity .25s,visibility 0s linear .3s}
 /* 23.11. (operator: "nothing is set in stone"): the half-seen chip peeked out from under the edge of his line on a tablet — on a stacked screen it steps out while he speaks, the title row is his */
 #bt .portrait.talking .ttl .mdc{visibility:hidden}
 /* the ROT and WALL switches under the LIVE pill went on showing through a long line's edge: they step out with LIVE while he speaks */

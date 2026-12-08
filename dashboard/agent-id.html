@@ -67,7 +67,7 @@
   <nav><div class="nav">
     <a class="back-btn" href="/" title="Back to the Brain Terminal"><span>&larr;</span> Home</a>
     <a class="brand-link" href="/agent-id">Agent ID Book</a>
-    <a class="nb" href="/registry">Registry</a>
+    <a class="nb" href="https://pancakeswap.finance/swap?outputCurrency=0x245c386dcfed896f5c346107596141e5edcbffff&chain=bsc" target="_blank" rel="noopener" title="3% tax: set slippage to 6% in PancakeSwap">Buy $BOBAI</a>
   </div></nav>
   <main>
   <div class="intro hx"><h1>One person, <em>one vouch</em></h1>
@@ -103,7 +103,10 @@
   </section>
 
   <section class="ai-box" id="projects" aria-label="Agent ID projects">
-    <h2>Building for the Agent ID Hackathon? Count your Agent ID addresses</h2>
+    <h2 id="p-h">Building for the Agent ID Hackathon? Count your Agent ID addresses</h2>
+    <p id="p-closed" hidden><b>Submissions are closed.</b> The count goes on, live and in the open: what the judges read is on the chain, and so is this.</p>
+    <script>/* THE DEADLINE PASSES BY ITSELF (8.12.): submissions closed 9 Dec 2026 08:00 UTC; from then the head says so, the counter stays */
+    if (Date.now() >= Date.UTC(2026, 11, 9, 8)) { document.getElementById('p-h').textContent = 'Agent ID Hackathon: submissions closed, the count goes on'; document.getElementById('p-closed').hidden = false; }</script>
     <p><b>See your number first:</b> type your contract and press <i>Count it now</i> &mdash; its Agent ID addresses since 18 Nov, read from BNB Chain in a few seconds, no wallet, no gas.</p>
     <p>The Pioneer Award ranks projects by how many <b>Agent ID addresses</b> use their contracts. Sign the book with your project&rsquo;s name and contract, and from then on we count, live and in the open, every Agent ID holder that sends a transaction to it (<code translate="no">tx.from</code>, each one once, checked on the Agent ID contract). Gas only, nothing to pay.</p>
     <div class="ai-row"><input class="ai-in" id="p-name" maxlength="80" placeholder="Project name" autocomplete="off"><input class="ai-in" id="p-addr" maxlength="42" placeholder="Contract 0x…" autocomplete="off" translate="no"><button class="ai-btn" id="p-look" type="button">Count it now</button><button class="ai-btn" id="p-list" type="button">Put it in my note</button></div>

@@ -33,9 +33,11 @@ for (const [w, h] of [[1440, 900], [390, 844]]) {
     form.requestSubmit(); await new Promise((r) => setTimeout(r, 200)); const msg = form.querySelector('.sv-form-msg').textContent;
     return { vis, msg, svc: form.dataset.service, agent: form.dataset.agent }; })()`);
   say(f.vis && /is needed/.test(f.msg), `${w}px: the button opens the form; empty, it says "${f.msg}"`);
-  await ev(`(() => { const form = document.querySelector('.sv-buy form'); form.querySelector('input').value = '0x7380a2b47bcbd0b3d8f31ad0ad8bdb0e75b5f8b5'; form.requestSubmit(); })()`); await sleep(3000);
-  const url = await ev('location.href');
-  say(/\/registry\?hire=302257&task=/.test(url), `${w}px: filled, it goes to the Plaza's hire flow (${url.slice(0, 90)})`);
+  // 9.12.: since 28.10. the button pays on the card and since 9.12. it asks first: the first answer from an agent comes
+  // back free on the card, a used one says so (no wallet in this browser) — the page never leaves for the Plaza
+  await ev(`(() => { const form = document.querySelector('.sv-buy form'); form.querySelector('input').value = '0x7380a2b47bcbd0b3d8f31ad0ad8bdb0e75b5f8b5'; form.requestSubmit(); })()`); await sleep(12000);
+  const got = await ev(`(() => { const o = document.querySelector('.sv-buy .sv-holder-out'); return { url: location.pathname, shown: !!o && !o.hidden, text: o ? o.textContent.slice(0, 120) : '' }; })()`);
+  say(got.url === '/services' && got.shown && /free, your first answer from this agent|free answer from this agent is used/.test(got.text), `${w}px: filled, the agent answers on the card (${got.text.slice(0, 70)})`);
 }
 say(!errs.length, `no script error${errs.length ? ': ' + errs.join(' | ') : ''}`);
 ws.close(); ch.kill(); console.log(bad ? `\n${bad} FAIL` : '\nall PASS'); process.exit(bad ? 1 : 0);

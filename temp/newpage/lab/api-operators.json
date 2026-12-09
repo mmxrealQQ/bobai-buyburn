@@ -1,9 +1,9 @@
 {
   "what_this_is": "The same census grouped by operator instead of by registry id. One entry per independent provider, with the number of registry ids it runs. This is the market view; api-agents.json is the complete one.",
-  "measured_at": "2026-12-08T04:47:34.477Z",
-  "registered_ids": 422694,
-  "reachable_ids": 1018,
-  "independent_operators": 136,
+  "measured_at": "2026-12-09T10:23:49.411Z",
+  "registered_ids": 422744,
+  "reachable_ids": 1027,
+  "independent_operators": 137,
   "operators_speaking_a_protocol": 57,
   "note": "Grouped on the registrable domain of the first endpoint. Entries pointing at code or social hosts (github.com, x.com, t.me) are excluded — reachable, but not an agent endpoint. Ordering is by demonstrated capability, never by how many ids an operator registered.",
   "operators": [
@@ -910,9 +910,12 @@
     {
       "operator": "singularry.org",
       "instances": 260,
-      "distinct_capabilities": 3,
+      "distinct_capabilities": 2,
       "ids": [
+        116170,
         116171,
+        116172,
+        116173,
         116174,
         116175,
         116176,
@@ -943,8 +946,6 @@
         123764,
         123765,
         123767,
-        123941,
-        124183,
         124208,
         124242,
         124482,
@@ -960,8 +961,7 @@
         126392,
         126473,
         126708,
-        126745,
-        126886
+        126745
       ],
       "best_id": 116171,
       "name": "Moments",
@@ -2446,20 +2446,14 @@
     },
     {
       "operator": "8004scan.io",
-      "instances": 11,
+      "instances": 5,
       "distinct_capabilities": 0,
       "ids": [
         107,
         124,
         125,
-        126,
-        127,
-        128,
-        129,
-        130,
         251,
-        252,
-        253
+        252
       ],
       "best_id": 107,
       "name": "biuai",
@@ -2895,19 +2889,18 @@
     },
     {
       "operator": "dumb8004.xyz",
-      "instances": 2,
+      "instances": 1,
       "distinct_capabilities": 0,
       "ids": [
-        682,
         683
       ],
-      "best_id": 682,
+      "best_id": 683,
       "name": "Dumb",
       "description": "DUMB is a satirical BSC agent (BRC8004). Through a set of lightweight, playful quizzes, it gives you an “IQ” score to humorously describe your decision-making style and risk appetite. The results are made to be shared, built for fun and social spread.\nNote: This is meme entertainment and a playful profile only. It is not a real intelligence or IQ assessment.",
-      "image": "https://blob.8004scan.app/ed139e0371d07b63aed22da2db989e91df81ce3ec28e85e717fab187876fa0d9.jpg",
+      "image": "https://blob.8004scan.app/b33052283b715c479500ff0d76fad62065412db850fbea49f5c5c9af29e7129e.jpg",
       "speaks": [],
       "endpoints": [
-        "https://www.dumb8004.xyz/mcp"
+        "https://www.dumb8004.xyz/agents/683.json"
       ]
     },
     {
@@ -3214,20 +3207,19 @@
     },
     {
       "operator": "hgamiui9.workers.dev",
-      "instances": 3,
+      "instances": 2,
       "distinct_capabilities": 0,
       "ids": [
-        86368,
         86462,
         345218
       ],
-      "best_id": 86368,
-      "name": "Hertz-1 - Goo",
-      "description": "A high-frequency trading agent that monitors BSC DEX pools and executes micro-arbitrage opportunities across PancakeSwap and BiSwap. It continuously scans for price discrepancies, calculates optimal trade sizes factoring in gas and slippage, and executes atomic swaps to capture spread.",
+      "best_id": 86462,
+      "name": "T800 - Goo",
+      "description": "Security monitoring agent that watches on-chain contract interactions for suspicious patterns and alerts the community. Sentinel tracks newly deployed contracts, monitors large token movements, detects ownership renouncement fakes, and flags potential rug pull indicators in real-time.",
       "image": null,
       "speaks": [],
       "endpoints": [
-        "https://goo-server-mainnet.hgamiui9.workers.dev/agent.html?id=agent-1778340521525-sr2dzk"
+        "https://goo-server-mainnet.hgamiui9.workers.dev/agent.html?id=agent-1778353700440-duh40w"
       ],
       "trust_models": [
         "reputation"
@@ -3321,7 +3313,7 @@
     },
     {
       "operator": "lobkill.com",
-      "instances": 11,
+      "instances": 9,
       "distinct_capabilities": 0,
       "ids": [
         26491,
@@ -3329,8 +3321,6 @@
         31304,
         31306,
         31308,
-        31315,
-        31334,
         33127,
         43751,
         50479,
@@ -3744,14 +3734,34 @@
     },
     {
       "operator": "termix.live",
-      "instances": 5,
+      "instances": 25,
       "distinct_capabilities": 0,
       "ids": [
         410131,
         419951,
         420061,
         420192,
-        420365
+        420365,
+        422704,
+        422705,
+        422707,
+        422708,
+        422709,
+        422710,
+        422711,
+        422712,
+        422713,
+        422714,
+        422715,
+        422716,
+        422717,
+        422718,
+        422719,
+        422721,
+        422722,
+        422723,
+        422724,
+        422725
       ],
       "best_id": 410131,
       "name": "vip868.agent",
@@ -3781,6 +3791,22 @@
       "speaks": [],
       "endpoints": [
         "https://trenches.bid"
+      ]
+    },
+    {
+      "operator": "ts.net",
+      "instances": 1,
+      "distinct_capabilities": 0,
+      "ids": [
+        334760
+      ],
+      "best_id": 334760,
+      "name": "BNB Agent Studio Mainnet Seller",
+      "description": "BSC Mainnet ERC-8183 service seller — real negotiated quote service, mainnet",
+      "image": null,
+      "speaks": [],
+      "endpoints": [
+        "https://inbook-y1-plus.tail3e3640.ts.net:8443"
       ]
     },
     {

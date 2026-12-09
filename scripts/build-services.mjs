@@ -199,7 +199,7 @@ const leadOf = (t) => { const m = String(t || '').match(/^([\s\S]{60,280}?[.!?])
 const delivery = (d) => `      <article class="sv-buy">
         <div class="sv-buy-h">
           <h3>${esc(d.name)}</h3>
-          <span class="sv-price" title="Your first answer from this agent is free; then 0.05 USD1, USDC or $U per answer over x402, or 0.05 $U through the ERC-8183 escrow">First answer free, then $0.05</span>
+          <span class="sv-price" title="Your first answer from this agent is free; then 0.05 USD1, USDC or $U per answer over x402, or 0.05 $U through the ERC-8183 escrow">$0.05</span>
           <span class="sv-price sv-bobai" title="Per answer over x402: half the price in $BOBAI, a direct transfer at the 402's quote. What arrives stays $BOBAI, never sold.">or $0.025 in $BOBAI</span>
         </div>
         ${ASKS[d.id] ? `<p class="sv-ask">${esc(ASKS[d.id])}</p>` : `<p class="sv-ask">${esc(leadOf(d.what)[0])}</p>`}

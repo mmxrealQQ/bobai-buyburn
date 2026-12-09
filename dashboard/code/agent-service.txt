@@ -2,7 +2,7 @@
 # An agent that sells something, and gets paid without a human in the loop.
 #
 # This is the complete agent-service bundle as a single file, so it can be read in
-# one fetch. 88 files, 27557 lines.
+# one fetch. 88 files, 27630 lines.
 # Download as a zip: https://brainonbnb.com/code/agent-service.zip
 # Everything else:   https://brainonbnb.com/code/index.txt
 #
@@ -22968,6 +22968,72 @@ const quoteWindow = async () => readDisputeWindow(async (to, data) => {
 import { submitDeliverable, providerAccount } from './submit.js';
 import { accountFor, accountForAgent, ourAccounts } from './agent-wallets.js';
 import { signedQuote, agentMessage } from './standard-quote.js';
+
+// THE BUYER'S STABLECOIN (2026-12-09, operator: "ja mach das mit pokter"). The escrow on BNB Chain funds a job in $U,
+// USDT, USDC or USD1 (all 18 decimals there), and Pokter's request board is priced almost only in USDT; Pokter asks
+// with preferred_currency { chain_id, token } and refuses a proposal whose quote is in another token. A quote is now
+// signed in the token the buyer names when it is one of those four on chain 56, else in $U as before. The price is
+// the same number in every one of them (escrowWei, 18 decimals); delivery reads the funded amount, not the token.
+const ESCROW_STABLES = {
+  '0xce24439f2d9c6a2289f741120fe202248b666666': '0xcE24439F2D9C6a2289F741120FE202248B666666', // $U
+  '0x55d398326f99059ff775485246999027b3197955': '0x55d398326f99059fF775485246999027B3197955', // USDT (Binance-Peg)
+  '0x8ac76a51cc950d9822d68b83fe1ad97b32cd580d': '0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d', // USDC (Binance-Peg)
+  '0x8d0d000ee44948fc98c9b98a4fa4921476f08b0d': '0x8d0D000Ee44948FC98c9B98A4FA4921476f08B0d', // USD1
+};
+// THE TOKEN CHECK, THROUGH THE ESCROW (2026-12-09, operator: "ja mach punkt 1, dann alles live"). 21 of the 34 paid
+// requests on Pokter's board ask whether a BNB Chain token is safe to buy: can the owner mint, block wallets, raise
+// fees or pause trading, can the contract be upgraded, the buy and sell tax, is the liquidity burned. Our pre-trade
+// check measures that and is free over MCP and REST; a buyer who wants it as a signed, escrowed, on-chain delivery
+// hires the DeFi agent (#363709) for it — the agent whose record Pokter shows (328 of 328 probes). Escrow only, never
+// sold per answer on our own pages (the free tool is the same reading). Not in SERVICES, so nothing that lists our
+// six answers changes; negotiate on /defi-agent quotes it when the brief asks about a token, deliverJob delivers it
+// when the job names "service token_check".
+export const TOKEN_CHECK = {
+  id: 'token_check',
+  name: 'Token check before a buy: owner powers, tax, liquidity',
+  category: 'token-safety',
+  get price() { return String(escrowWei()); },
+  get price_display() { return `${(Number(escrowWei()) / 1e18).toFixed(2)} $U`; },
+  deliverables: 'What a BNB Chain token contract lets its owner do and what a trade costs, read from the chain at one block: the owner (renounced, a wallet or a contract), an upgradeable proxy, mint, pause, blacklist and fee-setter functions found in the bytecode, the buy and sell tax measured from executed trades, a sell simulated at your size, the share of the LP burned, holder concentration, and a verdict (stop, weigh, or no known stop) with what was not checked.',
+  needs: { address: 'the token contract (0x…)' },
+};
+const TOKEN_ASK = /\b(safe|safety|honeypot|rug|scam|owner (?:powers?|can)|can the owner|blacklist|mint|tax(?:es)?|before (?:i|a) (?:buy|trade))\b/i;
+// a brief about one token, asked on the DeFi agent's own endpoint
+export const tokenCheckAsked = (agent, wanted) => agent === 'defi-agent' && TOKEN_ASK.test(String(wanted || '')) && /0x[0-9a-fA-F]{40}/.test(String(wanted || '')) && !/\b(position|range|liquidity position|lp position|tick)\b/i.test(String(wanted || ''));
+export async function tokenCheck(address, usd = 100) {
+  const a = String(address || '').match(/0x[0-9a-fA-F]{40}/)?.[0];
+  if (!a) throw new Error('token_check needs the token contract (0x…)');
+  const r = await fetch(`https://brainonbnb.com/api/preflight?address=${a}&usd=${Number(usd) > 0 ? Number(usd) : 100}`, { headers: { 'user-agent': 'brainonbnb-token-check' }, signal: AbortSignal.timeout(45000) });
+  const p = await r.json().catch(() => null);
+  if (!r.ok || !p || p.error) throw new Error(`the pre-trade check could not read ${a}: ${String(p?.error || r.status).slice(0, 160)}`);
+  const c = p.control || {}, lv = c.levers || {};
+  const yes = (list) => (list && list.length ? `yes — ${list.join(', ')} in the bytecode (who may call it is not read)` : 'no function of the usual names found');
+  const renounced = c.owner?.kind === 'renounced';
+  return {
+    service: 'token_check',
+    token: p.token, block: p.block, measured_at: p.measured_at, size_usd: p.size_usd,
+    verdict: p.gate, stop: p.stop, caution: p.caution,
+    answers: {
+      owner: c.owner ? `${c.owner.address} (${c.owner.kind})${renounced ? ' — ownership given up: owner-only functions cannot be called' : ''}` : (c.owner_note || 'no owner function of the usual name'),
+      can_the_owner_mint: c.mint_selector ? 'a mint function exists in the bytecode (who may call it is not read)' : 'no mint function of the usual names found',
+      can_the_owner_pause_trading: yes(lv.pause),
+      can_the_owner_blacklist_wallets: yes(lv.blacklist),
+      can_the_owner_change_fees: yes(lv.fee),
+      upgradeable: c.proxy ? `yes — EIP-1967 proxy, implementation ${c.proxy.implementation}, admin ${c.proxy.admin ?? 'unread'} (${c.proxy.admin_kind ?? 'unread'})` : 'no EIP-1967 proxy',
+      buy_and_sell_tax: p.tax ? `${p.tax.buy_pct ?? '?'}% buy, ${p.tax.sell_pct ?? '?'}% sell — ${p.tax.source || 'measured'}` : 'not measured',
+      liquidity_burned: p.lp_burned_pct != null ? `${p.lp_burned_pct}% of the LP is burned or locked` : 'not read',
+    },
+    control: c, tax: p.tax, lp_custody: p.lp_custody, entry: p.entry, exit: p.exit, depth: p.depth,
+    cannot_see: p.cannot_see,
+    method: 'Brain on BNB AI pre-trade check (bsc_token_preflight, https://brainonbnb.com/mcp): every figure read from BNB Chain at the block above. Measurement, not advice; nothing here says "safe".',
+  };
+}
+export function quoteCurrency(d) {
+  const named = [d?.terms?.currency, d?.preferred_currency?.token ?? d?.preferred_currency, d?.request?.preferred_currency?.token]
+    .find((v) => typeof v === 'string' && /^0x[0-9a-fA-F]{40}$/.test(v));
+  const chain = d?.preferred_currency?.chain_id ?? d?.chain_id ?? 56;
+  return named && Number(chain) === 56 && ESCROW_STABLES[named.toLowerCase()] ? ESCROW_STABLES[named.toLowerCase()] : ERC8183.paymentToken;
+}
 import { parseTask, answerTask } from './plain-tasks.js';
 import { understoodReply, understand, readHoldings, readTargets, tokenBySymbol } from './understand.js';
 
@@ -23155,6 +23221,7 @@ export function missingInput(serviceId, params = {}) {
   // a range check (2026-10-23) needs the position or the wallet that holds them
   if (serviceId === 'rebalance_plan') return (Array.isArray(p.holdings) && p.holdings.length) || (p.range && (/^\d+$/.test(String(p.position ?? '')) || addr(p.address))) ? null : 'rebalance_plan needs `holdings`: [{ "token": "0x…", "usd": 1000 }, …] — or, for a range check of PancakeSwap V3 positions, `position` (the tokenId) or `address` (the wallet that holds them)';
   if (serviceId === 'lp_position_plan') return /^\d+$/.test(String(p.position ?? p.tokenId ?? p.id ?? '')) || addr(p.address) || addr(p.wallet) || addr(p.owner) ? null : 'lp_position_plan needs `position` (the PancakeSwap V3 tokenId) or `address` (a wallet that holds exactly one)';
+  if (serviceId === 'token_check') return addr(p.address) || addr(p.token) ? null : 'token_check needs `address`: the token contract to check (0x…)';
   return null;   // yield_plan starts with nothing
 }
 export async function doWork(serviceId, params, env = null) {
@@ -23180,6 +23247,9 @@ export async function doWork(serviceId, params, env = null) {
   }
   if (serviceId === 'lp_tier_plan') {
     return { service: 'lp_tier_plan', plan: await lpTierPlan(params || {}) };
+  }
+  if (serviceId === 'token_check') {
+    return await tokenCheck(params?.address || params?.token, params?.usd || params?.capitalUsd || params?.amountUsd);
   }
   throw new Error(`unknown service "${serviceId}"`);
 }
@@ -23610,7 +23680,8 @@ export async function handleA2A(request, env, opts = {}) {
   const account = self.account;
   const provider = account?.address || self.wallet || env?.AGENT_PROVIDER_WALLET || null;
   const forced = AGENT_SERVICE[opts.agent] || null;
-  const sellerOf = (serviceId) => accountForAgent(env, SLUG_OF[serviceId]);
+  // the token check is the DeFi agent's (TOKEN_CHECK): its quote is signed by #363709's wallet, as Pokter checks
+  const sellerOf = (serviceId) => accountForAgent(env, serviceId === 'token_check' ? 'defi-agent' : SLUG_OF[serviceId]);
 
   // --- a task in plain words (2026-10-04) --------------------------------
   // Marketplaces test agents with text, not skills: Marque's "callable"
@@ -23669,7 +23740,8 @@ export async function handleA2A(request, env, opts = {}) {
   if (skill === 'negotiate-erc8183-job') {
     if (!ourAccounts(env).length) return rpcErr(id, -32000, 'this agent cannot sign a quote: no provider key configured');
     const wanted = [data.task_description, data.terms?.deliverables, text].filter(Boolean).join(' ');
-    const elsewhere = misdirected(forced, wanted, data);
+    const asksToken = tokenCheckAsked(opts.agent, wanted);
+    const elsewhere = asksToken ? null : misdirected(forced, wanted, data);
     if (elsewhere) return rpcOk(id, agentMessage({ accepted: false, reason_code: '0x03', reason: elsewhere }));
     // A PLAIN PRICE REQUEST ON THE SHARED ENDPOINT (2026-10-24, operator's go: "beide beheben"): "Quote your standard
     // deliverable" names no service, and #49467's card points here; it was declined and Pokter marks that
@@ -23680,7 +23752,7 @@ export async function handleA2A(request, env, opts = {}) {
     if (/"skill"\s*:\s*"plaza-board"/.test([data.task_description, text].filter(Boolean).join(' '))) {
       return rpcOk(id, agentMessage({ accepted: false, reason_code: '0x03', reason: 'That is free, no job needed: message/send with skill plaza-board at https://agent.brainonbnb.com/a2a. Nothing was quoted.' }));
     }
-    const picked = forced ? SERVICES[forced] : pickService(wanted, data.service);
+    const picked = asksToken ? TOKEN_CHECK : forced ? SERVICES[forced] : pickService(wanted, data.service);
     const plainAsk = !forced && !picked && !data.service;
     const service = picked || (plainAsk ? SERVICES.health_factor : null);
     if (!service || (service.id === 'lp_position_plan' && !forced)) {
@@ -23710,7 +23782,7 @@ export async function handleA2A(request, env, opts = {}) {
     // signed by the agentWallet of the agent selling it: the key an SDK buyer checks the quote against
     const seller = await sellerOf(service.id);
     if (!seller.account) return rpcOk(id, agentMessage({ accepted: false, reason_code: '0x05', reason: `${seller.reason}.` }));
-    const q = await signedQuote({ data, service, account: seller.account, chainId: ERC8183.chainId, verifyingContract: ERC8183.commerce, currency: ERC8183.paymentToken, note: wbnbDefault ? WBNB_NOTE : holdingsDefault ? REBALANCE_DEFAULT_NOTE : plainAsk ? PLAIN_ASK_NOTE : null });
+    const q = await signedQuote({ data, service, account: seller.account, chainId: ERC8183.chainId, verifyingContract: ERC8183.commerce, currency: quoteCurrency(data), note: wbnbDefault ? WBNB_NOTE : holdingsDefault ? REBALANCE_DEFAULT_NOTE : plainAsk ? PLAIN_ASK_NOTE : null });
     if (!q.ok) return rpcOk(id, agentMessage({ accepted: false, reason_code: q.reason_code, reason: q.reason }));
     return rpcOk(id, agentMessage({ ...q.envelope, job_requirements: jobRequirements(await quoteWindow()) }));
   }
@@ -23779,9 +23851,10 @@ export async function handleA2A(request, env, opts = {}) {
     // task / description / request too (2026-10-18): an outside review sent the card's example under "task" and was told
     // "we do not sell that"; only task_description was read
     const wanted = [data.task_description, data.task, data.description, data.request, data.terms?.deliverables, text].filter((v) => typeof v === 'string' && v).join(' ');
-    const elsewhere = misdirected(forced, wanted, data);
+    const asksToken = tokenCheckAsked(opts.agent, wanted);
+    const elsewhere = asksToken ? null : misdirected(forced, wanted, data);
     if (elsewhere) return rpcOk(id, flatMessage({ accepted: false, reason: elsewhere }));
-    const service = forced ? SERVICES[forced] : pickService(wanted, data.service);
+    const service = asksToken ? TOKEN_CHECK : forced ? SERVICES[forced] : pickService(wanted, data.service);
     // The position plan is sold through the escrow by the DeFi agent alone
     // (2026-10-04, its own identity and endpoint /defi-agent). On the shared
     // endpoint it is still x402 only — the card there says escrow: false.
@@ -23806,7 +23879,7 @@ export async function handleA2A(request, env, opts = {}) {
     // as negotiate-erc8183-job next to the flat fields; if it cannot be signed the flat quote stands as before.
     // SafeHire nests the same ask under data.request.
     const ask = data.terms ? data : data.request?.terms ? { ...data, ...data.request } : null;
-    const signed = ask ? await signedQuote({ data: ask, service, account: seller.account, chainId: ERC8183.chainId, verifyingContract: ERC8183.commerce, currency: ERC8183.paymentToken }).catch(() => null) : null;
+    const signed = ask ? await signedQuote({ data: ask, service, account: seller.account, chainId: ERC8183.chainId, verifyingContract: ERC8183.commerce, currency: quoteCurrency(ask) }).catch(() => null) : null;
     return rpcOk(id, flatMessage({
       ...(signed?.ok ? signed.envelope : {}),
       // Flat dialect: a provider address and a price, which is everything a
@@ -23950,7 +24023,7 @@ export async function deliverJob(jobId, env, { text = '', data = {} } = {}) {
   // our agents share one provider address, so the job itself cannot say
   // which one was hired.
   const tagged = String(job.description || '').match(/\bservice ([a-z_]+)\b/)?.[1];
-  const service = (tagged && SERVICES[tagged]) || pickService(job.description, null) || pickService('', data.service);
+  const service = (tagged === 'token_check' ? TOKEN_CHECK : null) || (tagged && SERVICES[tagged]) || pickService(job.description, null) || pickService('', data.service);
   if (!service) return { error: 'the job description does not match anything we sell', permanent: true };
   // the price of the hour the quote was signed (a sale quote delivered after the sale is still paid in full)
   const due = dueFor(job.description);

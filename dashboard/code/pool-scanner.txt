@@ -2,7 +2,7 @@
 # Reads any BNB Chain pool, the measurement in your browser.
 #
 # This is the complete pool-scanner bundle as a single file, so it can be read in
-# one fetch. 6 files, 8193 lines.
+# one fetch. 6 files, 8204 lines.
 # Download as a zip: https://brainonbnb.com/code/pool-scanner.zip
 # Everything else:   https://brainonbnb.com/code/index.txt
 #
@@ -282,6 +282,16 @@ export const EIP1967_IMPL='0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a
   MINT_SEL='40c10f19',
   // mint(uint256) too (2026-10-09): USDT's own mint takes the amount alone, and read as no mint at all
   MINT_SEL_AMOUNT='a0712d68';
+// WHAT ELSE AN OWNER CAN SWITCH (2026-12-09, Pokter's request board: 21 of 34 paid requests ask "can the owner mint,
+// blacklist wallets, raise fees or pause trading"). The common names of those levers, searched in the bytecode as the
+// mint selector is: a function by that name exists; who may call it is not read. Selectors computed with viem's
+// toFunctionSelector from the signatures beside them (scripts/token-check-regressions.mjs recomputes them).
+export const LEVER_SELS={
+  pause:[['8456cb59','pause()'],['16c38b3c','setPaused(bool)'],['8a8c523c','enableTrading()'],['c9567bf9','openTrading()'],['c2e5ec04','setTradingEnabled(bool)'],['8f70ccf7','setTrading(bool)'],['0d295980','tradingStatus(bool)']],
+  blacklist:[['f9f92be4','blacklist(address)'],['44337ea1','addToBlacklist(address)'],['153b0d1e','setBlacklist(address,bool)'],['0ecb93c0','addBlackList(address)'],['455a4396','blacklistAddress(address,bool)'],['9c0db5f3','setBots(address[],bool)'],['d34628cc','addBots(address[])'],['d01dd6d2','setBlacklisted(address,bool)'],['9155e083','updateBlacklist(address,bool)'],['00b8cf2a','blockBots(address[])']],
+  fee:[['69fe0e2d','setFee(uint256)'],['0b78f9c0','setFees(uint256,uint256)'],['c4081a4c','setTaxFee(uint256)'],['0cc835a3','setBuyFee(uint256)'],['8b4cee08','setSellFee(uint256)'],['c647b20e','setTaxes(uint256,uint256)'],['6db79437','updateFees(uint256,uint256)'],['dc1052e2','setBuyTax(uint256)'],['8cd09d50','setSellTax(uint256)'],['8095d564','updateBuyFees(uint256,uint256,uint256)'],['c17b5b8c','updateSellFees(uint256,uint256,uint256)'],['7ce3489b','setFeePercent(uint256)'],['2e5bb6ff','setTax(uint256)'],['061c82d0','setTaxFeePercent(uint256)']],
+};
+export const leversIn=(...codes)=>{const out={};for(const [g,list] of Object.entries(LEVER_SELS))out[g]=list.filter(([s])=>codes.some(c=>hasSelector(c,s))).map(([,n])=>n);return out};
 const DEADS=new Set([NULLA,DEAD,'0xdead000000000000000042069420694206942069']);
 // The selector as a PUSH4 operand in the dispatcher: "63" then the four bytes.
 export const hasSelector=(code,sel)=>typeof code==='string'&&code.length>2&&code.toLowerCase().includes('63'+sel);
@@ -303,6 +313,7 @@ export function controlFrom(r1,r2){
     owner_function:source!=null,
     proxy:impl?{implementation:impl,admin,admin_kind:kindOf(admin),standard:'EIP-1967'}:null,
     mint_selector:mintHere||mintImpl,
+    levers:leversIn(code,implCode),
     ...(impl&&(mintHere||mintImpl)?{mint_selector_in:mintHere&&mintImpl?'proxy and implementation':mintImpl?'implementation':mintHere?'proxy':null}:{}),
   };
 }

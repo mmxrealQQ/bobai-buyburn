@@ -3092,6 +3092,18 @@ try{navigator.clipboard.writeText(l.textContent).then(function(){s.textContent='
     if (url.pathname === '/openapi.json') {
       return new Response(JSON.stringify(openApi(), null, 2), { headers: { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'public, max-age=3600', 'X-Content-Type-Options': 'nosniff' } });
     }
+    // THE PATHS AGENTS GUESS (2026-12-09): /stats/detail showed 20 calls to /api/registry in one day, and every day
+    // a few to /api/openapi.json, /api/swagger.json, /openapi.yaml. We have each of them under another name; a guess
+    // that lands is a caller that stays. A redirect, not a copy, so there is still one source per answer.
+    const GUESSED = {
+      '/api/registry': '/api-registry.json', '/api/agents': '/api-agents.json', '/api/jobs': '/api-jobs.json',
+      '/api/openapi.json': '/openapi.json', '/api/swagger.json': '/openapi.json', '/swagger.json': '/openapi.json',
+      '/openapi.yaml': '/openapi.json', '/api/openapi.yaml': '/openapi.json', '/api/swagger.yaml': '/openapi.json',
+      '/api/v1': '/api/', '/api/v1/': '/api/',
+    };
+    if (GUESSED[url.pathname]) {
+      return new Response(null, { status: 301, headers: { Location: GUESSED[url.pathname], 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'public, max-age=86400' } });
+    }
     if (url.pathname.startsWith('/api/')) {
       const index = url.pathname === '/api/';
       return new Response(JSON.stringify({

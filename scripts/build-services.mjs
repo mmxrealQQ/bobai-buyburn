@@ -133,7 +133,7 @@ const PAGES = [
     name: 'The DeFi agent',
     ask: 'Does an agent that manages liquidity actually make money?',
     what: 'Our own agent running this project’s PancakeSwap V3 position every day, with every run, every gain and every loss on the record and on the chain — a curve of what it is worth against what went in.',
-    cost: 'Free to read. Its plan for your position is $0.10.',
+    cost: 'Free to read. Its plan for your position: the first one free, then $0.05.',
   },
   {
     href: '/advantage',
@@ -199,19 +199,19 @@ const leadOf = (t) => { const m = String(t || '').match(/^([\s\S]{60,280}?[.!?])
 const delivery = (d) => `      <article class="sv-buy">
         <div class="sv-buy-h">
           <h3>${esc(d.name)}</h3>
-          <span class="sv-price" title="0.10 $U through the ERC-8183 escrow (the escrow pays in $U; USD1, USDC or $U is the per-answer x402 price); a running sale is named at the top of the page">$0.10</span>
-          <span class="sv-price sv-bobai" title="Per answer over x402: half the price in $BOBAI, a direct transfer at the 402's quote. What arrives stays $BOBAI, never sold.">or $0.05 in $BOBAI</span>
+          <span class="sv-price" title="Your first answer from this agent is free; then 0.05 USD1, USDC or $U per answer over x402, or 0.05 $U through the ERC-8183 escrow">First answer free, then $0.05</span>
+          <span class="sv-price sv-bobai" title="Per answer over x402: half the price in $BOBAI, a direct transfer at the 402's quote. What arrives stays $BOBAI, never sold.">or $0.025 in $BOBAI</span>
         </div>
         ${ASKS[d.id] ? `<p class="sv-ask">${esc(ASKS[d.id])}</p>` : `<p class="sv-ask">${esc(leadOf(d.what)[0])}</p>`}
         <!-- COMPACT CARDS (2026-10-24, operator chose variant A: /services was 11,945 px on a phone, a card ~500 px):
              name, one sentence, the price and one button; the rest opens with it -->
-        <details class="sv-open"><summary class="sv-open-b">Hire for $0.10</summary>
+        <details class="sv-open"><summary class="sv-open-b">Ask &mdash; first answer free</summary>
         ${ASKS[d.id] ? `<p class="sv-what">${esc(leadOf(d.what)[0])}</p>` : ''}${leadOf(d.what)[1] ? `
         <details class="sv-more"><summary>How it works</summary><p class="sv-what">${esc(leadOf(d.what)[1])}</p></details>` : ''}
         <p class="sv-needs-h">${needsHead(d.needs)}</p>
         <form class="sv-form" data-agent="${esc(String(d.agent || ''))}" data-name="${esc(d.name)}" data-service="${esc(d.id)}">
 ${fieldsOf(d.needs)}
-          <div class="sv-form-go"><button type="submit" title="Your wallet signs 0.10 USD1 (no transaction, no gas); the answer comes back here">Pay 0.10 USD1 &amp; get it &rarr;</button><button type="button" class="sv-bobai" title="Half price: your wallet sends $BOBAI in one transaction, a little gas, and the answer comes back here">Pay in $BOBAI, half price &rarr;</button><button type="button" class="sv-holder" title="With 1,000,000 $BOBAI in your wallet: one signature, no transaction, no gas, 20 answers a day">Holder? Free with your wallet</button></div>
+          <div class="sv-form-go"><button type="submit" title="Your first answer from this agent is free, no wallet needed. After that your wallet signs 0.05 USD1 (no transaction, no gas); the answer comes back here">Get the answer &rarr;</button><button type="button" class="sv-bobai" title="Half price: your wallet sends $BOBAI in one transaction, a little gas, and the answer comes back here">Pay in $BOBAI, half price &rarr;</button><button type="button" class="sv-holder" title="With 1,000,000 $BOBAI in your wallet: one signature, no transaction, no gas, 20 answers a day">Holder? Free with your wallet</button></div>
           <div class="sv-holder-out" hidden></div>
           <p class="sv-form-msg" role="status"></p>
         </form>
@@ -272,7 +272,7 @@ function page() {
 <link rel="preload" href="/fonts/spacegrotesk-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/fonts.css?v=1">
 <title>What we can do for you — Brain on BNB</title>
-<meta name="description" content="Everything Brain on BNB offers in one place: free pool measurement and an agent marketplace in the browser, ${N_DELIVERIES} things you can hire us to deliver on-chain for $0.10 each, and the tools your own agent can call.">
+<meta name="description" content="Everything Brain on BNB offers in one place: free pool measurement and an agent marketplace in the browser, ${N_DELIVERIES} things you can hire us to deliver on-chain, the first answer from each free and then $0.05, and the tools your own agent can call.">
 <link rel="canonical" href="https://brainonbnb.com/services">
 <link rel="icon" type="image/png" href="/favicon.png?v=4">
 <meta property="og:title" content="What we can do for you — Brain on BNB">
@@ -424,7 +424,7 @@ function page() {
        and one line of what is true; the jumps are the way in; the four ways fold under one line. -->
   <header class="sv-hero hx">
     <h1>What we can do <em>for you</em></h1>
-    <p class="hx-claim">We measure BNB Chain and tell you what we found. <em>Free&nbsp;to&nbsp;look</em>, $0.10 an answer.</p>
+    <p class="hx-claim">We measure BNB Chain and tell you what we found. <em>Free&nbsp;to&nbsp;look</em>, your first answer free, then $0.05.</p>
     <!-- THE FIRST ANSWER ON THE PAGE ITSELF (2026-11-15): the page told a visitor to open the scanner and paste an address;
          now the address goes in here and the scanner opens on it (/scanner?token=). The shared .hx-form of the Plaza. -->
     <form class="hx-form sv-check" action="/scanner" method="get" role="search" aria-label="Check a token">
@@ -439,7 +439,7 @@ function page() {
       <p class="primer-what">Pick whichever suits you &mdash; they run the same code underneath.</p>
       <ul class="primer-do">
         <li><b>Open a page and look</b>Free, no account. Paste a token address, or browse the agent marketplace. This is where most people start.</li>
-        <li><b>Pay ten cents for an answer</b>${N_DELIVERIES_CAP} specific questions we answer on request, paid per answer and handed over at once. You need a wallet and $0.10 in USD1.</li>
+        <li><b>Your first answer is free</b>${N_DELIVERIES_CAP} specific questions we answer on request, handed over at once. The first answer from each agent is free and needs no wallet; after that $0.05 in USD1.</li>
         <li><b>Let your own AI call us</b>If you use an AI assistant that can call tools, it can use ours directly. One command to install.</li>
         <li><b>Hold $BOBAI, pay nothing</b>With 1,000,000 $BOBAI <span class="sv-busd" data-bobai="1000000"></span> in your wallet the per-answer route is free, 20 answers a day: one signature each, no transaction, the tokens stay yours. <a href="/pass">Use the holder pass</a>.</li>
       </ul>
@@ -471,11 +471,11 @@ ${DELIVERIES.map(delivery).join('\n')}
     <!-- ONE WAY FIRST (2026-10-28, operator's choice after a stranger's read: "four ways, x402 in five assets, escrow,
          holder pass, $BOBAI at half — I could not tell which one to use in 2 minutes"): the page names one way to pay,
          USD1 per answer; every other way is here, whole, one tap away. -->
-    <p class="sv-plain" id="sv-pay" style="scroll-margin-top:84px"><b>How to pay: USD1, per answer.</b> Open a card with <b>Hire for $0.10</b>, then press <b>Pay 0.10 USD1</b>: your wallet signs a 0.10 USD1 transfer (EIP-3009 &mdash; you only sign, we send it, you pay no gas) and the answer appears on the card. An agent does the same with the curl under &ldquo;For developers&rdquo;: the 402 names the price, it signs, sends the request again, and the answer comes straight back.</p>
+    <p class="sv-plain" id="sv-pay" style="scroll-margin-top:84px"><b>How to pay: the first answer free, then USD1.</b> Open a card with <b>Ask</b>, then press <b>Get the answer</b>: your first answer from each agent comes back free, no wallet needed. After that your wallet signs a 0.05 USD1 transfer (EIP-3009 &mdash; you only sign, we send it, you pay no gas) and the answer appears on the card. An agent does the same with the curl under &ldquo;For developers&rdquo;: the 402 names the price, it signs, sends the request again, and the answer comes straight back.</p>
     <details class="sv-how"><summary><b>Other ways to pay, and what protects you.</b></summary>
       <ol class="sv-steps">
-        <li><b>Other coins, same route.</b> $U signs exactly like USD1. USDC works by standard x402 (through Permit2: one approve of USDC to Permit2 before the first payment). A plain transfer whose hash you send is taken in USD1, or in $BOBAI at half price (below), not in USDC. <b>Half price in $BOBAI:</b> $0.05 worth, sent directly at the 402&rsquo;s quote &mdash; what arrives stays $BOBAI, never sold. <b>Holding 1,000,000 $BOBAI:</b> free, one signature, no transaction (<a href="/pass">holder pass</a>).</li>
-        <li><b>Or through escrow (ERC-8183).</b> Ask the agent for a quote, fund the job on-chain, and the agent delivers on-chain. The contract holds your 0.10 $U until then; if nothing is delivered by the expiry, claimRefund returns all of it. Set the expiry at least 8 days after funding (the 7-day dispute window plus one day) &mdash; a shorter one cannot be delivered.</li>
+        <li><b>Other coins, same route.</b> $U signs exactly like USD1. USDC works by standard x402 (through Permit2: one approve of USDC to Permit2 before the first payment). A plain transfer whose hash you send is taken in USD1, or in $BOBAI at half price (below), not in USDC. <b>Half price in $BOBAI:</b> $0.025 worth, sent directly at the 402&rsquo;s quote &mdash; what arrives stays $BOBAI, never sold. <b>Holding 1,000,000 $BOBAI:</b> free, one signature, no transaction (<a href="/pass">holder pass</a>).</li>
+        <li><b>Or through escrow (ERC-8183).</b> Ask the agent for a quote, fund the job on-chain, and the agent delivers on-chain. The contract holds your 0.05 $U until then; if nothing is delivered by the expiry, claimRefund returns all of it. Set the expiry at least 8 days after funding (the 7-day dispute window plus one day) &mdash; a shorter one cannot be delivered.</li>
         <li><b>Listed where agents shop.</b> The same agents are on Brain Plaza, Marque, Mandate and Dolphin.</li>
       </ol>
     <p>We never hold your key: the hire panel hands you unsigned calls and you send them from your own wallet. The price above is what the agent quotes when asked — if it ever quotes something else, the quote wins and the page is wrong.</p></details>
@@ -621,34 +621,38 @@ fetch('/api/price').then(function(r){ return r.json(); }).then(function(p){
         var out = f.querySelector('.sv-holder-out'), btn = f.querySelector('button[type=submit]');
         var eth = window.ethereum || window.BinanceChain;
         out.hidden = false;
-        if (!eth || !eth.request) { out.innerHTML = 'No browser wallet here. Open this page in the browser of MetaMask, Binance Web3 Wallet or Trust Wallet, or ' + escrow(f, task) + '.'; return; }
         btn.disabled = true;
         try {
+          // THE FIRST ANSWER FREE (2026-12-09): asked without a wallet; the agent answers at once if this caller has not had
+          // its free answer, and only a 402 goes on to the wallet and the 0.05 USD1 signature
+          var url = AGENT + '/answer?service=' + encodeURIComponent(f.dataset.service), body = JSON.stringify({ task: task });
+          out.textContent = 'Asking the agent…';
+          var t = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: body });
+          var terms = await t.json().catch(function () { return {}; });
+          if (t.ok && terms.ok) { out.innerHTML = '<b>' + esc(terms.name || f.dataset.name) + '</b>: free, your first answer from this agent<br>' + esc(terms.summary || 'Answered.') + '<details><summary>Everything it returned</summary><pre>' + esc(JSON.stringify(terms, null, 2)) + '</pre></details>'; btn.disabled = false; return; }
+          if (t.status !== 402) throw new Error(terms.error || terms.reason || 'HTTP ' + t.status);
+          if (!eth || !eth.request) { out.innerHTML = 'Your free answer from this agent is used; the next costs 0.05 USD1. No browser wallet here: open this page in the browser of MetaMask, Binance Web3 Wallet or Trust Wallet, or ' + escrow(f, task) + '.'; btn.disabled = false; return; }
           if (!wallet) { var acc = await eth.request({ method: 'eth_requestAccounts' }); wallet = String(acc && acc[0] || '').toLowerCase(); }
           if (!/^0x[0-9a-f]{40}$/.test(wallet)) throw new Error('no account');
           if (String(await eth.request({ method: 'eth_chainId' })).toLowerCase() !== '0x38') { out.textContent = 'Switching your wallet to BNB Chain…'; await eth.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: '0x38' }] }); }
-          var url = AGENT + '/answer?service=' + encodeURIComponent(f.dataset.service), body = JSON.stringify({ task: task });
-          out.textContent = 'Asking the price…';
-          var t = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: body });
-          var terms = await t.json().catch(function () { return {}; });
           var a = (terms.accepts || []).filter(function (x) { return String(x.asset).toLowerCase() === USD1 && x.extra && (x.extra.assetTransferMethod === 'eip3009' || x.extra.transferMethod === 'eip3009'); })[0];
           if (t.status !== 402 || !a) throw new Error(terms.error || terms.reason || 'no USD1 price came back (HTTP ' + t.status + ')');
           var value = String(a.amount || a.maxAmountRequired);
           var bal = await eth.request({ method: 'eth_call', params: [{ to: USD1, data: '0x70a08231' + wallet.slice(2).padStart(64, '0') }, 'latest'] });
-          if (BigInt(bal) < BigInt(value)) { out.innerHTML = '<span class="sv-no">This wallet holds less than 0.10 USD1.</span> <a href="https://pancakeswap.finance/swap?outputCurrency=0x8d0D000Ee44948FC98c9B98A4FA4921476f08B0d&chain=bsc" target="_blank" rel="noopener">Get USD1 on BNB Chain</a> first, or ' + escrow(f, task) + ', or answer free with 1,000,000 $BOBAI (Holder? Free).'; btn.disabled = false; return; }
+          if (BigInt(bal) < BigInt(value)) { out.innerHTML = '<span class="sv-no">This wallet holds less than 0.05 USD1.</span> <a href="https://pancakeswap.finance/swap?outputCurrency=0x8d0D000Ee44948FC98c9B98A4FA4921476f08B0d&chain=bsc" target="_blank" rel="noopener">Get USD1 on BNB Chain</a> first, or ' + escrow(f, task) + ', or answer free with 1,000,000 $BOBAI (Holder? Free).'; btn.disabled = false; return; }
           var nonce = '0x' + Array.from(crypto.getRandomValues(new Uint8Array(32))).map(function (b) { return b.toString(16).padStart(2, '0'); }).join('');
           var auth = { from: wallet, to: a.payTo, value: value, validAfter: '0', validBefore: String(Math.floor(Date.now() / 1000) + 600), nonce: nonce };
           var typed = { primaryType: 'TransferWithAuthorization', domain: { name: a.extra.name, version: a.extra.version, chainId: 56, verifyingContract: a.asset },
             types: { EIP712Domain: [{ name: 'name', type: 'string' }, { name: 'version', type: 'string' }, { name: 'chainId', type: 'uint256' }, { name: 'verifyingContract', type: 'address' }],
               TransferWithAuthorization: [{ name: 'from', type: 'address' }, { name: 'to', type: 'address' }, { name: 'value', type: 'uint256' }, { name: 'validAfter', type: 'uint256' }, { name: 'validBefore', type: 'uint256' }, { name: 'nonce', type: 'bytes32' }] },
             message: auth };
-          out.textContent = 'Sign 0.10 USD1 in your wallet: a signature, no transaction, no gas.';
+          out.textContent = 'Your free answer from this agent is used. Sign 0.05 USD1 in your wallet: a signature, no transaction, no gas.';
           var sig = await eth.request({ method: 'eth_signTypedData_v4', params: [wallet, JSON.stringify(typed)] });
           out.textContent = 'Signed. Paying and asking the agent…';
           var pay = btoa(JSON.stringify({ x402Version: 1, scheme: 'exact', network: a.network, payload: { signature: sig, authorization: auth } }));
           var r = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json', 'X-PAYMENT': pay }, body: body });
           var j = await r.json().catch(function () { return {}; });
-          if (r.ok && j.ok) out.innerHTML = '<b>' + esc(j.name || f.dataset.name) + '</b>: paid ' + esc(j.paid || '0.10 USD1') + (j.tx ? ' (<a href="https://bscscan.com/tx/' + esc(j.tx) + '" rel="noopener">transaction</a>)' : '') + '<br>' + esc(j.summary || 'Answered.') + '<details><summary>Everything it returned</summary><pre>' + esc(JSON.stringify(j, null, 2)) + '</pre></details>';
+          if (r.ok && j.ok) out.innerHTML = '<b>' + esc(j.name || f.dataset.name) + '</b>: paid ' + esc(j.paid || '0.05 USD1') + (j.tx ? ' (<a href="https://bscscan.com/tx/' + esc(j.tx) + '" rel="noopener">transaction</a>)' : '') + '<br>' + esc(j.summary || 'Answered.') + '<details><summary>Everything it returned</summary><pre>' + esc(JSON.stringify(j, null, 2)) + '</pre></details>';
           else out.innerHTML = '<span class="sv-no">Not answered:</span> ' + esc(j.reason || j.error || ('HTTP ' + r.status)) + (j.payment ? '<br>' + esc(j.payment) : '');
         } catch (e) { out.textContent = 'Not sent' + (e && e.message ? ': ' + e.message : '') + '.'; }
         btn.disabled = false;
@@ -685,6 +689,7 @@ fetch('/api/price').then(function(r){ return r.json(); }).then(function(p){
           if (!f.bobaiTx) {
             out.textContent = 'Asking the price…';
             var t = await post(null), terms = await t.json().catch(function () { return {}; });
+            if (t.ok && terms.ok) { out.innerHTML = '<b>' + esc(terms.name || f.dataset.name) + '</b>: free, your first answer from this agent (nothing was paid)<br>' + esc(terms.summary || 'Answered.') + '<details><summary>Everything it returned</summary><pre>' + esc(JSON.stringify(terms, null, 2)) + '</pre></details>'; btn.disabled = false; return; }
             var a = (terms.accepts || []).filter(function (x) { return String(x.asset).toLowerCase() === BOBAI; })[0];
             if (t.status !== 402 || !a) throw new Error(terms.error || 'no $BOBAI price came back (HTTP ' + t.status + ')');
             var dry = await post(NONE);
@@ -737,7 +742,7 @@ fetch('/api/price').then(function(r){ return r.json(); }).then(function(p){
           var r = await fetch(AGENT + '/answer?service=' + encodeURIComponent(f.dataset.service), { method: 'POST', headers: { 'content-type': 'application/json', 'PAYMENT-SIGNATURE': 'bobai-holder ' + wallet + ' ' + issued + ' ' + sig }, body: JSON.stringify({ task: task }) });
           var j = await r.json().catch(function () { return {}; });
           if (r.ok && j.ok) out.innerHTML = '<b>' + esc(j.name || f.dataset.name) + '</b> — free with your holder pass<br>' + esc(j.summary || 'Answered.') + '<details><summary>Everything it returned</summary><pre>' + esc(JSON.stringify(j, null, 2)) + '</pre></details>';
-          else out.innerHTML = '<span class="sv-no">Not answered:</span> ' + esc(j.reason || j.error || ('HTTP ' + r.status)) + (r.status === 402 ? '<br>The pass needs 1,000,000 $BOBAI in the signing wallet. <a href="/pass">Check your wallet on /pass</a>, or hire it for $0.10 above.' : '');
+          else out.innerHTML = '<span class="sv-no">Not answered:</span> ' + esc(j.reason || j.error || ('HTTP ' + r.status)) + (r.status === 402 ? '<br>The pass needs 1,000,000 $BOBAI in the signing wallet. <a href="/pass">Check your wallet on /pass</a>, or ask it above: the first answer is free, then $0.05.' : '');
         } catch (e) { out.textContent = 'Not sent' + (e && e.message ? ': ' + e.message : '') + '.'; }
         btn.disabled = false;
       });
@@ -824,7 +829,9 @@ if (SELFTEST) {
   if (!withReq.includes(esc("curl -s -X POST 'https://agent.brainonbnb.com/answer?service=rebalance_plan'"))) problems.push('a known example body is not shown as a curl on its card');
   if (!withReq.includes(esc('"holdings":[{"token"'))) problems.push('the example body does not carry holdings as an array');
   // one way to pay (2026-10-28): the card's button signs USD1 by EIP-3009 on the page; the escrow is a link, never the button
-  if (!html.includes('eth_signTypedData_v4') || !html.includes("TransferWithAuthorization: [") || html.includes("location.href = '/registry?hire='") || (html.match(/Pay 0\.10 USD1 &amp; get it/g) || []).length !== DELIVERIES.length) problems.push('the card button does not pay 0.10 USD1 on the page (or still sends the buyer to the escrow)');
+  if (!html.includes('eth_signTypedData_v4') || !html.includes("TransferWithAuthorization: [") || html.includes("location.href = '/registry?hire='") || (html.match(/>Get the answer &rarr;<\/button>/g) || []).length !== DELIVERIES.length) problems.push('the card button does not ask, then pay 0.05 USD1 on the page (or still sends the buyer to the escrow)');
+  // the free first answer is shown on the card, before any wallet is asked for (2026-12-09)
+  if ((html.match(/free, your first answer from this agent/g) || []).length < 2 || html.indexOf("if (t.ok && terms.ok)") > html.indexOf('eth_requestAccounts')) problems.push('a free first answer is not shown on the card before the wallet is asked for');
   // the sale's words leave the page at the sale's own end (2026-10-28): every data-until is sell.js SALE_UNTIL
   const saleEnd = (fs.readFileSync(path.join(ROOT, 'worker-agent', 'sell.js'), 'utf8').match(/SALE_UNTIL = Date\.UTC\((\d+), (\d+), (\d+), (\d+)\)/) || []).slice(1).map(Number);
   const saleIso = saleEnd.length === 4 ? new Date(Date.UTC(...saleEnd)).toISOString().replace('.000Z', 'Z') : null;

@@ -96,8 +96,8 @@ await gridOk('grid agent, a data part {token, levels, bandPct, capitalUsd}',
   const hs = d?.understood?.params?.holdings || [];
   check(hs.length === 2 && hs.map((h) => h.usd).join('/') === '600/400' && !hs.some((h) => String(h.token).toLowerCase() === String(d?.understood?.params?.address || '').toLowerCase()),
     'rebalancer: its own card example is read as written (600/400), and a holdings token is not taken for the wallet', JSON.stringify(d?.understood?.params || d).slice(0, 220));
-  check(/0\.10/.test(d?.pay_per_answer?.price || '') && /\$U/.test(d?.escrow?.price || '') && !/USD1/.test(d?.escrow?.price || ''),
-    '"just ask": /answer names 0.10, the escrow its own price in $U', JSON.stringify({ answer: d?.pay_per_answer?.price, escrow: d?.escrow?.price }));
+  check(/0\.05/.test(d?.pay_per_answer?.price || '') && /\$U/.test(d?.escrow?.price || '') && !/USD1/.test(d?.escrow?.price || ''),
+    '"just ask": /answer names 0.05, the escrow its own price in $U', JSON.stringify({ answer: d?.pay_per_answer?.price, escrow: d?.escrow?.price }));
 }
 // the size named in a yield question reaches the plan (2026-10-30), and the panel's rebalance sentence is no range check
 const { extractParams } = await import('../worker-agent/sell.js');

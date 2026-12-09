@@ -67,7 +67,7 @@ for (const [slug, svc] of [['health-factor', 'health_factor'], ['grid-trader', '
   let acc = []; try { acc = JSON.parse(Buffer.from(r.headers.get('payment-required'), 'base64').toString()).accepts || []; } catch {}
   const b = acc.find((x) => String(x.asset).toLowerCase() === BOBAI);
   const usd = b && px.price_usd ? Number(BigInt(b.maxAmountRequired || b.amount) / 10n ** 15n) / 1000 * px.price_usd : null;
-  say(/\$0\.05 in \$BOBAI/.test(sk?.price || '') && sk?.pay_in_bobai?.price_usd === 0.05 && usd != null && usd > 0.035 && usd < 0.06, `${slug}: the card says $0.05 in $BOBAI and its 402 carries it (${usd == null ? 'no $BOBAI entry' : '≈$' + usd.toFixed(3) + ' must arrive'})`);
+  say(/\$0\.025 in \$BOBAI/.test(sk?.price || '') && sk?.pay_in_bobai?.price_usd === 0.025 && usd != null && usd > 0.017 && usd < 0.03, `${slug}: the card says $0.025 in $BOBAI (since 2026-12-09) and its 402 carries it (${usd == null ? 'no $BOBAI entry' : '≈$' + usd.toFixed(3) + ' must arrive'})`);
 }
 console.log(fails ? `\n${fails} FAIL` : '\nall PASS');
 process.exit(fails ? 1 : 0);

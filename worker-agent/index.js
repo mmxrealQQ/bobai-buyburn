@@ -1335,7 +1335,9 @@ async function chargeX402(env, { payTo, price, description, resource, proof, sol
 // document comes straight back — no job, no dispute window, no settle call.
 // The escrow stays for buyers who want a kernel between them and the seller;
 // this is for an agent that wants the answer now and has a wallet.
-const ANSWER_PRICE = 100000000000000000n; // 0.10 USD1, the price every service quotes
+// 0.05 USD1 since 2026-12-09 (operator's go, with the free first answer, trialAnswer); 0.10 before. The escrow price
+// moved with it (sell.js CUT_AT). $BOBAI stays half of it (BOBAI_SHARE): 0.025.
+const ANSWER_PRICE = 50000000000000000n;
 // A DIRECT TRANSFER IS NOT "exact" (2026-10-27, operator's go; a stranger reading our 402 as a stock x402 client:
 // "a generic client that allows $BOBAI would try EIP-3009 on a token that does not support it"). The entries paid by
 // sending the token and handing over the transaction hash carry their own scheme name, so a stock client skips them
@@ -1416,7 +1418,59 @@ const payWays = ({ amount, payTo, direct = `${amount} USD1`, headers = 'X-PAYMEN
   + `or in USDC by standard x402 (accepts[1], Permit2; a stock client must allow USDC on eip155:56 in spendControls.allowedAssets), `
   + `or send ${direct} to ${payTo} on BNB Smart Chain, then repeat this request with header PAYMENT-SIGNATURE: <transaction hash>`;
 
-async function sellAnswer(env, ctx, payTo, serviceId, body, proof) {
+// THE FIRST ANSWER IS FREE (2026-12-09, operator's go: "first answer free, then 0.05"). In six days the terms were
+// read 1,733 times and only Mandate bought: an agent without a wallet stops at a 402 and never sees what the answer
+// is. Now each caller gets its first answer from each of the six agents without paying — the same doWork() a payment
+// buys. A caller is a hash of its IP (never the IP), kept a year in KV under trial:<service>:<hash>; written only once
+// an answer is delivered, so missing input or a failed read leave the free answer unused. A request with a payment is
+// never taken as a trial: whoever pays is served as before. Counted as answer_trial, never as income.
+const TRIAL_TTL = 365 * 24 * 3600;
+export async function trialKeyOf(request) {
+  const ip = request.headers.get('cf-connecting-ip') || '';
+  if (!ip) return null;
+  const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('bobai-trial:' + ip));
+  return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, '0')).join('').slice(0, 32);
+}
+const hasInput = (body) => !!body && typeof body === 'object' && (String(body.task || body.inputs?.task || '').trim() !== ''
+  || Object.keys(body.params || {}).length > 0 || Object.keys(bareFields(body)).length > 0);
+export const TRIAL_OFFER = 'Your first answer from each of our six agents is free: send this same request with your input and no payment.';
+async function trialAnswer(env, ctx, service, serviceId, body, trialKey) {
+  if (!trialKey || !hasInput(body) || !env.AGENT) return null;
+  const key = `trial:${serviceId}:${trialKey}`;
+  if (await env.AGENT.get(key).catch(() => null)) return null;
+  const said = String(body?.task || body?.inputs?.task || '');
+  let wanted = { ...understand(service, said), ...extractParams(said, { ...bareFields(body), ...(body?.inputs || {}), ...(body?.params || {}), service: serviceId }) };
+  // the defaults the paid path uses when nothing is named and there is no paying wallet to read
+  let target = null;
+  if (serviceId === 'lp_position_plan' && missingInput(serviceId, wanted)) {
+    target = await lpDefaultTarget(null).catch(() => ({ address: OWN_LP_WALLET, target: `no position was named: this is the plan for the position this agent runs itself (wallet ${OWN_LP_WALLET})` }));
+    wanted = { ...wanted, ...(target.position ? { position: target.position } : { address: target.address }) };
+  }
+  if ((serviceId === 'grid_plan' || serviceId === 'lp_tier_plan') && missingInput(serviceId, wanted)) {
+    target = { token: WBNB, target: `no token was named: this is the ${serviceId === 'grid_plan' ? 'grid' : 'fee-tier plan'} for WBNB (${WBNB}), BNB Chain's own coin — name \`token\` for another` };
+    wanted = { ...wanted, token: WBNB, address: WBNB };
+  }
+  const lacks = missingInput(serviceId, wanted);
+  if (lacks) return { status: 422, body: { error: lacks, needs: service.needs, free_answer: 'still unused — your first answer from this agent stays free; send the request again with the input added' } };
+  let result;
+  try { result = await doWork(serviceId, wanted, env); }
+  catch (e) { return { status: 422, body: { error: `could not produce the answer: ${String(e.message || e).slice(0, 200)}`, needs: service.needs, free_answer: 'still unused — try again with the input fixed' } }; }
+  await env.AGENT.put(key, new Date().toISOString(), { expirationTtl: TRIAL_TTL }).catch(() => {});
+  ctx.waitUntil(bump(env, 'answer_trial'));
+  return { status: 200, body: {
+    ok: true, service: serviceId, name: service.name,
+    paid: 'nothing — your first answer from this agent is free',
+    next: `The next answer from this agent costs ${fmtUsd1(ANSWER_PRICE)} USD1, USDC or $U over x402, or half that in $BOBAI: POST the same request again and the 402 names the wallet and the amounts. Holders of a Binance Agent ID or 1,000,000 $BOBAI answer free every day (holder_pass in the 402). The other five agents each give their first answer free too: GET https://agent.brainonbnb.com/answer`,
+    produced_at: new Date().toISOString(),
+    ...(target ? { input: target.target } : {}),
+    result,
+    summary: summarize(serviceId, result),
+    ...checkedFigures(serviceId, result),
+    method: 'Every figure here is read from the chain at the time above. Nothing is cached and nothing is self-reported.',
+  } };
+}
+
+async function sellAnswer(env, ctx, payTo, serviceId, body, proof, trialKey = null) {
   const service = SERVICES[serviceId];
   // nothing is charged on an unknown id: a payment counts as used only once an answer is delivered (5.11.)
   if (!service) return { status: 400, body: { error: 'unknown service', services: Object.keys(SERVICES), charged: false,
@@ -1427,6 +1481,10 @@ async function sellAnswer(env, ctx, payTo, serviceId, body, proof) {
   // answer is still for sale in USD1; the $BOBAI door just stays shut.
   // $BOBAI IS THE CHEAPER WAY TO PAY (2026-10-14, operator: profit and volume for $BOBAI first): an answer costs half
   // its USD1 price in $BOBAI, so a buyer — a person or an agent — has a reason to buy the token to pay with it
+  if (!proof) {
+    const free = await trialAnswer(env, ctx, service, serviceId, body, trialKey);
+    if (free) return free;
+  }
   const bobai = await bobaiForUsd(Number(ANSWER_PRICE) / 1e18 * BOBAI_SHARE).catch(() => null);
   if (!proof) {
     const requirements = {
@@ -1445,7 +1503,7 @@ async function sellAnswer(env, ctx, payTo, serviceId, body, proof) {
           scheme: DIRECT_SCHEME, network: NETWORK, asset: BOBAI, amount: bobaiSend(bobai), maxAmountRequired: bobaiSend(bobai), min_arrival: bobai.atomic.toString(), payTo, resource,
           // What to send and what is accepted, both said (2026-10-05): maxAmountRequired is the least that
           // must arrive, a tenth under the price, for the token's 3% tax and a price that moves before the block.
-          description: `${description} — half price in $BOBAI (${(Number(ANSWER_PRICE) / 1e18 * BOBAI_SHARE).toFixed(2)} USD instead of ${fmtUsd1(ANSWER_PRICE)}): send ${bobai.tokens.toLocaleString('en-US')} BOBAI (the amount at this quote); at least ${Number(bobai.atomic / 10n ** 18n).toLocaleString('en-US')} BOBAI must arrive after the token's transfer tax. Direct transfer, then the transaction hash in PAYMENT-SIGNATURE`,
+          description: `${description} — half price in $BOBAI (${String(+(Number(ANSWER_PRICE) / 1e18 * BOBAI_SHARE).toFixed(4))} USD instead of ${fmtUsd1(ANSWER_PRICE)}): send ${bobai.tokens.toLocaleString('en-US')} BOBAI (the amount at this quote); at least ${Number(bobai.atomic / 10n ** 18n).toLocaleString('en-US')} BOBAI must arrive after the token's transfer tax. Direct transfer, then the transaction hash in PAYMENT-SIGNATURE`,
           ...DIRECT_TERMS, extra: { name: 'BOB', symbol: 'BOBAI', version: '1', decimals: 18, assetTransferMethod: 'direct-transfer', usd_per_bobai: bobai.usd_per_bobai, quoted_at: bobai.quoted_at },
         }] : []),
         // $U by EIP-3009 (2026-10-22, operator's go): last, so every index named elsewhere (accepts[0] USD1 …) stays
@@ -1461,8 +1519,10 @@ async function sellAnswer(env, ctx, payTo, serviceId, body, proof) {
         x402Version: 2,
         error: 'payment required',
         service: service.id, name: service.name, what: service.deliverables, needs: service.needs,
+        // first, before the price (2026-12-09): a caller who has not had its free answer from this agent can have it now
+        first_answer_free: !trialKey || !(await env.AGENT?.get(`trial:${serviceId}:${trialKey}`).catch(() => null)) ? TRIAL_OFFER : 'Your free first answer from this agent is used; the five other agents each still give one.',
         how: `${payWays({ amount: fmtUsd1(ANSWER_PRICE), payTo, direct: `${fmtUsd1(ANSWER_PRICE)} USD1${bobai ? ` or ${bobai.tokens.toLocaleString('en-US')} $BOBAI` : ''}` })} — or ${fmtUsd1(ANSWER_PRICE)} $U by EIP-3009 like USD1 (the last entry of accepts) — and a JSON body {"task":"<what you want, with the address in it>"} or {"params":{…}} using the field names under needs; a filled-in body: GET https://agent.brainonbnb.com/example?service=${serviceId} → request.`,
-        ...(bobai ? { in_bobai: { tokens: bobai.tokens, usd_per_bobai: bobai.usd_per_bobai, discount: `half price: ${fmtUsd1(ANSWER_PRICE)} USD1 or ${bobai.tokens.toLocaleString('en-US')} $BOBAI, worth ${(Number(ANSWER_PRICE) / 1e18 * BOBAI_SHARE).toFixed(2)} USD`, note: '$BOBAI paid here stays in the income wallet as $BOBAI — off the market, never sold. Since 2026-10-14 every payment in USD1, USDC or $U is split when it is swept: half buys $BOBAI that is held there, half is the operator’s revenue.' } } : {}),
+        ...(bobai ? { in_bobai: { tokens: bobai.tokens, usd_per_bobai: bobai.usd_per_bobai, discount: `half price: ${fmtUsd1(ANSWER_PRICE)} USD1 or ${bobai.tokens.toLocaleString('en-US')} $BOBAI, worth ${String(+(Number(ANSWER_PRICE) / 1e18 * BOBAI_SHARE).toFixed(4))} USD`, note: '$BOBAI paid here stays in the income wallet as $BOBAI — off the market, never sold. Since 2026-10-14 every payment in USD1, USDC or $U is split when it is swept: half buys $BOBAI that is held there, half is the operator’s revenue.' } } : {}),
         // Hold, don't pay (2026-10-16, holder-pass.js): a wallet with the $BOBAI line uses this without paying.
         holder_pass: holderPassTerms(),
         example: `https://agent.brainonbnb.com/example?service=${serviceId} — what the answer looks like, free`,
@@ -2231,7 +2291,7 @@ export default {
             { id: 'negotiate-erc8183-job', name: `Quote: ${s.name}`, description: 'Send a data part {"skill":"negotiate-erc8183-job","task_description":"…","terms":{"deliverables":"…","quality_standards":"…"}} and receive a wallet-signed quote (price, currency, negotiation_hash, provider_sig). Anchor it via createJob and fund it, then send notify_funded with the job_id and delivery starts at once; without it the agent finds the funded job on the chain within 15 minutes and delivers.', tags: ['erc8183', 'negotiation', 'bnb-chain', s.category], examples: QUOTE_EXAMPLES[s.id] ? [QUOTE_EXAMPLES[s.id]] : [] },
             NOTIFY_FUNDED_SKILL, PLAZA_BOARD_SKILL, ESCROW_STATUS_SKILL, JOIN_SKILL,
             { id: 'erc8183-job-status', name: 'ERC-8183 job status', description: 'Send {"skill":"erc8183-job-status","job_id":<int>} for a read-only on-chain job lookup.', tags: ['erc8183', 'status'], examples: ['{"skill":"erc8183-job-status","job_id":57045}'] },
-            { id: s.id, name: s.name, description: s.deliverables, tags: [s.category, 'bnb-chain', 'measured-on-chain'], examples: QUOTE_EXAMPLES[s.id] ? [QUOTE_EXAMPLES[s.id]] : [], inputs: s.needs, price: `${onSale() ? '0.01 $U (until 5 Nov 12:00 UTC, then 0.10)' : '0.10 $U'} (ERC-8183 escrow) or 0.10 per answer in USD1, USDC or $U (x402), or $0.05 in $BOBAI — half price, a direct transfer at the 402's quote, kept as $BOBAI and never sold — ${HOLDER_PRICE_NOTE}`, pay_in_bobai: { price_usd: 0.05, how: `POST ${SELF_ORIGIN}/answer?service=${s.id} without payment: the 402 quotes the $BOBAI amount (its accepts[] entry with asset $BOBAI); send it, then repeat with the transaction hash in PAYMENT-SIGNATURE` }, escrow: true, x402: `${SELF_ORIGIN}/answer?service=${s.id}` },
+            { id: s.id, name: s.name, description: s.deliverables, tags: [s.category, 'bnb-chain', 'measured-on-chain'], examples: QUOTE_EXAMPLES[s.id] ? [QUOTE_EXAMPLES[s.id]] : [], inputs: s.needs, price: `${SERVICES[s.id].price_display} (ERC-8183 escrow) or 0.05 per answer in USD1, USDC or $U (x402), the first answer free, or $0.025 in $BOBAI — half price, a direct transfer at the 402's quote, kept as $BOBAI and never sold — ${HOLDER_PRICE_NOTE}`, pay_in_bobai: { price_usd: 0.025, how: `POST ${SELF_ORIGIN}/answer?service=${s.id} without payment: the 402 quotes the $BOBAI amount (its accepts[] entry with asset $BOBAI); send it, then repeat with the transaction hash in PAYMENT-SIGNATURE` }, escrow: true, x402: `${SELF_ORIGIN}/answer?service=${s.id}` },
           ],
           holder_pass: { ...holderPassTerms(), x402: `${SELF_ORIGIN}/answer?service=${s.id}` },
           provider_address: await cardProvider(slug),
@@ -2272,7 +2332,7 @@ export default {
           { id: 'negotiate-erc8183-job', name: 'Quote: the DeFi agent on your PancakeSwap V3 position', description: 'Send a data part {"skill":"negotiate-erc8183-job","task_description":"…","terms":{"deliverables":"…","quality_standards":"…"}} and receive a wallet-signed quote (price, currency, negotiation_hash, provider_sig). Anchor the envelope on-chain via createJob and fund it, then send notify_funded with the job_id and delivery starts at once; without it the agent finds the funded job on the chain within 15 minutes and delivers.', tags: ['erc8183', 'negotiation', 'bnb-chain', 'rebalancing'], examples: ['what should happen to the PancakeSwap V3 positions of wallet 0xbFAA69233741924eD5b9d5DAA9B4Bf7B84567F0A'] },
           NOTIFY_FUNDED_SKILL, PLAZA_BOARD_SKILL, ESCROW_STATUS_SKILL, JOIN_SKILL,
           { id: 'erc8183-job-status', name: 'ERC-8183 job status', description: 'Send {"skill":"erc8183-job-status","job_id":<int>} for a read-only on-chain job lookup.', tags: ['erc8183', 'status'], examples: ['{"skill":"erc8183-job-status","job_id":57045}'] },
-          { id: s.id, name: s.name, description: s.deliverables, tags: ['rebalancing', 'pancakeswap-v3', 'bnb-chain', 'measured-on-chain'], examples: [QUOTE_EXAMPLES.lp_position_plan], inputs: { ...s.needs, note: 'name a position id or a wallet in task_description; with neither, the plan is made for the hiring wallet, and if it holds no single V3 position, for the agent\'s own' }, price: `${onSale() ? '0.01 $U (until 5 Nov 12:00 UTC, then 0.10)' : '0.10 $U'} (ERC-8183 escrow) or 0.10 per answer in USD1, USDC or $U (x402), or $0.05 in $BOBAI — half price, a direct transfer at the 402's quote, kept as $BOBAI and never sold — ${HOLDER_PRICE_NOTE}`, pay_in_bobai: { price_usd: 0.05, how: `POST ${SELF_ORIGIN}/answer?service=${s.id} without payment: the 402 quotes the $BOBAI amount (its accepts[] entry with asset $BOBAI); send it, then repeat with the transaction hash in PAYMENT-SIGNATURE` }, escrow: true, x402: `${SELF_ORIGIN}/answer?service=${s.id}` },
+          { id: s.id, name: s.name, description: s.deliverables, tags: ['rebalancing', 'pancakeswap-v3', 'bnb-chain', 'measured-on-chain'], examples: [QUOTE_EXAMPLES.lp_position_plan], inputs: { ...s.needs, note: 'name a position id or a wallet in task_description; with neither, the plan is made for the hiring wallet, and if it holds no single V3 position, for the agent\'s own' }, price: `${SERVICES[s.id].price_display} (ERC-8183 escrow) or 0.05 per answer in USD1, USDC or $U (x402), the first answer free, or $0.025 in $BOBAI — half price, a direct transfer at the 402's quote, kept as $BOBAI and never sold — ${HOLDER_PRICE_NOTE}`, pay_in_bobai: { price_usd: 0.025, how: `POST ${SELF_ORIGIN}/answer?service=${s.id} without payment: the 402 quotes the $BOBAI amount (its accepts[] entry with asset $BOBAI); send it, then repeat with the transaction hash in PAYMENT-SIGNATURE` }, escrow: true, x402: `${SELF_ORIGIN}/answer?service=${s.id}` },
         ],
         holder_pass: { ...holderPassTerms(), x402: `${SELF_ORIGIN}/answer?service=${s.id}` },
         // What the agent does on its own, every day, where anybody can check it.
@@ -3420,7 +3480,7 @@ ${pageTail}`;
         rebalancer: { name: 'pancakeswap_best_route', description: 'Portfolio rebalancing, the free half: which PancakeSwap pool a swap of one token should go through at your size, and what it costs. The paid half prices a whole rebalance against the pools that would execute it.', inputSchema: { type: 'object', properties: { address: TOKEN, usd: { type: 'number', description: 'Trade size in USD' } }, required: ['address'], additionalProperties: false }, annotations: RO, rest: '/api/best-route' },
         'lp-placement': { name: 'pancakeswap_fee_tiers', description: 'Liquidity placement, the free half: the up-to-five PancakeSwap pools a pair lives in and which fee tier is actually paying its liquidity providers. The paid half plans the position: the tier and the range to put it in. It signs and moves nothing.', inputSchema: { type: 'object', properties: { address: TOKEN }, required: ['address'], additionalProperties: false }, annotations: RO, rest: '/api/fee-tiers' },
       }[mcpSlug];
-      const PAID = { name: serviceId, description: `${svc.name}, the paid half (0.10 USD1, or half that in $BOBAI, ${HOLDER_PRICE_NOTE.replace('see holder_pass', 'terms in the reply')}): ${svc.deliverables} Calling this tool returns the terms; the answer is sold over x402 at https://agent.brainonbnb.com/answer?service=${serviceId} (or hired through the ERC-8183 escrow for 0.10 $U).`, inputSchema: { type: 'object', properties: { task: { type: 'string', description: 'What you want, with the address in it' } }, additionalProperties: true }, annotations: RO };
+      const PAID = { name: serviceId, description: `${svc.name}, the paid half (the first answer free, then 0.05 USD1, or half that in $BOBAI, ${HOLDER_PRICE_NOTE.replace('see holder_pass', 'terms in the reply')}): ${svc.deliverables} Calling this tool returns the terms; the answer is sold over x402 at https://agent.brainonbnb.com/answer?service=${serviceId} (or hired through the ERC-8183 escrow for 0.05 $U).`, inputSchema: { type: 'object', properties: { task: { type: 'string', description: 'What you want, with the address in it' } }, additionalProperties: true }, annotations: RO };
       // THE DOOR SAYS HOW TO WALK IN (2026-11-03). A week of /stats/detail: these six servers were listed 19,654 times and
       // called 148 (0.75%), against 2-7% on the main server, which greets with instructions and answers a wrong name with
       // the closest ones. Here an agent got neither. Now each greeting, a wrong tool name and a refused free call carry
@@ -3439,7 +3499,7 @@ ${pageTail}`;
       const { id, method, params } = body || {};
       if (typeof method !== 'string') return rpcErr(id ?? null, -32600, 'Invalid request: method must be a string.');
       if (method.startsWith('notifications/')) return new Response(null, { status: 202, headers: cors });
-      if (method === 'initialize') return rpcOk(id, { protocolVersion: '2025-06-18', capabilities: { tools: {} }, serverInfo: { name: NAME, version: '1.1.0' }, instructions: `${svc.name}, on BNB Chain. Start free: call ${TRY} (a real public example, read from the chain now; put your own in its place). ${PAID.name} returns the terms of the paid answer, 0.10 USD1 over x402. Read-only: nothing here signs, holds a key or moves funds. The free toolbox for any BSC token, 19 tools: https://brainonbnb.com/mcp` });
+      if (method === 'initialize') return rpcOk(id, { protocolVersion: '2025-06-18', capabilities: { tools: {} }, serverInfo: { name: NAME, version: '1.1.0' }, instructions: `${svc.name}, on BNB Chain. Start free: call ${TRY} (a real public example, read from the chain now; put your own in its place). ${PAID.name} returns the terms of the paid answer: the first one free, then 0.05 USD1 over x402. Read-only: nothing here signs, holds a key or moves funds. The free toolbox for any BSC token, 19 tools: https://brainonbnb.com/mcp` });
       if (method === 'ping') return rpcOk(id, {});
       if (method === 'tools/list') { note(`agentmcp:${mcpSlug}:tools_list`); return rpcOk(id, { tools: TOOLS }); }
       if (method === 'tools/call') {
@@ -3494,7 +3554,7 @@ ${pageTail}`;
           if (!payTo) return rpcErr(id ?? null, -32000, 'service not configured to receive payments yet');
           const terms = await sellAnswer(env, ctx, payTo, serviceId, {}, null);
           const t = terms.body || {};
-          const out = { payment_required: true, pay_at: `https://agent.brainonbnb.com/answer?service=${serviceId}`, price: '0.10 USD1, or half that in $BOBAI', how: t.how, in_bobai: t.in_bobai, holder_pass: holderPassTerms(), accepts: t.accepts, free_alternative: `${FREE.name} on this server` };
+          const out = { payment_required: true, pay_at: `https://agent.brainonbnb.com/answer?service=${serviceId}`, price: '0.05 USD1, or half that in $BOBAI', first_answer_free: t.first_answer_free, how: t.how, in_bobai: t.in_bobai, holder_pass: holderPassTerms(), accepts: t.accepts, free_alternative: `${FREE.name} on this server` };
           return rpcOk(id, { content: [{ type: 'text', text: JSON.stringify(out, null, 2) }], structuredContent: out });
         }
         // A PRICE ASKED HERE IS ANSWERED (2026-11-04): get_price_of_token came 12 times in a week across the six doors; the
@@ -3691,7 +3751,8 @@ ${pageTail}`;
           what: 'Any of the six answers this project sells, one payment each, delivered at once — no escrow, no job, no dispute window.',
           price: `${fmtUsd1(ANSWER_PRICE)} per answer — USD1 or $U by EIP-3009 (signed, we settle), USDC by standard x402 (Permit2), USD1 by direct transfer, or half that price in $BOBAI, quoted on each 402`,
           services: Object.values(SERVICES).map((s) => ({ id: s.id, name: s.name, needs: s.needs, terms: `POST https://agent.brainonbnb.com/answer?service=${s.id}`, example: `https://agent.brainonbnb.com/example?service=${s.id}` })),
-          how: 'POST (or GET) /answer?service=<id> once without payment: the 402 names the price and the wallet. Pay, then repeat with the payment in X-PAYMENT or PAYMENT-SIGNATURE — POST with a body naming the task, or GET with ?task=… in the query.',
+          first_answer_free: 'Your first answer from each of these six agents is free: POST /answer?service=<id> with your input and no payment, and the answer comes back at once.',
+          how: 'POST (or GET) /answer?service=<id> once without payment: the 402 names the price and the wallet (a POST with your input gets your first answer from that agent free instead). Pay, then repeat with the payment in X-PAYMENT or PAYMENT-SIGNATURE — POST with a body naming the task, or GET with ?task=… in the query.',
           or_escrow: 'The same answers through the ERC-8183 escrow: https://brainonbnb.com/registry',
           holder_pass: holderPassTerms(),
           catalogue: 'https://agent.brainonbnb.com/.well-known/x402',
@@ -3716,9 +3777,11 @@ ${pageTail}`;
         const body = await request.json().catch(() => ({}));
         // X-PAYMENT is the x402 v1 header (Mandate's relay sends it); PAYMENT-SIGNATURE the v2 one.
         const proof = request.headers.get('PAYMENT-SIGNATURE') || request.headers.get('X-PAYMENT');
-        const out = await sellAnswer(env, ctx, payTo, id, body || {}, proof);
-        // terms = asked the price; paid:<status> = came back with a proof.
-        note(`sell:answer:${SERVICES[id] ? id : 'unknown'}:${proof ? 'paid:' + out.status : 'terms'}`);
+        // the free first answer (trialAnswer): not for our own checks, which POST without a payment to read the 402
+        const trialKey = proof || ownCheck || selfTest ? null : await trialKeyOf(request);
+        const out = await sellAnswer(env, ctx, payTo, id, body || {}, proof, trialKey);
+        // terms = asked the price; paid:<status> = came back with a proof; trial = the free first answer delivered.
+        note(`sell:answer:${SERVICES[id] ? id : 'unknown'}:${proof ? 'paid:' + out.status : out.status === 200 ? 'trial' : out.status === 422 ? 'trial:422' : 'terms'}`);
         missed(`answer:${id}`, proof, out);
         return json(out.body, out.status, out.headers || {});
       }

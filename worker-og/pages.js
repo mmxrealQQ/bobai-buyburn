@@ -147,13 +147,13 @@ export async function pageSpec(name, get) {
     const when = day(r && r.measured_at);
     return {
       label: 'SERVICES · BRAIN ON BNB', sub: 'We measure BNB Chain and tell you what we found',
-      head: ['Free to look, ', '$0.10 an answer'],
-      box: ['PAID IN USD1, ONE SIGNATURE, NO GAS', 'Nothing signs until you buy · free with 1,000,000 $BOBAI'],
+      head: ['First answer free, ', 'then $0.05'],
+      box: ['YOUR FIRST ANSWER FREE, NO WALLET', 'Nothing signs until you buy · free with 1,000,000 $BOBAI'],
       tiles: [
         ['Answered', int(st && st.asked && st.asked.total), 'requests answered for others', true],
         ['Registered', int(reg), 'agent ids on BNB Chain', false],
         ['Reply', int(r && r.reachability && r.reachability.reachable), when ? 'census of ' + when : 'when contacted', false],
-        ['Per answer', '$0.10', 'or $0.05 in $BOBAI', false],
+        ['Per answer', '$0.05', 'first free · or $0.025 in $BOBAI', false],
       ],
       foot: 'Every figure read live · free to look, no wallet', cta: 'See what we do', ok: !!(r || st),
     };

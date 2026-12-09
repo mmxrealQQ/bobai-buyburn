@@ -108,7 +108,7 @@ export function understoodReply({ service, text, missing, agentUrl }) {
   const p = understand(service, text), keys = Object.keys(p);
   const got = keys.length ? keys.map((k) => `${k} ${typeof p[k] === 'object' ? JSON.stringify(p[k]) : p[k]}`).join(', ') : null;
   const miss = missing(service.id, p);
-  const price = `0.10 USD1 or USDC per answer over x402, or ${service.price_display.replace('USD1', '$U')} through the ERC-8183 escrow`;
+  const price = `0.05 USD1 or USDC per answer over x402 (the first answer from each agent free), or ${service.price_display.replace('USD1', '$U')} through the ERC-8183 escrow`;
   const sentence = miss
     ? `I read your question as: ${service.name}. ${got ? `From it I took ${got}. ` : ''}Still missing — ${miss}. Ask again with that, and the measured answer costs ${price}.`
     : `I read your question as: ${service.name}${got ? `, for ${got}` : ' (it needs nothing more from you)'}. The measured answer costs ${price}. The request below is filled in: its first reply is a 402 with the price; pay and send it again. Or hire me over the escrow with a signed quote. A real answer in the same format, free: https://agent.brainonbnb.com/example?service=${service.id}`;
@@ -120,7 +120,7 @@ export function understoodReply({ service, text, missing, agentUrl }) {
       // each route with its own price (2026-10-29, the promise check: 'price: 0.01 USD1' stood next to /answer, which asks
       // 0.10; the 0.01 is the escrow's, in $U)
       price,
-      pay_per_answer: { method: 'POST', url: `https://agent.brainonbnb.com/answer?service=${service.id}`, body: { params: p }, price: '0.10 USD1 or USDC over x402 (half price in $BOBAI)', note: 'the first reply is HTTP 402 with the price and how to pay; pay, then send the same request again' },
+      pay_per_answer: { method: 'POST', url: `https://agent.brainonbnb.com/answer?service=${service.id}`, body: { params: p }, price: '0.05 USD1 or USDC over x402 (half price in $BOBAI; your first answer from this agent is free: POST without payment)', note: 'the first reply is HTTP 402 with the price and how to pay; pay, then send the same request again' },
       escrow: { endpoint: agentUrl, price: service.price_display.replace('USD1', '$U'), send: { kind: 'data', data: { skill: 'negotiate-erc8183-job', task_description: text, terms: { deliverables: service.deliverables } } } },
       example: `https://agent.brainonbnb.com/example?service=${service.id}`,
     },

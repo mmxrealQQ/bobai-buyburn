@@ -91,7 +91,7 @@ check(Object.values(S.SERVICES).every((s) => / \$U\b/.test(s.price_display) && !
   const real = Date.now; Date.now = () => 0;
   const C = await import('../worker-agent/catalog.js');
   Date.now = real;
-  check(C.DELIVERIES.every((d) => d.price === '0.10 $U') && JSON.stringify(C.offering()).includes('"price":"0.10 $U"') && !/until 5 Nov/.test(JSON.stringify(C.offering())), 'the catalogue reads the price when asked, not the clock it was loaded with');
+  check(C.DELIVERIES.every((d) => d.price === '0.05 $U') && JSON.stringify(C.offering()).includes('"price":"0.05 $U"') && !/until 5 Nov/.test(JSON.stringify(C.offering())), 'the catalogue reads the price when asked, not the clock it was loaded with');
 }
 console.log(`\n${pass} pass, ${fail} fail`);
 process.exit(fail ? 1 : 0);

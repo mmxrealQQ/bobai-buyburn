@@ -30,7 +30,7 @@ for (const service of ['lp_position_plan', 'health_factor', 'grid_plan', 'lp_tie
 // tokens rounded up), never the full price
 {
   const t = await (await fetch(`${BASE}/answer?service=yield_plan`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' })).json().catch(() => ({}));
-  const usd = t.in_bobai ? t.in_bobai.tokens * t.in_bobai.usd_per_bobai : null, ok = usd != null && usd >= 0.049 && usd <= 0.052;
+  const usd = t.in_bobai ? t.in_bobai.tokens * t.in_bobai.usd_per_bobai : null, ok = usd != null && usd >= 0.0245 && usd <= 0.026; // 0.025 since 2026-12-09 (0.05 before)
   console.log(`${ok ? 'PASS' : 'FAIL'} an answer costs half in $BOBAI: ${t.in_bobai ? `${t.in_bobai.tokens} $BOBAI ≈ $${usd.toFixed(4)}` : 'no $BOBAI price on the 402'}`);
   if (!ok) fail++;
   // ... and says so where an x402 client or an index reads it: the $BOBAI entry in accepts[] and the GET index

@@ -2366,7 +2366,7 @@ ${jobCensus.providers.slice(0, 40).map((p) => {
         .then(function(r){return r.json()}).then(function(j){
           var q=j&&j.result&&((j.result.parts&&j.result.parts[0]&&j.result.parts[0].data)||j.result.data||j.result);
           if(!q||!q.accepted||!q.service||!OWN_SELLERS[q.service])return null;
-          return {id:OWN_SELLERS[q.service],service:q.service,price:q.price_display||'0.10 $U',needs:q.needs||null};
+          return {id:OWN_SELLERS[q.service],service:q.service,price:q.price_display||'0.05 $U',needs:q.needs||null};
         }).catch(function(){return null});
     }
     function oursLine(m,t){

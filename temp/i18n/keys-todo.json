@@ -1,3 +1,9 @@
 {
- "/pop": []
+ "/services": [],
+ "/": [
+  "bob-burns-final.json"
+ ],
+ "/defi": [],
+ "/pass": [],
+ "/whitepaper": []
 }

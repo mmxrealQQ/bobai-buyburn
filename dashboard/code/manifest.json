@@ -54,9 +54,9 @@
    "tagline": "A concentrated-liquidity range and its reserve, kept by a cron: collect, re-set, grow. No human in the loop.",
    "files": 17,
    "lines": 7689,
-   "zipBytes": 202914,
-   "txtBytes": 630455,
-   "sha256": "dcda68d479a29479",
+   "zipBytes": 202926,
+   "txtBytes": 630483,
+   "sha256": "5b5b475b2e5ba088",
    "reqs": [
     {
      "what": "A wallet that holds the position",
@@ -669,10 +669,10 @@
    "title": "Agent Tools — MCP & llms.txt",
    "tagline": "What an AI agent sees when it asks this project a question.",
    "files": 5,
-   "lines": 4881,
-   "zipBytes": 190903,
-   "txtBytes": 568361,
-   "sha256": "23ee253f3412e272",
+   "lines": 4898,
+   "zipBytes": 191509,
+   "txtBytes": 570664,
+   "sha256": "53002c6ff7ffcbcb",
    "reqs": [
     {
      "what": "A machine that can run Node 18+",
@@ -704,10 +704,10 @@
    "title": "The Agent Service — x402, Broker & Census",
    "tagline": "An agent that sells something, and gets paid without a human in the loop.",
    "files": 88,
-   "lines": 27491,
-   "zipBytes": 722240,
-   "txtBytes": 2035589,
-   "sha256": "14dbbc39ad282b7c",
+   "lines": 27557,
+   "zipBytes": 723862,
+   "txtBytes": 2042059,
+   "sha256": "16f57feb1ba3e126",
    "reqs": [
     {
      "what": "A wallet to be paid into",
@@ -837,10 +837,10 @@
    "title": "The Census — reading a whole registry",
    "tagline": "Every agent id on BNB Chain, and every job they were ever paid for.",
    "files": 7,
-   "lines": 5160,
-   "zipBytes": 118047,
-   "txtBytes": 340579,
-   "sha256": "e98a172e525c2570",
+   "lines": 5161,
+   "zipBytes": 118139,
+   "txtBytes": 340911,
+   "sha256": "9cd65125ebdbe35f",
    "reqs": [
     {
      "what": "Node 18+ and time",

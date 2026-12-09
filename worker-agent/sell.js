@@ -99,7 +99,7 @@ export const SERVICES = {
     name: 'Venus health factor & liquidation distance',
     category: 'health-factor-monitoring',
     price: '100000000000000000',
-    price_display: '0.10 $U',
+    price_display: '0.05 $U',
     deliverables: 'Health factor for a Venus position on BNB Chain, computed market by market from the Comptroller, with the collateral drawdown that would liquidate it and a stress table. Cross-checked against the protocol\'s own getAccountLiquidity — if the two disagree the answer says so instead of guessing.',
     needs: { address: 'the account whose position to read (0x…)' },
   },
@@ -108,7 +108,7 @@ export const SERVICES = {
     name: 'Grid trading plan, costed against the real pool',
     category: 'grid-trading',
     price: '100000000000000000',
-    price_display: '0.10 $U',
+    price_display: '0.05 $U',
     deliverables: 'Grid levels for any BNB Chain pool with the round-trip cost of a cycle measured from the pool itself — swap fee, price impact at your fill size, and the transfer tax read from executed trades rather than a label. States the break-even spacing, which is the number that decides whether the grid can work at all.',
     needs: { token: 'the token or pool to grid (0x…)', capitalUsd: 'total capital, optional', levels: 'number of levels, optional', bandPct: 'range as ± percent, optional' },
   },
@@ -117,7 +117,7 @@ export const SERVICES = {
     name: 'Venus yield ranking, and whether moving pays for itself',
     category: 'yield-optimization',
     price: '100000000000000000',
-    price_display: '0.10 $U',
+    price_display: '0.05 $U',
     deliverables: 'Every Venus core-pool market ranked by supply APY, computed from the rate per block and a block time measured against the chain rather than the 10,512,000-blocks-a-year constant most published BSC yield figures still use — which understates these rates by about 6.7x. Cross-checked on the chain: each market\'s supply rate is re-derived from its borrow rate, utilisation and reserve factor (the rule Venus\'s rate model pays by), and Venus\'s published APY is compared on top when their API answers — every row and the summary say what agreed, and a divergence is named. Given an amount and what you earn today it returns the days until a move pays for its own gas, which below a certain position size is never.',
     needs: { amountUsd: 'position size in USD, optional', from: 'the Venus market held today, optional', currentApyPct: 'what you earn today, optional' },
   },
@@ -126,7 +126,7 @@ export const SERVICES = {
     name: 'Portfolio rebalance, priced against the pools that would execute it',
     category: 'rebalancing',
     price: '100000000000000000',
-    price_display: '0.10 $U',
+    price_display: '0.05 $U',
     deliverables: 'The swaps that move a BSC portfolio to target weights, each one costed against its own pool: swap fee, price impact at the actual size, and the transfer tax measured from executed trades. Returns the cost as a share of the money moved, and names the holding the bill is concentrated in. It does not claim to know what a correction is worth — that is a judgement about risk, not a quantity in a pool. For liquidity it rebalances ranges: a range check of every PancakeSwap V3 position a wallet holds, any pair — in range or not, the room to each edge, and the same width re-centred on today\'s price, aligned to the pool\'s tick spacing.',
     needs: { holdings: 'array of { token: "0x…", usd: 1000 }, optional when a position is named', targets: 'optional map of token → target weight in percent; equal weight if omitted', position: 'a PancakeSwap V3 position id, or the wallet that holds the positions (0x…), for a range check, optional' },
   },
@@ -143,7 +143,7 @@ export const SERVICES = {
     // rather than as the reason.
     category: 'yield-optimization',
     price: '100000000000000000',
-    price_display: '0.10 $U',
+    price_display: '0.05 $U',
     deliverables: 'A pair on PancakeSwap lives in up to five pools at once — V2 at 0.25% and V3 at 0.01%, 0.05%, 0.25% and 1.00% — and every interface ranks them by the money already parked in them, which is not what they pay. This measures each tier over a live window: turnover, the fees the pool actually paid out, and what your capital would have earned in each, both sides of the pool counted. And it does the sum the way the money actually works: fees go to the liquidity standing where the trade happens, so each tier is also read at the price — the tick book of the pool itself is walked to find what is parked within a couple of percent of it — with your own size in the denominator, because arriving is what dilutes it. On a constant-product pool that is under one percent of the balance, so the tier holding the most money is regularly not the tier you would be competing with least. It names the tiers holding real money that did not trade at all, and states how long the better tier would have to keep paying before a move pays for its own gas. Not annualised: the window travels with every figure.',
     needs: { token: 'the token or PancakeSwap pool to compare tiers for (0x…)', capitalUsd: 'how much liquidity you are placing, optional — defaults to 1000' },
   },
@@ -152,7 +152,7 @@ export const SERVICES = {
     name: 'The DeFi agent, on your position',
     category: 'rebalancing',
     price: '100000000000000000',
-    price_display: '0.10 $U',   // (18.11.) the escrow settles in $U only — it said USD1 since 3 Sep, two places patched it with .replace
+    price_display: '0.05 $U',   // (18.11.) the escrow settles in $U only — it said USD1 since 3 Sep, two places patched it with .replace
     deliverables: 'What the agent that runs this project\'s own PancakeSwap V3 position would decide about yours, from the same code: whether it is in range and how much room is left to each edge, what it holds and is worth in BNB, what it is owed in fees and whether collecting pays for its own gas, whether a re-set is due and in which width — the width that ended the most ahead against simply holding over the last week when every width was replayed over the recorded prices (its fees, less the gas of its re-sets, plus where it stood against a wallet that held), the width in use kept unless another leads it by a tenth — and what the wallet\'s spare BNB would add. It reads and plans; it signs nothing on your position.',
     needs: { position: 'the PancakeSwap V3 position id (tokenId)', address: 'or the wallet that holds exactly one position (0x…)' },
   },
@@ -165,14 +165,17 @@ export const SERVICES = {
 // signed in the sale and delivered after it is still delivered.
 export const SALE_UNTIL = Date.UTC(2026, 10, 5, 12) / 1000;
 export const onSale = (at = Date.now() / 1000) => at < SALE_UNTIL;
-const BASE_WEI = 100000000000000000n, SALE_WEI = 10000000000000000n;
-export const escrowWei = (at) => (onSale(at) ? SALE_WEI : BASE_WEI);
+// 0.05 FROM 9 DEC 2026 09:45 UTC (operator's go: "first answer free, then 0.05"; the x402 price moved with it,
+// index.js ANSWER_PRICE). A quote signed before keeps the price of its hour, as the sale's did.
+export const CUT_AT = Date.UTC(2026, 11, 9, 9, 45) / 1000;
+const OLD_WEI = 100000000000000000n, BASE_WEI = 50000000000000000n, SALE_WEI = 10000000000000000n;
+export const escrowWei = (at = Date.now() / 1000) => (onSale(at) ? SALE_WEI : at < CUT_AT ? OLD_WEI : BASE_WEI);
 // what a funded job owes: the price of the hour its quote was signed, or of now when its description names no hour
 export const dueFor = (description, now = Date.now() / 1000) => escrowWei(Number(String(description || '').match(/"negotiated_at":\s*(\d+)/)?.[1]) || now);
 for (const s of Object.values(SERVICES)) {
   const unit = s.price_display.split(' ')[1];
   Object.defineProperty(s, 'price', { enumerable: true, get: () => String(escrowWei()) });
-  Object.defineProperty(s, 'price_display', { enumerable: true, get: () => (onSale() ? `0.01 ${unit} (until 5 Nov 12:00 UTC, then 0.10)` : `0.10 ${unit}`) });
+  Object.defineProperty(s, 'price_display', { enumerable: true, get: () => `${(Number(escrowWei()) / 1e18).toFixed(2)} ${unit}` });
 }
 
 // Quoted in atomic units, because that is what every seller on this chain
@@ -541,7 +544,7 @@ const SEED_PARAMS = {
 function exampleLinks(serviceId, service) {
   return {
     price: {
-      x402: `0.10 USD1, USDC or $U per answer (or half that in $BOBAI, quoted on the 402) at POST https://agent.brainonbnb.com/answer?service=${serviceId}`,
+      x402: `0.05 USD1, USDC or $U per answer (or half that in $BOBAI, quoted on the 402; the first answer from each agent free) at POST https://agent.brainonbnb.com/answer?service=${serviceId}`,
       escrow: serviceId === 'lp_position_plan'
         ? SERVICES.lp_position_plan.price_display.replace('USD1', '$U') + ' through the ERC-8183 escrow from the DeFi Agent #363709 — signed quote at https://agent.brainonbnb.com/defi-agent/a2a (skill negotiate-erc8183-job); $U is United Stables, a dollar stablecoin'
         : `${service.price_display} through the ERC-8183 escrow on https://brainonbnb.com/registry ($U is United Stables, a dollar stablecoin)`,
@@ -764,7 +767,7 @@ export async function handleA2A(request, env, opts = {}) {
   if (!skill && forced && opts.freeHalf && Object.keys(data).length) {
     const free = await opts.freeHalf({ ...data, ...(data.params || {}) }, [data.task_description, data.description, text].filter(Boolean).join(' ')).catch(() => null);
     if (free) {
-      const out = { ...free.figures, free_reading: free.out, paid_half: { service: forced, price: `0.10 USD1, USDC or $U per answer over x402 (or half that in $BOBAI), or ${SERVICES[forced].price_display} through the ERC-8183 escrow`, pay_per_answer: `https://agent.brainonbnb.com/answer?service=${forced}`, escrow: `send skill:"negotiate-erc8183-job" to https://agent.brainonbnb.com/${opts.agent}/a2a` } };
+      const out = { ...free.figures, free_reading: free.out, paid_half: { service: forced, price: `0.05 USD1, USDC or $U per answer over x402 (or half that in $BOBAI; the first answer from each agent free), or ${SERVICES[forced].price_display} through the ERC-8183 escrow`, pay_per_answer: `https://agent.brainonbnb.com/answer?service=${forced}`, escrow: `send skill:"negotiate-erc8183-job" to https://agent.brainonbnb.com/${opts.agent}/a2a` } };
       return rpcOk(id, { kind: 'message', role: 'agent', messageId: crypto.randomUUID(), parts: [{ kind: 'text', text: JSON.stringify(out) }, { kind: 'data', data: out }] });
     }
   }
@@ -962,7 +965,7 @@ export async function handleA2A(request, env, opts = {}) {
     if (forced && forced !== skill) {
       return rpcOk(id, flatMessage({ accepted: false, reason: `This agent sells ${forced} (${SERVICES[forced].name}). ${skill} is sold by https://agent.brainonbnb.com/${SLUG_OF[skill]}/a2a — or per answer over x402 at https://agent.brainonbnb.com/answer?service=${skill}.` }));
     }
-    const paidHalf = { service: skill, price: `0.10 USD1, USDC or $U per answer over x402 (or half that in $BOBAI), or ${SERVICES[skill].price_display} through the ERC-8183 escrow`, pay_per_answer: `https://agent.brainonbnb.com/answer?service=${skill}`, escrow: `send skill:"negotiate-erc8183-job" to https://agent.brainonbnb.com/${SLUG_OF[skill]}/a2a` };
+    const paidHalf = { service: skill, price: `0.05 USD1, USDC or $U per answer over x402 (or half that in $BOBAI; the first answer from each agent free), or ${SERVICES[skill].price_display} through the ERC-8183 escrow`, pay_per_answer: `https://agent.brainonbnb.com/answer?service=${skill}`, escrow: `send skill:"negotiate-erc8183-job" to https://agent.brainonbnb.com/${SLUG_OF[skill]}/a2a` };
     const { skill: _s, method: _m, ...inputs } = data;
     const free = forced && opts.freeHalf ? await opts.freeHalf({ ...inputs, ...(data.params || {}) }, [data.task_description, data.task, text].filter((v) => typeof v === 'string' && v).join(' ')).catch(() => null) : null;
     const out = free

@@ -71,7 +71,7 @@ ok('library with no manifest: dashes, never 0 bundles', /Bundles — /.test(lb0)
 const SAMPLE2 = { ...SAMPLE, 'https://agent.brainonbnb.com/stats': { asked: { total: 680328, by_kind: { mcp: 137136 } } }, 'https://brainonbnb.com/mcp': { tools: new Array(30).fill('t') } };
 const get2 = async (u) => SAMPLE2[u] ?? null;
 const sv = text(pageCard(await pageSpec('services', get2)));
-ok('services: answered 680,328, registered = live high-water 419,583, reply 1,007, $0.10 an answer', /680,328/.test(sv) && /419,583/.test(sv) && /1,007/.test(sv) && /\$0\.10/.test(sv) && /census of 15 Nov 2026/.test(sv), sv.slice(0, 300));
+ok('services: answered 680,328, registered = live high-water 419,583, reply 1,007, first answer free, then $0.05', /680,328/.test(sv) && /419,583/.test(sv) && /1,007/.test(sv) && /\$0\.05/.test(sv) && /First answer free/.test(sv) && /census of 15 Nov 2026/.test(sv), sv.slice(0, 300));
 const cn = text(pageCard(await pageSpec('connect', get2)));
 ok('connect: 30 tools from the server\'s own list, 137,136 MCP calls, free', /\b30\b/.test(cn) && /137,136/.test(cn) && /Free/.test(cn), cn.slice(0, 300));
 ok('connect: never "read-only" (plaza_board_post writes a board entry)', !/read-only/i.test(cn));

@@ -7,6 +7,9 @@
    That wait was the white screen on mobile — the browser cannot paint anything
    before the stylesheet is there.
    When editing this file, bump the ?v= in index.html. */
+    /* no lone last word (A-Z 23.11.: "burn." alone under a headline, "read" / "on each." alone under a paragraph): headings balance their lines, text avoids an orphan; browsers without it simply wrap as before */
+    h1,h2,h3,h4,.sh p{text-wrap:balance}
+    p,li,figcaption{text-wrap:pretty}
     :root{
       --gold:#F0B90B;--gold2:#ffd54f;--gold-glow:rgba(240,185,11,.12);
       --red:#ff3028;--green:#00e676;--blue:#4040ff;--purple:#a040ff;
@@ -146,6 +149,13 @@
       .nb{padding:7px 14px;font-size:.72rem}
       /* 360 px: both buttons on one line each, the label centred (2026-10-02: it wrapped and sat left) */
       @media (max-width:380px){.nb{padding:7px 10px}.nb-group{gap:6px}}
+      /* 2026-11-20 (A-Z): with the EN | ع switch in the row, "Buy $BOBAI" ran 39 px past a 390 px screen (to 429) and 69 px
+         past a 344 px Fold; up to 440 px the terminal button says "Terminal" (the dot keeps it the live one) */
+      @media (max-width:440px){.nb{padding:7px 10px}.nb-group{gap:6px}.nbt{font-size:0!important;gap:6px}.nbt::after{content:'Terminal';font-size:.72rem}}
+      /* 2026-11-23 (A-Z): the group still ended 1 px past a 390 px screen, "Buy $BOBAI" touching the edge: 14 px sides */
+      @media (max-width:440px){.nav{padding:0 14px}}
+      /* a 344 px Fold: logo, EN | ع, Terminal and Buy are wider than the screen ("Buy $BOBAI" cut 47 px): the logo alone */
+      @media (max-width:380px){.nl span{display:none}}
       .nav{gap:8px}
       .brand-link{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     }
@@ -224,7 +234,7 @@
     .hb1{background:linear-gradient(135deg,var(--gold),#e0a800);color:#000;
       box-shadow:0 4px 24px rgba(240,185,11,.28)}
     .hb1:hover{transform:translateY(-2px);box-shadow:0 8px 36px rgba(240,185,11,.45)}
-    .hb2{border:1px solid rgba(240,185,11,.35);color:var(--gold);background:rgba(240,185,11,.04)}
+    .hb2{border:1px solid rgba(240,185,11,.35);color:var(--gold);background:rgba(10,8,20,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)} /* readable over the bright sky of the art (A-Z 23.11.) */
     .hb2:hover{background:rgba(240,185,11,.1);transform:translateY(-2px)}
     /* MOBILE HERO — copy sits BELOW the art instead of on top of it. The wide
        2:1 crop is only ~195px tall on a phone, so overlaid text spilled out of
@@ -241,7 +251,7 @@
       .hero-cta{justify-content:center}
       .hero::after{display:none}
       .hero::before{display:none}
-      .hero picture{position:relative}
+      .hero picture{position:relative;overflow:hidden} /* 641-900 px: the zoomed wide art (scale 1.136) hung 27 px under its fade as a bright strip (A-Z 23.11.) */
       .hero picture::after{content:'';position:absolute;inset:0;pointer-events:none;
         background:linear-gradient(to bottom,rgba(12,11,12,0) 66%,var(--bg) 97%)}
     }
@@ -372,7 +382,7 @@
       box-shadow:inset 0 0 40px rgba(0,0,0,.4)}
     .about-text h3{font-family:'Space Grotesk',sans-serif;font-size:1.3rem;font-weight:700;margin-bottom:10px}
     .about-text h3 em{font-style:normal;color:var(--gold)}
-    .about-text p{color:var(--muted);font-size:.88rem;line-height:1.7;max-width:540px}
+    .about-text p{color:var(--muted);font-size:.88rem;line-height:1.7;max-width:680px} /* 540 left ~300 px empty beside the text in a 1270 px row (A-Z 23.11.) */
     .about-tags{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
     .about-tags span{font-size:.62rem;padding:4px 10px;border-radius:6px;border:1px solid var(--border);color:var(--muted);font-weight:500;letter-spacing:.5px;text-transform:uppercase}
 
@@ -390,7 +400,7 @@
     .tax-flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:820px;margin:0 auto}
     .tax-flow .ta{display:none!important}
     .tax-flow .tf{min-width:0}
-    @media(max-width:560px){.tax-flow{grid-template-columns:1fr 1fr;gap:8px}.tax-flow .tf{padding:14px 10px}}
+    @media(max-width:560px){.tax-flow{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.tax-flow .tf{padding:12px 6px}.tax-flow .tf .d{font-size:.62rem}} /* three shares in three columns: in two, the third stood alone (A-Z 23.11.) */
     .ts-inline{font-size:.9em;color:var(--muted);opacity:.7;font-style:italic}
     .ts-inline.active{color:var(--gold);opacity:1;font-style:normal}
     .tax-schedule{margin-top:28px;border-top:1px solid var(--border);padding-top:20px}
@@ -420,6 +430,7 @@
 
     /* FLOW STEPS */
     .fl{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+    .fl + .tax{margin-top:24px} /* the step cards stood on the tax box with no gap (A-Z 23.11.) */
     /* overflow stays visible so the chain link between cards isn't clipped —
        the cover image gets its own clipping wrapper instead. */
     .fs{background:var(--card);backdrop-filter:blur(16px);border:1px solid var(--border);border-radius:22px;padding:0 0 22px;text-align:center;position:relative;transition:transform .35s cubic-bezier(.34,1.56,.64,1),border-color .25s,box-shadow .35s}
@@ -624,6 +635,7 @@
       .lb-bb3 td{white-space:nowrap}.lb-bb3 th,.lb-bb3 td{padding:8px 5px}.lb-bb3 th:nth-child(1){width:auto!important}
       .lb-bb3 td .tc-z{display:none}.lb-bb3 th:nth-child(1)::after{content:' (UTC)'}   /* said once, not on every row */
       .lb-bb3 th{white-space:nowrap}
+      .lb-table th{white-space:nowrap;letter-spacing:.6px} /* Liquidity for good: BNB SLICE / LP BURNED broke in two beside one-line TIME and TX (A-Z 23.11.) */
       .lb-bb3-stats .lb-stat{padding:14px 6px}.lb-bb3-stats .lb-stat .v{font-size:.78rem;white-space:nowrap}.lb-bb3-stats .lb-stat .v .usdv{display:block;font-size:.7rem}
       /* Live Burns on a phone (2026-09-19). Its four columns cannot be narrower
          than about 285px — a type badge, "1,019,870,471" and a tx link do not
@@ -642,7 +654,7 @@
     @media (max-width:340px){.burns-wrap .bw-card{padding:24px 8px}.txw th,.txw td,#tx-body td{font-size:.54rem;padding:6px 3px}.txw .txl,#tx-body .txl{font-size:.5rem}#tx-body .tb{font-size:.44rem;padding:2px 3px}}
     .tb{background:rgba(255,48,40,.07);color:var(--red);padding:3px 8px;border-radius:5px;font-size:.64rem;font-weight:600}
     .tba{background:rgba(0,230,118,.07);color:var(--green);padding:3px 8px;border-radius:5px;font-size:.64rem;font-weight:600}
-    .tcr{background:rgba(64,64,255,.07);color:var(--blue);padding:3px 8px;border-radius:5px;font-size:.64rem;font-weight:600}
+    .tcr{background:rgba(64,64,255,.07);color:#8a8aff;padding:3px 8px;border-radius:5px;font-size:.64rem;font-weight:600}
     .tlp{background:rgba(255,200,0,.08);color:var(--gold);padding:3px 8px;border-radius:5px;font-size:.64rem;font-weight:600}
     .tgg{background:rgba(255,160,0,.1);color:var(--gold);padding:3px 8px;border-radius:5px;font-size:.64rem;font-weight:600}
     .lb-cd-caption{text-align:center;color:var(--muted);font-size:.72rem;margin:-6px 0 14px;letter-spacing:.3px}
@@ -699,6 +711,9 @@
     .lb-stat{background:rgba(0,230,118,.03);border:1px solid rgba(0,230,118,.08);border-radius:10px;padding:16px 12px;text-align:center}
     .lb-stat .l{font-size:.58rem;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);font-weight:600;margin-bottom:4px}
     .lb-stat .v{font-family:'Space Grotesk',sans-serif;font-size:1.05rem;font-weight:700;color:var(--green)}
+    /* what the pool can take (2026-12-05): its labels are longer than the stats above them — on a folded phone (344 px)
+       "LOCKED FOR GOOD" and "99.99%" ran past their cells; tighter there, the figures still one line */
+    @media (max-width:420px){.lfg-depth{gap:8px}.lfg-depth .lb-stat{padding:12px 4px}.lfg-depth .lb-stat .l{letter-spacing:.5px}.lfg-depth .lb-stat .v{font-size:.9rem;white-space:nowrap}}
 
     /* LIQ BOOST ARCHIVE — collapsible card, sits under Live Burns */
     .lb-archive summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:24px 28px;user-select:none}
@@ -861,6 +876,10 @@
     @media (max-width:700px){.ecg{grid-template-columns:repeat(2,minmax(0,1fr))}}
     @media (max-width:420px){.ecg{grid-template-columns:1fr}}
     @media (max-width:700px){.ecg.ecg3{grid-template-columns:1fr}}
+    /* eight cards (23.11., Brainbook + Agent Wall joined): in three columns the last row stood two and a hole; four on a wide screen, two on a tablet */
+    .ecg:has(> .ec:nth-child(8):last-child){grid-template-columns:repeat(4,minmax(0,1fr))}
+    @media (max-width:1100px){.ecg:has(> .ec:nth-child(8):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media (max-width:420px){.ecg:has(> .ec:nth-child(8):last-child){grid-template-columns:1fr}}
     /* the fourth card, the Plaza Board (2026-10-23): four across, two on a tablet, one on a phone */
     .ecg.ecg4{grid-template-columns:repeat(4,minmax(0,1fr))}
     @media (max-width:1100px){.ecg.ecg4{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -1027,7 +1046,7 @@
     .rmn::before{background:linear-gradient(90deg,rgba(240,185,11,.12),transparent)}
     .rm:hover{border-color:rgba(240,185,11,.1);transform:translateY(-2px)}
     .rp{font-size:.58rem;text-transform:uppercase;letter-spacing:1.5px;font-weight:600;margin-bottom:6px}
-    .rmd .rp{color:var(--gold)}.rma .rp{color:var(--blue)}.rmn .rp{color:var(--muted)}
+    .rmd .rp{color:var(--gold)}.rma .rp{color:#8a8aff}.rmn .rp{color:var(--muted)}
     .rm h3{font-size:.88rem;margin-bottom:8px}
     .rm ul{list-style:none}
     /* Left-aligned: the old right-align read fine with 3-word items but tears

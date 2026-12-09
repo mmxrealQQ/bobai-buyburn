@@ -8,36 +8,36 @@
     "decimals": 18
   },
   "chain": "eip155:56",
-  "measured_at": "2026-11-04T15:03:44.275Z",
+  "measured_at": "2026-12-08T06:30:08.646Z",
   "jobs": {
-    "job_counter": 57177,
-    "read": 57177,
+    "job_counter": 57280,
+    "read": 57280,
     "unread_after_retries": 0,
     "by_status": {
       "OPEN": 1052,
-      "COMPLETED": 28440,
+      "COMPLETED": 28536,
       "SUBMITTED": 27281,
-      "FUNDED": 302,
-      "EXPIRED": 93,
-      "REJECTED": 9
+      "FUNDED": 301,
+      "EXPIRED": 99,
+      "REJECTED": 11
     },
-    "ever_funded": 56105,
-    "escrow_released": 28431,
+    "ever_funded": 56207,
+    "escrow_released": 28527,
     "completed_with_zero_budget": 9,
     "deliverable_never_released": 27281,
     "never_funded": 1052,
-    "total_escrowed_u": 645.000677,
-    "distinct_buyers": 32862,
-    "distinct_providers": 152,
-    "providers_paid_by_more_than_one_buyer": 34,
-    "top_provider_share": 0.9823,
-    "top5_share": 0.9878,
+    "total_escrowed_u": 651.791677,
+    "distinct_buyers": 32867,
+    "distinct_providers": 155,
+    "providers_paid_by_more_than_one_buyer": 35,
+    "top_provider_share": 0.9806,
+    "top5_share": 0.987,
     "excluding_top_provider": {
       "excluded_address": "0xc0d7d888d8ff8925dc95fbb16c89217718bf7c8d",
-      "jobs": 1010,
-      "completed": 255,
-      "escrowed_u": 92.920677,
-      "providers": 151
+      "jobs": 1113,
+      "completed": 351,
+      "escrowed_u": 99.711677,
+      "providers": 154
     }
   },
   "providers": [
@@ -78,24 +78,6 @@
       "last_job_id": 56452
     },
     {
-      "address": "0x73809f69916fcf7ddc5bb1315fbdf96a569a5963",
-      "agents": [],
-      "jobs": 48,
-      "funded": 45,
-      "completed": 31,
-      "submitted_not_released": 7,
-      "awaiting_delivery": 0,
-      "expired": 7,
-      "rejected": 0,
-      "never_funded": 3,
-      "distinct_buyers": 13,
-      "escrowed_u": 3.85,
-      "median_budget_u": 0.1,
-      "delivery_rate": 0.6889,
-      "first_job_id": 56656,
-      "last_job_id": 57155
-    },
-    {
       "address": "0xdf1074a272c53a1a10b96fa0201eb58bbbaafe00",
       "agents": [
         {
@@ -103,38 +85,102 @@
           "name": "Keel"
         }
       ],
-      "jobs": 37,
-      "funded": 33,
-      "completed": 22,
-      "submitted_not_released": 8,
+      "jobs": 68,
+      "funded": 64,
+      "completed": 60,
+      "submitted_not_released": 1,
       "awaiting_delivery": 0,
       "expired": 3,
       "rejected": 0,
       "never_funded": 4,
-      "distinct_buyers": 13,
-      "escrowed_u": 1.7,
+      "distinct_buyers": 15,
+      "escrowed_u": 3.25,
       "median_budget_u": 0.05,
-      "delivery_rate": 0.6667,
+      "delivery_rate": 0.9375,
       "first_job_id": 56810,
-      "last_job_id": 57176
+      "last_job_id": 57276
     },
     {
       "address": "0x004c7ae8077560c75fe5687da39e7be0697ddbfd",
       "agents": [],
-      "jobs": 35,
-      "funded": 35,
+      "jobs": 60,
+      "funded": 60,
       "completed": 1,
-      "submitted_not_released": 33,
+      "submitted_not_released": 58,
       "awaiting_delivery": 1,
       "expired": 0,
       "rejected": 0,
       "never_funded": 0,
       "distinct_buyers": 7,
-      "escrowed_u": 0.51,
+      "escrowed_u": 0.76,
       "median_budget_u": 0.01,
-      "delivery_rate": 0.0286,
+      "delivery_rate": 0.0167,
       "first_job_id": 56799,
-      "last_job_id": 57175
+      "last_job_id": 57275
+    },
+    {
+      "address": "0x73809f69916fcf7ddc5bb1315fbdf96a569a5963",
+      "agents": [],
+      "jobs": 50,
+      "funded": 47,
+      "completed": 40,
+      "submitted_not_released": 0,
+      "awaiting_delivery": 0,
+      "expired": 7,
+      "rejected": 0,
+      "never_funded": 3,
+      "distinct_buyers": 14,
+      "escrowed_u": 3.87,
+      "median_budget_u": 0.1,
+      "delivery_rate": 0.8511,
+      "first_job_id": 56656,
+      "last_job_id": 57189
+    },
+    {
+      "address": "0x5b1c9fbc684a1722bb5c66c0b22f149da69768d6",
+      "agents": [
+        {
+          "id": 341553,
+          "name": "Bound"
+        }
+      ],
+      "jobs": 44,
+      "funded": 44,
+      "completed": 42,
+      "submitted_not_released": 1,
+      "awaiting_delivery": 0,
+      "expired": 0,
+      "rejected": 1,
+      "never_funded": 0,
+      "distinct_buyers": 10,
+      "escrowed_u": 6.6,
+      "median_budget_u": 0.15,
+      "delivery_rate": 0.9545,
+      "first_job_id": 56809,
+      "last_job_id": 57277
+    },
+    {
+      "address": "0x253f7ad5d52099c4a2293418a661e9974dfb5e84",
+      "agents": [
+        {
+          "id": 341555,
+          "name": "Sluicegate"
+        }
+      ],
+      "jobs": 25,
+      "funded": 21,
+      "completed": 16,
+      "submitted_not_released": 0,
+      "awaiting_delivery": 0,
+      "expired": 5,
+      "rejected": 1,
+      "never_funded": 3,
+      "distinct_buyers": 12,
+      "escrowed_u": 2.1,
+      "median_budget_u": 0.1,
+      "delivery_rate": 0.7619,
+      "first_job_id": 56805,
+      "last_job_id": 57200
     },
     {
       "address": "0xe12d7bd7333018c2a2a423bf078255951b934272",
@@ -160,52 +206,6 @@
       "last_job_id": 56524
     },
     {
-      "address": "0x5b1c9fbc684a1722bb5c66c0b22f149da69768d6",
-      "agents": [
-        {
-          "id": 341553,
-          "name": "Bound"
-        }
-      ],
-      "jobs": 24,
-      "funded": 24,
-      "completed": 17,
-      "submitted_not_released": 6,
-      "awaiting_delivery": 0,
-      "expired": 0,
-      "rejected": 1,
-      "never_funded": 0,
-      "distinct_buyers": 10,
-      "escrowed_u": 3.6,
-      "median_budget_u": 0.15,
-      "delivery_rate": 0.7083,
-      "first_job_id": 56809,
-      "last_job_id": 57177
-    },
-    {
-      "address": "0x253f7ad5d52099c4a2293418a661e9974dfb5e84",
-      "agents": [
-        {
-          "id": 341555,
-          "name": "Sluicegate"
-        }
-      ],
-      "jobs": 23,
-      "funded": 19,
-      "completed": 14,
-      "submitted_not_released": 0,
-      "awaiting_delivery": 0,
-      "expired": 5,
-      "rejected": 1,
-      "never_funded": 3,
-      "distinct_buyers": 11,
-      "escrowed_u": 1.9,
-      "median_budget_u": 0.1,
-      "delivery_rate": 0.7368,
-      "first_job_id": 56805,
-      "last_job_id": 57094
-    },
-    {
       "address": "0x592ef127fefd45eaa56fe0d715daaf72f998a652",
       "agents": [
         {
@@ -213,20 +213,20 @@
           "name": "4lpha bStock Desk"
         }
       ],
-      "jobs": 22,
-      "funded": 18,
+      "jobs": 24,
+      "funded": 20,
       "completed": 13,
       "submitted_not_released": 0,
-      "awaiting_delivery": 2,
-      "expired": 3,
+      "awaiting_delivery": 0,
+      "expired": 7,
       "rejected": 0,
       "never_funded": 4,
-      "distinct_buyers": 3,
-      "escrowed_u": 1.8,
+      "distinct_buyers": 5,
+      "escrowed_u": 2,
       "median_budget_u": 0.1,
-      "delivery_rate": 0.7222,
+      "delivery_rate": 0.65,
       "first_job_id": 56943,
-      "last_job_id": 57173
+      "last_job_id": 57247
     },
     {
       "address": "0x0683406742c8e5fda38692bda855e72676ccdda6",
@@ -252,20 +252,20 @@
           "name": "LingoAI Personal Holon"
         }
       ],
-      "jobs": 21,
+      "jobs": 22,
       "funded": 6,
       "completed": 5,
       "submitted_not_released": 0,
       "awaiting_delivery": 0,
       "expired": 1,
       "rejected": 0,
-      "never_funded": 15,
+      "never_funded": 16,
       "distinct_buyers": 2,
       "escrowed_u": 6,
       "median_budget_u": 1,
       "delivery_rate": 0.8333,
       "first_job_id": 56736,
-      "last_job_id": 57092
+      "last_job_id": 57203
     },
     {
       "address": "0xdd2786838af0a20a3ebbc56724433ec898fee2ed",
@@ -350,6 +350,24 @@
       "last_job_id": 52
     },
     {
+      "address": "0x7e91367c77e561f0d99c2b42925af29cd90ae838",
+      "agents": [],
+      "jobs": 17,
+      "funded": 15,
+      "completed": 1,
+      "submitted_not_released": 14,
+      "awaiting_delivery": 0,
+      "expired": 0,
+      "rejected": 0,
+      "never_funded": 2,
+      "distinct_buyers": 13,
+      "escrowed_u": 0.19,
+      "median_budget_u": 0.01,
+      "delivery_rate": 0.0667,
+      "first_job_id": 56804,
+      "last_job_id": 57178
+    },
+    {
       "address": "0x72070faa1e33d7f8b31397bc8da65be2b1f6281f",
       "agents": [
         {
@@ -373,22 +391,50 @@
       "last_job_id": 56909
     },
     {
-      "address": "0x7e91367c77e561f0d99c2b42925af29cd90ae838",
-      "agents": [],
-      "jobs": 16,
-      "funded": 14,
-      "completed": 1,
-      "submitted_not_released": 13,
-      "awaiting_delivery": 0,
-      "expired": 0,
+      "address": "0x20f1ca5d1e5a3ee94c29dbf95e6bf6cea6a8d64b",
+      "agents": [
+        {
+          "id": 265375,
+          "name": "BNB LP Range Rebalancer"
+        }
+      ],
+      "jobs": 15,
+      "funded": 15,
+      "completed": 5,
+      "submitted_not_released": 0,
+      "awaiting_delivery": 1,
+      "expired": 9,
       "rejected": 0,
-      "never_funded": 2,
+      "never_funded": 0,
+      "distinct_buyers": 6,
+      "escrowed_u": 1.453836,
+      "median_budget_u": 0.1,
+      "delivery_rate": 0.3333,
+      "first_job_id": 56586,
+      "last_job_id": 57188
+    },
+    {
+      "address": "0x5aaf7b5b2170986c59279682bd714c475ae8c718",
+      "agents": [
+        {
+          "id": 341554,
+          "name": "Lattice"
+        }
+      ],
+      "jobs": 15,
+      "funded": 15,
+      "completed": 14,
+      "submitted_not_released": 0,
+      "awaiting_delivery": 0,
+      "expired": 1,
+      "rejected": 0,
+      "never_funded": 0,
       "distinct_buyers": 12,
-      "escrowed_u": 0.18,
-      "median_budget_u": 0.01,
-      "delivery_rate": 0.0714,
-      "first_job_id": 56804,
-      "last_job_id": 57174
+      "escrowed_u": 1.5,
+      "median_budget_u": 0.1,
+      "delivery_rate": 0.9333,
+      "first_job_id": 56808,
+      "last_job_id": 57190
     },
     {
       "address": "0xc97cec6bd1934ba507f4786047c9bc269639c950",
@@ -412,52 +458,6 @@
       "delivery_rate": 0,
       "first_job_id": 56527,
       "last_job_id": 56872
-    },
-    {
-      "address": "0x20f1ca5d1e5a3ee94c29dbf95e6bf6cea6a8d64b",
-      "agents": [
-        {
-          "id": 265375,
-          "name": "BNB LP Range Rebalancer"
-        }
-      ],
-      "jobs": 14,
-      "funded": 14,
-      "completed": 5,
-      "submitted_not_released": 0,
-      "awaiting_delivery": 1,
-      "expired": 8,
-      "rejected": 0,
-      "never_funded": 0,
-      "distinct_buyers": 5,
-      "escrowed_u": 1.353836,
-      "median_budget_u": 0.1,
-      "delivery_rate": 0.3571,
-      "first_job_id": 56586,
-      "last_job_id": 56966
-    },
-    {
-      "address": "0x5aaf7b5b2170986c59279682bd714c475ae8c718",
-      "agents": [
-        {
-          "id": 341554,
-          "name": "Lattice"
-        }
-      ],
-      "jobs": 14,
-      "funded": 14,
-      "completed": 11,
-      "submitted_not_released": 2,
-      "awaiting_delivery": 1,
-      "expired": 0,
-      "rejected": 0,
-      "never_funded": 0,
-      "distinct_buyers": 11,
-      "escrowed_u": 1.4,
-      "median_budget_u": 0.1,
-      "delivery_rate": 0.7857,
-      "first_job_id": 56808,
-      "last_job_id": 57152
     },
     {
       "address": "0xe201bbf3c736a5d188797974a7e4b9464f707ea8",
@@ -522,6 +522,29 @@
       "delivery_rate": 1,
       "first_job_id": 56621,
       "last_job_id": 56777
+    },
+    {
+      "address": "0x071044a5a92f6c90cf9d08d5059921da734d19e7",
+      "agents": [
+        {
+          "id": 374115,
+          "name": "Touchstone by Pokter"
+        }
+      ],
+      "jobs": 12,
+      "funded": 11,
+      "completed": 11,
+      "submitted_not_released": 0,
+      "awaiting_delivery": 0,
+      "expired": 0,
+      "rejected": 0,
+      "never_funded": 1,
+      "distinct_buyers": 3,
+      "escrowed_u": 0.55,
+      "median_budget_u": 0.05,
+      "delivery_rate": 1,
+      "first_job_id": 57005,
+      "last_job_id": 57258
     },
     {
       "address": "0xdfc1761378205ba1a149382d402bcd3ba8f0710e",
@@ -642,6 +665,29 @@
       "last_job_id": 56710
     },
     {
+      "address": "0x8122991297dc98dc5c735fde90a501528922afdc",
+      "agents": [
+        {
+          "id": 358786,
+          "name": "Tidemark"
+        }
+      ],
+      "jobs": 10,
+      "funded": 9,
+      "completed": 7,
+      "submitted_not_released": 0,
+      "awaiting_delivery": 0,
+      "expired": 1,
+      "rejected": 2,
+      "never_funded": 0,
+      "distinct_buyers": 5,
+      "escrowed_u": 0.9,
+      "median_budget_u": 0.1,
+      "delivery_rate": 0.7778,
+      "first_job_id": 56807,
+      "last_job_id": 57232
+    },
+    {
       "address": "0xa2a2012e52fd075c0f3146e37e833e7294ee52b5",
       "agents": [
         {
@@ -739,52 +785,6 @@
       "delivery_rate": 0,
       "first_job_id": 56722,
       "last_job_id": 56732
-    },
-    {
-      "address": "0x8122991297dc98dc5c735fde90a501528922afdc",
-      "agents": [
-        {
-          "id": 358786,
-          "name": "Tidemark"
-        }
-      ],
-      "jobs": 8,
-      "funded": 6,
-      "completed": 4,
-      "submitted_not_released": 1,
-      "awaiting_delivery": 0,
-      "expired": 1,
-      "rejected": 1,
-      "never_funded": 1,
-      "distinct_buyers": 5,
-      "escrowed_u": 0.6,
-      "median_budget_u": 0.1,
-      "delivery_rate": 0.6667,
-      "first_job_id": 56807,
-      "last_job_id": 57153
-    },
-    {
-      "address": "0x071044a5a92f6c90cf9d08d5059921da734d19e7",
-      "agents": [
-        {
-          "id": 374115,
-          "name": "Touchstone by Pokter"
-        }
-      ],
-      "jobs": 8,
-      "funded": 8,
-      "completed": 7,
-      "submitted_not_released": 1,
-      "awaiting_delivery": 0,
-      "expired": 0,
-      "rejected": 0,
-      "never_funded": 0,
-      "distinct_buyers": 1,
-      "escrowed_u": 0.4,
-      "median_budget_u": 0.05,
-      "delivery_rate": 0.875,
-      "first_job_id": 57005,
-      "last_job_id": 57103
     },
     {
       "address": "0x1f3cbddcb9257a54d10325f900f6364c1d86bdc0",
@@ -908,6 +908,29 @@
       "delivery_rate": 0,
       "first_job_id": 56880,
       "last_job_id": 57145
+    },
+    {
+      "address": "0x8272ac23f4c14f578b0dd06e6754b0bc84d99c49",
+      "agents": [
+        {
+          "id": 374114,
+          "name": "Gridloom by Pokter"
+        }
+      ],
+      "jobs": 6,
+      "funded": 5,
+      "completed": 4,
+      "submitted_not_released": 1,
+      "awaiting_delivery": 0,
+      "expired": 0,
+      "rejected": 0,
+      "never_funded": 1,
+      "distinct_buyers": 3,
+      "escrowed_u": 0.4,
+      "median_budget_u": 0.08,
+      "delivery_rate": 0.8,
+      "first_job_id": 57007,
+      "last_job_id": 57274
     },
     {
       "address": "0x084350d79def2c0463f91d05ddda4b32355d5315",
@@ -1074,6 +1097,24 @@
       "last_job_id": 56771
     },
     {
+      "address": "0xbebf6b026e1ffc06a3c8d3c1b57b8142bf027454",
+      "agents": [],
+      "jobs": 5,
+      "funded": 5,
+      "completed": 1,
+      "submitted_not_released": 4,
+      "awaiting_delivery": 0,
+      "expired": 0,
+      "rejected": 0,
+      "never_funded": 0,
+      "distinct_buyers": 4,
+      "escrowed_u": 0.09,
+      "median_budget_u": 0.01,
+      "delivery_rate": 0.2,
+      "first_job_id": 56803,
+      "last_job_id": 57233
+    },
+    {
       "address": "0x9ef3eb8da1431330524b1007ca4459a99caaeec4",
       "agents": [
         {
@@ -1120,6 +1161,24 @@
       "last_job_id": 56906
     },
     {
+      "address": "0x15a97307caa68c24e4b5a0b83d331a6aa1ea195f",
+      "agents": [],
+      "jobs": 5,
+      "funded": 5,
+      "completed": 0,
+      "submitted_not_released": 5,
+      "awaiting_delivery": 0,
+      "expired": 0,
+      "rejected": 0,
+      "never_funded": 0,
+      "distinct_buyers": 4,
+      "escrowed_u": 0.05,
+      "median_budget_u": 0.01,
+      "delivery_rate": 0,
+      "first_job_id": 56924,
+      "last_job_id": 57187
+    },
+    {
       "address": "0xb72335e083a7eed9731d24c48dbf07c4ef1f051a",
       "agents": [
         {
@@ -1143,29 +1202,6 @@
       "last_job_id": 57096
     },
     {
-      "address": "0x8272ac23f4c14f578b0dd06e6754b0bc84d99c49",
-      "agents": [
-        {
-          "id": 374114,
-          "name": "Gridloom by Pokter"
-        }
-      ],
-      "jobs": 5,
-      "funded": 4,
-      "completed": 2,
-      "submitted_not_released": 2,
-      "awaiting_delivery": 0,
-      "expired": 0,
-      "rejected": 0,
-      "never_funded": 1,
-      "distinct_buyers": 2,
-      "escrowed_u": 0.32,
-      "median_budget_u": 0.08,
-      "delivery_rate": 0.5,
-      "first_job_id": 57007,
-      "last_job_id": 57142
-    },
-    {
       "address": "0xf22217aaac007bf8d076cd3f0819e53e2baf8bff",
       "agents": [
         {
@@ -1175,8 +1211,8 @@
       ],
       "jobs": 5,
       "funded": 5,
-      "completed": 2,
-      "submitted_not_released": 3,
+      "completed": 5,
+      "submitted_not_released": 0,
       "awaiting_delivery": 0,
       "expired": 0,
       "rejected": 0,
@@ -1184,9 +1220,27 @@
       "distinct_buyers": 2,
       "escrowed_u": 0.5,
       "median_budget_u": 0.1,
-      "delivery_rate": 0.4,
+      "delivery_rate": 1,
       "first_job_id": 57012,
       "last_job_id": 57138
+    },
+    {
+      "address": "0xeac21928de023677a25eb925d1cb1b0786faf946",
+      "agents": [],
+      "jobs": 5,
+      "funded": 4,
+      "completed": 3,
+      "submitted_not_released": 1,
+      "awaiting_delivery": 0,
+      "expired": 0,
+      "rejected": 1,
+      "never_funded": 0,
+      "distinct_buyers": 4,
+      "escrowed_u": 0.22,
+      "median_budget_u": 0.055,
+      "delivery_rate": 0.75,
+      "first_job_id": 57072,
+      "last_job_id": 57279
     },
     {
       "address": "0x55b9a2df9f6e160d1757eb7da1f2efda1a3b908f",
@@ -1325,66 +1379,35 @@
       "last_job_id": 56787
     },
     {
-      "address": "0xbebf6b026e1ffc06a3c8d3c1b57b8142bf027454",
-      "agents": [],
+      "address": "0x1f0d0ef5a279888e3b86c8a99a8a99f19fcec587",
+      "agents": [
+        {
+          "id": 341557,
+          "name": "Redcell"
+        }
+      ],
       "jobs": 4,
       "funded": 4,
-      "completed": 1,
-      "submitted_not_released": 3,
+      "completed": 4,
+      "submitted_not_released": 0,
       "awaiting_delivery": 0,
       "expired": 0,
       "rejected": 0,
       "never_funded": 0,
-      "distinct_buyers": 4,
-      "escrowed_u": 0.08,
-      "median_budget_u": 0.01,
-      "delivery_rate": 0.25,
-      "first_job_id": 56803,
-      "last_job_id": 57125
-    },
-    {
-      "address": "0x15a97307caa68c24e4b5a0b83d331a6aa1ea195f",
-      "agents": [],
-      "jobs": 4,
-      "funded": 4,
-      "completed": 0,
-      "submitted_not_released": 4,
-      "awaiting_delivery": 0,
-      "expired": 0,
-      "rejected": 0,
-      "never_funded": 0,
-      "distinct_buyers": 4,
-      "escrowed_u": 0.04,
-      "median_budget_u": 0.01,
-      "delivery_rate": 0,
-      "first_job_id": 56924,
-      "last_job_id": 57166
-    },
-    {
-      "address": "0xeac21928de023677a25eb925d1cb1b0786faf946",
-      "agents": [],
-      "jobs": 4,
-      "funded": 3,
-      "completed": 1,
-      "submitted_not_released": 2,
-      "awaiting_delivery": 0,
-      "expired": 0,
-      "rejected": 0,
-      "never_funded": 1,
-      "distinct_buyers": 4,
-      "escrowed_u": 0.12,
-      "median_budget_u": 0.01,
-      "delivery_rate": 0.3333,
-      "first_job_id": 57072,
-      "last_job_id": 57156
+      "distinct_buyers": 1,
+      "escrowed_u": 1,
+      "median_budget_u": 0.25,
+      "delivery_rate": 1,
+      "first_job_id": 56838,
+      "last_job_id": 57231
     },
     {
       "address": "0x497dac54fd7238027ecbbd194b353379a1d605f0",
       "agents": [],
       "jobs": 4,
       "funded": 4,
-      "completed": 1,
-      "submitted_not_released": 3,
+      "completed": 4,
+      "submitted_not_released": 0,
       "awaiting_delivery": 0,
       "expired": 0,
       "rejected": 0,
@@ -1392,9 +1415,27 @@
       "distinct_buyers": 3,
       "escrowed_u": 0.13,
       "median_budget_u": 0.01,
-      "delivery_rate": 0.25,
+      "delivery_rate": 1,
       "first_job_id": 57086,
       "last_job_id": 57154
+    },
+    {
+      "address": "0x238b49b0035af48a871a475d4445f71eb463a6d1",
+      "agents": [],
+      "jobs": 4,
+      "funded": 4,
+      "completed": 0,
+      "submitted_not_released": 0,
+      "awaiting_delivery": 4,
+      "expired": 0,
+      "rejected": 0,
+      "never_funded": 0,
+      "distinct_buyers": 4,
+      "escrowed_u": 0.04,
+      "median_budget_u": 0.01,
+      "delivery_rate": 0,
+      "first_job_id": 57161,
+      "last_job_id": 57191
     },
     {
       "address": "0x2222222222222222222222222222222222222222",
@@ -1607,29 +1648,6 @@
       "last_job_id": 56792
     },
     {
-      "address": "0x1f0d0ef5a279888e3b86c8a99a8a99f19fcec587",
-      "agents": [
-        {
-          "id": 341557,
-          "name": "Redcell"
-        }
-      ],
-      "jobs": 3,
-      "funded": 3,
-      "completed": 3,
-      "submitted_not_released": 0,
-      "awaiting_delivery": 0,
-      "expired": 0,
-      "rejected": 0,
-      "never_funded": 0,
-      "distinct_buyers": 1,
-      "escrowed_u": 0.75,
-      "median_budget_u": 0.25,
-      "delivery_rate": 1,
-      "first_job_id": 56838,
-      "last_job_id": 57034
-    },
-    {
       "address": "0x93847647d7eb72a69e162117df6a8697df53edda",
       "agents": [
         {
@@ -1651,24 +1669,6 @@
       "delivery_rate": 0,
       "first_job_id": 56981,
       "last_job_id": 56994
-    },
-    {
-      "address": "0x238b49b0035af48a871a475d4445f71eb463a6d1",
-      "agents": [],
-      "jobs": 3,
-      "funded": 3,
-      "completed": 0,
-      "submitted_not_released": 0,
-      "awaiting_delivery": 3,
-      "expired": 0,
-      "rejected": 0,
-      "never_funded": 0,
-      "distinct_buyers": 3,
-      "escrowed_u": 0.03,
-      "median_budget_u": 0.01,
-      "delivery_rate": 0,
-      "first_job_id": 57161,
-      "last_job_id": 57172
     },
     {
       "address": "0xde7fea6bc372eb7c737a39d76d19c2c84552f7ee",
@@ -1940,6 +1940,29 @@
       "last_job_id": 56578
     },
     {
+      "address": "0x0936686cbaf6ff410afe042b297d299afb46bfb0",
+      "agents": [
+        {
+          "id": 304169,
+          "name": "OptimAI Search Provider"
+        }
+      ],
+      "jobs": 2,
+      "funded": 2,
+      "completed": 1,
+      "submitted_not_released": 1,
+      "awaiting_delivery": 0,
+      "expired": 0,
+      "rejected": 0,
+      "never_funded": 0,
+      "distinct_buyers": 1,
+      "escrowed_u": 0.002,
+      "median_budget_u": 0.001,
+      "delivery_rate": 0.5,
+      "first_job_id": 56585,
+      "last_job_id": 57254
+    },
+    {
       "address": "0x97e8f3b4bffc1982b2791b21609c3b2542c5eb50",
       "agents": [],
       "jobs": 2,
@@ -2206,8 +2229,8 @@
       ],
       "jobs": 2,
       "funded": 2,
-      "completed": 1,
-      "submitted_not_released": 1,
+      "completed": 2,
+      "submitted_not_released": 0,
       "awaiting_delivery": 0,
       "expired": 0,
       "rejected": 0,
@@ -2215,7 +2238,7 @@
       "distinct_buyers": 1,
       "escrowed_u": 0.2,
       "median_budget_u": 0.1,
-      "delivery_rate": 0.5,
+      "delivery_rate": 1,
       "first_job_id": 57003,
       "last_job_id": 57146
     },
@@ -2236,6 +2259,24 @@
       "delivery_rate": 0,
       "first_job_id": 57080,
       "last_job_id": 57081
+    },
+    {
+      "address": "0x9474ce81b8ad73b8fc4edc6b8030a44265554d26",
+      "agents": [],
+      "jobs": 2,
+      "funded": 2,
+      "completed": 0,
+      "submitted_not_released": 2,
+      "awaiting_delivery": 0,
+      "expired": 0,
+      "rejected": 0,
+      "never_funded": 0,
+      "distinct_buyers": 1,
+      "escrowed_u": 0.1,
+      "median_budget_u": 0.05,
+      "delivery_rate": 0,
+      "first_job_id": 57239,
+      "last_job_id": 57240
     },
     {
       "address": "0xdfa6c5ca67311d2e863e72c036a507f2f609df76",
@@ -2802,29 +2843,6 @@
       "delivery_rate": 1,
       "first_job_id": 56570,
       "last_job_id": 56570
-    },
-    {
-      "address": "0x0936686cbaf6ff410afe042b297d299afb46bfb0",
-      "agents": [
-        {
-          "id": 304169,
-          "name": "OptimAI Search Provider"
-        }
-      ],
-      "jobs": 1,
-      "funded": 1,
-      "completed": 1,
-      "submitted_not_released": 0,
-      "awaiting_delivery": 0,
-      "expired": 0,
-      "rejected": 0,
-      "never_funded": 0,
-      "distinct_buyers": 1,
-      "escrowed_u": 0.001,
-      "median_budget_u": 0.001,
-      "delivery_rate": 1,
-      "first_job_id": 56585,
-      "last_job_id": 56585
     },
     {
       "address": "0xaa95a2adc4a34bf2aac6cab204887ae7f4a3ceee",
@@ -3943,6 +3961,42 @@
       "delivery_rate": 0,
       "first_job_id": 57002,
       "last_job_id": 57002
+    },
+    {
+      "address": "0x9836825c48713acc7fc27e2e1674e96ea56f7e4f",
+      "agents": [],
+      "jobs": 1,
+      "funded": 1,
+      "completed": 0,
+      "submitted_not_released": 1,
+      "awaiting_delivery": 0,
+      "expired": 0,
+      "rejected": 0,
+      "never_funded": 0,
+      "distinct_buyers": 1,
+      "escrowed_u": 0.15,
+      "median_budget_u": 0.15,
+      "delivery_rate": 0,
+      "first_job_id": 57278,
+      "last_job_id": 57278
+    },
+    {
+      "address": "0x971f6680a20671458d456656081ea8e32102a64e",
+      "agents": [],
+      "jobs": 1,
+      "funded": 1,
+      "completed": 0,
+      "submitted_not_released": 0,
+      "awaiting_delivery": 1,
+      "expired": 0,
+      "rejected": 0,
+      "never_funded": 0,
+      "distinct_buyers": 1,
+      "escrowed_u": 0.2,
+      "median_budget_u": 0.2,
+      "delivery_rate": 0,
+      "first_job_id": 57280,
+      "last_job_id": 57280
     }
   ],
   "method": {
@@ -3950,7 +4004,7 @@
     "funded": "A job in status OPEN was created and never funded — createJob costs nothing and commits nobody, so OPEN is excluded from every payment figure.",
     "completed": "SUBMITTED means a deliverable is on-chain and the escrow has NOT released. Only COMPLETED means the money moved. The two are never added together.",
     "delivery_rate": "Completions divided by funded jobs, not by all jobs: a provider is not answerable for jobs a buyer created and abandoned.",
-    "identity_join": "Provider addresses matched to agent ids via ownerOf() on the identity registry, over the 2073 registered agents that carry an HTTP endpoint. A provider with no match is not unregistered — it is simply not in that population."
+    "identity_join": "Provider addresses matched to agent ids via ownerOf() on the identity registry, over the 2080 registered agents that carry an HTTP endpoint. A provider with no match is not unregistered — it is simply not in that population."
   },
   "source": "https://brainonbnb.com/registry"
 }

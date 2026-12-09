@@ -23,8 +23,8 @@
   <meta name="twitter:title" content="$BOBAI — proof and archives">
   <meta name="twitter:description" content="Contracts, the full burn table, and every finished campaign with its transactions.">
   <meta name="twitter:image" content="https://brainonbnb.com/og-banner.png">
-  <link rel="preload" href="styles.css?v=79" as="style">
-  <link rel="stylesheet" href="styles.css?v=79">
+  <link rel="preload" href="styles.css?v=86" as="style">
+  <link rel="stylesheet" href="styles.css?v=86">
   <link rel="stylesheet" href="home.css?v=1">
 </head>
 <body class="np">
@@ -32,7 +32,7 @@
 <div class="page">
   <nav><div class="nav">
     <a class="back-btn" href="/" title="Back to the Brain Terminal"><span>&larr;</span> Home</a>
-    <a class="brand-link" href="/archive">Proof & Archive</a>
+    <a class="brand-link" href="/archive">Archive</a>
     <a class="nb" href="https://pancakeswap.finance/swap?outputCurrency=0x245c386dcfed896f5c346107596141e5edcbffff&chain=bsc" target="_blank" rel="noopener" title="3% tax: set slippage to 6% in PancakeSwap">Buy $BOBAI</a>
   </div></nav>
   <main>
@@ -59,7 +59,7 @@
            every token on the chain, which buries ours in noise. -->
       <a class="ptile" href="https://bscscan.com/token/0x245c386dcfed896f5c346107596141e5edcbffff?a=0x000000000000000000000000000000000000dEaD" target="_blank" rel="noopener">
         <span class="pt-ico t-red">&#x25CF;</span>
-        <span class="pt-body"><span class="pt-l">Burn Address &mdash; $BOBAI only</span><span class="pt-v">0x000000&hellip;0000dEaD</span></span>
+        <span class="pt-body"><span class="pt-l">Burn Address &mdash; $BOBAI and $BOB</span><span class="pt-v">0x000000&hellip;0000dEaD</span></span>
         <span class="pt-go">&#x2197;</span>
       </a>
       <div class="ptile is-ok">
@@ -94,6 +94,98 @@
             <tbody id="tx-body"><tr><td colspan="4" style="text-align:center;color:var(--muted);padding:24px">Loading burns...</td></tr></tbody></table>
           </div>
         </div>
+      </div>
+    </div>
+
+    <!-- $BOB BURN — HALL OF HONOR, archived 2026-12-01 (operator: "wir haben so viel $BOB geburnt, das muss sicher archiviert
+         werden mit Ehre"). From Dec 1 00:01 UTC the bot burns no more $BOB; that 1% goes into $BOBAI liquidity for good.
+         Numbers are final and written here as such: the 472 bot runs from burns.json (bot only, no hand burns), frozen with every
+         tx in /bob-burns-final.json; the dead-address total (908.1B BOB) read on-chain on Dec 1. -->
+    <div class="burns-wrap fi" id="bob-burn-arch" style="margin-top:24px">
+      <div class="bw-card" style="padding:0">
+        <details class="lb-archive" id="bob-burn-done">
+          <summary>
+            <div class="lb-arch-head">
+              <div class="lb-arch-title">&#x1F525; <em>$BOB Burn</em> <em>Hall of Honor</em></div>
+              <div class="lb-arch-meta">Mar 27 &ndash; Nov 27, 2026 &middot; <span style="color:var(--green)">&#x2713; 777.6B $BOB burned by the bot</span></div>
+            </div>
+            <div class="lb-arch-arr">&#x25BE;</div>
+          </summary>
+          <div class="lb-arch-body">
+            <figure id="bob-honor" style="margin:0 0 18px;padding:22px 18px;border:1px solid rgba(240,185,11,.35);border-radius:14px;text-align:center;line-height:1.6;font-size:15px">
+              <div style="font-size:clamp(28px,7vw,44px);font-weight:800;color:var(--gold);line-height:1.15">777.59B $BOB</div>
+              <div style="margin:4px 0 14px;color:var(--muted)">burned by the $BOBAI bot, Mar 27 &ndash; Nov 27, 2026</div>
+              <figcaption>
+                <div>472 burns, every one by the bot, none by hand</div>
+                <div>777.59B $BOB burned for <strong style="color:var(--gold)">13.7227 BNB</strong></div>
+                <div><strong style="color:var(--gold)" id="bh-share">85.6%</strong> of all $BOB in the dead address was sent there by the $BOBAI bot (777.59B of <span id="bh-dead">908.1B</span>, read on-chain now)</div>
+                <div>Strongest month: March, 544.38B</div>
+                <div style="margin-top:12px"><strong>$BOB was there first, and we burned for it from day one. Thank you, $BOB.</strong></div>
+              </figcaption>
+            </figure>
+            <div class="lb-stats">
+              <div class="lb-stat"><div class="l">Burns</div><div class="v">472</div></div>
+              <div class="lb-stat"><div class="l">$BOB Burned</div><div class="v">777.59B</div></div>
+              <div class="lb-stat"><div class="l">BNB Spent</div><div class="v">13.7227 BNB</div></div>
+            </div>
+            <div class="lb-table" style="margin-top:20px">
+              <div class="txw">
+                <table><thead><tr><th style="width:30%">Month</th><th style="width:18%">Burns</th><th style="width:28%">$BOB</th><th style="width:24%">BNB</th></tr></thead>
+                <tbody>
+                  <tr><td>Mar 2026</td><td>74</td><td>544.38B</td><td>9.5271</td></tr>
+                  <tr><td>Apr 2026</td><td>159</td><td>52.11B</td><td>1.1395</td></tr>
+                  <tr><td>May 2026</td><td>42</td><td>48.91B</td><td>1.2176</td></tr>
+                  <tr><td>Jun 2026</td><td>27</td><td>7.41B</td><td>0.1679</td></tr>
+                  <tr><td>Jul 2026</td><td>31</td><td>6.90B</td><td>0.1931</td></tr>
+                  <tr><td>Aug 2026</td><td>21</td><td>4.70B</td><td>0.1277</td></tr>
+                  <tr><td>Sep 2026</td><td>44</td><td>12.57B</td><td>0.3064</td></tr>
+                  <tr><td>Oct 2026</td><td>56</td><td>61.45B</td><td>0.7328</td></tr>
+                  <tr><td>Nov 2026</td><td>18</td><td>39.16B</td><td>0.3106</td></tr>
+                </tbody></table>
+              </div>
+            </div>
+            <p class="lb-note" style="margin-top:16px">From the first run on <a href="https://bscscan.com/tx/0x570066a1d9f32fa57d1713905def7e3eb9aff95ecf935368f2d732e525b464fa" target="_blank" rel="noopener">Mar 27</a> to the last on <a href="https://bscscan.com/tx/0x6056f56c0ea9c401e5595f60b815717be98367b08698065bfcadd726f12f44d8" target="_blank" rel="noopener">Nov 27, 2026</a>, a slice of every $BOBAI trade bought $BOB and burned it, every time a transaction of the buyback bot <a href="https://bscscan.com/address/0xdeFC0e900Dfc83e207902cF22265Ae63f94c01ce" target="_blank" rel="noopener">0xdeFC&hellip;01ce</a>. Since Dec 1, 2026 that 1% goes into $BOBAI liquidity for good. All 472 burns, each with its transaction: <a href="/bob-burns-final.json" target="_blank" rel="noopener">bob-burns-final.json</a>.</p>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <!-- Giggle Academy community pot — ARCHIVED on the day of its donation (2026-11-20, operator: "sofort ins Archiv").
+         Sep 17 00:01 to Nov 20 00:01 UTC 0.3% of every trade (0.1% out of each of the three slices) went as BNB to the old
+         prize-pool wallet 0x5E41; on Nov 20, UN World Children's Day, every wei of it (the sum of the bot's 89 sends) went to
+         Giggle Academy's donation address in one transaction (scripts/giggle-donate.js), registered on giggleacademy.com/support-us.
+         The receipt is written here as it is final; giggle-donation.json carries the same tx for the terminal, the Brain page
+         and TG /giggle. The sends and their total are still read from burns.json (app.js ggdata, _worker.js prefill).
+         The picture is the one posted on X that day (scene drawn with gpt-image-2, the receipt card set by us). -->
+    <div class="burns-wrap fi" id="giggle-arch" style="margin-top:24px">
+      <div class="bw-card" style="padding:0">
+        <details class="lb-archive" id="giggle-done">
+          <summary>
+            <div class="lb-arch-head">
+              <div class="lb-arch-title">&#x2600;&#xFE0F; <em>Giggle Academy</em> <em>Community Pot</em></div>
+              <div class="lb-arch-meta">Sep 17 &ndash; Nov 20, 2026 &middot; <span style="color:var(--green)">&#x2713; Donated on World Children&rsquo;s Day</span></div>
+            </div>
+            <div class="lb-arch-arr">&#x25BE;</div>
+          </summary>
+          <div class="lb-arch-body">
+            <figure id="gg-done" style="margin:0 0 18px">
+              <a href="https://bscscan.com/tx/0x2bec82f8dc7a83bfeb979152669b2b8e69410d24b69d8abe8a0eca6d15504a3d" target="_blank" rel="noopener"><img src="/giggle-donation.webp" width="1200" height="800" loading="lazy" decoding="async" alt="BOBAI watches children learn and laugh in a sunny classroom, beside the receipt: 1.0591 BNB donated to Giggle Academy on World Children's Day, 20 Nov 2026" style="display:block;width:100%;height:auto;border-radius:14px;border:1px solid rgba(240,185,11,.35)"></a>
+              <figcaption style="margin-top:12px;text-align:center;line-height:1.55;font-size:15px"><strong style="color:var(--gold)">1.0591 BNB</strong> donated to Giggle Academy on Nov 20, 2026, UN World Children&rsquo;s Day: every wei of the pot<br><a class="txl" href="https://bscscan.com/tx/0x2bec82f8dc7a83bfeb979152669b2b8e69410d24b69d8abe8a0eca6d15504a3d" target="_blank" rel="noopener">see the transaction on BscScan</a></figcaption>
+            </figure>
+            <div class="lb-stats">
+              <div class="lb-stat"><div class="l">Sends</div><div class="v" id="gg-count">--</div></div>
+              <div class="lb-stat"><div class="l">BNB Donated</div><div class="v" id="gg-bnb">--</div></div>
+              <div class="lb-stat"><div class="l">In USD Today</div><div class="v" id="gg-usd">--</div></div>
+            </div>
+            <div class="lb-table" style="margin-top:20px">
+              <div class="txw">
+                <table><thead><tr><th style="width:38%">Time</th><th style="width:22%">BNB</th><th style="width:20%">Pot</th><th style="width:20%">TX</th></tr></thead>
+                <tbody id="gg-tx-body"><tr><td colspan="4" style="text-align:center;color:var(--muted);padding:24px">Loading&hellip;</td></tr></tbody></table>
+              </div>
+            </div>
+            <p class="lb-note" style="margin-top:16px">From Sep 17 to Nov 20, 2026, 0.3% of every $BOBAI trade went as BNB to the pot wallet <a href="https://bscscan.com/address/0x5E4102520A71B2AA18a1208330d4848dea4BD105" target="_blank" rel="noopener">0x5E41&hellip;D105</a>, every send a transaction of the buyback bot. On Nov 20 all of it went to Giggle Academy in <a href="https://bscscan.com/tx/0x2bec82f8dc7a83bfeb979152669b2b8e69410d24b69d8abe8a0eca6d15504a3d" target="_blank" rel="noopener">one transaction</a>, registered on <a href="https://giggleacademy.com/support-us" target="_blank" rel="noopener">giggleacademy.com/support-us</a> as &ldquo;Brain On BNB AI ($BOBAI)&rdquo;. It is not a lot, but it comes from all of us. Thank you, Giggle Academy.</p>
+          </div>
+        </details>
       </div>
     </div>
 
@@ -232,6 +324,6 @@
     <div class="fm"><p>Contract: <a href="https://bscscan.com/token/0x245c386dcfed896f5c346107596141e5edcbffff" target="_blank" rel="noopener">0x245c...ffff</a> &middot; <a href="whitepaper">Whitepaper</a> &middot; <a href="/source">Source</a> &middot; <a href="mailto:bobai@brainonbnb.ai">Contact</a></p><p style="margin-top:6px;opacity:.75"><a href="/">Home</a> &middot; <a href="/token">Token</a> &middot; <a href="/defi">DeFi Agent</a> &middot; <a href="/registry">Brain Plaza</a> &middot; <a href="/roadmap">Brainmap</a> &middot; <a href="/faq">Questions</a> &middot; <a href="/archive">Archive</a> &middot; <a href="/library">Source code</a></p></div>
   </div></footer>
 </div>
-<script src="app.js?v=135" defer></script>
+<script src="app.js?v=158" defer></script>
 </body>
 </html>

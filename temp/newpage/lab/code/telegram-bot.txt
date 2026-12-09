@@ -2,7 +2,7 @@
 # Buy alerts, burn alerts, price, whale tracking, captcha.
 #
 # This is the complete telegram-bot bundle as a single file, so it can be read in
-# one fetch. 12 files, 5879 lines.
+# one fetch. 12 files, 5918 lines.
 # Download as a zip: https://brainonbnb.com/code/telegram-bot.zip
 # Everything else:   https://brainonbnb.com/code/index.txt
 #
@@ -1701,12 +1701,13 @@ async function fetchLiquidityStats() {
   const tvl = bnbSide * 2;
 
   const supply = Number(hexToBigInt(supplyHex)) / 1e18;
-  const burned = Number(hexToBigInt(burnedHex)) / 1e18;
-  const mcap = supply > 0 ? (supply - burned) * price : null;
+  // a failed read is not zero (A-Z 2026-11-21: a lost dead-balance read counted the burned tokens into the market cap)
+  const burned = burnedHex ? Number(hexToBigInt(burnedHex)) / 1e18 : null;
+  const mcap = supply > 0 && burned !== null ? (supply - burned) * price : null;
 
   const lpTotal = Number(hexToBigInt(lpTotalHex)) / 1e18;
   const lpDead = Number(hexToBigInt(lpDeadHex)) / 1e18;
-  const lpBurnedPct = lpTotal > 0 ? (lpDead / lpTotal) * 100 : null;
+  const lpBurnedPct = lpTotal > 0 && lpDeadHex ? (lpDead / lpTotal) * 100 : null;
 
   // "What does one percent cost" — the reverse of the impact bars. A buy needs no tax
   // correction (incoming BNB is untaxed); a sell does, because only 97% of the tokens
@@ -2446,7 +2447,7 @@ function describeAddr(addr, clusterTag, balTokens, priceUsd) {
   if (a === BOBAI_TOKEN.toLowerCase()) return 'BOBAI contract';
   if (a === '0xdefc0e900dfc83e207902cf22265ae63f94c01ce') return 'Buyback bot (tax collector)';
   if (a === '0x15ba17075ef5e0736292b030e3715d9100fe3d38') return 'Dev-buyback bot';
-  if (a === '0x5e4102520a71b2aa18a1208330d4848dea4bd105') return 'WC26 prize pool';
+  if (a === '0x5e4102520a71b2aa18a1208330d4848dea4bd105') return 'Brain Pop prize wallet';
   if (a === '0x5c82d2f12ee6ac09297784f94ebf9331277bdc3c') return 'Dev personal';
   const tag = clusterTag ? `🔗${clusterTag}` : 'Solo';
   if (balTokens == null) return tag;
@@ -3336,16 +3337,16 @@ async function cleanupExpiredCaptchas(env) {
 
 const BOT_COMMANDS = [
   { command: 'alerts',   description: 'Buy & burn alert tiers' },
-  { command: 'bot',      description: 'What the bot does — the 3% split now & upcoming' },
+  { command: 'bot',      description: 'What the bot does — the 3% split and its history' },
   { command: 'burn',     description: 'Burned by the bot & at the dead address, BOBAI and BOB, in USD' },
   { command: 'buy',      description: 'How to buy BOBAI' },
   { command: 'ca',       description: 'Contract address' },
   { command: 'defi',     description: 'The DeFi agent as a portfolio: put in, worth, P&L, last 24 h' },
-  { command: 'giggle',   description: 'Giggle Academy pot — countdown & BNB collected' },
+  { command: 'giggle',   description: 'Giggle Academy pot — donated Nov 20, every send with its tx' },
   { command: 'help',     description: 'Show all commands' },
   { command: 'liq',      description: 'Liquidity depth, price impact & trade cost' },
   { command: 'nft',      description: 'Buy Drops NFT — tier progress & latest mints' },
-  { command: 'pop',      description: 'Brain Pop: the top 3 of today, the season leader, the prize pool, play' },
+  { command: 'pop',      description: 'Brain Pop: the final boards (season ended Nov 30)' },
   { command: 'price',    description: 'Live price, volume & market stats' },
   { command: 'security', description: 'Anti-scam reminder & official links' },
   { command: 'social',   description: 'All project links' },
@@ -3366,7 +3367,7 @@ const WHALE_COMMANDS = [
   { command: 'whalecleanup', description: 'Drop contract addresses from watch-set' },
 ];
 
-const COMMANDS_VERSION = 'v20-pop';
+const COMMANDS_VERSION = 'v22-1201'; // 1 Dec: /pop says the season ended (A-Z) — // bumped 21 Nov: the menu edits since 7 Nov (giggle, pop, bot) had never been sent to Telegram
 
 // Telegram can sign every webhook call with a secret it sends back in the
 // X-Telegram-Bot-Api-Secret-Token header. Without it, anyone who knows the
@@ -3459,53 +3460,82 @@ export function renderPopNow(today, d, all, pool, priceUsd) {
     ...(over ? [] : rows.length ? rows.slice(0, 3).map((r, i) => `${medal[i]} <b>${esc(r.name)}</b> · ${p7(r.score)} ROT`) : ['Nobody on today\'s board yet. The first run takes the crown.']),
     over ? '' : `${Number((d && d.players) || 0).toLocaleString('en-US')} player${(d && d.players) === 1 ? '' : 's'} today`,
     leader ? `👑 ${over ? 'Champion' : 'Season leader'}: <b>${esc(leader.name)}</b> · ${p7(leader.score)} ROT` : '',
-    bobai != null ? `🏆 Prize pool: ${bobai.toLocaleString('en-US', { maximumFractionDigits: 2 })} $BOBAI${usd != null ? ' ≈ $' + usd.toFixed(2) : ''} · goal $10 · the overall #1 on 30 Nov takes it all` : '',
+    bobai != null && !over ? `🏆 Prize pool: ${bobai.toLocaleString('en-US', { maximumFractionDigits: 2 })} $BOBAI${usd != null ? ' ≈ $' + usd.toFixed(2) : ''} · the overall #1 on 30 Nov takes it all` : '',
     '',
-    over ? 'Thanks for rotting with us 🪩' : '▶️ Play (free, 60 s): https://brainonbnb.com/pop',
+    over ? 'Thanks for rotting with us 🪩' : '▶️ Play (free, 60 s): https://brainonbnb.com/m/pop?from=tg',
   ].filter((l, i, a) => l !== '' || (a[i - 1] !== '' && i > 0)).join('\n').trim();
 }
-export function renderPopChampion(day, no, rows, players, leader) {
+// 8.11. (operator): "17 players" says how many played THAT day, plus the season's players overall; the joke prize is
+// named the DAILY prize; the season leader (only the #1) comes with the prize pool he is on course for
+export function renderPopChampion(day, no, rows, players, leader, allPlayers, pool, priceUsd) {
   const esc = (t) => String(t ?? '').replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
   const n = (v) => Number(v || 0).toLocaleString('en-US'), p7 = (v) => Number(v || 0).toLocaleString('en-US', { minimumFractionDigits: 7, maximumFractionDigits: 7 }), medal = ['🥇', '🥈', '🥉']; // 6.9: scores with seven decimals
   const last = day === POP_LAST;
+  const bobai = pool && pool.bobai != null ? Number(pool.bobai) : null, usd = bobai != null && priceUsd ? bobai * priceUsd : null;
   return [
     `🧠 <b>BRAIN POP · DAY ${no} CHAMPION</b>`,
     '',
     ...rows.slice(0, 3).map((r, i) => `${medal[i]} <b>${esc(r.name)}</b> · ${p7(r.score)} ROT`),
     '',
-    `${n(players)} player${players === 1 ? '' : 's'} · prize: <b>NOOOOOOOTHING</b> 🏆`,
-    leader ? (last ? `👑 Season over. Overall champion: <b>${esc(leader.name)}</b> · ${p7(leader.score)} ROT · wins the prize pool` : `👑 Season leader (wins the whole prize pool on 30 Nov): <b>${esc(leader.name)}</b> · ${p7(leader.score)} ROT`) : '',
+    `👥 ${n(players)} player${players === 1 ? '' : 's'} played on day ${no}${allPlayers ? ` · ${n(allPlayers)} overall` : ''}`,
+    `🎁 Daily prize: <b>NOOOOOOOTHING</b>`,
     '',
-    last ? 'Thanks for rotting with us 🪩' : '▶️ Play today: https://brainonbnb.com/m/pop',
+    leader ? (last ? `👑 Season over. Overall champion: <b>${esc(leader.name)}</b> · ${p7(leader.score)} ROT` : `👑 Season leader: <b>${esc(leader.name)}</b> · ${p7(leader.score)} ROT`) : '',
+    bobai != null ? `🏆 Prize pool: ${bobai.toLocaleString('en-US', { maximumFractionDigits: 2 })} $BOBAI${usd != null ? ' ≈ $' + usd.toFixed(2) : ''} · ${last ? 'goes to the champion' : 'the season leader on 30 Nov takes it all'}` : '',
+    '',
+    last ? 'Thanks for rotting with us 🪩' : '▶️ Play today: https://brainonbnb.com/m/pop?from=tg',
   ].filter((l, i, a) => l !== '' || (a[i - 1] !== '' && i > 0)).join('\n').trim();
+}
+// THE CHAIN LINE ON EVERY NIGHT POST (A-Z 2026-11-21): it was put in front of "▶️ Play today:", which the season-over post
+// (30 Nov) does not have, so that post would have gone out without its transaction. Now in front of the last line, whatever it is.
+export function withChainLine(text, chainTx) {
+  const line = `⛓ On BNB Chain: https://bscscan.com/tx/${chainTx}`, i = text.lastIndexOf('\n\n');
+  return i > 0 ? text.slice(0, i) + '\n' + line + text.slice(i) : text + '\n' + line;
 }
 async function popChampionText(day) {
   const get = (q) => fetch('https://brainonbnb.com/api/pop/top?' + q, { signal: AbortSignal.timeout(10000) }).then((r) => (r.ok ? r.json() : null));
   const [d, all] = await Promise.all([get('scope=day&d=' + day), get('scope=all')]);
   if (!d || !Array.isArray(d.rows)) return undefined; // the board did not answer: try again at the next tick
   if (!d.rows.length) return null;
-  return renderPopChampion(day, d.no, d.rows, d.players, all && all.rows && all.rows[0]);
+  const side = (u) => fetch(u, { signal: AbortSignal.timeout(10000) }).then((r) => (r.ok ? r.json() : null)).catch(() => null); // pool + price: a line less if they fail
+  const [pool, px] = await Promise.all([side('https://brainonbnb.com/api/pop/pool'), side('https://brainonbnb.com/api/price')]);
+  return renderPopChampion(day, d.no, d.rows, d.players, all && all.rows && all.rows[0], all && all.players, pool, px && px.price_usd);
 }
-async function postPopChampion(env, tick) {
+export async function postPopChampion(env, tick) {
   const day = new Date(Date.UTC(tick.getUTCFullYear(), tick.getUTCMonth(), tick.getUTCDate()) - 86400e3).toISOString().slice(0, 10);
   if (day < POP_FIRST || day > POP_LAST) return;
   const flag = 'pop_champ:' + day;
   if (await env.KV.get(flag)) return;
-  const text = await popChampionText(day);
+  // ON CHAIN FIRST (10.11., operator): the closed day is written on BNB Chain from 00:15 UTC (worker-agent pop-chain.js);
+  // the post waits for that transaction and links it. Until 00:45 it waits; after that it goes out without the line.
+  const chainTx = await popChainTx(day);
+  if (!chainTx && tick.getUTCMinutes() < 45) return;
+  let text = await popChampionText(day);
+  if (text && chainTx) text = withChainLine(text, chainTx);
   if (text === undefined) return;
-  await env.KV.put(flag, text ? 'sent' : 'nobody', { expirationTtl: 3 * 86400 }); // once, also when nobody played
-  if (!text) return;
+  if (!text) { await env.KV.put(flag, 'nobody', { expirationTtl: 3 * 86400 }); return; } // once, also when nobody played
+  // MARKED ONLY WHEN SENT (15.11., the A-Z pass): the day was marked before Telegram answered, so one refused send lost the
+  // post (on 1 Dec: the season-over post). Now a refusal is tried again next minute, at most 5 times a day.
+  const tryKey = flag + ':try', tries = Number(await env.KV.get(tryKey)) || 0;
+  if (tries >= 5) return;
+  await env.KV.put(tryKey, String(tries + 1), { expirationTtl: 3 * 86400 });
+  const done = () => env.KV.put(flag, 'sent', { expirationTtl: 3 * 86400 });
   // THE CHAMPION'S CARD (7.11., operator: "ecosystem number one"): the post is the champion's own run card (name, score,
   // place — bobai-og /pop/<run>.png) with the text as its caption and a line into the challenge; text alone if it fails
   const champ = await popChampionRun(day);
   if (champ) {
-    const caption = text.replace('▶️ Play today: https://brainonbnb.com/m/pop', '⚔️ Beat the champion: https://brainonbnb.com/m/pop/' + champ);
+    const caption = text.replace('▶️ Play today: https://brainonbnb.com/m/pop?from=tg', '⚔️ Beat the champion: https://brainonbnb.com/m/pop/' + champ + '?from=tg');
     const ph = await tg('sendPhoto', { chat_id: TG_CHAT_ID, photo: 'https://brainonbnb.com/og/pop/' + champ + '.png?d=' + day, caption, parse_mode: 'HTML' }).catch(() => null);
-    if (ph?.ok) return;
+    if (ph?.ok) return done();
     console.error('[POP CHAMPION] photo refused, text instead ' + day, JSON.stringify(ph));
   }
   const sent = await tg('sendMessage', { chat_id: TG_CHAT_ID, text, parse_mode: 'HTML', disable_web_page_preview: true }).catch(() => null);
-  if (!sent?.ok) console.error('[POP CHAMPION] Telegram refused ' + day, JSON.stringify(sent));
+  if (sent?.ok) return done();
+  console.error('[POP CHAMPION] Telegram refused ' + day + ' (try ' + (tries + 1) + ' of 5)', JSON.stringify(sent));
+}
+// the day's record on BNB Chain (agent.brainonbnb.com/pop/chain?day=): its transaction, or null while not written
+async function popChainTx(day) {
+  try { const r = await fetch('https://agent.brainonbnb.com/pop/chain?day=' + day, { signal: AbortSignal.timeout(10000) }); if (!r.ok) return null; const j = await r.json(); return /^0x[0-9a-f]{64}$/.test(j && j.tx || '') ? j.tx : null; } catch { return null; }
 }
 // the day's #1 run id (its card and its challenge link)
 async function popChampionRun(day) {
@@ -3526,7 +3556,9 @@ const GG_DONATE_URL = 'https://giggleacademy.com/support-us';
 // One card, /price-shaped: what it is, where the clock stands, what has been
 // collected (from burns.json — giggleBnb/giggleTx per bot run, the same log
 // the page reads), the last send, and where the donation goes. Pure.
-export function formatGiggleCard(burns, nowMs = Date.now(), bnbUsd = null) {
+// the donation itself (2026-11-09): read from brainonbnb.com/giggle-donation.json; only a transaction there makes the card say donated
+export function formatGiggleCard(burns, nowMs = Date.now(), bnbUsd = null, donation = null) {
+  const done = donation && /^0x[0-9a-fA-F]{64}$/.test(donation.tx || '') && +donation.bnb > 0 ? donation : null;
   const sends = (Array.isArray(burns) ? burns : []).filter((x) => x && x.giggleTx);
   const total = sends.reduce((a, x) => a + (parseFloat(x.giggleBnb) || 0), 0);
   const last = sends.length ? sends[sends.length - 1] : null;
@@ -3534,7 +3566,8 @@ export function formatGiggleCard(burns, nowMs = Date.now(), bnbUsd = null) {
   let clock;
   if (nowMs < GG_START) clock = `⏳ Collecting starts in <b>${span(GG_START - nowMs)}</b>  ·  Sep 17, 00:01 UTC`;
   else if (nowMs < GG_END) clock = `⏳ Collecting ends in <b>${span(GG_END - nowMs)}</b>  ·  Nov 20, 00:01 UTC`;
-  else clock = `✅ Collecting ended Nov 20  ·  donation day`;
+  // 4 decimals (2026-11-20): the file carries the amount to the wei, 1.059134421456249329 read as noise on a card
+  else clock = done ? `✅ Donated to Giggle Academy on Nov 20  ·  <b>${(+done.bnb).toFixed(4)} BNB</b>  ·  <a href="https://bscscan.com/tx/${done.tx}">tx</a>` : `✅ Collecting ended Nov 20  ·  the donation is on its way`;
   const lastLine = last ? `🕐 Last send: ${parseFloat(last.giggleBnb).toFixed(5)} BNB  ·  ${String(last.time).slice(0, 16).replace('T', ' ')} UTC  ·  <a href="https://bscscan.com/tx/${last.giggleTx}">tx</a>` : '🕐 Last send: none yet';
   // the window over (2026-11-04, the A-Z pass): the card stops saying "fills" and "so far" once nothing is sent any more
   const over = nowMs >= GG_END;
@@ -3547,13 +3580,13 @@ export function formatGiggleCard(burns, nowMs = Date.now(), bnbUsd = null) {
     '',
     over ? '⚙️ <b>How it filled</b>' : '⚙️ <b>How it fills</b>',
     over ? '♻️ 0.3% of every trade — a tenth of each tax slice — was sent as BNB by the buyback bot, Sep 17 to Nov 20' : '♻️ 0.3% of every trade — a tenth of each tax slice — sent as BNB by the buyback bot',
-    '🎁 One donation on UN World Children’s Day, in BNB, through Giggle Academy’s own page',
+    done ? '🎁 Every wei of it donated in one transaction on UN World Children’s Day, registered on Giggle Academy’s own page' : '🎁 One donation on UN World Children’s Day, in BNB, through Giggle Academy’s own page',
     '',
     over ? '💰 <b>Collected</b>' : '💰 <b>Collected so far</b>',
     `🪙 <b>${total.toFixed(4)} BNB</b>${bnbUsd > 0 ? ` (≈$${(total * bnbUsd).toFixed(2)})` : ''}  ·  ${sends.length} send${sends.length === 1 ? '' : 's'}`,
     lastLine,
     '',
-    `🏦 <a href="https://bscscan.com/address/${GG_POT_WALLET}">Pot wallet</a> · 🎓 <a href="${GG_DONATE_URL}">giggleacademy.com/support-us</a> · 📊 <a href="https://brainonbnb.com/#giggle">brainonbnb.com</a>`,
+    `🏦 <a href="https://bscscan.com/address/${GG_POT_WALLET}">Pot wallet</a> · 🎓 <a href="${GG_DONATE_URL}">giggleacademy.com/support-us</a> · 📊 <a href="https://brainonbnb.com/#giggle-done">brainonbnb.com</a>`,
   ].filter((l, i, a) => l !== '' || a[i - 1] !== '').join('\n');
 }
 
@@ -3618,7 +3651,7 @@ export function formatBotCard(nowMs = Date.now()) {
   const out = [
     '⚙️ <b>What the BOBAI bot does</b>',
     '',
-    `🤖 One Cloudflare Worker on wallet <a href="https://bscscan.com/address/${BOT_WALLET}">${BOT_WALLET.slice(0, 6)}…${BOT_WALLET.slice(-4)}</a>, every 10 minutes: trade → 3% tax collects in the token, which swaps it to BNB and sends it to that wallet → the bot splits it → ${nowMs < GG_END ? 'burns, liquidity, creator, agent, pot' : 'burns, liquidity, creator'}. No hand on the switch.`,
+    `🤖 One Cloudflare Worker on wallet <a href="https://bscscan.com/address/${BOT_WALLET}">${BOT_WALLET.slice(0, 6)}…${BOT_WALLET.slice(-4)}</a>, every 10 minutes: trade → 3% tax collects in the token, which swaps it to BNB and sends it to that wallet → the bot splits it → ${nowMs < GG_END ? 'burns, liquidity, creator, agent, pot' : nowMs < LIQ_FOREVER_START ? 'burns, creator' : 'burns, liquidity, creator'}. No hand on the switch.`,
     '',
   ];
   if (now) {
@@ -3666,7 +3699,7 @@ export function botBurnsFromLog(burns) {
   const n = (v) => parseFloat(v) || 0;
   return {
     runs: list.length,
-    bobai: list.reduce((a, x) => a + n(x && x.bobaiBurned), 0),
+    bobai: list.reduce((a, x) => a + n(x && x.bobaiBurned) + n(x && x.existingBobaiBurned), 0),   // + the 7.78M the 29 Mar run burned from the wallet, its own tx (A-Z 24.11.)
     bob: list.reduce((a, x) => a + n(x && (x.bob || x.bobBurned)), 0),
   };
 }
@@ -3698,7 +3731,7 @@ async function readTaxOnchain() {
     price: pair ? pair.price : null, bnbUsd: pair ? pair.bnbUsd : await getBnbUsd() };
 }
 
-export function formatTaxCard(t, burns = [], nowMs = Date.now()) {
+export function formatTaxCard(t, burns = [], nowMs = Date.now(), liqLog = null) {
   const span = (ms) => { const d = Math.floor(ms / 86400000), h = Math.floor((ms % 86400000) / 3600000), m = Math.floor((ms % 3600000) / 60000); return d > 0 ? `${d}d ${h}h` : h > 0 ? `${h}h ${m}m` : `${m}m`; };
   const usd = (n) => (n > 0 ? ` (≈${formatUsd(n)})` : '');
   const out = ['💸 <b>BOBAI Tax — live</b>', ''];
@@ -3718,7 +3751,7 @@ export function formatTaxCard(t, burns = [], nowMs = Date.now()) {
   if (last) {
     const bnb = +last.totalBnb || 0, bobai = +last.bobaiBurned || 0, bob = +last.bobBurned || 0;
     out.push(`🔥 Last buyback: <b>${span(nowMs - Date.parse(last.time))} ago</b>`,
-      `${bnb.toFixed(4)} BNB${usd(bnb * (t.bnbUsd || 0))} → ${fmtAmt(bobai)} BOBAI${bob > 0 ? ` + ${fmtAmt(bob)} BOB` : ''} burned`);
+      `${bnb.toFixed(4)} BNB${usd(bnb * (t.bnbUsd || 0))} split → ${last.bobaiBurned != null ? `${fmtAmt(bobai)} BOBAI${usd(bobai * (t.price || 0))}` : 'no BOBAI'}${bob > 0 ? ` + ${fmtAmt(bob)} BOB` : ''} burned${(() => { /* A-Z 2026-11-21: said from the date alone; now only when the liquidity log has the add of this run (within 5 min), linked; a missing BOBAI figure is not "0" */ if (Date.parse(last.time) < Date.parse('2026-12-01T00:01:00Z') || bob > 0) return ''; const t0 = Date.parse(last.time), add = Array.isArray(liqLog) ? liqLog.find((l) => l && Math.abs(Date.parse(l.time) - t0) < 300e3) : null; return add ? ` + liquidity, LP burned (<a href="https://bscscan.com/tx/${add.addLiqTx}">add</a>)` : liqLog ? ' · no liquidity add in this run' : ''; })()}`) /* the run that STARTED at the Dec 1 00:00 tick still burned $BOB and added no liquidity, though logged after 00:01 (A-Z 2026-11-21) */;
     const day = runs.filter((e) => Date.parse(e.time) >= nowMs - 86400000), b24 = day.reduce((a, e) => a + (+e.bobaiBurned || 0), 0);
     out.push(`📊 Last 24h: <b>${day.length}</b> buyback${day.length === 1 ? '' : 's'}${day.length ? ` · ${fmtAmt(b24)} BOBAI burned${usd(b24 * (t.price || 0))}` : ''}`);
   } else {
@@ -4015,7 +4048,7 @@ async function handleCommand(msg, env) {
     case 'pop': {
       const get = (u) => fetch(u, { signal: AbortSignal.timeout(10000) }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
       const [d, all, pool, px] = await Promise.all([get('https://brainonbnb.com/api/pop/top?scope=day'), get('https://brainonbnb.com/api/pop/top?scope=all'), get('https://brainonbnb.com/api/pop/pool'), get('https://brainonbnb.com/api/price')]);
-      reply = d || all ? renderPopNow(new Date().toISOString().slice(0, 10), d, all, pool, px && px.price_usd) : 'The Brain Pop board did not answer just now. Try again in a minute, or play: https://brainonbnb.com/pop';
+      reply = d || all ? renderPopNow(new Date().toISOString().slice(0, 10), d, all, pool, px && px.price_usd) : 'The Brain Pop board did not answer just now. Try again in a minute, or play: https://brainonbnb.com/m/pop?from=tg';
       break;
     }
     case '/giggle':
@@ -4025,7 +4058,9 @@ async function handleCommand(msg, env) {
         const r = await fetch('https://logs.brainonbnb.com/logs/burns.json', { cf: { cacheTtl: 120 } });
         if (r.ok) burns = await r.json();
       } catch { /* said on the card below */ }
-      reply = formatGiggleCard(burns || [], Date.now(), await getBnbUsd());
+      let donation = null;
+      try { const d = await fetch('https://brainonbnb.com/giggle-donation.json', { cf: { cacheTtl: 60 } }); if (d.ok) donation = await d.json(); } catch { /* the card says on its way */ }
+      reply = formatGiggleCard(burns || [], Date.now(), await getBnbUsd(), donation);
       if (!Array.isArray(burns)) reply += '\n\n<i>The bot log did not answer just now, so the sends are not counted. Try again in a minute.</i>';
       break;
     }
@@ -4052,7 +4087,7 @@ async function handleCommand(msg, env) {
 💀 At the dead address: ${burn.burnedTokens === null ? '<i>the chain read failed, try again</i>' : `<b>${fmtAmt(burn.burnedTokens)} BOBAI</b>${approxUsd(burn.burnedTokens, bobaiPx)} · <b>${burn.percent}%</b> of supply`}
 
 👷 <b>$BOB</b> (Build On BNB)
-🤖 Burned by the bot: ${logOk ? `<b>${fmtAmt(ours.bob)} BOB</b>${approxUsd(ours.bob, bob.price)}${share(ours.bob, bob.burned)}` : '<i>the bot log did not answer</i>'}
+🤖 Burned by the bot: ${logOk ? `<b>${fmtAmt(ours.bob)} BOB</b>${approxUsd(ours.bob, bob.price)}${share(ours.bob, bob.burned)}${Date.now() >= LIQ_FOREVER_START ? ' <i>(last burn Nov 27, 2026; since Dec 1 that third adds liquidity)</i>' : ''}` : '<i>the bot log did not answer</i>'}
 💀 At the dead address: <b>${bob.burned === null ? '?' : fmtAmt(bob.burned)} BOB</b>${bob.burned === null ? '' : approxUsd(bob.burned, bob.price)}
 
 ⚙️ ${logOk ? `${ours.runs.toLocaleString('en-US')} bot runs in the log · ` : ''}checks every 10 minutes from <a href="https://bscscan.com/address/${BOT_WALLET}">${BOT_WALLET.slice(0, 6)}…${BOT_WALLET.slice(-4)}</a> · /bot shows the split
@@ -4075,7 +4110,8 @@ async function handleCommand(msg, env) {
         const r = await fetch('https://logs.brainonbnb.com/logs/burns.json', { cf: { cacheTtl: 120 } });
         if (r.ok) burns = await r.json();
       } catch { /* the chain figures still show; the last run says the log did not answer */ }
-      reply = formatTaxCard(await readTaxOnchain(), burns);
+      let liqLog = null; try { const r = await fetch('https://logs.brainonbnb.com/logs/bobai-liq-log.json', { cf: { cacheTtl: 120 } }); if (r.ok) liqLog = await r.json(); } catch { /* the liquidity part is then not named */ }
+      reply = formatTaxCard(await readTaxOnchain(), burns, Date.now(), liqLog);
       break;
     }
 
@@ -4238,15 +4274,15 @@ ${lq.depth.map(d => row(d, d.impactSell, d.costSell)).join('\n')}
 Here's what I can do:
 
 🔔 /alerts — Buy & burn alert tiers
-⚙️ /bot — What the bot does: the 3% split now & upcoming
+⚙️ /bot — What the bot does: the 3% split and its history
 🔥 /burn — Burned by the bot & at the dead address, BOBAI and BOB, in USD
 🛒 /buy — How to buy BOBAI
 📋 /ca — Contract address
 🤖 /defi — The DeFi agent as a portfolio: put in, worth, P&L, last 24 h
-☀️ /giggle — Giggle Academy pot: countdown & BNB collected
+☀️ /giggle — Giggle Academy pot: donated Nov 20, every send with its tx
 💧 /liq — Liquidity depth, price impact & trade cost
 🎁 /nft — Buy Drops NFT — tier progress & latest mints
-🎮 /pop — Brain Pop: today's board, the prize pool, play
+🎮 /pop — Brain Pop: the final boards (season ended Nov 30)
 📊 /price — Live price, volume & market stats
 ⚠️ /security — Anti-scam reminder & official links
 🧠 /social — All project links
@@ -4515,7 +4551,9 @@ export default {
         // The date each daily post last went out. A running cron says nothing
         // about them: the whale recap was silent for six days in September
         // 2026 under a heartbeat that never missed.
-        daily: { whale_recap: await env.KV.get('last_daily_summary'), lp_card: await env.KV.get('lp_report_date'), market_card: await env.KV.get('market_card_date') },
+        daily: { whale_recap: await env.KV.get('last_daily_summary'), lp_card: await env.KV.get('lp_report_date'), market_card: await env.KV.get('market_card_date'),
+          // the Brain Pop night post of yesterday's board (A-Z 2026-11-21: a lost season-over post on 1 Dec would have stayed silent)
+          pop_champ: await (async () => { const day = new Date(Date.now() - 86400e3).toISOString().slice(0, 10); return { day, in_season: day >= POP_FIRST && day <= POP_LAST, flag: await env.KV.get('pop_champ:' + day) }; })() },
         webhook_secured: Boolean(env.TG_WEBHOOK_SECRET) && Boolean(await env.KV.get('webhook_secret_version')),
         ...(await healthEvidence(env)),
       }), { headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
@@ -4781,9 +4819,11 @@ export default {
     if (url.pathname === '/pop-champion' && request.method === 'GET') {
       const d = url.searchParams.get('d') || '';
       if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return new Response('d=YYYY-MM-DD', { status: 400 });
-      const text = await popChampionText(d), champ = await popChampionRun(d);
+      const chainTx = await popChainTx(d), champ = await popChampionRun(d);
+      let text = await popChampionText(d);
+      if (text && chainTx) text = withChainLine(text, chainTx); /* the line the night post carries (10.11.) */
       /* the post as it would go out (7.11.): the champion's card as the photo, the text as its caption with the challenge line */
-      return new Response(JSON.stringify({ day: d, text: text === undefined ? 'board did not answer' : text, photo: champ ? 'https://brainonbnb.com/og/pop/' + champ + '.png?d=' + d : null, caption: champ && text ? text.replace('▶️ Play today: https://brainonbnb.com/m/pop', '⚔️ Beat the champion: https://brainonbnb.com/m/pop/' + champ) : null }), { headers: { 'content-type': 'application/json' } });
+      return new Response(JSON.stringify({ day: d, text: text === undefined ? 'board did not answer' : text, photo: champ ? 'https://brainonbnb.com/og/pop/' + champ + '.png?d=' + d : null, caption: champ && text ? text.replace('▶️ Play today: https://brainonbnb.com/m/pop?from=tg', '⚔️ Beat the champion: https://brainonbnb.com/m/pop/' + champ + '?from=tg') : null }), { headers: { 'content-type': 'application/json' } });
     }
     if (url.pathname === '/whale-summary' && request.method === 'GET') {
       try {

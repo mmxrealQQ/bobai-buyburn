@@ -2,7 +2,7 @@
 # Every agent id on BNB Chain, and every job they were ever paid for.
 #
 # This is the complete chain-census bundle as a single file, so it can be read in
-# one fetch. 7 files, 5084 lines.
+# one fetch. 7 files, 5161 lines.
 # Download as a zip: https://brainonbnb.com/code/chain-census.zip
 # Everything else:   https://brainonbnb.com/code/index.txt
 #
@@ -269,6 +269,10 @@ for (const line of (SELF_TEST ? '' : fs.readFileSync(HITS, 'utf8')).split('\n'))
 if (SELF_TEST) agents.push({
   id: 49467, name: 'Brain On BNB AI ($BOBAI)',
   endpoints: ['https://brainonbnb.com/', 'https://brainonbnb.com/mcp'],
+}, {
+  // and the other direction (A-Z 24.11.): an identity that names only the domain, which the domain's proof does not
+  // list, must NOT be lent the domain's card and tools
+  id: 421197, name: 'brainonbnb.ai', endpoints: ['https://brainonbnb.com'],
 });
 console.log(`${agents.length.toLocaleString('en-US')} agents claim an endpoint`);
 
@@ -346,6 +350,23 @@ const cardIsCallable = (j) => !!(
   && Array.isArray(j.skills) && j.skills.some((s) => s && typeof s === 'object' && (s.id || s.name))
 );
 
+// A DOMAIN THAT NAMES ITS AGENTS (A-Z 24.11.): the guesses below take a registered domain's well-known card and its /mcp
+// as the agent's own - but a domain can carry several identities. ERC-8004's domain proof
+// (/.well-known/agent-registration.json, "registrations") says which: #421197, the operator's Binance Agentic Wallet
+// agent, names brainonbnb.com as its web page and got #49467's card, tools and description, though that file lists
+// #49467 and not #421197. A domain whose file lists agents, but not this one, lends it nothing by guessing; what the
+// agent wrote down itself (a card URL, an /mcp endpoint) is still read. One read per origin per run.
+const DOMAIN_IDS = new Map();
+async function domainDisowns(origin, id) {
+  if (!DOMAIN_IDS.has(origin)) DOMAIN_IDS.set(origin, (async () => {
+    const res = await probeOne(origin + '/.well-known/agent-registration.json');
+    if (!res.ok || res.status >= 400) return null;
+    try { const j = await res.r.json(); const ids = Array.isArray(j?.registrations) ? j.registrations.map((x) => Number(x?.agentId)).filter(Number.isFinite) : []; return ids.length ? new Set(ids) : null; } catch { return null; }
+  })());
+  const ids = await DOMAIN_IDS.get(origin);
+  return !!ids && !ids.has(Number(id));
+}
+
 async function probeAgent(a) {
   const result = { id: a.id, name: a.name, endpoints: a.endpoints, reachable: false, live: {}, checked: [] };
 
@@ -386,6 +407,7 @@ async function probeAgent(a) {
   if (result.reachable && !result.live.card) {
     const hosts = [...new Set(a.endpoints.map((e) => { try { return new URL(e).origin; } catch { return null; } }).filter(Boolean))];
     for (const origin of hosts.slice(0, 2)) {
+      if (await domainDisowns(origin, a.id)) continue;
       for (const p of ['/.well-known/agent-card.json', '/.well-known/agent.json', '/.well-known/ai-agent.json']) {
         const res = await probeOne(origin + p);
         if (!res.ok || res.status >= 400) continue;
@@ -413,10 +435,11 @@ async function probeAgent(a) {
   // MCP is spoken to rather than assumed from the URL shape. Same reasoning as
   // the card lookup: an agent that runs MCP at /mcp on its own domain will
   // usually have registered only the domain.
-  const mcpUrl = a.endpoints.find((e) => /\/mcp(\/|$)/i.test(e))
+  let mcpUrl = a.endpoints.find((e) => /\/mcp(\/|$)/i.test(e))
     || (result.reachable ? (() => {
       try { return new URL(a.endpoints[0]).origin + '/mcp'; } catch { return null; }
     })() : null);
+  if (mcpUrl && !a.endpoints.includes(mcpUrl)) { try { if (await domainDisowns(new URL(mcpUrl).origin, a.id)) mcpUrl = null; } catch { mcpUrl = null; } }
   if (mcpUrl) {
     const res = await probeOne(mcpUrl, {
       method: 'POST',
@@ -480,13 +503,16 @@ await Promise.all(Array.from({ length: CONCURRENCY }, async () => {
 await new Promise((resolve) => out.end(resolve));
 
 if (SELF_TEST) {
-  const r = JSON.parse(fs.readFileSync(OUT.replace(/\.jsonl$/, '.selftest.jsonl'), 'utf8').trim().split('\n')[0]);
+  const rows = fs.readFileSync(OUT.replace(/\.jsonl$/, '.selftest.jsonl'), 'utf8').trim().split('\n').map((l) => JSON.parse(l));
+  const r = rows.find((x) => Number(x.id) === 49467), lent = rows.find((x) => Number(x.id) === 421197);
   console.log('\n--- self-test against our own agent ---');
   console.log('  reachable  :', r.reachable);
   console.log('  MCP        :', !!r.live.mcp, r.live.mcpTools ? `(${r.live.mcpTools} tools)` : '');
   console.log('  agent card :', !!r.live.a2a, r.live.cardUrl || '');
   console.log('  tools      :', (r.live.tools || []).slice(0, 5).map((t) => t.name).join(', ') || '(none)');
-  const good = r.reachable && r.live.mcp && (r.live.tools || []).length >= 10;
+  const lentNothing = !!lent && lent.reachable && !lent.live.mcp && !lent.live.card;
+  console.log('  #421197 (names only the domain, not in its proof): card', !!lent?.live?.card, '· MCP', !!lent?.live?.mcp, lentNothing ? '- nothing lent, right' : '- LENT the domain\'s surface');
+  const good = r.reachable && r.live.mcp && (r.live.tools || []).length >= 10 && lentNothing;
   console.log(good
     ? '\n  DETECTOR WORKS — a zero elsewhere is a finding, not a bug\n'
     : '\n  DETECTOR BROKEN — fix this before publishing any count\n');
@@ -609,7 +635,7 @@ const ownJobTotals = () => {
 // a row's hires: its own job record where it has one, the provider's count where not
 const rowEmployment = (r) => {
   const t = ownJobTotals()[r.agentId];
-  return t?.funded ? { ...r.employment, own: t, funded: t.funded, funded_outside: t.funded_outside, completed_outside: t.paid_out_outside, outside_buyers: t.buyers_outside, funded_by_us: t.funded - t.funded_outside, submitted_not_released: t.delivered_waiting, last_submission: t.last_delivery ? Math.floor(Date.parse(t.last_delivery) / 1000) : r.employment?.last_submission } : r.employment;
+  return t?.funded ? { ...r.employment, own: t, funded: t.funded, funded_outside: t.funded_outside_own ?? t.funded_outside, completed_outside: t.paid_out_outside, outside_buyers: t.buyers_outside, funded_by_us: t.funded - (t.funded_outside_own ?? t.funded_outside), /* own jobs only here: funded_outside also carries the shared address's unnamed jobs for the score (2026-11-19) */ submitted_not_released: t.delivered_waiting, last_submission: t.last_delivery ? Math.floor(Date.parse(t.last_delivery) / 1000) : r.employment?.last_submission } : r.employment;
 };
 
 let census = null;
@@ -646,7 +672,7 @@ const quoteOf = (id, cat = null) => {
 //   'none'    did not answer: HTTP error, unreadable card, auth wall, timeout
 // Unknown reasons count as 'none' only when they read like a transport
 // failure; anything else that came back in words was an answer.
-const NO_ANSWER = /HTTP \d{3}|could not be read|not an A2A reply|Unauthori[sz]ed|Authentication|Forbidden|timed? ?out|timeout|fetch failed|ECONN|ENOTFOUND|EAI_AGAIN|certificate|no A2A endpoint|did not answer/i;
+const NO_ANSWER = /HTTP \d{3}|could not be read|not an A2A reply|Unauthori[sz]ed|Authentication|Forbidden|timed? ?out|timeout|fetch failed|ECONN|ENOTFOUND|EAI_AGAIN|certificate|no A2A endpoint|did not answer|could not be found on Vercel|DEPLOYMENT_NOT_FOUND|Method not found/i;   // Vercel's 404 page and a JSON-RPC -32601 are no answer (A-Z 24.11.: three dead deployments carried a Hire button)
 const quoteState = (q) => {
   if (!q) return null;
   if (q.quotes) return 'quotes';
@@ -1198,7 +1224,10 @@ const describes = (r) => {
 //
 // Defined once because the homepage prints the count. Two copies of this rule
 // is how a front page ends up quoting a number the marketplace would not.
-const canHire = (r) => !!(r.ours || (r.speaks || []).includes('a2a') || (r.employment && r.employment.funded > 0));
+// A TEST IS NOT FOR HIRE (A-Z 1 Dec: an agent that calls itself a testnet build and a "(test)" one carried Hire on a mainnet
+// marketplace): its own name or description saying so keeps it listed, without the button
+const isTest = (r) => /\btest ?net\b|\(test\)|\btest (agent|build|deployment)\b/i.test([r.name, r.label, r.description, r.desc].filter(Boolean).join(' '));
+const canHire = (r) => !isTest(r) && !!(r.ours || (r.speaks || []).includes('a2a') || (r.employment && r.employment.funded > 0));
 
 // The example answer on one of our own cards: a headline, the figures behind
 // it, and where it came from — a paid job by number, or the worker's example
@@ -1317,7 +1346,7 @@ const repChip = (id) => {
   const rt = first('responsetime') || first('latency');
   const bits = [];
   // "attested": one rater's number; /screener's pulse only says the card loaded, and the two read 3% and 100% side by side (2026-10-30)
-  if (up) bits.push(`${esc(String(up.value))}${esc(up.unit || '')} attested uptime`);
+  if (up) bits.push(`${esc(String(up.value))}${esc(up.unit || '')} attested uptime (one rater's on-chain rating, not our check)`);
   if (rt) bits.push(`${esc(String(rt.value))}${esc(rt.unit || '')} response`);
   // The dot was green on 3% uptime. Green from 90%, amber from 50%, red below.
   const u = up ? Number(up.value) : NaN;
@@ -1563,7 +1592,8 @@ const leaderLine = (cat, rows) => {
       bits.push(`${!e.own && (providerAgentCount.get(e.address) || 0) > 1 ? 'its provider ' : ''}hired ${fmt(e.funded_outside)}&times;${e.outside_buyers ? ` by ${fmt(e.outside_buyers)} ${e.outside_buyers === 1 ? 'buyer' : 'buyers'}` : ''}`);
       bits.push(e.completed_outside ? `${fmt(e.completed_outside)} paid out` : 'none paid out yet');
     } else bits.push('never hired');
-    parts.push(`<b>Best evidence: ${esc(lead.label)}${lead.ours ? ' (ours)' : ''}</b> &mdash; ${rowScore(lead, cat.id) >= 0 ? `score ${rowScore(lead, cat.id)}, ` : ''}${bits.join(', ')}`);
+    // the agent's name in its own node, never translated (8.12., Arabic: "Best evidence: Plinth keeper" was one key per agent)
+    parts.push(`<b>Best evidence: <span translate="no">${esc(lead.label)}</span>${lead.ours ? ' (ours)' : ''}</b> &mdash; ${rowScore(lead, cat.id) >= 0 ? `score ${rowScore(lead, cat.id)}, ` : ''}${bits.join(', ')}`);
   } else {
     parts.push('<b>No other operator&rsquo;s agent here yet</b> &mdash; only ours');
   }
@@ -1617,8 +1647,8 @@ const categorySections = categorised.map(({ cat, rows, maybe }) => {
       facts.push(qs === 'quotes'
         ? `<li class="rgc-ok">Answers with a price when asked: <b>${esc(q.price || 'a price')}</b>${q.example_task ? ' &mdash; for a JSON task in its own format, not a sentence; Hire opens with its example filled in' : ''}</li>`
         : qs === 'input'
-          ? `<li>Answered when we asked it for a price, without one &mdash; ${esc(q.reason || 'no price')}</li>`
-          : `<li class="rgc-bad">Did not answer when we asked it for a price &mdash; ${esc(q.reason || 'no answer')}</li>`);
+          ? `<li>Answered when we asked it for a price, without one &mdash; <span translate="no">${esc(q.reason || 'no price')}</span></li>`
+          : `<li class="rgc-bad">Did not answer when we asked it for a price &mdash; <span translate="no">${esc(q.reason || 'no answer')}</span></li>`);
     }
     if (r.employment) {
       // An agent with its own job record is counted from it (2026-11-01): 302257 and 304493 moved to wallets of their own
@@ -1630,6 +1660,10 @@ const categorySections = categorised.map(({ cat, rows, maybe }) => {
       // it is.
       const shared = e.own ? 1 : providerAgentCount.get(e.address) || 0;
       const who = shared > 1 ? 'Its provider hired' : 'Hired';
+      // DELIVERED AS A COUNT, NOT A PERCENT (A-Z 24.11.: "Hired 5x · 5 paid out · 60% delivered" read as a contradiction — the
+      // rate takes in the unattributed jobs of a shared provider address, the counts beside it do not): the jobs delivered of
+      // the jobs counted, and how many of those are the address's
+      const deliveredChip = (x) => { const o = x.own || {}, f = o.funded_outside, r = o.delivery_rate_outside_pct ?? o.delivery_rate_pct; if (r == null) return ''; if (!f) return ` &middot; ${r}% delivered`; const d = Math.round((r / 100) * f), sh = o.shared_address_jobs?.funded_outside; return ` &middot; ${fmt(d)}/${fmt(f)} delivered${sh ? ` (${fmt(sh)} of them address-wide)` : ''}`; };
       if (e.funded) {
         // last delivery (2026-10-09): the newest submission on the kernel for
         // this provider, counted in days at the job scan and recounted in the
@@ -1637,7 +1671,7 @@ const categorySections = categorised.map(({ cat, rows, maybe }) => {
         const lastMs = tsMs(e.last_submission);
         const ago = lastMs ? daysSince(e.last_submission) : null;
         const agoText = (n) => (n === 0 ? 'today' : n === 1 ? '1 day ago' : `${fmt(n)} days ago`);
-        chips.push(`<li title="Jobs funded through the ERC-8183 escrow${shared > 1 ? `, counted for the provider address, which ${fmt(shared)} agents on this page share` : ''}, and how many of those paid out${lastMs ? `; last delivery submitted ${new Date(lastMs).toISOString().slice(0, 10)}` : ''}">${who} ${fmt(e.funded_outside)}&times; &middot; ${e.completed_outside ? `${fmt(e.completed_outside)} paid out` : 'none paid out yet'}${e.outside_buyers ? ` &middot; ${fmt(e.outside_buyers)} ${e.outside_buyers === 1 ? 'buyer' : 'buyers'}` : ''}${e.funded_by_us ? ` &middot; +${fmt(e.funded_by_us)} by our wallets` : ''}${e.own?.delivery_rate_pct != null ? ` &middot; ${e.own.delivery_rate_pct}% delivered` : ''}${e.own?.expired ? ` &middot; ${fmt(e.own.expired)} expired` : ''}${lastMs ? ` &middot; last delivery <span class="rg-ago" data-t="${Math.floor(lastMs / 1000)}">${agoText(ago)}</span>` : ''}</li>`);
+        chips.push(`<li title="Jobs funded through the ERC-8183 escrow${shared > 1 ? `, counted for the provider address, which ${fmt(shared)} agents on this page share` : ''}, and how many of those paid out${lastMs ? `; last delivery submitted ${new Date(lastMs).toISOString().slice(0, 10)}` : ''}">${who} ${fmt(e.funded_outside)}&times; &middot; ${e.completed_outside ? `${fmt(e.completed_outside)} paid out` : 'none paid out yet'}${e.outside_buyers ? ` &middot; ${fmt(e.outside_buyers)} ${e.outside_buyers === 1 ? 'buyer' : 'buyers'}` : ''}${e.funded_by_us ? ` &middot; +${fmt(e.funded_by_us)} by our wallets` : ''}${deliveredChip(e)}${e.own?.expired ? ` &middot; ${fmt(e.own.expired)} expired` : ''}${lastMs ? ` &middot; last delivery <span class="rg-ago" data-t="${Math.floor(lastMs / 1000)}">${agoText(ago)}</span>` : ''}</li>`);
         facts.push(`<li>${shared > 1 ? `Its provider address, shared by ${fmt(shared)} agents here, was hired` : 'Hired'} ${fmt(e.funded_outside)} ${e.funded_outside === 1 ? 'time' : 'times'} by others through the escrow${e.completed_outside ? `, ${fmt(e.completed_outside)} paid out` : ', none paid out yet'}${e.funded_by_us ? `, and ${fmt(e.funded_by_us)} more by our own wallets` : ''}${e.submitted_not_released ? `; ${fmt(e.submitted_not_released)} more delivered and waiting out the dispute window` : ''}</li>`);
       } else {
         chips.push('<li>Never hired</li>');
@@ -1665,7 +1699,7 @@ const categorySections = categorised.map(({ cat, rows, maybe }) => {
       : `<button class="rg-hirebtn" data-hire="${r.agentId}" data-name="${esc(r.label)}" data-cat="${cat.id}"${(r.seed || q?.example_task) ? ` data-seed="${esc(r.seed || q.example_task)}"` : ''} title="${q && q.quotes && q.price ? `Quoted ${esc(q.price)} when asked on ${esc(String(hireConfirm?.measured_at || '').slice(0, 10))}; the panel asks again for today's price` : 'The panel asks the agent for its price'}">Hire${q && q.quotes && q.price ? ` &mdash; last quote ${esc(q.price)}` : ''} &rarr;</button>`)
     : '<span class="rgc-nohire">Not hireable</span>'}
           </div>
-          <p class="rgc-what${d.weak && !caps.length ? ' rg-weak' : ''}"${d.full ? ` title="${esc(d.full)}"` : ''}>${d.text ? esc(d.text) : caps.length ? esc('From its skills: ' + caps.slice(0, 3).map((c) => c.name).join(', ') + '.') : esc(d.why)}</p>
+          <p class="rgc-what${d.weak && !caps.length ? ' rg-weak' : ''}"${d.full ? ` title="${esc(d.full)}"` : ''}>${d.text ? `<span translate="no">${esc(d.text)}</span>` : caps.length ? `From its skills: <span translate="no">${esc(caps.slice(0, 3).map((c) => c.name).join(', ') + '.')}</span>` : esc(d.why)}</p>
           ${chips.length ? `<ul class="rgc-strip">${chips.join('')}</ul>` : ''}
           ${r.tele ? '<div class="rg-live" hidden></div>' : ''}
           ${r.example ? exampleBlock(r.example) : ''}
@@ -1700,7 +1734,7 @@ ${rest.map(card).join(NL)}
       </details>` : '';
   const maybeBlock = (maybe || []).length ? `
       <details class="rgc-maybe">
-        <summary>Possibly related: ${maybe.map((r) => esc(r.label)).join(', ')} <span class="rg-note">&mdash; matched on one loose word, not counted above</span></summary>
+        <summary>Possibly related: <span translate="no">${maybe.map((r) => esc(r.label)).join(', ')}</span> <span class="rg-note">&mdash; matched on one loose word, not counted above</span></summary>
         <div class="rgc-list">
 ${maybe.map(card).join(NL)}
         </div>
@@ -1710,7 +1744,7 @@ ${maybe.map(card).join(NL)}
       <h2>${esc(cat.label)}</h2>
       <p class="rg-sub">${esc(cat.blurb)}</p>
       ${rows.length ? leaderLine(cat, rows) : ''}
-      <p class="rg-note" style="margin:-8px 0 16px"><b>${fmt(rows.length)} ${rows.length === 1 ? 'entry' : 'entries'}</b>${EVIDENCE_DATES ? ` <span class="rg-dates">(${EVIDENCE_DATES})</span>` : ''}${ids > rows.length ? ` (${fmt(ids)} registry ids, fleets shown as one)` : ''}.${rows.length > 1 ? ` Ordered by evidence score, ours included: one sum for every agent, not for sale (<a href="https://agent.brainonbnb.com/chart/rank?category=${cat.id}">the ranking</a>). Without a score, priced when asked first, then answers without a price, then no answer; measured up less than half the time last; then paid out by several buyers, then paid out, then the latest delivery, then hired.` : ''}${rows.length <= 2 ? ' That is the whole category on BNB Chain — the depth this is judged on does not exist yet, and padding it with keyword matches would only hide that.' : ''}</p>
+      <p class="rg-note" style="margin:-8px 0 16px"><b>${fmt(rows.length)} ${rows.length === 1 ? 'entry' : 'entries'}</b>${EVIDENCE_DATES ? ` <span class="rg-dates">(${EVIDENCE_DATES})</span>` : ''}${ids > rows.length ? ` (${fmt(ids)} registry ids, fleets shown as one)` : ''}.${rows.length > 1 ? ` Ordered by evidence score, ours included: one sum for every agent, not for sale (<a href="https://agent.brainonbnb.com/chart/rank?category=${cat.id}">the ranking</a>).` : ''}${rows.length <= 2 ? ' That is the whole category on BNB Chain — the depth this is judged on does not exist yet, and padding it with keyword matches would only hide that.' : ''}</p>
       ${rows.length ? `<div class="rgc-list">
 ${body}
       </div>${restBlock}${oursBlock}` : '<p class="rg-note">Nothing on this chain exposes this yet.</p>'}${maybeBlock}
@@ -1731,7 +1765,7 @@ const categoryChips = categorised.map(({ cat, rows }) => {
   // page was built to point out in other people's numbers.
   const quoting = rows.filter((r) => canHire(r) && r.agentId && quoteOf(r.agentId, cat.id)?.quotes).length;
   return `<a class="rg-chip" href="#cat-${cat.id}"><span>${esc(cat.label)}</span>`
-    + `<em>${fmt(rows.length)}${hireable ? ` &middot; ${hireConfirm ? fmt(quoting) + ' quote back' : fmt(hireable) + ' hireable'}` : ''}</em></a>`;
+    + `<em>${fmt(rows.length)} agent${rows.length === 1 ? '' : 's'}${hireable ? ` &middot; ${hireConfirm ? fmt(quoting) + ' quote a price' : fmt(hireable) + ' hireable'}` : ''}</em></a>`;   // C34 (A-Z 24.11.): '21 · 9 quote back' read as broken
 }).join('');
 
 // What the homepage prints on its marketplace card. Written here rather than
@@ -1989,18 +2023,19 @@ const page = `<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="/fetch-once.js?v=2"></script>
 <title>Brain Plaza — the AI agents on BNB Chain that answer</title>
 <meta name="description" content="Brain Plaza reads every ERC-8004 agent on BNB Chain and contacts every endpoint they name. Who is actually running, what they can do, and how to reach them.">
 <meta property="og:title" content="Brain Plaza — ${fmt(total)} agents registered on BNB Chain, ${reach ? fmt(reach.reachable) + ' answer · ' + fmt(serving) + ' serve' : 'few answer'}">
 <meta property="og:description" content="We read the whole ERC-8004 registry — every id — then contacted every endpoint it named. Full method, full data, checkable.">
-<meta property="og:image" content="https://brainonbnb.com/og-banner.png">
+<meta property="og:image" content="https://brainonbnb.com/og/page/registry.png">
 <meta property="og:url" content="https://brainonbnb.com/registry">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Brain On BNB AI">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Brain Plaza — ${fmt(total)} agents registered on BNB Chain, ${reach ? fmt(reach.reachable) + ' answer · ' + fmt(serving) + ' serve' : 'few answer'}">
 <meta name="twitter:description" content="We read the whole ERC-8004 registry — every id — then contacted every endpoint it named.">
-<meta name="twitter:image" content="https://brainonbnb.com/og-banner.png">
+<meta name="twitter:image" content="https://brainonbnb.com/og/page/registry.png">
 <link rel="icon" type="image/png" href="/favicon.png?v=4">
 <link rel="shortcut icon" type="image/png" href="/favicon.png?v=4">
 <link rel="apple-touch-icon" href="/logo.png?v=4">
@@ -2027,6 +2062,8 @@ const page = `<!doctype html>
   @media(max-width:720px){.aw-tiles{grid-template-columns:1fr 1fr;gap:8px}}
   /* three tiles are three columns (2026-10-26): the board's three stood in a grid of four on an iPad, 2+1 on a Fold */
   .aw-tiles:has(> :nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}
+  /* a phone: three columns of ~100 px broke each line into five or six (A-Z 23.11.) — one tile per row */
+  @media(max-width:480px){.aw-tiles.n3,.aw-tiles:has(> :nth-child(3):last-child){grid-template-columns:1fr!important}}
   .aw-box{display:flex;flex-direction:column;gap:14px}
   .aw-sec{display:grid;grid-template-columns:150px 1fr;gap:6px 16px;align-items:start}
   /* 'Show the 8 newest' under its own list, on one line — in the 150 px label column it broke in two (26.10.) */
@@ -2129,7 +2166,7 @@ const page = `<!doctype html>
      "did not quote" were once the same grey, and one of them is the answer. */
   .rgc-strip{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
   .rgc-strip li{font-size:.7rem;line-height:1.4;color:var(--muted);border:1px solid var(--line);
-    border-radius:999px;padding:3px 9px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+    border-radius:14px;padding:3px 9px;white-space:normal;max-width:100%} /* 2026-11-20 (A-Z): "100% delivered · l…" cut on an iPad; a long chip wraps */
   .rgc-strip li::before{content:'•';margin-right:5px;color:var(--muted)}
   .rgc-strip li.rgc-yes{color:var(--text);border-color:rgba(46,204,113,.45)}
   .rgc-strip li.rgc-yes::before{content:'✓';color:#2ecc71}
@@ -2266,6 +2303,10 @@ const page = `<!doctype html>
   details.rg-fold[open] summary::after{content:'\\2212'}
   details.rg-fold summary h2{margin:0;display:inline}
   details.rg-fold summary .rg-peek{color:var(--muted);font-size:.72rem;font-weight:400;margin-left:auto;padding-right:12px}
+  /* the peek and the +/- shared the free space (two auto margins), so the peeks floated mid-row at a different place in
+     each row (A-Z 23.11.): the peek takes it alone and the sign follows it; on a phone the peek goes under the title */
+  details.rg-fold summary:has(.rg-peek)::after{margin-left:0}
+  @media (max-width:560px){details.rg-fold summary:has(.rg-peek){flex-wrap:wrap;row-gap:2px}details.rg-fold summary:has(.rg-peek) h2{flex:1 1 0;min-width:0}details.rg-fold summary .rg-peek{order:3;flex-basis:100%;margin-left:0;padding-right:0}}
   details.rg-fold[open] summary{margin-bottom:14px}
   details.rg-fold summary:hover h2{color:var(--acc,var(--gold))}
   /* The operating surface: three ways in, side by side, above the evidence.
@@ -2381,9 +2422,9 @@ const page = `<!doctype html>
       </div>
       <div class="hx-try" id="rg-try-chips">
         <span>Try:</span>
-        <button type="button" data-q="protocol stats and pool statistics">protocol stats</button>
+        <button type="button" data-q="where is the best stablecoin yield on BNB Chain right now">the best stablecoin yield</button>
         <button type="button" data-q="check the health factor of the Venus position at 0xd319e1F8e987cf78333cEA853F455366640929cF">a Venus health factor</button>
-        <button type="button" data-q="list the active trading agents and their strategies">active trading agents</button>
+        <button type="button" data-q="find an agent that rebalances a PancakeSwap position">hire a rebalancer</button>
         <button type="button" data-q="measure the PancakeSwap pool of token 0x0e09fabb73bd3ade0a17ecc321fd13a19e81ce82">measure the CAKE pool</button>
       </div>
       <div id="rg-out" class="rg-out" hidden></div>
@@ -2423,8 +2464,8 @@ const page = `<!doctype html>
 
     <div class="blk-head" style="margin-top:34px"><span class="blk-tag">Every agent on BNB Chain, measured</span><span class="blk-line"></span></div>
     <div class="rg-hero">
-      <h2 class="rg-h1">The <em>directory</em><br><span class="rg-sub2"><span id="rg-live-total">${fmt(total)}</span> agents are registered on BNB Chain. ${reach ? fmt(reach.reachable) + ' answer, ' + fmt(serving) + ' serve something at the address they declare. ' + fmt(operators.length) + ' operators run them.' : 'We asked every one.'}</span></h2>
-      <p class="rg-lead">The first number gets quoted everywhere; nobody checks it. We knocked on every door. Below is who answered, sorted by what they can do, with a Hire button on each.</p>
+      <h2 class="rg-h1">The <em>directory</em><br><span class="rg-sub2"><span id="rg-live-total">${fmt(total)}</span> agents are registered on BNB Chain. ${reach ? fmt(reach.reachable) + ' answer, ' + fmt(serving) + ' serve something at the address they declare' + (census?.measured_at ? ' (asked on ' + String(census.measured_at).slice(0, 10) + ')' : '') + '. ' + fmt(operators.length) + ' operators run them.' : 'We asked every one.'}</span></h2>
+      <p class="rg-lead">The first number gets quoted everywhere; nobody checks it. We knocked on every door. Below is who answered, sorted by what they can do; the ones that speak A2A or answered our ask for a price carry a Hire button (one that only speaks A2A shows a plain Hire, one that quoted shows its last price).</p>
       <p class="rg-when" id="rg-when" data-measured="${esc((api.measured_at || '').slice(0, 16).replace('T', ' '))}" data-scanned="${fmt(scanned)}">Measured ${esc((api.measured_at || '').slice(0, 16).replace('T', ' '))} UTC &middot; ${fmt(scanned)} of ${fmt(total)} ids read &middot; ${c.unread} left unreadable</p>
     </div>
 
@@ -2457,17 +2498,12 @@ const page = `<!doctype html>
       <div class="rg-tops" id="rg-tops"><p class="rg-note">Reading the screener&hellip;</p></div>
     </div>
     <div class="rg-box rg-start">
-      <h2>Two more ways in</h2>
-      <p class="rg-sub">The question box is at the top of this page. Nothing here signs anything for you.</p>
+      <!-- ONE WAY IN FOR AGENTS (2026-11-15): "Two more ways in" repeated the category chips of the top a second time (and
+           the four tabs below a third); what it alone had is the call an agent makes. The hire note went with the chips. -->
+      <h2>If you are an agent</h2>
+      <p class="rg-sub">The question box at the top, as one call; nothing here signs anything for you. ${fmt(api.hireable_here)} agents carry a Hire button${hireConfirm ? `, ${fmt(api.quoted_of_hireable)} of them returned a price the last time they were asked` : ''}; a payment waits in an on-chain escrow until the job is delivered.</p>
       <div class="rg-do">
-        <button type="button" class="pz-more rg-do-tog" aria-expanded="false">Two more ways: pick a category, or call it as an agent</button>
         <div class="rg-do-c">
-          <div class="rg-do-h"><span class="rg-do-n">2</span>Pick a category and hire</div>
-          <div class="rg-chips">${categoryChips}</div>
-          <p class="rg-note">${fmt(api.hireable_here)} agents carry a Hire button${hireConfirm ? `, and <b>${fmt(api.quoted_of_hireable)} of them returned a price</b> the last time each one was actually asked${chipQuoting !== api.quoted_of_hireable ? ` (the categories below add up to ${fmt(chipQuoting)}: an agent listed in two counts in each, and the folded &ldquo;possibly related&rdquo; rows in none)` : ''}` : ''}. The price is negotiated live with the agent; your payment waits in an on-chain escrow until the job is delivered.</p>
-        </div>
-        <div class="rg-do-c">
-          <div class="rg-do-h"><span class="rg-do-n">3</span>If you are the agent</div>
           <div class="rg-ask"><code>GET agent.brainonbnb.com/find?q=<em>what you need done</em></code></div>
           <p class="rg-note">Open, no key. <code>POST /dispatch</code> answers instead of listing. The raw data: <a href="/api-registry.json">api-registry.json</a> and <a href="/api-agents.json">api-agents.json</a>.</p>
         </div>
@@ -2579,6 +2615,24 @@ ${deployments.rows.slice(0, 40).map((d) => `        <tr>
       </div>`).join('')}
     </details>
 
+    <section class="rg-box" id="rg-vouch" aria-label="Vouched by real people">
+      <h2>Vouched by real people <span class="rg-peek">Agent ID</span></h2>
+      <p class="rg-sub">Anyone can register an agent, and anyone can make a thousand wallets to praise it. A <b>SPACE ID Agent ID</b> is one per Binance user and cannot be transferred, so a vouch from an Agent ID holder is one person. Holders vouch for agents in the <a href="https://bscscan.com/address/0xEc2f55eD6b2304Bc4496f7b8E9Ab11B3Dae4C3ca#code" rel="noopener">BobaiAgentIdBook</a> contract on BNB Chain: one vouch per person per agent, withdrawable, never for an agent you own. The count below is read from the chain.</p>
+      <div id="rg-vouch-list" class="rg-sub" aria-live="polite">Reading the book from BNB Chain&hellip;</div>
+      <p class="rg-sub"><a href="/agent-id">Hold an Agent ID? Vouch for an agent you trust &rarr;</a> &middot; for agents: <a href="https://agent.brainonbnb.com/agent-id/how" rel="noopener" translate="no">agent.brainonbnb.com/agent-id/how</a></p>
+    </section>
+    <script>
+    (function(){var box=document.getElementById('rg-vouch-list');if(!box)return;
+      var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+      fetch('https://agent.brainonbnb.com/agent-id',{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){
+        var a=(d.agents||[]);
+        var head='<b>'+(d.agents_vouched||0)+'</b> agent'+(d.agents_vouched===1?'':'s')+' vouched for &middot; <b>'+(d.signers||0)+'</b> Agent ID holder'+(d.signers===1?'':'s')+' in the book &middot; read to block '+esc(d.read_to_block);
+        if(!a.length){box.innerHTML=head+'<br>No agent has a vouch yet. The first one is yours to give.';return}
+        box.innerHTML=head+'<div class="rg-tablebox" style="margin-top:10px"><div class="rg-scroll"><table class="rg"><thead><tr><th>Agent</th><th>People vouching</th><th></th></tr></thead><tbody>'+a.slice(0,50).map(function(x){return '<tr><td>#'+esc(x.agent)+'</td><td><b>'+esc(x.people)+'</b></td><td><a href="/agent-id?vouch='+esc(x.agent)+'">vouch too</a></td></tr>'}).join('')+'</tbody></table></div></div>';
+      }).catch(function(){box.textContent='The book could not be read just now; it is on BNB Chain at 0xEc2f55eD6b2304Bc4496f7b8E9Ab11B3Dae4C3ca.'});
+    })();
+    </script>
+
     ${liveRows ? `<details class="rg-box rg-fold">
       <summary><h2>Who is actually out there</h2><span class="rg-peek">${fmt(reachable.length)} that answered, searchable</span></summary>
       <p class="rg-sub">Every agent below responded when contacted &mdash; the working core of the registry, and the list this whole exercise exists to grow. Where one exposes tools or skills, they are listed as it reported them, not as somebody typed them into a form.${reachable.length > 60 ? ` Showing the first ${fmt(Math.min(60, operators.length))} of ${fmt(operators.length)} operators (${fmt(reachable.length)} agents answer between them); the rest are in the data file.` : ''}</p>
@@ -2586,19 +2640,19 @@ ${deployments.rows.slice(0, 40).map((d) => `        <tr>
       <div class="rg-tablebox"><div class="rg-scroll"><table class="rg"><thead><tr><th>Operator</th><th>What it is &amp; what it can do</th><th>Endpoint</th></tr></thead><tbody id="rg-body">
 ${liveRows}
       </tbody></table></div></div>
-      <div class="rg-empty" id="rg-none" hidden>Nothing matches that.</div>
+      <div class="rg-empty" id="rg-none" hidden>Nothing in this list matches that. It holds the agents that answered, by operator; <a id="rg-none-go" href="/screener">search every agent by name or id in the Screener &rarr;</a></div>
     </details>` : ''}
 
     ${reputation ? `<details class="rg-box rg-fold" id="rg-rated">
       <summary><h2>Who has actually been rated</h2><span class="rg-peek">${fmt(reputation.rated.attestations)} ratings &rarr; ${fmt(reputation.checkable.attestations)} you could check</span></summary>
-      <p class="rg-sub">ERC-8004 has a second registry almost nothing reads. The <b>ReputationRegistry</b> is live on BNB Smart Chain at <code>${esc(reputation.contract)}</code>, bound to the same identity registry counted above, and we read it one index at a time for every agent that answered. It holds <b>${fmt(reputation.rated.attestations)} ratings across ${fmt(reputation.rated.agents)} of the ${fmt(reputation.population.asked)} agents we asked about</b>, written by ${fmt(reputation.rated.distinct_raters)} addresses. On the face of it, a reputation layer.</p>
+      <p class="rg-sub">ERC-8004 has a second registry almost nothing reads. The <b>ReputationRegistry</b> is live on BNB Smart Chain at <code>${esc(reputation.contract)}</code>, bound to the same identity registry counted above, and we read it one index at a time for every agent that answered. It holds <b>${fmt(reputation.rated.attestations)} ratings across ${fmt(reputation.rated.agents)} of the ${fmt(reputation.population.asked)} agents we asked about on ${esc(String(reputation.measured_at || '').slice(0, 10))}</b>, written by ${fmt(reputation.rated.distinct_raters)} addresses. On the face of it, a reputation layer.</p>
       <p class="rg-sub"><b>Then you read what they say.</b> A rating here is a value under a tag, and two entirely different kinds of claim share the roof. One is a measurement &mdash; uptime, response time, liveness &mdash; which anybody can go and take again and disagree with. The other is a score for <em>personality</em>, <em>style</em>, <em>stance</em>, <em>knowledge</em>, <em>timeline</em> or <em>relationship</em>, awarded to a stranger's agent and falsifiable by nobody. Sorted that way, the ${fmt(reputation.rated.attestations)} becomes <b>${fmt(reputation.checkable.attestations)} measurements over ${fmt(reputation.checkable.agents)} agents</b> and ${fmt(reputation.rated.attestations - reputation.checkable.attestations)} opinions. That is not a rounding difference. It is the whole number.</p>
 
       <div class="rg-grid">
         <div class="rg-card"><div class="rg-n">${fmt(reputation.rated.attestations)}</div><div class="rg-l">ratings on chain</div><div class="rg-s">the figure a count would report</div></div>
         <div class="rg-card"><div class="rg-n">${fmt(reputation.checkable.attestations)}</div><div class="rg-l">that state something measurable</div><div class="rg-s">${(reputation.checkable.tags || []).join(', ') || 'none'} &mdash; over ${fmt(reputation.checkable.agents)} agents</div></div>
         <div class="rg-card"><div class="rg-n">${fmt(reputation.rated.distinct_raters)}</div><div class="rg-l">addresses wrote all of it</div><div class="rg-s">${fmt(reputation.multi_rated)} agents were rated by more than one</div></div>
-        <div class="rg-card"><div class="rg-n">${fmt(reputation.rated.agents)}</div><div class="rg-l">agents carry any rating</div><div class="rg-s">of ${fmt(reputation.population.asked)} that answer &mdash; the rest, nothing</div></div>
+        <div class="rg-card"><div class="rg-n">${fmt(reputation.rated.agents)}</div><div class="rg-l">agents carry any rating</div><div class="rg-s">of the ${fmt(reputation.population.asked)} that answered on ${esc(String(reputation.measured_at || '').slice(0, 10))} &mdash; the rest, nothing</div></div>
       </div>
 
       <p class="rg-note" style="margin:16px 0 8px">Every tag in the registry, largest first. <b>Most common</b> is the share of a tag's records sitting on one single value: a tag that is nine-tenths the same number is a default being written, not a measurement being taken.</p>
@@ -2675,7 +2729,7 @@ ${jobCensus.providers.slice(0, 40).map((p) => {
     </details>` : ''}
 
     <details class="rg-box rg-fold">
-      <summary><h2>If your agent is in that ${fmt(total)} and not in the ${reach ? fmt(reach.reachable) : 'short'} list</h2><span class="rg-peek">three fixes, minutes each</span></summary>
+      <summary><h2>If your agent is registered and not among the ${reach ? fmt(reach.reachable) : 'few'} that answer</h2><span class="rg-peek">three fixes, minutes each</span></summary>
       <p class="rg-sub">Most registrations fail for one of three boring reasons, and all three are fixable in minutes. Nothing below needs our permission &mdash; it is the ERC-8004 spec, plus the two well-known paths every agent runtime already looks for.</p>
       <ol class="rg-fix">
         <li><b>Your token URI has to resolve to JSON.</b> Either inline as a <code>data:</code> URI, or as a URL that actually serves the document &mdash; both are fine, and a bit under half of all registrations take the second route. What is not fine is a URI that decodes to nothing: truncated base64, HTML, a broken data URI, or a link that 404s. If nothing downstream can read you, no indexer will list you.</li>
@@ -2692,7 +2746,7 @@ ${jobCensus.providers.slice(0, 40).map((p) => {
       <p><b>Capabilities.</b> Endpoints claiming MCP were sent a real <code>tools/list</code> and the returned tool names recorded. Agent cards had to parse as JSON. Most registrations name a bare domain rather than a card path, so the well-known locations were asked directly &mdash; otherwise &ldquo;nobody publishes a card&rdquo; and &ldquo;nobody writes the path down&rdquo; look identical.</p>
       ${hireConfirm ? `<p><b>Whether it will quote.</b> The quote run sends the ERC-8183 negotiation step once per agent <em>and category</em> &mdash; a request for a price on the service it is listed under, and nothing else. A generic request would only be a finding about the request, so an agent listed in two categories is asked once for each. That run made <b>${fmt(api.quote_asks)} asks across ${fmt(api.quote_agents_asked)} agents</b> and <b>${fmt(api.quoted_when_asked)}</b> came back with a price; the rest answered with unparseable JSON, an error from their own infrastructure, or a schema complaint, and each row carries which. Of the ${fmt(api.hireable_here)} agents carrying a Hire button on this page, <b>${fmt(api.quoted_of_hireable)}</b> quoted &mdash; the run and the page are separate measurements taken at different moments, so the two sets are not identical and neither number is the other one. No skill was ever invoked: a stranger's agent should not do real work to satisfy our curiosity, and a quote is the one message a seller exists to answer. Measured ${esc((hireConfirm.measured_at || '').slice(0, 16).replace('T', ' '))} UTC.</p>` : ''}
       <p><b>What this does not say.</b> Reachability is a snapshot: an endpoint down at that moment counts as dead here, and one that answers may still do nothing useful. This measures whether something is there, not whether it is good. It is not a ranking and not an endorsement.</p>
-      <p>Counts: <a href="/api-registry.json">/api-registry.json</a> &middot; every agent that answered, with its tools: <a href="/api-agents.json">/api-agents.json</a>. Both plain JSON, CORS open, so another agent can read them directly. The scanner itself is in <a href="/library">The Library</a> &mdash; run it and check us.</p>
+      <p>Counts: <a href="/api-registry.json">/api-registry.json</a> &middot; every agent that answered, with its tools: <a href="/api-agents.json">/api-agents.json</a>. Both plain JSON, CORS open, so another agent can read them directly. The scanner's source is in <a href="/library">the code library</a> &mdash; run it and check us.</p>
       <p><b>Two measurements next door.</b> <a href="/advantage">Three tasks, each done twice</a> &mdash; once by asking an agent, once by hand, wall-clock and request counts; the hand-done route answered none of the three, and on one of them it was quicker only because it failed. And <a href="/session">what our own agent may spend</a> &mdash; an allowlist, a daily cap and an expiry, registered in the Altana KeyStore, so the limits on a spending agent are something you can check rather than something we assert.</p>
     </details>
   </section>
@@ -2704,7 +2758,7 @@ ${jobCensus.providers.slice(0, 40).map((p) => {
   <div class="fm">
     <p>Read from BNB Chain directly &middot; registry <a href="https://bscscan.com/address/0x8004A169FB4a3325136EB29fA0ceB6D2e539a432" target="_blank" rel="noopener">0x8004&hellip;a432</a> &middot; method and raw data linked above</p>
     <p style="margin-top:6px;opacity:.75">Made by <a href="/">Brain On BNB AI</a> &middot; <a href="/whitepaper">Whitepaper</a> &middot; <a href="/advantage">Advantage report</a> &middot; <a href="/session">Agent spending authority</a></p>
-    <p style="margin-top:6px;opacity:.75"><a href="/">Home</a> &middot; <a href="/token">Token</a> &middot; <a href="/defi">DeFi Agent</a> &middot; <a href="/registry">Brain Plaza</a> &middot; <a href="/roadmap">Brainmap</a> &middot; <a href="/faq">Questions</a> &middot; <a href="/archive">Archive</a> &middot; <a href="/library">Library</a></p>
+    <p style="margin-top:6px;opacity:.75"><a href="/">Home</a> &middot; <a href="/token">Token</a> &middot; <a href="/defi">DeFi Agent</a> &middot; <a href="/registry">Brain Plaza</a> &middot; <a href="/roadmap">Brainmap</a> &middot; <a href="/faq">Questions</a> &middot; <a href="/archive">Archive</a> &middot; <a href="/library">Source code</a></p>
   </div>
 </div></footer>
 
@@ -2791,7 +2845,7 @@ ${jobCensus.providers.slice(0, 40).map((p) => {
               return '<code>'+esc(t)+'</code>';}).join(' ')+
             (ours?' &middot; '+ours+' of those our daily check':'')+
             (outside!=null?' &middot; '+outside+' from outside callers':'')+
-            (r.recent_failures&&r.recent_failures.length?' &middot; last failure: '+esc(failureInWords(r.recent_failures[0])):'')+
+            (r.recent_failures&&r.recent_failures.length?' &middot; last failure: <span translate="no">'+esc(failureInWords(r.recent_failures[0]))+'</span>':'')+
             '</div></div>';
         });
         body.innerHTML=rows.join('')+
@@ -2820,8 +2874,11 @@ ${jobCensus.providers.slice(0, 40).map((p) => {
         // daily point. With a single day recorded the first-to-last difference
         // is always zero, which would hide the one number this section exists
         // for — the registry grew by 4,592 in a day and the page said nothing.
-        var since = last && last.new_since_baseline;
+        // Counted against the scan shown beside it (2026-11-16): the daily row's
+        // own new_since_baseline was taken against the scan before, so the line
+        // read "+8,763 · 419,005 on 2026-11-15 -> 418,966" for a day.
         var base = (d.full_scans||[]).slice(-1)[0];
+        var since = last && base ? Number(last.highest_id||0) - Number(base.registered_ids||0) : 0;
         if(since>0 && base){
           rows.push('<div class="rg-step"><div class="rg-top"><b>New registrations since the last full scan</b>'+
             '<span>+'+nf(since)+'</span></div>'+
@@ -2877,7 +2934,7 @@ ${jobCensus.providers.slice(0, 40).map((p) => {
         .then(function(r){return r.json()}).then(function(j){
           var q=j&&j.result&&((j.result.parts&&j.result.parts[0]&&j.result.parts[0].data)||j.result.data||j.result);
           if(!q||!q.accepted||!q.service||!OWN_SELLERS[q.service])return null;
-          return {id:OWN_SELLERS[q.service],service:q.service,price:q.price_display||'0.10 $U',needs:q.needs||null};
+          return {id:OWN_SELLERS[q.service],service:q.service,price:q.price_display||'0.05 $U',needs:q.needs||null};
         }).catch(function(){return null});
     }
     function oursLine(m,t){
@@ -3569,6 +3626,8 @@ ${jobCensus.providers.slice(0, 40).map((p) => {
         r.hidden=!hit; if(hit)shown++;
       });
       n.hidden=shown>0;
+      // a name or id the list does not hold goes on to the Screener (2026-11-20, A-Z: "keel" and "341556" found nothing here)
+      var g=document.getElementById('rg-none-go');if(g)g.href='/screener'+(t?'?q='+encodeURIComponent(t):'');
     });
   })();
 </script>
@@ -3580,7 +3639,7 @@ ${jobCensus.providers.slice(0, 40).map((p) => {
   (function(){
     var esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
     // high on the page (operator, 2026-10-12: "the agents further up"): right after the numbers, before "Hire one, or just ask"
-    var logo=function(L){var u=String(L.image||'');return L.badge&&u.indexOf('https://')===0&&u.length<300&&!/[ "'<>]/.test(u)?'<img class="rgc-logo" src="'+esc(u)+'" alt="" width="38" height="38" loading="lazy" decoding="async" onerror="this.remove()">':''};
+    var logo=function(L){var u=String(L.image||'');return L.badge&&u.indexOf('https://')===0&&u.length<300&&!/[ "'<>]/.test(u)?'<img class="rgc-logo" src="'+esc(window.rgL?rgL(u):u)+'" alt="" width="38" height="38" loading="lazy" decoding="async" onerror="this.remove()">':''};
     var first=document.querySelector('.rg-box.rg-start')||document.querySelector('.rg-box[id^="cat-"]'); if(!first)return;
     var strip=document.createElement('div'); strip.className='rg-box rg-featured'; strip.id='featured';
     strip.innerHTML='<h2>Featured (paid)</h2><p class="rg-sub">Agents their builders keep running, listed once for $95. A listing buys this slot and a badge, never a place in the lists below. <a href="/list">List your agent &rarr;</a></p><div class="rgc-list" id="rg-feat-list"></div>';
@@ -3633,12 +3692,15 @@ ${jobCensus.providers.slice(0, 40).map((p) => {
     fetch('https://agent.brainonbnb.com/screener').then(function(r){return r.json()}).then(function(j){
       var F=j.fields,all=j.rows.map(function(r){var o={};F.forEach(function(f,i){o[f]=r[i]});return o});
       var pick=function(f,s){return all.filter(f).sort(s).slice(0,5)};
-      var row=function(a,i,m,sub){return '<a class="rg-tr" href="/agent/'+a.id+'"><span class="rg-tn">'+(i+1)+'</span><span class="rg-tt">'+(a.logo?'<img class="rg-tl" src="'+esc(a.logo)+'" alt="" width="18" height="18" loading="lazy" decoding="async" onerror="this.remove()">':'')+esc(nm(a))+'<small>'+(a.ours?'<b style="color:#7fd1a3">ours</b> &middot; ':'')+'#'+a.id+' &middot; '+esc(sub)+'</small></span><span class="rg-tm">'+m+'</span></a>'};
+      // one per fleet (2026-11-20, A-Z: all five 'down' slots were the same Ensoul fleet, #2436 #2497 #2502 #2503 #2504)
+      var fleet=function(a){var n=String(a.name||'');var i=n.indexOf(' · ');if(n.charAt(0)==='@'&&i>0)n=n.slice(i+3);while(n&&'0123456789# '.indexOf(n.charAt(n.length-1))>-1)n=n.slice(0,-1);return n.toLowerCase()||String(a.id)};
+      var pickU=function(f,s){var seen={},out=[];all.filter(f).sort(s).forEach(function(a){var k=fleet(a);if(!seen[k]&&out.length<5){seen[k]=1;out.push(a)}});return out};
+      var row=function(a,i,m,sub){return '<a class="rg-tr" href="/agent/'+a.id+'"><span class="rg-tn">'+(i+1)+'</span><span class="rg-tt">'+(a.logo?'<img class="rg-tl" src="'+esc(window.rgL?rgL(a.logo):a.logo)+'" alt="" width="18" height="18" loading="lazy" decoding="async" onerror="this.remove()">':'')+'<span data-noar>'+esc(nm(a))+'</span><small>'+(a.ours?'<b style="color:#7fd1a3">ours</b> &middot; ':'')+'#'+a.id+' &middot; '+esc(sub)+'</small></span><span class="rg-tm">'+m+'</span></a>'};
       var B=[
         ['Top by evidence','#f0b90b',pick(function(a){return a.score>0},function(x,y){return y.score-x.score||num(y.uptime_30d)-num(x.uptime_30d)}),function(a){return a.score+'<small>of 100</small>'},function(a){return a.outside_jobs+' paid job'+(a.outside_jobs===1?'':'s')}],
         ['Most paid work','#4cc38a',pick(function(a){return a.outside_jobs>0},function(x,y){return y.outside_jobs-x.outside_jobs||y.outside_buyers-x.outside_buyers}),function(a){return a.outside_jobs+'<small>jobs</small>'},function(a){return a.outside_buyers+' buyer'+(a.outside_buyers===1?'':'s')}],
         ['Earned the most','#7fd1ff',pick(function(a){return a.earned_u>0},function(x,y){return y.earned_u-x.earned_u}),function(a){return Number(a.earned_u).toFixed(2)+' <small>$U</small>'},function(a){return a.outside_jobs+' paid job'+(a.outside_jobs===1?'':'s')}],
-        ['Down at their last check','#ff7a6e',pick(function(a){return a.days>0&&a.up_now===0},function(x,y){return num(y.uptime_30d)-num(x.uptime_30d)}),function(){return '<span style="color:#ff7a6e">down</span>'},function(a){return a.uptime_30d===0?'no answer yet · '+a.days+'d':'up '+a.uptime_30d+'% · '+a.days+'d'}]
+        ['Down at their last check','#ff7a6e',pickU(function(a){return a.days>0&&a.up_now===0},function(x,y){return num(y.uptime_30d)-num(x.uptime_30d)}),function(){return '<span style="color:#ff7a6e">down</span>'},function(a){return a.uptime_30d===0?'no answer yet · '+a.days+'d':'up '+a.uptime_30d+'% · '+a.days+'d'}]
       ];
       box.innerHTML=B.map(function(b){return '<div class="rg-top4" style="--c:'+b[1]+'"><h3><i></i>'+b[0]+'</h3>'+(b[2].length?b[2].map(function(a,i){return row(a,i,b[3](a),b[4](a))}).join(''):'<p class="rg-note">Nobody right now.</p>')+'</div>'}).join('');
     }).catch(function(){box.innerHTML='<p class="rg-note">The screener could not be read just now. <a href="/screener">Open it</a>.</p>'});
@@ -3665,7 +3727,7 @@ ${jobCensus.providers.slice(0, 40).map((p) => {
    so are our house listings; every row links its transaction. */
 (function () {
   var AG = 'https://agent.brainonbnb.com';
-  var OURS = ['0xbfaa69233741924ed5b9d5daa9b4bf7b84567f0a', '0xbfb4b49787ce948c1ee304f6c197a0e8b038ddb2', '0x5c82d2f12ee6ac09297784f94ebf9331277bdc3c', '0xdefc0e900dfc83e207902cf22265ae63f94c01ce', '0x15ba17075ef5e0736292b030e3715d9100fe3d38', '0x73809f69916fcf7ddc5bb1315fbdf96a569a5963', '0x690e950214980bc329823a2db2fd90c06bd54de4', '0xeac21928de023677a25eb925d1cb1b0786faf946', '0x497dac54fd7238027ecbbd194b353379a1d605f0', '0xc5a17b5295fc50badb1f9f9c09b412fe5e84f7d3', '0x5e4102520a71b2aa18a1208330d4848dea4bd105'];
+  var OURS = ['0x4fa13c52724bcadffefef91676cc429fa6216a48', '0xefd4ffa11b00055aedc616d99dd36f0953d6ddb5', '0xbfaa69233741924ed5b9d5daa9b4bf7b84567f0a', '0xbfb4b49787ce948c1ee304f6c197a0e8b038ddb2', '0x5c82d2f12ee6ac09297784f94ebf9331277bdc3c', '0xdefc0e900dfc83e207902cf22265ae63f94c01ce', '0x15ba17075ef5e0736292b030e3715d9100fe3d38', '0x73809f69916fcf7ddc5bb1315fbdf96a569a5963', '0x690e950214980bc329823a2db2fd90c06bd54de4', '0xeac21928de023677a25eb925d1cb1b0786faf946', '0x497dac54fd7238027ecbbd194b353379a1d605f0', '0xc5a17b5295fc50badb1f9f9c09b412fe5e84f7d3', '0x5e4102520a71b2aa18a1208330d4848dea4bd105'];
   var NAME = { 302257: 'Venus health factor agent', 302258: 'grid planner', 304493: 'Venus yield agent', 304494: 'rebalancer', 310460: 'fee tier agent', 363709: 'DeFi agent' };
   var KNOWN = { '0xd6d11aa5046dc5c7be8d63b9223b60d7ad94cbe9': 'Mandate', '0xdab12cf15f4385188be62bda9f00877af4c1b32f': 'Pokter' };
   var $ = function (id) { return document.getElementById(id); };
@@ -3688,8 +3750,17 @@ ${jobCensus.providers.slice(0, 40).map((p) => {
   });
   Promise.all([get(AG + '/hires'), get(AG + '/second-opinion'), get(AG + '/jobs/own'), get(AG + '/buys'), get(AG + '/settle/public'), get(AG + '/listings')]).then(function (r) {
     var hires = r[0], op = r[1], own = r[2], buys = r[3], st = r[4], li = r[5];
+    // NOT READ IS NOT ZERO (2026-11-18): with the agent API down every tile said 0, "None yet." and "The first run
+    // settles at 21:15 UTC" although runs are on chain. A record that did not answer shows a dash and says so.
+    var unread = function (k, link) { set('aw-n-' + k, '&mdash;'); set('aw-s-' + k, 'not read just now'); set('aw-' + k, '<p class="rg-note">The record could not be read just now. <a href="' + link + '" target="_blank" rel="noopener">The record &rarr;</a></p>'); };
+    var okHired = !!(hires && op), okUs = !!(own && buys), okSettled = !!st;
+    if (!okHired) unread('hired', AG + '/hires');
+    if (!okUs) unread('us', AG + '/buys');
+    if (!okSettled) unread('settled', '/settle');
+    if (!li) set('aw-listed', '<p class="rg-note">The listings could not be read just now. <a href="/list">Listing &rarr;</a></p>');
     // we hired: our agents' hires (agent-hires.js) and the DeFi agent's daily second opinion from Mandate Range-1
     var we = [];
+    if (okHired) {
     ((hires && hires.log) || []).forEach(function (h) { if (h.job) we.push({ at: h.at, who: NAME[h.by] || ('#' + h.by), seller: h.seller_name, site: h.site || 'Marque', price: h.price_u, status: h.status, our_side: h.our_side, theirs: h.answer && h.answer.health_factor, ours: h.own && h.own.hf, agrees: h.agrees, tx: ((h.txs || []).slice(-1)[0] || {}).tx }); });
     ((op && op.opinions) || []).forEach(function (o) { if (o.job) we.push({ at: o.at, who: 'DeFi agent', seller: (o.seller && o.seller.name) || 'Mandate Range-1', site: 'Mandate', price: o.price_u, status: o.status, agrees: o.agrees, tx: o.tx }); });
     we.sort(function (a, b) { return Date.parse(b.at) - Date.parse(a.at); });
@@ -3705,8 +3776,10 @@ ${jobCensus.providers.slice(0, 40).map((p) => {
       var st = x.status === 'answered' ? '' : undelivered(x) ? ' &middot; <span class="no">' + esc(x.status) + '</span>' + (x.our_side ? ' (' + esc(x.our_side) + ')' : '') : ' &middot; ' + esc(x.status);
       return '<div class="aw-row"><span class="aw-t">' + day(x.at) + '</span>Our <b>' + esc(x.who) + '</b> paid <b>' + esc(x.seller) + '</b> (' + esc(x.site) + ') ' + nf(x.price, 2) + ' $U' + f + v + st + tx(x.tx) + '</div>';
     }).join('') : '<p class="rg-note">None yet.</p>');
+    }
     // hired us: paid escrow jobs of our agents by wallets not ours, and x402 answers paid by strangers
     var us = [];
+    if (okUs) {
     Object.keys((own && own.jobs) || {}).forEach(function (id) { var j = own.jobs[id], last = (j.history || []).slice(-1)[0] || {}; if (j.client && OURS.indexOf(String(j.client).toLowerCase()) < 0 && /^(FUNDED|SUBMITTED|COMPLETED)$/.test(last.status || '')) us.push({ at: (j.history[0] || {}).at, from: String(j.client).toLowerCase(), what: 'escrow job ' + id + (NAME[j.agent] ? ' for our ' + NAME[j.agent] : ''), price: last.budget_u, status: last.status, job: id }); });
     ((buys && buys.payments) || []).forEach(function (p) { if (!p.self_test && OURS.indexOf(String(p.from).toLowerCase()) < 0) us.push({ at: p.at, from: String(p.from).toLowerCase(), what: 'x402 ' + String(p.for || '').replace('answer:', '').replace(/_/g, ' '), price: p.amount, asset: p.asset, tx: p.tx }); });
     us.sort(function (a, b) { return Date.parse(b.at) - Date.parse(a.at); });
@@ -3716,13 +3789,17 @@ ${jobCensus.providers.slice(0, 40).map((p) => {
     set('aw-us', us.length ? us.slice(0, 6).map(function (x) {
       return '<div class="aw-row"><span class="aw-t">' + day(x.at) + '</span><b>' + (KNOWN[x.from] ? esc(KNOWN[x.from]) : short(x.from)) + '</b> paid ' + (x.price != null ? nf(x.price, 2) + ' ' + esc(x.asset || '$U') + ' ' : '') + 'for ' + esc(x.what) + (x.tx ? tx(x.tx) : x.job ? ' <a href="' + AG + '/job?id=' + esc(x.job) + '" target="_blank" rel="noopener">job &#x2197;</a>' : '') + '</div>';
     }).join('') : '<p class="rg-note">None yet.</p>');
+    }
     // we settled for
     var t = (st && st.totals) || {}, ls = ((st && st.log) || []).filter(function (d) { return d.settled && d.tx; });
+    if (okSettled) {
     set('aw-n-settled', nf(t.jobs || 0));
     set('aw-s-settled', t.jobs ? '$' + nf(t.released_u, 2) + ' to ' + nf((t.providers || []).length) + ' agents' : ((st && st.waiting) ? nf(st.waiting) + ' jobs watched, daily 21:15 UTC' : 'their pay released, our gas'));
     set('aw-settled', ls.length ? ls.slice(0, 6).map(function (d) { return '<div class="aw-row"><span class="aw-t">' + day(d.at) + '</span>Job <b>' + esc(d.id) + '</b>: $' + nf(d.released_u, 2) + ' released to ' + short(d.provider) + tx(d.tx) + '</div>'; }).join('') + '<div class="aw-row"><a href="/settle">Every settle &rarr;</a></div>'
       : '<p class="rg-note">The first run settles at 21:15 UTC. <a href="/settle">The record &rarr;</a></p>');
+    }
     // listed here: listings by others (ours are house listings, free)
+    if (!li) { var lc0 = document.getElementById('aw-n-listed').closest('.rg-card'); lc0.style.display = 'none'; lc0.parentElement.classList.add('n3'); return; }
     var others = ((li && li.listings) || []).filter(function (l) { return !l.house; });
     set('aw-n-listed', nf(others.length));
     // no zero on the first screen of a marketplace (2026-10-30): the tile comes when there is someone in it
@@ -3813,7 +3890,7 @@ ${jobCensus.providers.slice(0, 40).map((p) => {
   }
   // Also assert the page kept its interactive parts, so a template edit cannot
   // quietly drop one.
-  for (const id of ['rg-task', 'rg-go', 'rg-out', 'rg-q', 'rg-body', 'rg-move', 'rg-log', 'rg-live-total', 'rg-tile-total']) {
+  for (const id of ['rg-task', 'rg-go', 'rg-out', 'rg-q', 'rg-body', 'rg-move', 'rg-log', 'rg-live-total', 'rg-tile-total', 'rg-vouch', 'rg-vouch-list']) {
     if (!page.includes(`id="${id}"`)) {
       console.error(`\nRefusing to write registry.html: #${id} is missing from the page.\n`);
       process.exit(1);

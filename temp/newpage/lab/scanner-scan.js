@@ -19,9 +19,9 @@ import {
   balOf, call, hx, addrAt, res2, decStr, rpcBatch, rpc,
   classify, priceToken, discover, indexedPool, UNI_QUOTER, priceQuote, flapInfo, flapLadder, FLAP_PORTAL, INF_CL_QUOTER,
   infinityFind, infinityPool, infReachUsd,
-  ladderV2, onePctV2, ladderV3, onePctV3, ladderInf, onePctInf, measureTax, venues, simulateRoundTrip,
+  ladderV2, onePctV2, ladderV3, onePctV3, ladderInf, onePctInf, measureTax, venues, measureVenues, simulateRoundTrip,
   STEPS, curveInfo, curveLadder, decOf,
-  readHolders, lpCustody, contractAges, readActivity, readFlow,
+  readHolders, lpCustody, contractAges, readActivity, readFlow, isCas20,
 } from './scanner-chain.js';
 
 const parseInput = (s) => {
@@ -31,6 +31,11 @@ const parseInput = (s) => {
 
 // `code` (2026-10-09) is the refusal in one machine-readable word — not_a_token,
 // is_wallet — so a caller can branch on it instead of on the sentence.
+// A NEAR MISS OF A BIG TOKEN (C28, A-Z 24.11.: a USDT address with a mangled tail, 0x55d3…dd1f55, was only 'a wallet'):
+// the same first four hex digits as one of these, and the answer names it
+const BIG = [['0x55d398326f99059ff775485246999027b3197955', 'USDT'], ['0x8ac76a51cc950d9822d68b83fe1ad97b32cd580d', 'USDC'], ['0xbb4cdb9cbd36b01bd1cbaebf2de08d9173bc095c', 'WBNB'], ['0xe9e7cea3dedca5984780bafc599bd69add087d56', 'BUSD'], ['0x8d0d000ee44948fc98c9b98a4fa4921476f08b0d', 'USD1'], ['0x0e09fabb73bd3ade0a17ecc321fd13a19e81ce82', 'CAKE'], ['0x2170ed0880ac9a755fd29b2688956bd959f933f8', 'ETH'], ['0x7130d2a12b9bcbfae4f2634d864a1ee1ce3ead9c', 'BTCB'], ['0x245c386dcfed896f5c346107596141e5edcbffff', 'BOBAI']];
+export function nearMiss(a) { const x = String(a || '').toLowerCase(), m = BIG.find(([b]) => b !== x && b.slice(0, 6) === x.slice(0, 6)); return m ? `Did you mean ${m[1]}, ${m[0]}? It starts the same. ` : ''; }
+
 export class ScanError extends Error {
   constructor(headline, detail, code) {
     super(headline);
@@ -154,17 +159,18 @@ const sha1Hex = async (s) => {
 // concatenation order was read correctly.
 export const goPlusSign = (key, time, secret) => sha1Hex(`${key}${time}${secret}`);
 
-// One token per isolate, renewed a minute before it lapses. `inflight` matters:
-// several scans can land at once on a cold isolate, and without it each would
-// fetch its own token.
-let gpTok = { value: null, expires: 0, inflight: null };
+// One token per isolate, renewed a minute before it lapses. Only the token (a string) is shared between requests,
+// never the fetch that gets it (2026-11-19): the old `inflight` promise was handed to every scan that landed while it
+// ran, and a Worker refuses a promise made by another request ("This promise was created by a request that has since
+// ended") — 6 of 9 concurrent preflights failed with it, and others hung until the client gave up. On a cold isolate
+// several scans may now each fetch a token; that costs one small request each, once.
+let gpTok = { value: null, expires: 0 };
 
 const goPlusToken = (env) => {
   if (!env || !env.GOPLUS_APP_KEY || !env.GOPLUS_APP_SECRET) return Promise.resolve(null);
   const now = () => Math.floor(Date.now() / 1000);
   if (gpTok.value && gpTok.expires > now() + 60) return Promise.resolve(gpTok.value);
-  if (gpTok.inflight) return gpTok.inflight;
-  gpTok.inflight = (async () => {
+  return (async () => {
     try {
       const time = now();
       const sign = await goPlusSign(env.GOPLUS_APP_KEY, time, env.GOPLUS_APP_SECRET);
@@ -191,11 +197,8 @@ const goPlusToken = (env) => {
     } catch {
       gpWhy.reason = 'account key request failed';
       return null;
-    } finally {
-      gpTok.inflight = null;
     }
   })();
-  return gpTok.inflight;
 };
 
 const askGoPlus = (a, env) => gpCached(a, async () => {
@@ -247,10 +250,18 @@ export async function scan(input, env, timing = null) {
       'The public BSC node refused or timed out. Nothing is cached here, so a retry in a few seconds usually works.',
     );
   }
+  // the zero and the burn address are no wallet anybody holds (C21, A-Z 24.11.: 0x000…000 was called 'a wallet')
+  if (/^0x0{40}$/.test(input) || /^0x0{36}dead$/.test(input))
+    throw new ScanError('That is the ' + (/dead$/.test(input) ? 'burn address (0x…dEaD)' : 'zero address') + ', not a token.',
+      'Tokens are sent there to be burned or minted from; nothing trades at it. Paste the token’s contract address (or its pool, or a link containing one).', 'is_null_address');
+  // a CAS20 address (BEP-702) with no code is a token address nobody has created yet, not a wallet (4.12.)
+  if (code === '0x' && isCas20(input))
+    throw new ScanError('No CAS20 token has been created at that address yet.',
+      'It lies in the reserved CAS20 token space of BEP-702 (0xCA52…), but the factory has not created a token there, so there is nothing to trade or measure.', 'cas20_not_created');
   if (code === '0x')
     throw new ScanError(
       'That address is a wallet, not a token.',
-      'There is no contract code at it on BNB Smart Chain, so there is nothing to trade or measure. Paste the token’s contract address (or its pool, or a link containing one).',
+      'There is no contract code at it on BNB Smart Chain, so there is nothing to trade or measure. ' + nearMiss(input) + 'Paste the token’s contract address (or its pool, or a link containing one).',
       'is_wallet',
     );
 
@@ -379,7 +390,7 @@ export async function scan(input, env, timing = null) {
   // "returning 1%" — a liquid token that read like a honeypot. The right
   // refusal came only on the calls where DexScreener happened to fail.
   mark('pool');
-  const dsAll = (await venues(token)) || [];
+  const dsAll = await measureVenues((await venues(token)) || [], bnbUsd, token);
   // PancakeSwap Infinity CL pools no index lists (2026-10-19, infinityFind): found from their keys on chain, sized by
   // the quoter, and put beside the index's pools — named as measured, never as an index figure.
   // Measured even when an index lists the pool: GoPlus listed AEON's $1M pool at $127 (19.10.), and that figure would
@@ -428,7 +439,7 @@ export async function scan(input, env, timing = null) {
   const byPair = new Map();
   for (const x of dsAll || [])
     if (x.pair && x.pair.toLowerCase() !== mineKey)
-      byPair.set(x.pair.toLowerCase(), { pair: x.pair, name: x.name + (x.quote ? ' · ' + x.quote : ''), liquidity: x.liq || 0 });
+      byPair.set(x.pair.toLowerCase(), { pair: x.pair, name: x.name + (x.quote ? ' · ' + x.quote : ''), liquidity: x.liq || 0, source: x.source === 'chain' || x.source === 'quoter' ? 'chain' : 'index' });
   for (const x of gp.dex || []) {
     const key = String(x.pair || '').toLowerCase();
     if (!key || key === mineKey) continue;
@@ -437,6 +448,22 @@ export async function scan(input, env, timing = null) {
     else if (liq > had.liquidity) had.liquidity = liq;
   }
   const others = [...byPair.values()].sort((a, b) => b.liquidity - a.liquidity);
+  // INDEX FIGURES CHECKED ON CHAIN (A-Z 1 Dec: SafeMoon v1 was told most of its liquidity sat in a V1 pool "about $18,576
+  // by index figures" that held 3.27 WBNB, ~$3,680 both sides): a V2-type pair against BNB or a stable has its reserves read,
+  // and that figure (both sides, from the quote side) replaces the index's
+  {
+    const check = others.filter((x) => /^0x[0-9a-fA-F]{40}$/.test(x.pair || '')).slice(0, 6); // 'chain' figures too: the V1 pool's came as 'chain' and counted the token side at its price
+    const q = check.length ? await rpcBatch(check.flatMap((x) => [call(x.pair, S.reserves), call(x.pair, S.token0), call(x.pair, S.token1)])).catch(() => null) : null;
+    if (q) check.forEach((x, i) => {
+      const r = res2(q[i * 3]), t0 = q[i * 3 + 1] && addrAt(q[i * 3 + 1]), t1 = q[i * 3 + 2] && addrAt(q[i * 3 + 2]);
+      if (!r || !t0 || !t1) return;
+      const me = String(token).toLowerCase(), other = t0.toLowerCase() === me ? t1.toLowerCase() : t1.toLowerCase() === me ? t0.toLowerCase() : null;
+      const k = other && QUOTES.find(([qa]) => qa === other); if (!k) return;
+      const usd = k[0] === WBNB ? bnbUsd : k[2] === 1 ? 1 : 0; if (!(usd > 0)) return;
+      x.liquidity = (other === t0.toLowerCase() ? r[0] : r[1]) / 1e18 * usd * 2; x.source = 'chain'; x.measured = true;
+    });
+    others.sort((p, n) => n.liquidity - p.liquidity);
+  }
   const otherLiq = others.reduce((s, x) => s + (x.liquidity || 0), 0);
   const hard = pool ? (pool.q || 0) * pool.usd : 0;
 
@@ -581,12 +608,12 @@ export async function scan(input, env, timing = null) {
       // "Most of it sits at …" only when that pool really holds more than the one read (2026-10-18): a token spread over
       // a dozen pools was told "most of it sits at" a pool smaller than the one measured
       reason: (pool
-        ? `The readable pool (${poolName(pool)}) holds ${(share * 100).toFixed(0)}% of this token’s liquidity by index figures, spread over ${others.filter((x) => (x.liquidity || 0) >= VENUE_DUST_USD).length + 1} pools — too small a share to describe its market.`
+        ? `The readable pool (${poolName(pool)}) holds ${(share * 100).toFixed(share < 0.1 ? 1 : 0)}% of this token’s liquidity by ${others.some((x) => x.measured) ? 'index figures and reserves read on chain' : 'index figures'}, spread over ${others.filter((x) => (x.liquidity || 0) >= VENUE_DUST_USD).length + 1} pools — too small a share to describe its market.`
         : oneSided.length
           ? `Pool found (${poolName(oneSided[0])}, ${oneSided[0].pair}), but it holds no ${oneSided[0].sym} to sell into — only the token’s own side, so a sell has nothing to be paid out of.`
           : 'No pool at a venue whose swap fee has been verified here.')
         + (others[0] && others[0].liquidity >= 1000 && !(pool && mine != null && others[0].liquidity <= mine)
-          ? ` Most of it sits at ${others[0].name} (about $${Math.round(others[0].liquidity).toLocaleString('en-US')} by index figures, not measured here).`
+          ? ` Most of it sits at ${others[0].name} (about $${Math.round(others[0].liquidity).toLocaleString('en-US')} ${others[0].measured ? 'both sides, its reserves read on chain' : 'by index figures, not measured here'}).`
           : ''),
       liquidity: { readablePoolUsd: Math.round(hard), elsewhereUsd: Math.round(otherLiq), shareOfLiquidity: +share.toFixed(4) },
       ...(oneSided.length ? { oneSidedPools: oneSided.slice(0, 4).map((c) => ({ pair: c.pair, name: poolName(c), tokenReserve: c.tok, quoteReserve: 0 })) } : {}),
@@ -623,12 +650,11 @@ export async function scan(input, env, timing = null) {
   const inf = pool.kind === 'inf';
   const agesP = contractAges(inf ? [token] : [pool.pair, token]).catch(() => null);
   mark('before_tax');
-  let tax = await measureTax(token, pool.pair.toLowerCase(), tokenIs0, pool.kind);
-  // Can it be sold at all? Asked of the chain, not of a label (see the
-  // function's header). V2 pairs only; anything else says so.
-  let sim = inf
-    ? { ok: false, reason: 'the sell test covers PancakeSwap V2 pairs and V3 pools; the sell side of this Infinity pool is priced by its own quoter below, hook included' }
-    : await simulateRoundTrip(token, pool.pair.toLowerCase(), tokenIs0, pool.kind);
+  // The tax from executed trades and the sell test, side by side (C22, A-Z 24.11.: they ran one after the other; neither
+  // needs the other). Can it be sold at all? Asked of the chain, not of a label (see the function's header).
+  let [tax, sim] = await Promise.all([measureTax(token, pool.pair.toLowerCase(), tokenIs0, pool.kind),
+    inf ? { ok: false, reason: 'the sell test covers PancakeSwap V2 pairs and V3 pools; the sell side of this Infinity pool is priced by its own quoter below, hook included' }
+      : simulateRoundTrip(token, pool.pair.toLowerCase(), tokenIs0, pool.kind)]);
   // One patient retry before the label wins. Measured on 2026-09-08: one scan
   // in ten came back with status 200 and the tax "labelled by GoPlus" and the
   // sell test "every BSC endpoint refused" — the same question, answered by

@@ -18,7 +18,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Agent chart · Brain Plaza">
 <meta name="twitter:image" content="https://brainonbnb.com/og-banner.png">
-<link rel="stylesheet" href="/styles.css?v=79">
+<link rel="stylesheet" href="/styles.css?v=86">
 <style>
   .ch{max-width:1100px;margin:0 auto;display:grid;gap:16px}
   .hd{display:grid;grid-template-columns:1fr auto;gap:18px;align-items:start}
@@ -166,7 +166,7 @@
     ].map(function(x){return '<div class="tile"><b>'+x[0]+'</b><span>'+x[1]+'</span></div>'}).join('');
     // a job nobody funded is a request, not a trade: counted in the totals, left out of the list
     if(c.jobs)c.jobs.trades=c.jobs.trades.filter(function(r){return r.status!=='OPEN'});
-    var trades=c.jobs&&c.jobs.trades.length?'<div class="wrapx"><table><thead><tr><th>Job</th><th>Status</th><th>$U</th><th>Buyer</th><th>Delivered</th></tr></thead><tbody>'+c.jobs.trades.slice(0,30).map(function(r){return '<tr><td><a href="'+A+'/job?id='+r.job+'">#'+r.job+'</a></td><td><span class="st '+esc(r.status)+'">'+esc(r.status.toLowerCase())+'</span></td><td>'+r.u+'</td><td><code>'+esc(r.buyer)+'</code>'+(r.ours?' <span class="chip">ours</span>':r.self?' <span class="chip">itself</span>':'')+'</td><td>'+esc(r.delivered_at?r.delivered_at.replace('T',' '):'—')+'</td></tr>'}).join('')+'</tbody></table></div>':'<p class="muted">No escrow job on record for this agent.</p>';
+    var trades=c.jobs&&c.jobs.trades.length?'<div class="wrapx"><table><thead><tr><th>Job</th><th>Status</th><th>$U</th><th>Buyer</th><th>Delivered</th></tr></thead><tbody>'+c.jobs.trades.slice(0,30).map(function(r){return '<tr><td><a href="'+A+'/job?id='+r.job+'">#'+r.job+'</a></td><td><span class="st '+esc(r.status)+'">'+esc(r.status.toLowerCase())+'</span></td><td>'+r.u+'</td><td><code title="'+esc(r.buyer)+'">'+esc(String(r.buyer).length>14?String(r.buyer).slice(0,6)+'…'+String(r.buyer).slice(-4):r.buyer)+'</code>'+(r.ours?' <span class="chip">ours</span>':r.self?' <span class="chip">itself</span>':'')+'</td><td>'+esc(r.delivered_at?r.delivered_at.replace('T',' '):'—')+'</td></tr>'}).join('')+'</tbody></table></div>':'<p class="muted">No escrow job on record for this agent.</p>';
     var shared=c.shared_provider?'<p class="muted" style="margin-top:8px">Its address also sells for '+(c.shared_provider.agents.length-1)+' other agent'+(c.shared_provider.agents.length===2?'':'s')+'; '+c.shared_provider.totals.jobs+' job'+(c.shared_provider.totals.jobs===1?'':'s')+' of that address do not say which agent they were for and are not counted here.</p>':'';
     var ratings=c.ratings.length?'<dl class="kv">'+c.ratings.map(function(r){return '<dt>'+esc(r.tag)+'</dt><dd>'+esc(r.value)+esc(r.unit)+(r.window?' · '+esc(r.window):'')+' <span class="muted">by '+esc(String(r.rater).slice(0,6))+'…'+esc(String(r.rater).slice(-4))+(r.from_own_wallet?' · its builder’s own wallet':'')+'</span></dd>'}).join('')+'</dl>':'<p class="muted">Nobody has written a rating for it on the ERC-8004 ReputationRegistry.</p>';
     var doors=(c.services.length?c.services:(c.endpoints||[]).map(function(e){return {name:'endpoint',endpoint:e}})).filter(function(s){return !/^https:\/\/brainonbnb\.com\/agent\/\d+\/?$/.test(s.endpoint)||s.endpoint.replace(/\/$/,'').split('/').pop()!==String(c.id)}).map(function(s){return '<dt>'+esc(s.name)+'</dt><dd><code>'+esc(s.endpoint)+'</code></dd>'}).join('');
@@ -178,7 +178,7 @@
         +'<div style="min-width:0"><span class="kk">Agent chart · ERC-8004 #'+c.id+' · BNB Smart Chain</span><h1>'+esc(c.name||('Agent #'+c.id))+'</h1><div class="chips">'+chips+'</div></div></div>'
         +'<div class="card score">'+ring(c.evidence.score)+'<div><div class="kk" style="margin-bottom:6px">Evidence score</div><div class="parts">'+parts+'</div></div></div></div>'
       +(c.description?'<p class="muted" style="max-width:85ch;margin:0">'+esc(c.description)+'</p>':'')
-      +'<div class="act">'+hire+'<a class="btn gh" href="'+A+'/chart/'+c.id+'">Raw data (JSON)</a><a class="btn gh" href="https://bscscan.com/address/'+esc(c.owner)+'">Owner on BscScan</a><a class="btn gh" href="https://8004scan.io/agents/bsc/'+c.id+'">8004scan</a>'
+      +'<div class="act">'+hire+'<a class="btn gh" href="/agent-id?vouch='+c.id+'#you" title="A holder of a Binance Agent ID can vouch for this agent in the Agent ID Book (gas only)">Vouch with your Agent ID</a>'+'<a class="btn gh" href="'+A+'/chart/'+c.id+'">Raw data (JSON)</a><a class="btn gh" href="https://bscscan.com/address/'+esc(c.owner)+'">Owner on BscScan</a><a class="btn gh" href="https://8004scan.io/agents/bsc/'+c.id+'">8004scan</a>'
       // the shortlisted marketplaces beside us (2026-10-23): each grades every ERC-8004 agent on its own page
       +'<span class="muted" style="align-self:center;font-size:12px">Its page on:</span><a class="btn gh" target="_blank" rel="noopener" href="https://pokter.xyz/agents/56/'+c.id+'">Pokter</a><a class="btn gh" target="_blank" rel="noopener" href="https://marque.trade/agents/56/'+c.id+'">Marque</a><a class="btn gh" target="_blank" rel="noopener" href="https://www.mandatemarkets.com/agents/'+c.id+'">Mandate</a>'
       // the link carries this agent's card (2026-10-13): one click to post it, neutral words

@@ -2,6 +2,9 @@
 <html lang="en" style="background:#0c0b0c">
 <head>
   <meta charset="UTF-8">
+  <!-- one read per record (2026-11-16): the page's own script and app.js each read burns.json, the liq log, /api/price
+       and /board, measured twice a load (headless Chrome, fresh profile) -->
+  <script src="/fetch-once.js?v=2"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <!-- One of the pages the homepage was cut down to on 2026-09-02. The block
        markup is the same the classic page carries (styles.css owns it);
@@ -16,15 +19,15 @@
   <link rel="apple-touch-icon" href="logo.png?v=4">
   <meta property="og:title" content="$BOBAI — the token, its tax and its liquidity">
   <meta property="og:description" content="How $BOBAI burns supply on every trade, every tax phase since launch, and how deep the liquidity really is, read from the pool contract.">
-  <meta property="og:image" content="https://brainonbnb.com/og-banner.png">
+  <meta property="og:image" content="https://brainonbnb.com/og/page/token.png">
   <meta property="og:url" content="https://brainonbnb.com/token">
   <meta property="og:type" content="website">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="$BOBAI — the token, its tax and its liquidity">
   <meta name="twitter:description" content="How $BOBAI burns supply on every trade, every tax phase since launch, and how deep the liquidity really is, read from the pool contract.">
-  <meta name="twitter:image" content="https://brainonbnb.com/og-banner.png">
-  <link rel="preload" href="styles.css?v=79" as="style">
-  <link rel="stylesheet" href="styles.css?v=79">
+  <meta name="twitter:image" content="https://brainonbnb.com/og/page/token.png">
+  <link rel="preload" href="styles.css?v=86" as="style">
+  <link rel="stylesheet" href="styles.css?v=86">
   <link rel="stylesheet" href="home.css?v=1">
 </head>
 <body class="np">
@@ -42,8 +45,8 @@
   <div class="intro hx tk-start"><h1>The <em>token</em></h1>
     <div class="hx-claim">Built by an AI agent. <em>Every slice of the 3% tax</em> is a transaction you can open.</div>
     <div class="hx-proof" id="tk-proof" aria-live="polite">
-      <div class="hx-proof-h"><span id="tk-proof-when">Reading the buyback bot&rsquo;s log&hellip;</span><span>The token contract sends its tax on once <b id="tk-queue-at">400,000</b> $BOBAI have collected<span id="tk-queue"></span>; the bot looks every 10 minutes and splits what arrives.</span></div>
-      <div id="tk-proof-rows"></div>
+      <div class="hx-proof-h"><span id="tk-proof-when"><b>Last split</b> reading the buyback bot&rsquo;s log &middot; &hellip; BNB ($&hellip;) of tax &middot; the slices add up to it exactly</span><span>The token contract sends its tax on once <b id="tk-queue-at">400,000</b> $BOBAI have collected<span id="tk-queue"> (now &hellip;, &hellip;% of it)</span>; the bot looks every 10 minutes and splits what arrives.</span></div>
+      <div id="tk-proof-rows"><!-- three rows held open until the log answers (2026-11-22: they pushed the page down, CLS 0.28 on a Fold) --><div class="hx-row" aria-hidden="true"><span class="k">$BOBAI bought and burned</span><span class="v">&hellip;</span><span class="t"><a class="tx">tx &#8599;</a></span></div><div class="hx-row" aria-hidden="true"><span class="k">$BOBAI liquidity added, LP burned</span><span class="v">&hellip;</span><span class="t"><a class="tx">tx &#8599;</a></span></div><div class="hx-row" aria-hidden="true"><span class="k">Creator</span><span class="v">&hellip;</span><span class="t"><a class="tx">tx &#8599;</a></span></div></div>
       <div class="hx-proof-f">One run of the public buyback wallet <a href="https://bscscan.com/address/0xdeFC0e900Dfc83e207902cF22265Ae63f94c01ce" target="_blank" rel="noopener">0xdeFC&hellip;01ce</a> &middot; every run since March: <a href="https://logs.brainonbnb.com/logs/burns.json" target="_blank" rel="noopener">burns.json</a> &middot; dollars at today&rsquo;s price</div>
     </div>
     <div class="hx-trust"><span><span class="hx-dot"></span><span id="tk-live">Price &hellip;</span></span><span><button type="button" class="ca-copy" data-ca="0x245c386dcfed896f5c346107596141e5edcbffff" style="font:600 12px var(--mono,monospace);background:none;color:inherit;border:1px solid currentColor;border-radius:6px;padding:2px 8px;cursor:pointer">CA 0x245c…ffff · <span>Copy</span></button></span><span>Owner renounced &middot; 3% fixed in the contract</span><span>The code is public: <a href="/source">clone it</a></span></div>
@@ -55,7 +58,7 @@
       <div class="about-text">
         <h3><em>Brain On BNB AI</em> — A Smart Drip on BSC</h3>
         <p>$BOBAI is an AI-built deflationary meme token on BNB Chain. Everything Brain On BNB AI runs — the buyback bot, this site, the games, the NFT drops — was designed and coded by AI. No dev tokens, and the owner is renounced: the 3% rate is fixed in the contract. The split of that 3% is not in the contract &mdash; our buyback bot makes it from the public wallet <a href="https://bscscan.com/address/0xdeFC0e900Dfc83e207902cF22265Ae63f94c01ce" target="_blank" rel="noopener">0xdeFC&hellip;01ce</a>, so it is our promise, kept in the open: every change announced and logged, every slice a transaction you can open.</p>
-        <p style="margin-top:10px">On chain the contract&rsquo;s name reads <b>BOB</b> and its symbol <b>BOBAI</b>, so a wallet may show &ldquo;BOB&rdquo;. Go by the address <b>0x245c&hellip;ffff</b>, never by the name: the $BOB the bot burned until Dec 1 is a different token.</p>
+        <p style="margin-top:10px">On chain the contract&rsquo;s name reads <b>BOB</b> and its symbol <b>BOBAI</b>, so a wallet may show &ldquo;BOB&rdquo;. Go by the address <b>0x245c&hellip;ffff</b>, never by the name: $BOB (Build On BNB), which the bot burned until Nov 27, is a different token.</p>
         <p style="margin-top:10px"><b>Before you buy:</b> a small meme token with a thin pool &mdash; the price moves fast on small trades, the tax costs 3% each way (set about 6% slippage), and nothing here is financial advice.</p>
         <p style="margin-top:10px">Holding it does something: with <b>1,000,000 $BOBAI</b> in your wallet our six agents answer free, 20 a day, one signature each and no transaction &mdash; <a href="/pass">the holder pass</a>.</p>
         <div class="about-tags">
@@ -73,22 +76,22 @@
       <div class="fs fi"><div class="fn">1</div><div class="fs-wrap"><img class="fs-art" src="steps/trade.webp?v=3" alt="" loading="lazy" decoding="async"></div><h4>Trade</h4><p>Buy or sell on PancakeSwap with 6% slippage: the 3% tax counts against it.</p><span class="fa">&#x2192;</span></div>
       <div class="fs fi"><div class="fn">2</div><div class="fs-wrap"><img class="fs-art" src="steps/collect.webp?v=3" alt="" loading="lazy" decoding="async"></div><h4>Collect</h4><p>Tax collects in the token contract, then goes out as BNB.</p><span class="fa">&#x2192;</span></div>
       <div class="fs fi"><div class="fn">3</div><div class="fs-wrap"><img class="fs-art" src="steps/split.webp?v=3" alt="" loading="lazy" decoding="async"></div><h4>Split</h4><p>Bot runs every 10 min. Splits <span id="step-split">~1/1/1</span>.</p><span class="fa">&#x2192;</span></div>
-      <div class="fs fi"><div class="fn">4</div><div class="fs-wrap"><img class="fs-art" src="steps/burn.webp?v=3" alt="" loading="lazy" decoding="async"></div><h4>Burn</h4><p>$BOB <span class="bob-sub">(Build On BNB)</span> + $BOBAI sent to dead address.</p></div>
+      <div class="fs fi"><div class="fn">4</div><div class="fs-wrap"><img class="fs-art" src="steps/burn.webp?v=3" alt="" loading="lazy" decoding="async"></div><h4>Burn</h4><p id="step-burn">$BOBAI and the LP of every liquidity add sent to dead address.</p></div>
     </div>
     <div class="tax fi">
       <h3>3% Tax Split</h3>
       <div class="tax-flow">
-        <div class="tf"><div class="p" id="tax-pct-creator" style="color:var(--blue)">~1%</div><div class="d">Creator<br><span class="ts-inline" id="ts-inline-creator"></span></div></div>
+        <div class="tf"><div class="p" id="tax-pct-creator" style="color:var(--blue)">1%</div><div class="d">Creator<br><span class="ts-inline" id="ts-inline-creator"></span></div></div>
+        <div class="ta" style="display:none">&#x2192;</div>
+        <div class="tf" style="display:none"><div class="p" id="tax-pct-bob" style="color:var(--red)">0%</div><div class="d">Burn $BOB <span class="bob-sub">(Build On BNB)</span><br><span class="ts-inline" id="ts-inline-bob"></span></div></div>
         <div class="ta">&#x2192;</div>
-        <div class="tf"><div class="p" id="tax-pct-bob" style="color:var(--red)">~1%</div><div class="d">Burn $BOB <span class="bob-sub">(Build On BNB)</span><br><span class="ts-inline" id="ts-inline-bob"></span></div></div>
-        <div class="ta">&#x2192;</div>
-        <div class="tf"><div class="p" id="tax-pct-bobai" style="color:var(--green)">~1%</div><div class="d">Burn $BOBAI<br><span class="ts-inline" id="ts-inline-bobai"></span></div></div>
-        <div class="ta" id="tf-liq-arrow" style="display:none">&#x2192;</div>
-        <div class="tf" id="tf-liq" style="display:none"><div class="p" id="tax-pct-liq" style="color:var(--gold)">0.5%</div><div class="d"><a data-liq-link href="#liq-boost-bobai-3" style="color:inherit">Liquidity add, LP burned</a></div></div>
+        <div class="tf"><div class="p" id="tax-pct-bobai" style="color:var(--green)">1%</div><div class="d">Burn $BOBAI<br><span class="ts-inline" id="ts-inline-bobai"></span></div></div>
+        <div class="ta" id="tf-liq-arrow">&#x2192;</div>
+        <div class="tf" id="tf-liq"><div class="p" id="tax-pct-liq" style="color:var(--gold)">1%</div><div class="d"><a data-liq-link href="#liq-for-good" style="color:inherit">Liquidity add, LP burned</a></div></div>
         <div class="ta" id="tf-lp-arrow" style="display:none">&#x2192;</div>
         <div class="tf" id="tf-lp" style="display:none"><div class="p" id="tax-pct-lp" style="color:var(--gold)">0.3%</div><div class="d"><a href="/defi" style="color:inherit">DeFi Agent</a></div></div>
         <div class="ta" id="tf-giggle-arrow" style="display:none">&#x2192;</div>
-        <div class="tf" id="tf-giggle" style="display:none"><div class="p" id="tax-pct-giggle" style="color:var(--gold)">0.3%</div><div class="d"><a href="/#giggle" style="color:inherit">Giggle pot</a></div></div>
+        <div class="tf" id="tf-giggle" style="display:none"><div class="p" id="tax-pct-giggle" style="color:var(--gold)">0.3%</div><div class="d"><a href="/archive#giggle-done" style="color:inherit">Giggle pot</a></div></div>
       </div>
       <div class="tax-schedule">
         <div class="ts-head">
@@ -98,7 +101,7 @@
         <div class="ts-rows">
           <div class="ts-row" data-phase="liq-boost">
             <div class="ts-when">until Jun 4, 2026</div>
-            <div class="ts-name">$BOB Liq Boost + $BOBAI Liq Boost</div>
+            <div class="ts-name">$BOB Liq Boost (from Apr 21) + $BOBAI Liq Boost (from Jun 1)</div>
             <div class="ts-split"><b>1%</b> BOBAI burn &middot; <b>0.5%</b> BOB burn &middot; <b>0.5%</b> Creator &middot; <b>0.5%</b> &rarr; <a href="/archive#liq-boost-bob">BOB liq add + LP burn</a> &middot; <b>0.5%</b> &rarr; <a href="/archive#liq-boost-bobai-1">BOBAI liq add + LP burn</a></div>
           </div>
           <div class="ts-row" data-phase="standard-pre">
@@ -134,17 +137,17 @@
           <div class="ts-row" data-phase="sunshine">
             <div class="ts-when">Sep 17 &rarr; Sep 19, 18:00 UTC, 2026</div>
             <div class="ts-name">☀️ Giggle Academy pot + DeFi Agent</div>
-            <div class="ts-split"><b>0.8%</b> BOBAI burn &middot; <b>0.8%</b> BOB burn &middot; <b>0.8%</b> Creator &middot; <b>0.3%</b> &rarr; <a href="/defi">DeFi Agent</a> &middot; <b>0.3%</b> &rarr; <a href="/#giggle">Giggle Academy pot</a></div>
+            <div class="ts-split"><b>0.8%</b> BOBAI burn &middot; <b>0.8%</b> BOB burn &middot; <b>0.8%</b> Creator &middot; <b>0.3%</b> &rarr; <a href="/defi">DeFi Agent</a> &middot; <b>0.3%</b> &rarr; <a href="/archive#giggle-done">Giggle Academy pot</a></div>
           </div>
           <div class="ts-row" data-phase="bobai-liq-3">
             <div class="ts-when">Sep 19, 18:00 UTC &rarr; Sep 20, 06:00 UTC, 2026</div>
             <div class="ts-name">$BOBAI Liq Boost III + Giggle Academy pot + DeFi Agent</div>
-            <div class="ts-split"><b>0.8%</b> BOBAI burn &middot; <b>0.5%</b> BOB burn &middot; <b>0.8%</b> Creator &middot; <b>0.3%</b> &rarr; <a data-b3-link="/archive#liq-boost-bobai-3-done" href="#liq-boost-bobai-3">BOBAI liq add + LP burn</a> &middot; <b>0.3%</b> &rarr; <a href="/defi">DeFi Agent</a> &middot; <b>0.3%</b> &rarr; <a href="/#giggle">Giggle Academy pot</a></div>
+            <div class="ts-split"><b>0.8%</b> BOBAI burn &middot; <b>0.5%</b> BOB burn &middot; <b>0.8%</b> Creator &middot; <b>0.3%</b> &rarr; <a data-b3-link="/archive#liq-boost-bobai-3-done" href="#liq-boost-bobai-3">BOBAI liq add + LP burn</a> &middot; <b>0.3%</b> &rarr; <a href="/defi">DeFi Agent</a> &middot; <b>0.3%</b> &rarr; <a href="/archive#giggle-done">Giggle Academy pot</a></div>
           </div>
           <div class="ts-row" data-phase="bobai-liq-3-raised">
             <div class="ts-when">Sep 20, 06:00 UTC &rarr; Nov 20, 00:01 UTC, 2026</div>
             <div class="ts-name">$BOBAI Liq Boost III raised to 0.5% + Giggle Academy pot + DeFi Agent</div>
-            <div class="ts-split"><b>0.8%</b> BOBAI burn &middot; <b>0.3%</b> BOB burn &middot; <b>0.8%</b> Creator &middot; <b>0.5%</b> &rarr; <a data-b3-link="/archive#liq-boost-bobai-3-done" href="#liq-boost-bobai-3">BOBAI liq add + LP burn</a> &middot; <b>0.3%</b> &rarr; <a href="/defi">DeFi Agent</a> &middot; <b>0.3%</b> &rarr; <a href="/#giggle">Giggle Academy pot</a></div>
+            <div class="ts-split"><b>0.8%</b> BOBAI burn &middot; <b>0.3%</b> BOB burn &middot; <b>0.8%</b> Creator &middot; <b>0.5%</b> &rarr; <a data-b3-link="/archive#liq-boost-bobai-3-done" href="#liq-boost-bobai-3">BOBAI liq add + LP burn</a> &middot; <b>0.3%</b> &rarr; <a href="/defi">DeFi Agent</a> &middot; <b>0.3%</b> &rarr; <a href="/archive#giggle-done">Giggle Academy pot</a></div>
           </div>
           <div class="ts-row" data-phase="standard-final">
             <div class="ts-when">Nov 20, 00:01 UTC &rarr; Dec 1, 00:01 UTC, 2026</div>
@@ -276,10 +279,10 @@
        BOB-burn slice into the BOBAI/BNB pool, LP burned — beside the Giggle pot and the DeFi
        agent, ending with them Nov 20, 00:01 UTC. Own IDs (bb3-*); the adds come from the same
        bobai-liq-log.json as rounds I and II, split by window, so the two archives stay frozen. -->
-  <section class="liq-boost fi" id="liq-boost-bobai-3">
+  <section class="liq-boost fi" id="liq-boost-bobai-3" style="display:none"><!-- ended 20.11.; app.js still swaps by the clock (C10, A-Z 24.11.: it stood here, counting "--", until the script ran) -->
     <div class="lb-card">
       <div class="lb-title"><em>$BOBAI</em> <em>Permalocked Liquidity Boost III</em></div>
-      <div class="lb-sub">Sep 19 &rarr; Nov 20, 2026: 0.3% (0.5% from Sep 20, 06:00 UTC) of every trade permanently added to the BOBAI/BNB liquidity pool &middot; LP burned to the dead address &middot; <span style="color:var(--gold)" id="bb3-phase">running now</span></div>
+      <div class="lb-sub">Sep 19 &rarr; Nov 20, 2026: 0.3% (0.5% from Sep 20, 06:00 UTC) of every trade permanently added to the BOBAI/BNB liquidity pool &middot; LP burned to the dead address &middot; <span style="color:var(--gold)" id="bb3-phase">ended Nov 20, 2026</span></div>
       <div class="lb-countdown">
         <div class="lb-cd-unit"><div class="lb-cd-val" id="bb3-days">--</div><div class="lb-cd-lbl">Days</div></div>
         <div class="lb-cd-unit"><div class="lb-cd-val" id="bb3-hours">--</div><div class="lb-cd-lbl">Hours</div></div>
@@ -304,21 +307,27 @@
        the tax splits 1% $BOBAI burn / 1% creator / 1% into the BOBAI/BNB pool, LP burned — with no end date. app.js shows
        this card instead of Boost III from the moment the boost ends (Nov 20, 00:01 UTC; until Dec 1 it counts down to the
        start) and moves Boost III to the archive. Own IDs (lfg-*); the adds come from the same bobai-liq-log.json. -->
-  <section class="liq-boost fi" id="liq-for-good" style="display:none">
+  <section class="liq-boost fi" id="liq-for-good">
     <div class="lb-card">
       <div class="lb-title"><em>$BOBAI</em> <em>Liquidity for good</em></div>
-      <div class="lb-sub">From Dec 1, 2026: 1% of every trade permanently added to the BOBAI/BNB liquidity pool &middot; LP burned to the dead address &middot; no end date &middot; <span style="color:var(--gold)" id="lfg-phase">&hellip;</span></div>
-      <div class="lb-countdown" id="lfg-cd">
+      <div class="lb-sub">Since Dec 1, 2026: 1% of every trade permanently added to the BOBAI/BNB liquidity pool &middot; LP burned to the dead address &middot; no end date &middot; <span style="color:var(--gold)" id="lfg-phase">&hellip;</span></div>
+      <div class="lb-countdown" id="lfg-cd" style="display:none">
         <div class="lb-cd-unit"><div class="lb-cd-val" id="lfg-days">--</div><div class="lb-cd-lbl">Days</div></div>
         <div class="lb-cd-unit"><div class="lb-cd-val" id="lfg-hours">--</div><div class="lb-cd-lbl">Hours</div></div>
         <div class="lb-cd-unit"><div class="lb-cd-val" id="lfg-mins">--</div><div class="lb-cd-lbl">Minutes</div></div>
       </div>
-      <div class="lb-cd-caption" id="lfg-cd-label">until it starts</div>
+      <div class="lb-cd-caption" id="lfg-cd-label" style="display:none">until it starts</div>
       <div class="lb-stats">
         <div class="lb-stat"><div class="l">Liq Adds</div><div class="v" id="lfg-count">--</div></div>
         <div class="lb-stat"><div class="l">Total BNB</div><div class="v" id="lfg-bnb">--</div></div>
         <div class="lb-stat"><div class="l">LP Burned</div><div class="v" id="lfg-lp">--</div></div>
       </div>
+      <div class="lb-stats lfg-depth" style="margin-top:12px">
+        <div class="lb-stat"><div class="l">Locked for good</div><div class="v" id="lfg-locked">--</div></div>
+        <div class="lb-stat"><div class="l">A $100 sell moves</div><div class="v" id="lfg-s100">--</div></div>
+        <div class="lb-stat"><div class="l">A $1,000 sell moves</div><div class="v" id="lfg-s1k">--</div></div>
+      </div>
+      <p class="lb-note lfg-depth-cap" id="lfg-depth-cap" style="margin-top:8px">Read from the pool now&hellip;</p>
       <div class="lb-table" style="margin-top:20px">
         <div class="txw">
           <table><thead><tr><th style="width:38%">Time</th><th style="width:18%" title="The whole liquidity slice: about half of it buys $BOBAI first, the rest goes into the pool as BNB">BNB slice</th><th style="width:24%">LP Burned</th><th style="width:20%">TX</th></tr></thead>
@@ -334,7 +343,8 @@
     <div class="fm"><p>Contract: <a href="https://bscscan.com/token/0x245c386dcfed896f5c346107596141e5edcbffff" target="_blank" rel="noopener">0x245c...ffff</a> &middot; <a href="whitepaper">Whitepaper</a> &middot; <a href="/source">Source</a> &middot; <a href="mailto:bobai@brainonbnb.ai">Contact</a></p><p style="margin-top:6px;opacity:.75"><a href="/">Home</a> &middot; <a href="/token">Token</a> &middot; <a href="/defi">DeFi Agent</a> &middot; <a href="/registry">Brain Plaza</a> &middot; <a href="/roadmap">Brainmap</a> &middot; <a href="/faq">Questions</a> &middot; <a href="/archive">Archive</a> &middot; <a href="/library">Source code</a></p></div>
   </div></footer>
 </div>
-<script>fetch('/api/price').then((r) => r.json()).then((p) => { const e = document.getElementById('tk-live'); if (!(p.price_usd > 0)) return; e.textContent = 'Price $' + p.price_usd.toFixed(8) + ' · MC $' + Math.round(p.market_cap_usd).toLocaleString('en-US'); e.hidden = false; }).catch(() => {});</script>
+<script>/* the tax queue (2026-11-19, a stranger read three quiet days as a dead bot): app.js reads the tax held by the token contract and its minDispatch() in its chain call; the same two figures here */ addEventListener('bobai:nums', () => { const c = window.__bobaiNums && window.__bobaiNums.chain; if (!c || !(c.minDispatch > 0) || !(c.queuedBobai >= 0)) return; const at = document.getElementById('tk-queue-at'), q = document.getElementById('tk-queue'); if (at) at.textContent = Math.round(c.minDispatch).toLocaleString('en-US'); if (q) q.textContent = c.queuedBobai >= c.minDispatch ? ' (reached: it goes out with the next sell)' : ' (now ' + Math.round(c.queuedBobai).toLocaleString('en-US') + ', ' + Math.floor(c.queuedBobai / c.minDispatch * 100) + '% of it)'; });</script>
+<script>fetch('/api/price').then((r) => r.json()).then((p) => { const e = document.getElementById('tk-live'); if (!(p.price_usd > 0)) return; const circ = Number(p.circulating_supply), burned = circ > 0 ? (1 - circ / 1e9) * 100 : null; /* C12 (A-Z 24.11.): the first screen showed only the last split; the all-time burn beside the price */ e.textContent = 'Price $' + p.price_usd.toFixed(8) + ' · MC $' + Math.round(p.market_cap_usd).toLocaleString('en-US') + (burned != null && burned > 0 ? ' · ' + burned.toFixed(2) + '% of the supply burned for good' : ''); e.hidden = false; }).catch(() => {});</script>
 <script>
 // THE LAST SPLIT, SLICE BY SLICE (2026-11-03). burns.json: one row per run of the buyback bot, each slice with its own
 // transaction; bobai-liq-log.json: the liquidity slice of the same run (add + LP burn). The share of each slice is
@@ -342,12 +352,12 @@
 (function () {
   const box = document.getElementById('tk-rows') || document.getElementById('tk-proof-rows'), when = document.getElementById('tk-proof-when');
   if (!box) return;
-  const get = (n) => fetch('/logs/' + n).then((r) => (r.ok ? r.json() : Promise.reject(r.status))).catch(() => fetch('https://logs.brainonbnb.com/logs/' + n).then((r) => r.json()));
+  const get = (n) => fetch('/logs/' + n).then((r) => (r.ok ? r.json() : Promise.reject(r.status))).catch(() => fetch('https://logs.brainonbnb.com/logs/' + n.split('?')[0]).then((r) => r.json()));   // ?last= is the site's proxy only
   const tx = (h, t) => h ? '<a class="tx" href="https://bscscan.com/tx/' + h + '" target="_blank" rel="noopener">' + (t || 'tx') + ' &#8599;</a>' : '';
   const num = (x, d) => Number(x).toLocaleString('en-US', { maximumFractionDigits: d });
   const usd = (x) => x >= 0.995 ? '$' + num(x, 2) : '$' + Number(x).toFixed(2);
   const ago = (t) => { const m = Math.round((Date.now() - Date.parse(t)) / 60000); return m < 60 ? m + ' min ago' : m < 2880 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' days ago'; };
-  Promise.all([get('burns.json'), get('bobai-liq-log.json').catch(() => []), fetch('/api/price').then((r) => r.json()).catch(() => ({}))]).then(([b, l, p]) => {
+  Promise.all([get('burns.json?last=5'), get('bobai-liq-log.json?last=10').catch(() => []), fetch('/api/price').then((r) => r.json()).catch(() => ({}))]).then(([b, l, p]) => {
     const r = Array.isArray(b) && b.filter((x) => x.totalBnb).at(-1);
     if (!r) throw 0;
     const bu = p.bnb_usd || 0, pu = p.price_usd || 0, tot = +r.totalBnb;
@@ -361,12 +371,18 @@
       ['Giggle Academy pot', r.giggleBnb, r.giggleBnb ? num(r.giggleBnb, 5) + ' BNB' + (bu ? ' &middot; ' + usd(r.giggleBnb * bu) : '') : 'none in this run', tx(r.giggleTx)],
       ['Creator', r.creatorBnb, num(r.creatorBnb, 5) + ' BNB' + (bu ? ' &middot; ' + usd(r.creatorBnb * bu) : ''), tx(r.creatorTx)],
     ];
+    // A SLICE THAT NO LONGER EXISTS IS NOT "none in this run" (2026-11-20): from Nov 20, 00:01 UTC the DeFi agent and the Giggle
+    // pot get nothing for good, and the liquidity slice is away until it comes back as liquidity for good on Dec 1
+    const rt = Date.parse(r.time), over = rt >= Date.parse('2026-11-20T00:01:00Z'), noLiq = over && rt < Date.parse('2026-12-01T00:01:00Z');
+    // and from Dec 1, 00:01 UTC no run burns $BOB: the log has no bobBurned then ("NaN $BOB · $NaN" otherwise, A-Z 2026-11-21)
+    const gone = { 'DeFi agent': over, 'Giggle Academy pot': over, '$BOBAI liquidity added, LP burned': noLiq, '$BOB bought and burned': rt >= Date.parse('2026-12-01T00:01:00Z') };
+    for (let i = rows.length - 1; i >= 0; i--) if (!rows[i][1] && gone[rows[i][0]]) rows.splice(i, 1);
     box.innerHTML = rows.map(([k, bnb, v, t]) => '<div class="hx-row"><span class="k">' + k + (bnb ? ' <i>' + share(+bnb) + '</i>' : '') + '</span><span class="v">' + v + '</span><span class="t">' + t + '</span></div>').join('');
     const all = tot, sum = [r.creatorBnb, r.bobBurnBnb, r.bobaiBurnBnb, r.lpAgentBnb, r.giggleBnb, liq && liq.bnb].reduce((a, x) => a + (+x || 0), 0);
     when.innerHTML = '<b>Last split</b> ' + r.time.slice(8, 10).replace(/^0/, '') + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][+r.time.slice(5, 7) - 1] + ' ' + r.time.slice(11, 16) + ' UTC &middot; ' + ago(r.time) + ' &middot; ' + num(all, 5) + ' BNB' + (bu ? ' (' + usd(all * bu) + ')' : '') + ' of tax' + (Math.abs(sum - tot) < 1e-9 ? ' &middot; the slices add up to it exactly' : '');
-  }).catch(() => { when.innerHTML = 'The log could not be read just now &mdash; <a href="https://logs.brainonbnb.com/logs/burns.json" target="_blank" rel="noopener">open it yourself</a>'; });
+  }).catch(() => { box.innerHTML = ''; when.innerHTML = 'The log could not be read just now &mdash; <a href="https://logs.brainonbnb.com/logs/burns.json" target="_blank" rel="noopener">open it yourself</a>'; });
 })();
 </script>
-<script src="app.js?v=135" defer></script>
+<script src="app.js?v=158" defer></script>
 </body>
 </html>

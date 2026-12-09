@@ -194,10 +194,10 @@ const throttled=e=>{
   return e&&e.code===-32005||/rate|limit|capacity|too many|quota|busy|exceed/.test(m);
 };
 let postRefusal='';
-async function tryPost(url,body){
+async function tryPost(url,body,ms=12000){
   try{
     const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify(body),signal:AbortSignal.timeout(12000)});
+      body:JSON.stringify(body),signal:AbortSignal.timeout(ms)});
     if(!r.ok){postRefusal='HTTP '+r.status;return null}
     return await r.json();
   }catch(e){postRefusal=String(e?.message||e).slice(0,100);return null}
@@ -232,9 +232,15 @@ export async function rpcBatch(calls,url,block='latest'){
 export async function rpc(method,params,url){
   const pool=url?[url]:RPCS;
   for(let n=0;n<pool.length;n++){
-    const j=await tryPost(pool[url?0:(epi+n)%pool.length],{jsonrpc:'2.0',id:1,method,params});
+    // a log read that has not answered in 6 s moves on (C22, A-Z 24.11.: one silent log node held CAKE's tax read 15 s of a
+    // 19.6 s scan; a window's logs come back in about a second where a node answers at all)
+    const j=await tryPost(pool[url?0:(epi+n)%pool.length],{jsonrpc:'2.0',id:1,method,params},method==='eth_getLogs'?6000:12000);
     if(j&&!j.error)return j.result;
     if(j&&j.error&&url)throw new Error(j.error.message);
+    // A REVERT IS AN ANSWER HERE TOO (2026-11-15), as in rpcBatch above: every node gives the same one. A multicall whose
+    // read reverts ("Multicall3: call failed") went to all five endpoints, one after the other, before multicall() fell
+    // back to its plain batch — 1.4 to 3.2 s of a BTCB preflight. Only a throttled or silent endpoint moves on.
+    if(j&&j.error&&!throttled(j.error)&&/revert/i.test(String(j.error.message||''))){const e=new Error(j.error.message);e.reverted=true;e.data=j.error.data;throw e}
   }
   throw new Error('every BSC endpoint refused '+method+(postRefusal?': '+postRefusal:''));
 }
@@ -284,8 +290,52 @@ export function controlFrom(r1,r2){
     ...(impl&&(mintHere||mintImpl)?{mint_selector_in:mintHere&&mintImpl?'proxy and implementation':mintImpl?'implementation':mintHere?'proxy':null}:{}),
   };
 }
+// CAS20 (BEP-702, BSC's Jenner hard fork, 8 Dec 2026; operator 4.12.: "ja mach 1"). A protocol-native token with
+// compliance built in: no bytecode (one sentinel byte 0xEF), its powers are roles an issuer holds — pause transfers,
+// send/receive lists, seize balances — and none of them shows as a function in code, so the owner()/mint-selector
+// read above sees nothing on such a token. Its address says what it is (bytes 0-9 = 0xCA52 + eight zero bytes, byte 10
+// the variant), and its state lies in plain storage under an ERC-7201 root, so the powers are read from storage at
+// this block: the admin count, the six policy slots, the pause mask, the supply cap. No call to the precompile, so
+// the read is the same whether a node exposes the view methods or not. Slots and lanes: BEP-702 §"Storage layout".
+export const CAS20_ROOT=0x562aafeb82006b6968827b59606253289ba8bc22c7d434d71765d5b3a068af00n;
+export const CAS20_SLOTS={supply:3,admins:8,transfer:9,mint:10,paused:11,cap:12,seize:14};
+export const CAS20_UNCAPPED=(1n<<128n)-1n;
+export const isCas20=a=>/^0xca520{16}[0-9a-f]{20}$/.test(String(a||'').toLowerCase());
+const slotHex=n=>'0x'+(CAS20_ROOT+BigInt(n)).toString(16).padStart(64,'0');
+const PAUSABLE=['transfer','mint','burn','seize'];
+const POLICY_TYPES=['blocklist','allowlist','union','intersect'];
+// A policy id names its own type in its top byte (0 blocklist, 1 allowlist, 2 union, 3 intersect); 0 is ALWAYS_ALLOW
+// (an empty blocklist: everyone), 0x0100000000000001 ALWAYS_BLOCK (an empty allowlist: no one).
+export function cas20Policy(id){
+  id=BigInt(id);
+  if(id===0n)return {id:'0',type:'blocklist',open:true,note:'always allow'};
+  if(id===0x0100000000000001n)return {id:'0x0100000000000001',type:'allowlist',open:false,closed:true,note:'always block'};
+  const t=Number(id>>56n);
+  return {id:'0x'+id.toString(16).padStart(16,'0'),type:POLICY_TYPES[t]??'invalid',open:false};
+}
+const lane=(w,i)=>(BigInt(w&&w!=='0x'?w:'0x0')>>(64n*BigInt(i)))&0xffffffffffffffffn;
+// words: [code, supply, admins, transfer, mint, paused, cap, seize] as the node returned them (null = not answered)
+export function cas20From(token,words){
+  token=String(token||'').toLowerCase();
+  if(!isCas20(token))return null;
+  const vb=parseInt(token.slice(22,24),16);
+  const variant=vb===0?'asset':vb===1?'stablecoin':'unknown variant 0x'+token.slice(22,24);
+  if(!words||words.some(w=>w==null))return {standard:'CAS20 (BEP-702)',variant,read:false};
+  const [code,supply,admins,transfer,mint,paused,cap,seize]=words;
+  const big=w=>BigInt(w&&w!=='0x'?w:'0x0');
+  const mask=Number(big(paused)&0xfn),capN=big(cap);
+  return {standard:'CAS20 (BEP-702)',variant,read:true,
+    exists:String(code).toLowerCase()==='0xef',
+    admin_count:Number(big(admins)),
+    paused:PAUSABLE.filter((_,i)=>mask&(1<<i)),
+    policies:{transfer_sender:cas20Policy(lane(transfer,0)),transfer_receiver:cas20Policy(lane(transfer,1)),transfer_executor:cas20Policy(lane(transfer,2)),
+      mint_receiver:cas20Policy(lane(mint,0)),seize_holder:cas20Policy(lane(seize,0)),seize_receiver:cas20Policy(lane(seize,1))},
+    supply_raw:big(supply).toString(),
+    supply_cap_raw:capN===CAS20_UNCAPPED||capN===0n?null:capN.toString()};
+}
 export async function readControl(token){
   token=String(token||'').toLowerCase();
+  const cas=isCas20(token);
   const r1=await mixedBatch([
     {method:'eth_blockNumber',params:[]},
     {method:'eth_getCode',params:[token,'latest']},
@@ -293,13 +343,15 @@ export async function readControl(token){
     {method:'eth_call',params:[{to:token,data:'0x893d20e8'},'latest']},
     {method:'eth_getStorageAt',params:[token,EIP1967_IMPL,'latest']},
     {method:'eth_getStorageAt',params:[token,EIP1967_ADMIN,'latest']},
+    ...(cas?['supply','admins','transfer','mint','paused','cap','seize'].map(k=>CAS20_SLOTS[k]).map(n=>({method:'eth_getStorageAt',params:[token,slotHex(n),'latest']})):[]),
   ]).catch(()=>null);
   if(!r1)return controlFrom(null);
   const pre=controlFrom(r1,null);
   const addrs=[...new Set([pre.owner?.address,pre.proxy?.implementation,pre.proxy?.admin].filter(a=>a&&!DEADS.has(a)))];
   let r2=null;
   if(addrs.length){const c=await mixedBatch(addrs.map(a=>({method:'eth_getCode',params:[a,'latest']}))).catch(()=>null);if(c)r2={addrs,codes:c}}
-  return controlFrom(r1,r2);
+  const out=controlFrom(r1,r2);
+  return cas?{...out,cas20:cas20From(token,[r1[1],...r1.slice(6,13)])}:out;
 }
 
 // === WHAT IS THIS ADDRESS? ===
@@ -843,6 +895,35 @@ export async function venues(token){
     return list.length?list:null;
   }catch(e){return null}
 }
+// THE OTHER POOLS' DEPTH FROM THE CHAIN (2026-11-12, operator: "the scanner perfect, the part below too"): DexScreener
+// stays the index that FINDS the pools; their size is read here. For each pool (the deepest eight with an address) both
+// sides are read with balanceOf: the side quoted in BNB or a dollar coin at its price, the token's side at the token's
+// on-chain price (its WBNB pair, priceToken). A concentrated V3 pool often holds far more of one side, so doubling one
+// side would misstate it (CAKE's Uniswap pool: $156k doubled against $3.4M held). No token price: the quote side
+// doubled. A pool quoted in anything else keeps the index's figure and says so (source 'index'); read here: 'chain'.
+export async function measureVenues(list,bnbUsd,token){
+  if(!Array.isArray(list)||!list.length||!(bnbUsd>0))return list;
+  const usdOf={};QUOTES.forEach(([a,,stable])=>{usdOf[a]=stable?1:bnbUsd});
+  const top=list.filter(x=>/^0x[0-9a-f]{40}$/.test(x.pair)&&x.source!=='quoter').slice(0,8);
+  list.forEach(x=>{if(!x.source)x.source='index'});
+  if(!top.length)return list;
+  try{
+    const tok=String(token||'').toLowerCase(), tp=tok?await priceToken(tok,bnbUsd).catch(()=>null):null;
+    const tUsd=tp&&tp.usd>0?tp.usd:null, tDec=tp&&tp.dec!=null?tp.dec:18;
+    const tk=await multicall(top.flatMap(x=>[call(x.pair,'0x0dfe1681'),call(x.pair,'0xd21220a7')]));
+    const sides=top.map((x,i)=>{const a=[tk[2*i],tk[2*i+1]].map(h=>h&&h.length>=66?'0x'+h.slice(-40).toLowerCase():null);
+      const q=a.find(t=>t&&t!==tok&&usdOf[t]!=null)||null;return {q,t:tUsd&&a.includes(tok)?tok:null}});
+    const bal=(t,p)=>call(t,'0x70a08231'+p.slice(2).padStart(64,'0'));
+    const want=top.flatMap((x,i)=>sides[i].q?[bal(sides[i].q,x.pair),...(sides[i].t?[bal(sides[i].t,x.pair)]:[])]:[]);
+    const got=await multicall(want);
+    let k=0;
+    top.forEach((x,i)=>{const s=sides[i];if(!s.q)return;const hq=got[k++],ht=s.t?got[k++]:null;if(!(hq&&hq.length>=66))return;
+      const qUsd=Number(hx(hq))/1e18*usdOf[s.q];
+      const oUsd=ht&&ht.length>=66?Number(hx(ht))/Math.pow(10,tDec)*tUsd:qUsd;
+      x.liq=Math.round(qUsd+oUsd);x.source='chain'});
+  }catch(e){/* the index's figures stand, named as such */}
+  return list.sort((a,b)=>b.liq-a.liq);
+}
 
 // === THE TAX, MEASURED ===
 // Not read off a label — read off trades that actually happened. The pair says
@@ -881,16 +962,28 @@ export const int256=h=>{const v=BigInt('0x'+h);return v>=TWO255?v-TWO256:v};
 async function windowSpan(from,to){
   try{
     const [a,b]=await Promise.all([
-      rpc('eth_getBlockByNumber',['0x'+from.toString(16),false],LOGS_RPC),
-      rpc('eth_getBlockByNumber',['0x'+to.toString(16),false],LOGS_RPC)]);
+      rpc('eth_getBlockByNumber',['0x'+from.toString(16),false]),
+      rpc('eth_getBlockByNumber',['0x'+to.toString(16),false])]);   // block headers: any node, with the usual fallback (15.11.)
     const s=parseInt(b.timestamp,16)-parseInt(a.timestamp,16);
     if(!(s>0))return null;
     return s<5400?Math.round(s/60)+' minutes':(s/3600).toFixed(1).replace(/\.0$/,'')+' hours';
   }catch(e){return null}
 }
+// The chain head from the first log host that answers, and which one it was (2026-11-15): the reads that start from
+// it asked LOGS_RPC alone, so one host the browser may not reach (Pocket, missing from the CSP for two weeks) emptied
+// the tax, the trades and the four.meme feed of every scan in a browser. Throws only when none of them answers.
+export async function logHead(){
+  for(const url of [LOGS_RPC,...LOGS_RPCS.filter(u=>u!==LOGS_RPC)]){
+    try{const h=parseInt(await rpc('eth_blockNumber',[],url),16);if(isFinite(h)&&h>0)return {head:h,url}}catch(e){}
+  }
+  throw new Error('no log endpoint answered the chain head');
+}
 export async function measureTax(token,pair,tokenIs0,kind){
   try{
-    const head=parseInt(await rpc('eth_blockNumber',[],LOGS_RPC),16)-HEAD_BACK;
+    // EVERY LOG HOST FOR THE HEAD, NOT THE FIRST ALONE (2026-11-15): Pocket went first on 2.11. and the page's CSP did
+    // not name it, so in a browser this one read failed in 3 ms and no scan there measured a tax or read its trades
+    // for two weeks, while publicnode answered. The next host is asked; the window reads below already did that.
+    const head=(await logHead()).head-HEAD_BACK;
     // One window, and only one: the hour WINDOW_BLOCKS names (7,900 blocks,
     // 59 min — the endpoint answers that in one call and refuses only beyond
     // ~12,000 as "archive"). Until 2026-09-12 this read 4,999 blocks (38 min)
@@ -1860,6 +1953,8 @@ const addrWord=(h,i)=>h&&h.length>=66+64*i?addrAt('0x'+h.slice(2+64*i,66+64*i)):
 // null when the address is not a four.meme token at all (the helper returns a
 // zero version), an object otherwise — including for tokens that have long
 // since graduated, where `liquidityAdded` is true and the pool path applies.
+// a quote token we do not list keeps its own name (A-Z 1 Dec: TENCENTB showed as "?")
+async function quoteSymOf(a,url){try{return decStr((await rpcBatch([call(a,SEL.symbol)],url))[0]).slice(0,12)||null}catch(e){return null}}
 export async function curveInfo(token,url){
   let r;
   try{r=(await rpcBatch([call(FOURMEME_HELPER,CURVE_SEL.info+pad(token))],url))[0]}
@@ -1875,7 +1970,7 @@ export async function curveInfo(token,url){
   return {
     version, manager:addrWord(r,1),
     quoteAddr:isBnb?null:quoteAddr,
-    quoteSym:isBnb?'BNB':known?known[1]:null,
+    quoteSym:isBnb?'BNB':known?known[1]:await quoteSymOf(quoteAddr,url),
     quoteIsStable:!isBnb&&!!known&&known[2]===1,
     // quote per whole token, as a plain number
     price:Number(wordAt(r,3))/1e18,
@@ -1983,7 +2078,7 @@ export async function flapInfo(token,url){
   return {
     platform:'flap.sh', status, stage:FLAP_STATUS[status]||'unknown',
     quoteAddr:isBnb?null:quoteAddr,
-    quoteSym:isBnb?'BNB':known?known[1]:null,
+    quoteSym:isBnb?'BNB':known?known[1]:await quoteSymOf(quoteAddr,url),
     quoteIsStable:!isBnb&&!!known&&known[2]===1,
     price:Number(wordAt(s,3))/1e18,
     reserve:Number(wordAt(s,1))/1e18,
@@ -2028,14 +2123,21 @@ export async function flapLadder(token,info,quoteUsd,sizesUsd,url){
 // at a handful of blocks per call, hence the windows. No event signature is
 // assumed: every log the manager writes about a token carries that token's
 // address in its first data word, and that is all this reads.
-export async function curveFeed({blocks=300,window=10,max=8,quoteUsd={bnb:0},sizeUsd=100}={}){
-  const url=LOGS_RPCS[0];
-  const head=Number(await rpc('eth_blockNumber',[],url))-HEAD_BACK;
+// THREE CALLS, NOT THIRTY (2026-11-20, A-Z: one press sent 30 windows of 10 blocks at once to one host, 20 came back
+// HTTP 429 — red in the console, and the list read 5, 3, 3 tokens on three presses). Windows of 100 blocks, one after the
+// other, each split by getLogsSplit when a host refuses the range, the next host when one refuses the call.
+export async function curveFeed({blocks=300,window=100,max=8,quoteUsd={bnb:0},sizeUsd=100}={}){
+  const {head:h0,url}=await logHead();   // the host that answered reads the windows too (15.11.)
+  const head=h0-HEAD_BACK;
   const windows=[];
   for(let to=head;to>head-blocks;to-=window)windows.push([to-window+1,to]);
-  const logs=(await Promise.all(windows.map(([from,to])=>
-    rpc('eth_getLogs',[{address:FOURMEME_MANAGER,fromBlock:'0x'+from.toString(16),toBlock:'0x'+to.toString(16)}],url).catch(()=>[])
-  ))).flat().filter(l=>Array.isArray(l.topics)&&l.data&&l.data.length>=130);
+  const hosts=[url,...LOGS_RPCS.filter(u=>u!==url)], got=[];
+  for(const [from,to] of windows){
+    let part=null;
+    for(const h of hosts){part=await getLogsSplit({address:FOURMEME_MANAGER},from,to,h).catch(()=>null);if(part)break}
+    if(part)got.push(...part);
+  }
+  const logs=got.filter(l=>Array.isArray(l.topics)&&l.data&&l.data.length>=130);
   // Newest first; one entry per token, the block it was last seen in.
   logs.sort((a,b)=>Number(b.blockNumber)-Number(a.blockNumber)||Number(b.logIndex)-Number(a.logIndex));
   const seen=new Map();
@@ -2046,12 +2148,13 @@ export async function curveFeed({blocks=300,window=10,max=8,quoteUsd={bnb:0},siz
     if(seen.size>=max*3)break;
   }
   for(const l of logs){const t=addrAt('0x'+l.data.slice(2,66));const e=t&&seen.get(t);if(e&&e.lastBlock!==Number(l.blockNumber))e.trades++;}
-  const out=[];
+  const out=[], qPx=new Map(); // an unlisted quote is priced through its own pool, once per feed
   for(const e of seen.values()){
     if(out.length>=max)break;
     const cv=await curveInfo(e.token);
     if(!cv||cv.liquidityAdded)continue;
-    const q=cv.quoteSym==='BNB'?quoteUsd.bnb:cv.quoteIsStable?1:0;
+    if(cv.quoteAddr&&!cv.quoteIsStable&&cv.quoteSym!=='BNB'&&!qPx.has(cv.quoteAddr))qPx.set(cv.quoteAddr,(await priceQuote(cv.quoteAddr,quoteUsd.bnb).catch(()=>null))?.usd||0);
+    const q=cv.quoteSym==='BNB'?quoteUsd.bnb:cv.quoteIsStable?1:(qPx.get(cv.quoteAddr)||0);
     let symbol=null;
     try{const s=await rpcBatch([call(e.token,S.symbol)]);symbol=decStr(s[0])||null}catch(err){}
     const rows=q>0?await curveLadder(e.token,cv,q,[sizeUsd]).catch(()=>[]):[];
@@ -2160,6 +2263,12 @@ export async function readHolders({gp,token,tokDec,supply,burned,skip=[],poolTok
   }
   if(!cand.length||cand.every(h=>own.has(h.address.toLowerCase())))
     return unknown('the only holders GoPlus lists are pools, burn or lock addresses and the wallet holding the LP — that is the pool’s plumbing, not a holder list');
+  // A LENDING MARKET IS NOT ONE HOLDER (A-Z 1 Dec: WBNB's top holders were Aave's aBnbWBNB and Venus's vWBNB, read as
+  // single wallets that can sell): a contract holder whose own name() says lending, vault or staking is named apart
+  {const cons=cand.filter(h=>String(h.is_contract)==='1').slice(0,10);
+   if(cons.length){const nm=await rpcBatch(cons.map(h=>call(h.address,S.name))).catch(()=>[]);
+    const POOLISH=/\b(venus|aave|compound|morpho|radiant|kinza|lista|vault|stak(e|ed|ing)|lend(ing)?|savings|deposit)\b/i;
+    cons.forEach((h,i)=>{const n=decStr(nm[i]||'0x').slice(0,40);if(n&&POOLISH.test(n)){named.push({address:h.address.toLowerCase(),kind:'lending',name:n+' (a lending, vault or staking contract)'});cand.splice(cand.indexOf(h),1)}})}}
   const pick=cand.slice(0,10),exc=named.slice(0,6);
   const bals=await rpcBatch([...pick,...exc].map(h=>call(token,balOf(h.address.toLowerCase()))));
   const circ=supply-(burned||0);
@@ -2249,18 +2358,21 @@ export async function lpCustody({pair,lpTot,feeTo=null,gp=null,head}){
     const k=knownHolder(a),code=codes?!!(codes[i]&&codes[i]!=='0x'):null;
     const kind=k&&k.kind==='burn'?'burned':a===feeTo?'exchange_fee':k&&k.kind==='locker'?'locked'
       :gpLocked.has(a)&&code?'locked':k&&k.kind==='staking'?'farm':code===null?'unclassified':code?'contract':'wallet';
-    return {address:a,pct:Math.floor(Number(hx(bals[i]))/1e18/lpTot*1e6)/1e4,kind,
+    return {address:a,pct:Number(hx(bals[i]))/1e18/lpTot*100,kind,
       ...(k&&k.kind!=='burn'?{name:k.name}:{}),...(a===creator?{tokenCreator:true}:{}),
       ...(a===firstLp?{addedFirstLiquidity:true}:{}),...(a===owner&&owner!==NULLA?{tokenOwner:true}:{})};
   }).filter(r=>r.pct>0).sort((a,b)=>b.pct-a.pct);
-  const sum=k=>+rows.filter(r=>r.kind===k).reduce((s,r)=>s+r.pct,0).toFixed(4);
+  // Summed unrounded, floored once (2026-11-17: CAKE's dead 0.000138% + zero 0.000069% were floored row by row to
+  // 0.0001 + 0, so custody.burnedPct said 0.0001 beside lp.burnedPct 0.0002 in the same answer).
+  const fl4=v=>Math.floor(v*1e4+1e-9)/1e4;
+  const sum=k=>fl4(rows.filter(r=>r.kind===k).reduce((s,r)=>s+r.pct,0));
   const read=rows.reduce((s,r)=>s+r.pct,0);
-  const lw=rows.find(r=>r.kind==='wallet'||r.kind==='unclassified')||null;
+  const lw=rows.find(r=>(r.kind==='wallet'||r.kind==='unclassified')&&r.pct>=0.0001)||null;
   // The pair's logs of the hour (LP Transfers and Mints) ride along for readFlow, not enumerable.
   return Object.defineProperty({
     read:complete?'complete':'partial',
     burnedPct:sum('burned'),lockedPct:sum('locked'),farmPct:sum('farm'),exchangeFeePct:sum('exchange_fee'),
-    walletPct:+(sum('wallet')+sum('unclassified')).toFixed(4),contractPct:sum('contract'),
+    walletPct:fl4(rows.filter(r=>r.kind==='wallet'||r.kind==='unclassified').reduce((s,r)=>s+r.pct,0)),contractPct:sum('contract'),
     unreadPct:complete?0:Math.max(0,+(100-read).toFixed(2)),
     largestWallet:lw?{address:lw.address,pct:+lw.pct.toFixed(2),deployer:!!(lw.tokenCreator||lw.addedFirstLiquidity),
       ...(lw.tokenCreator?{tokenCreator:true}:{}),...(lw.addedFirstLiquidity?{addedFirstLiquidity:true}:{})}:null,
@@ -2378,19 +2490,20 @@ export async function readActivity(token,pair,tokenIs0,kind,tax,quoteUsd){
   let logs=tax.swapLogs,blocks=tax.windowBlocks||0;
   const range=b=>({fromBlock:'0x'+(head-(b-1)).toString(16),toBlock:'0x'+head.toString(16)});
   const topic=kind==='v3'?[[SWAP_V3_T,SWAP_V3_UNI]]:[SWAP_T];
-  if(blocks<WINDOW_BLOCKS&&logs.length<300){
-    for(const url of LOGS_RPCS){
-      try{const l=await rpc('eth_getLogs',[{address:pair,topics:topic,...range(WINDOW_BLOCKS)}],url);if(l){logs=l;blocks=WINDOW_BLOCKS;break}}
-      catch(e){if(/max results|exceeds|too (large|many)/i.test(String(e&&e.message)))break}
-    }
-  }
+  // the swaps over the whole window and the token's transfers into the pool, side by side (C22, A-Z 24.11.: one after the
+  // other they were 3-4 s of every scan); the transfers are asked over the window the swaps will cover
+  const wantWide=blocks<WINDOW_BLOCKS&&logs.length<300, xferBlocks=wantWide?WINDOW_BLOCKS:blocks;
+  const swapsP=wantWide?(async()=>{for(const url of LOGS_RPCS){
+      try{const l=await rpc('eth_getLogs',[{address:pair,topics:topic,...range(WINDOW_BLOCKS)}],url);if(l)return l}
+      catch(e){if(/max results|exceeds|too (large|many)/i.test(String(e&&e.message)))return null}
+    }return null})():Promise.resolve(null);
+  const xferP=(async()=>{for(const url of LOGS_RPCS){
+      try{const l=await rpc('eth_getLogs',[{address:token,topics:[XFER_T,null,'0x'+pad(pair)],...range(xferBlocks)}],url);if(l)return l}catch(e){}
+    }return null})();
+  const [wide,xfer]=await Promise.all([swapsP,xferP]);
+  if(wide){logs=wide;blocks=WINDOW_BLOCKS}
   let sellers=null,toPair=null;
-  for(const url of LOGS_RPCS){
-    try{
-      const l=await rpc('eth_getLogs',[{address:token,topics:[XFER_T,null,'0x'+pad(pair)],...range(blocks)}],url);
-      if(l){toPair=l;sellers=new Map();for(const x of l)if(!sellers.has(x.transactionHash)&&x.topics[1])sellers.set(x.transactionHash,('0x'+x.topics[1].slice(26)).toLowerCase());break}
-    }catch(e){}
-  }
+  if(xfer){toPair=xfer;sellers=new Map();for(const x of xfer)if(!sellers.has(x.transactionHash)&&x.topics[1])sellers.set(x.transactionHash,('0x'+x.topics[1].slice(26)).toLowerCase())}
   const out={...activityFromSwaps(logs,{kind,tokenIs0,sellers,quoteUsd}),
     window:{blocks,minutes:Math.round(blocks*0.45/60),toBlock:head}};
   // The raw logs ride along for readFlow (2026-09-27), NOT enumerable: the answer's JSON stays what it was, and

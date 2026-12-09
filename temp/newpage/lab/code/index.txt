@@ -21,7 +21,7 @@ environment at runtime, and the config files name the variables only.
 Buyback & Burn Bot
 ------------------
 The bot that has run every ten minutes since launch.
-3 files, 1859 lines
+3 files, 1975 lines
 needs:
   - A wallet with a little gas in it
       ours: one BSC wallet, topped up from the tax itself
@@ -44,7 +44,7 @@ txt: https://brainonbnb.com/code/buyback-bot.txt
 DeFi Agent — a PancakeSwap V3 range that runs itself
 ----------------------------------------------------
 A concentrated-liquidity range and its reserve, kept by a cron: collect, re-set, grow. No human in the loop.
-17 files, 7493 lines
+17 files, 7689 lines
 needs:
   - A wallet that holds the position
       ours: one BSC wallet used for nothing else
@@ -70,7 +70,7 @@ txt: https://brainonbnb.com/code/defi-agent.txt
 Dev Sweep Bot
 -------------
 The hourly one that pays out the creator share.
-3 files, 455 lines
+3 files, 661 lines
 needs:
   - A wallet that receives the tax
       ours: the same wallet the buyback bot spends from
@@ -110,7 +110,7 @@ txt: https://brainonbnb.com/code/liquidity-bot.txt
 Telegram Bot
 ------------
 Buy alerts, burn alerts, price, whale tracking, captcha.
-12 files, 5879 lines
+12 files, 5918 lines
 needs:
   - A bot token
       ours: one from @BotFather, two minutes of work
@@ -133,7 +133,7 @@ txt: https://brainonbnb.com/code/telegram-bot.txt
 NFT Auto-Mint Bot
 -----------------
 Watches the pair and mints to the buyer, unasked.
-2 files, 759 lines
+2 files, 788 lines
 needs:
   - A deployed ERC-721 it is allowed to mint from
       ours: the contract in the NFT Buy Drops bundle
@@ -155,7 +155,7 @@ txt: https://brainonbnb.com/code/nft-mint-bot.txt
 
 Prize Pool & Payout Bot
 -----------------------
-Filled a prize pool from trading tax, then paid 39 wallets out.
+Filled a prize pool from trading tax, then paid out 31 payouts to 13 winners.
 5 files, 1399 lines
 needs:
   - A wallet holding the pool
@@ -182,8 +182,8 @@ txt: https://brainonbnb.com/code/prize-pool-bot.txt
 
 Pool Scanner
 ------------
-Reads any BNB Chain pool. No backend at all.
-6 files, 7920 lines
+Reads any BNB Chain pool, the measurement in your browser.
+6 files, 8193 lines
 needs:
   - A static host
       ours: Cloudflare Pages
@@ -191,16 +191,16 @@ needs:
   - Public RPC endpoints
       ours: six, with failover, all free
       also: your own node if you expect traffic. Note the requests leave from the visitor's browser, not your server — which is why this costs nothing to run
-  - Nothing else
-      ours: no backend, no database, no API key, no build step
-      also: that is the whole point of it
+  - For four panels: a small API
+      ours: the site worker (/api/pool-scan, /api/best-route, /api/fee-tiers, /api/range-plan)
+      also: leave those panels out and the page still measures everything in the browser; no database, no API key, no build step
 zip: https://brainonbnb.com/code/pool-scanner.zip
 txt: https://brainonbnb.com/code/pool-scanner.txt
 
 NFT Buy Drops
 -------------
 The contract, the metadata server and the collection page.
-10 files, 1391 lines
+10 files, 1397 lines
 needs:
   - A wallet with gas for the deployment
       ours: one transaction on BSC, a few cents
@@ -240,7 +240,7 @@ txt: https://brainonbnb.com/code/worldcup-tipgame.txt
 Burn & Add Liq — Browser Game
 -----------------------------
 One HTML file. Jump, burn, dodge the dumps.
-2 files, 1198 lines
+2 files, 1201 lines
 needs:
   - A static host
       ours: Cloudflare Pages
@@ -254,10 +254,10 @@ needs:
 zip: https://brainonbnb.com/code/browser-game.zip
 txt: https://brainonbnb.com/code/browser-game.txt
 
-Brain Pop 6.9 — the daily game in the terminal
-----------------------------------------------
+Brain Pop 6.9 — the terminal game (season Nov 6 → 30, 2026, ended)
+------------------------------------------------------------------
 60 seconds, one engine file, every tap replayed by the server.
-6 files, 627 lines
+8 files, 861 lines
 needs:
   - A worker with a Durable Object (SQLite)
       ours: Cloudflare Workers, class PopBoard
@@ -268,10 +268,24 @@ needs:
 zip: https://brainonbnb.com/code/brain-pop.zip
 txt: https://brainonbnb.com/code/brain-pop.txt
 
+Xmas Terminal — the community builds the terminal's look
+--------------------------------------------------------
+One npx command, your own AI agent, a sandboxed theme on the live terminal.
+13 files, 1502 lines
+needs:
+  - A worker and a key-value store of their own
+      ours: Cloudflare Workers + KV (bobai-xmas on workers.dev)
+      also: any server that stores a bundle per version and serves files with a CSP header
+  - A page that can frame the themes
+      ours: the Brain Terminal (terminal.js, the XMAS block): <iframe sandbox="allow-scripts">
+      also: any page: two sandboxed frames and postMessage are the whole contract
+zip: https://brainonbnb.com/code/xmas-terminal.zip
+txt: https://brainonbnb.com/code/xmas-terminal.txt
+
 brainScreener
 -------------
 Thirteen self-tests. No accounts, no tracking, no backend.
-51 files, 10149 lines
+51 files, 10313 lines
 needs:
   - A static host
       ours: Cloudflare Pages
@@ -285,7 +299,7 @@ txt: https://brainonbnb.com/code/brainscreener.txt
 Agent Tools — MCP & llms.txt
 ----------------------------
 What an AI agent sees when it asks this project a question.
-5 files, 4098 lines
+5 files, 4898 lines
 needs:
   - A machine that can run Node 18+
       ours: the MCP server over stdio, locally
@@ -302,7 +316,7 @@ txt: https://brainonbnb.com/code/agent-tools.txt
 The Agent Service — x402, Broker & Census
 -----------------------------------------
 An agent that sells something, and gets paid without a human in the loop.
-74 files, 24351 lines
+88 files, 27557 lines
 needs:
   - A wallet to be paid into
       ours: one BSC wallet, separate from the bots
@@ -328,7 +342,7 @@ txt: https://brainonbnb.com/code/agent-service.txt
 The Census — reading a whole registry
 -------------------------------------
 Every agent id on BNB Chain, and every job they were ever paid for.
-7 files, 5084 lines
+7 files, 5161 lines
 needs:
   - Node 18+ and time
       ours: about three hours for the registry, twenty minutes for the jobs

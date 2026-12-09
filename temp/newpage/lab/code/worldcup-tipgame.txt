@@ -9779,7 +9779,7 @@ GRANT SELECT ON wc_leaderboard TO anon, authenticated;
           <a class="pool-block loading" id="pool-block" href="./app/prize-pool.html" title="The prize pool, pot by pot, with the receipts">
             <div class="pool-title"><span>🏆 Prize pool · paid out</span></div>
             <div class="pool-values">
-              <div class="pool-bobai"><span id="pool-bobai">—</span><span class="unit">BOBAI</span></div>
+              <div class="pool-bobai"><span id="pool-bobai">8.94M</span><span class="unit">BOBAI</span></div>
               <div class="pool-usd">·  ≈ <span id="pool-usd">$—</span> <span class="pool-at">at payout</span></div>
             </div>
             <div class="pool-fund" id="pool-fund">Donations + <b>0.52% of every BOBAI trade</b>, Jun 11 → Jul 19, 2026 · paid out Jun 28 (groups) and Jul 20 (final)</div>
@@ -9791,10 +9791,10 @@ GRANT SELECT ON wc_leaderboard TO anon, authenticated;
           <div class="cd-block arch">
             <div class="cd-title">🏁 Ended 19 July 2026 · final standings</div>
             <div class="countdown arch-stats" id="arch-stats">
-              <div class="cd-cell"><div class="cd-num" id="a-players">—</div><div class="cd-lbl">Players</div></div>
-              <div class="cd-cell"><div class="cd-num" id="a-tips">—</div><div class="cd-lbl">Match tips</div></div>
-              <div class="cd-cell"><div class="cd-num" id="a-payouts">—</div><div class="cd-lbl">Payouts</div></div>
-              <div class="cd-cell"><div class="cd-num" id="a-winners">—</div><div class="cd-lbl">Winners</div></div>
+              <div class="cd-cell"><div class="cd-num" id="a-players">42</div><div class="cd-lbl">Players</div></div>
+              <div class="cd-cell"><div class="cd-num" id="a-tips">1,630</div><div class="cd-lbl">Match tips</div></div>
+              <div class="cd-cell"><div class="cd-num" id="a-payouts">31</div><div class="cd-lbl">Payouts</div></div>
+              <div class="cd-cell"><div class="cd-num" id="a-winners">13</div><div class="cd-lbl">Winners</div></div>
             </div>
             <div class="arch-links">
               <a class="btn" href="./app/leaderboard.html">📊 Final leaderboard</a>

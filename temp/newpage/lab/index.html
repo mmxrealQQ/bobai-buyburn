@@ -99,7 +99,7 @@
           {
             "@type": "Question",
             "name": "What is Brain On BNB AI ($BOBAI)?",
-            "acceptedAnswer": {"@type": "Answer", "text": "$BOBAI is a meme token on BNB Chain whose 3% trade tax is spent by bots, in public. Since Dec 1, 2026, for good: they buy back and burn $BOBAI, add liquidity with the LP burned and pay the creator share (the $BOB burn ended on Dec 1, 2026). Until Nov 20, 2026 they also funded a DeFi agent and a donation pot for Giggle Academy (donated on Nov 20). Every step is a transaction. The LP tokens are burned (permanently locked), ownership is renounced, the contract source is verified on BscScan, and the bot code is open source on GitHub."}
+            "acceptedAnswer": {"@type": "Answer", "text": "$BOBAI is a meme token on BNB Chain whose 3% trade tax is spent by bots, in public: 1% buys back and burns $BOBAI, 1% is added to the BOBAI/BNB pool with the LP burned, 1% is the creator share. Every step is a transaction. The LP tokens are burned (permanently locked), ownership is renounced, the contract source is verified on BscScan, and the bot code is open source on GitHub."}
           },
           {
             "@type": "Question",
@@ -114,7 +114,7 @@
           {
             "@type": "Question",
             "name": "What is the trading tax on $BOBAI?",
-            "acceptedAnswer": {"@type": "Answer", "text": "3% on every trade. From Nov 20 to Dec 1, 2026 (00:01 UTC) it is three equal parts: 1% creator, 1% $BOBAI burn, 1% $BOB burn. From Dec 1, 2026, 00:01 UTC, for good: 1% creator, 1% $BOBAI burn, 1% BOBAI/BNB liquidity with the LP burned — the $BOB burn ends. Until Nov 20 it split six ways: 0.8% creator, 0.8% $BOBAI burn, 0.3% $BOB burn, 0.5% BOBAI/BNB liquidity with the LP burned, 0.3% DeFi agent, 0.3% Giggle Academy pot. The split in force and every earlier phase are in the tax schedule on the Classic page, brainonbnb.com/classic."}
+            "acceptedAnswer": {"@type": "Answer", "text": "3% on every trade. Since Dec 1, 2026, 00:01 UTC, for good, three equal parts: 1% creator, 1% $BOBAI burn, 1% BOBAI/BNB liquidity with the LP burned. The $BOB burn has ended: 472 burns, 777.59B $BOB, honored in the archive (brainonbnb.com/archive). From Nov 20 to Dec 1 it was 1% creator, 1% $BOBAI burn, 1% $BOB burn. Until Nov 20 it split six ways: 0.8% creator, 0.8% $BOBAI burn, 0.3% $BOB burn, 0.5% BOBAI/BNB liquidity with the LP burned, 0.3% DeFi agent, 0.3% Giggle Academy pot. The split in force and every earlier phase are in the tax schedule on the Classic page, brainonbnb.com/classic."}
           },
           {
             "@type": "Question",
@@ -154,7 +154,7 @@
           {
             "@type": "Question",
             "name": "Can my own AI agent use these tools?",
-            "acceptedAnswer": {"@type": "Answer", "text": "Yes. The MCP server at brainonbnb.com/mcp needs no key: pool scan, token preflight, fee tiers, range plan and best route, all read from BNB Chain. Every caller gets 1,000 free pool scans a day; after that a day pass costs 0.50 USD1, or half that in $BOBAI. Six agents of ours, registered on ERC-8004, answer over A2A, MCP and x402 for 0.10 USD1 an answer (half that in $BOBAI), or through the ERC-8183 escrow. A wallet holding 1,000,000 $BOBAI uses them without paying: 20 answers, 2 pool watches and 1 scan day pass a day, the holder pass."}
+            "acceptedAnswer": {"@type": "Answer", "text": "Yes. The MCP server at brainonbnb.com/mcp needs no key: pool scan, token preflight, fee tiers, range plan and best route, all read from BNB Chain. Every caller gets 1,000 free pool scans a day; after that a day pass costs 0.50 USD1, or half that in $BOBAI. Six agents of ours, registered on ERC-8004, answer over A2A, MCP and x402 — the first answer from each free, then 0.05 USD1 an answer (half that in $BOBAI), or through the ERC-8183 escrow. A wallet holding 1,000,000 $BOBAI uses them without paying: 20 answers, 2 pool watches and 1 scan day pass a day, the holder pass."}
           },
           {
             "@type": "Question",
@@ -200,8 +200,8 @@
        rel=preload lets Cloudflare announce the file in an Early Hint, so the
        browser starts fetching it while the HTML is still on its way. Same URL
        as the stylesheet below, so it is one request, not two. -->
-  <link rel="preload" href="styles.css?v=79" as="style">
-  <link rel="stylesheet" href="styles.css?v=79">
+  <link rel="preload" href="styles.css?v=86" as="style">
+  <link rel="stylesheet" href="styles.css?v=86">
   <!-- Safari remembers the scroll position and puts it back when the page is
        reopened - the homepage used to come up in the middle of the hero. A
        landing page should always start at the top; #hash deep links stay intact.
@@ -296,10 +296,10 @@
        BOB-burn slice into the BOBAI/BNB pool, LP burned — beside the Giggle pot and the DeFi
        agent, ending with them Nov 20, 00:01 UTC. Own IDs (bb3-*); the adds come from the same
        bobai-liq-log.json as rounds I and II, split by window, so the two archives stay frozen. -->
-  <section class="liq-boost fi" id="liq-boost-bobai-3">
+  <section class="liq-boost fi" id="liq-boost-bobai-3" style="display:none">
     <div class="lb-card">
       <div class="lb-title"><em>$BOBAI</em> <em>Permalocked Liquidity Boost III</em></div>
-      <div class="lb-sub">Sep 19 &rarr; Nov 20, 2026: 0.3% (0.5% from Sep 20, 06:00 UTC) of every trade permanently added to the BOBAI/BNB liquidity pool &middot; LP burned to the dead address &middot; <span style="color:var(--gold)" id="bb3-phase">running now</span></div>
+      <div class="lb-sub">Sep 19 &rarr; Nov 20, 2026: 0.3% (0.5% from Sep 20, 06:00 UTC) of every trade permanently added to the BOBAI/BNB liquidity pool &middot; LP burned to the dead address &middot; <span style="color:var(--gold)" id="bb3-phase">ended Nov 20, 2026</span></div>
       <div class="lb-countdown">
         <div class="lb-cd-unit"><div class="lb-cd-val" id="bb3-days">--</div><div class="lb-cd-lbl">Days</div></div>
         <div class="lb-cd-unit"><div class="lb-cd-val" id="bb3-hours">--</div><div class="lb-cd-lbl">Hours</div></div>
@@ -324,21 +324,27 @@
        the tax splits 1% $BOBAI burn / 1% creator / 1% into the BOBAI/BNB pool, LP burned — with no end date. app.js shows
        this card instead of Boost III from the moment the boost ends (Nov 20, 00:01 UTC; until Dec 1 it counts down to the
        start) and moves Boost III to the archive. Own IDs (lfg-*); the adds come from the same bobai-liq-log.json. -->
-  <section class="liq-boost fi" id="liq-for-good" style="display:none">
+  <section class="liq-boost fi" id="liq-for-good">
     <div class="lb-card">
       <div class="lb-title"><em>$BOBAI</em> <em>Liquidity for good</em></div>
-      <div class="lb-sub">From Dec 1, 2026: 1% of every trade permanently added to the BOBAI/BNB liquidity pool &middot; LP burned to the dead address &middot; no end date &middot; <span style="color:var(--gold)" id="lfg-phase">&hellip;</span></div>
-      <div class="lb-countdown" id="lfg-cd">
+      <div class="lb-sub">Since Dec 1, 2026: 1% of every trade permanently added to the BOBAI/BNB liquidity pool &middot; LP burned to the dead address &middot; no end date &middot; <span style="color:var(--gold)" id="lfg-phase">&hellip;</span></div>
+      <div class="lb-countdown" id="lfg-cd" style="display:none">
         <div class="lb-cd-unit"><div class="lb-cd-val" id="lfg-days">--</div><div class="lb-cd-lbl">Days</div></div>
         <div class="lb-cd-unit"><div class="lb-cd-val" id="lfg-hours">--</div><div class="lb-cd-lbl">Hours</div></div>
         <div class="lb-cd-unit"><div class="lb-cd-val" id="lfg-mins">--</div><div class="lb-cd-lbl">Minutes</div></div>
       </div>
-      <div class="lb-cd-caption" id="lfg-cd-label">until it starts</div>
+      <div class="lb-cd-caption" id="lfg-cd-label" style="display:none">until it starts</div>
       <div class="lb-stats">
         <div class="lb-stat"><div class="l">Liq Adds</div><div class="v" id="lfg-count">--</div></div>
         <div class="lb-stat"><div class="l">Total BNB</div><div class="v" id="lfg-bnb">--</div></div>
         <div class="lb-stat"><div class="l">LP Burned</div><div class="v" id="lfg-lp">--</div></div>
       </div>
+      <div class="lb-stats lfg-depth" style="margin-top:12px">
+        <div class="lb-stat"><div class="l">Locked for good</div><div class="v" id="lfg-locked">--</div></div>
+        <div class="lb-stat"><div class="l">A $100 sell moves</div><div class="v" id="lfg-s100">--</div></div>
+        <div class="lb-stat"><div class="l">A $1,000 sell moves</div><div class="v" id="lfg-s1k">--</div></div>
+      </div>
+      <p class="lb-note lfg-depth-cap" id="lfg-depth-cap" style="margin-top:8px">Read from the pool now&hellip;</p>
       <div class="lb-table" style="margin-top:20px">
         <div class="txw">
           <table><thead><tr><th style="width:38%">Time</th><th style="width:18%" title="The whole liquidity slice: about half of it buys $BOBAI first, the rest goes into the pool as BNB">BNB slice</th><th style="width:24%">LP Burned</th><th style="width:20%">TX</th></tr></thead>
@@ -375,18 +381,18 @@
       <div class="fs fi"><div class="fn">1</div><div class="fs-wrap"><img class="fs-art" src="steps/trade.webp?v=3" alt="" loading="lazy" decoding="async"></div><h4>Trade</h4><p>Buy or sell on PancakeSwap with 6% slippage: the 3% tax counts against it.</p><span class="fa">&#x2192;</span></div>
       <div class="fs fi"><div class="fn">2</div><div class="fs-wrap"><img class="fs-art" src="steps/collect.webp?v=3" alt="" loading="lazy" decoding="async"></div><h4>Collect</h4><p>Tax collects in the token contract, then goes out as BNB.</p><span class="fa">&#x2192;</span></div>
       <div class="fs fi"><div class="fn">3</div><div class="fs-wrap"><img class="fs-art" src="steps/split.webp?v=3" alt="" loading="lazy" decoding="async"></div><h4>Split</h4><p>Bot runs every 10 min. Splits <span id="step-split">~1/1/1</span>.</p><span class="fa">&#x2192;</span></div>
-      <div class="fs fi"><div class="fn">4</div><div class="fs-wrap"><img class="fs-art" src="steps/burn.webp?v=3" alt="" loading="lazy" decoding="async"></div><h4>Burn</h4><p id="step-burn">$BOB <span class="bob-sub">(Build On BNB)</span> + $BOBAI sent to dead address.</p></div>
+      <div class="fs fi"><div class="fn">4</div><div class="fs-wrap"><img class="fs-art" src="steps/burn.webp?v=3" alt="" loading="lazy" decoding="async"></div><h4>Burn</h4><p id="step-burn">$BOBAI and the LP of every liquidity add sent to dead address.</p></div>
     </div>
     <div class="tax fi">
       <h3>3% Tax Split</h3>
       <div class="tax-flow">
-        <div class="tf"><div class="p" id="tax-pct-creator" style="color:var(--blue)">0.8%</div><div class="d">Creator<br><span class="ts-inline" id="ts-inline-creator"></span></div></div>
+        <div class="tf"><div class="p" id="tax-pct-creator" style="color:var(--blue)">1%</div><div class="d">Creator<br><span class="ts-inline" id="ts-inline-creator"></span></div></div>
+        <div class="ta" style="display:none">&#x2192;</div>
+        <div class="tf" style="display:none"><div class="p" id="tax-pct-bob" style="color:var(--red)">0%</div><div class="d">Burn $BOB <span class="bob-sub">(Build On BNB)</span><br><span class="ts-inline" id="ts-inline-bob"></span></div></div>
         <div class="ta">&#x2192;</div>
-        <div class="tf"><div class="p" id="tax-pct-bob" style="color:var(--red)">0.3%</div><div class="d">Burn $BOB <span class="bob-sub">(Build On BNB)</span><br><span class="ts-inline" id="ts-inline-bob"></span></div></div>
-        <div class="ta">&#x2192;</div>
-        <div class="tf"><div class="p" id="tax-pct-bobai" style="color:var(--green)">0.8%</div><div class="d">Burn $BOBAI<br><span class="ts-inline" id="ts-inline-bobai"></span></div></div>
-        <div class="ta" id="tf-liq-arrow" style="display:none">&#x2192;</div>
-        <div class="tf" id="tf-liq" style="display:none"><div class="p" id="tax-pct-liq" style="color:var(--gold)">0.5%</div><div class="d"><a data-liq-link href="#liq-boost-bobai-3" style="color:inherit">Liquidity add, LP burned</a></div></div>
+        <div class="tf"><div class="p" id="tax-pct-bobai" style="color:var(--green)">1%</div><div class="d">Burn $BOBAI<br><span class="ts-inline" id="ts-inline-bobai"></span></div></div>
+        <div class="ta" id="tf-liq-arrow">&#x2192;</div>
+        <div class="tf" id="tf-liq"><div class="p" id="tax-pct-liq" style="color:var(--gold)">1%</div><div class="d"><a data-liq-link href="#liq-for-good" style="color:inherit">Liquidity add, LP burned</a></div></div>
         <div class="ta" id="tf-lp-arrow" style="display:none">&#x2192;</div>
         <div class="tf" id="tf-lp" style="display:none"><div class="p" id="tax-pct-lp" style="color:var(--gold)">0.3%</div><div class="d"><a href="/defi" style="color:inherit">DeFi Agent</a></div></div>
         <div class="ta" id="tf-giggle-arrow" style="display:none">&#x2192;</div>
@@ -400,7 +406,7 @@
         <div class="ts-rows">
           <div class="ts-row" data-phase="liq-boost">
             <div class="ts-when">until Jun 4, 2026</div>
-            <div class="ts-name">$BOB Liq Boost + $BOBAI Liq Boost</div>
+            <div class="ts-name">$BOB Liq Boost (from Apr 21) + $BOBAI Liq Boost (from Jun 1)</div>
             <div class="ts-split"><b>1%</b> BOBAI burn &middot; <b>0.5%</b> BOB burn &middot; <b>0.5%</b> Creator &middot; <b>0.5%</b> &rarr; <a href="#liq-boost-bob">BOB liq add + LP burn</a> &middot; <b>0.5%</b> &rarr; <a href="#liq-boost-bobai-1">BOBAI liq add + LP burn</a></div>
           </div>
           <div class="ts-row" data-phase="standard-pre">
@@ -631,7 +637,7 @@
            tile pointed at /source meanwhile. GitHub is back; the copy served
            from this domain stays as the second way in, and /source explains it. -->
       <a class="ptile pt-wide" href="https://github.com/mmxrealQQ/bobai-buyburn" target="_blank" rel="noopener">
-        <span class="pt-ico">&#x25C6;</span>
+        <span class="pt-ico t-blue">&#x25C6;</span>
         <span class="pt-body"><span class="pt-l">Source Code</span><span class="pt-v">github.com/mmxrealQQ/bobai-buyburn</span>
           <span class="pt-note">The whole stack, open. Also served from this domain, no account needed: git clone https://brainonbnb.com/source.git (what is in it: brainonbnb.com/source). Both copies are checked for secrets before every publish.</span></span>
         <span class="pt-go">&#x2197;</span>
@@ -647,6 +653,59 @@
             <tbody id="tx-body"><tr><td colspan="4" style="text-align:center;color:var(--muted);padding:24px">Loading burns...</td></tr></tbody></table>
           </div>
         </div>
+      </div>
+    </div>
+
+    <!-- $BOB BURN — HALL OF HONOR, archived 2026-12-01 (operator: "wir haben so viel $BOB geburnt, das muss sicher archiviert
+         werden mit Ehre"). From Dec 1 00:01 UTC the bot burns no more $BOB; that 1% goes into $BOBAI liquidity for good.
+         Numbers are final and written here as such: the 472 bot runs from burns.json (bot only, no hand burns), frozen with every
+         tx in /bob-burns-final.json; the dead-address total (908.1B BOB) read on-chain on Dec 1. -->
+    <div class="burns-wrap fi" id="bob-burn-arch" style="margin-top:24px">
+      <div class="bw-card" style="padding:0">
+        <details class="lb-archive" id="bob-burn-done">
+          <summary>
+            <div class="lb-arch-head">
+              <div class="lb-arch-title">&#x1F525; <em>$BOB Burn</em> <em>Hall of Honor</em></div>
+              <div class="lb-arch-meta">Mar 27 &ndash; Nov 27, 2026 &middot; <span style="color:var(--green)">&#x2713; 777.6B $BOB burned by the bot</span></div>
+            </div>
+            <div class="lb-arch-arr">&#x25BE;</div>
+          </summary>
+          <div class="lb-arch-body">
+            <figure id="bob-honor" style="margin:0 0 18px;padding:22px 18px;border:1px solid rgba(240,185,11,.35);border-radius:14px;text-align:center;line-height:1.6;font-size:15px">
+              <div style="font-size:clamp(28px,7vw,44px);font-weight:800;color:var(--gold);line-height:1.15">777.59B $BOB</div>
+              <div style="margin:4px 0 14px;color:var(--muted)">burned by the $BOBAI bot, Mar 27 &ndash; Nov 27, 2026</div>
+              <figcaption>
+                <div>472 burns, every one by the bot, none by hand</div>
+                <div>777.59B $BOB burned for <strong style="color:var(--gold)">13.7227 BNB</strong></div>
+                <div><strong style="color:var(--gold)" id="bh-share">85.6%</strong> of all $BOB in the dead address was sent there by the $BOBAI bot (777.59B of <span id="bh-dead">908.1B</span>, read on-chain now)</div>
+                <div>Strongest month: March, 544.38B</div>
+                <div style="margin-top:12px"><strong>$BOB was there first, and we burned for it from day one. Thank you, $BOB.</strong></div>
+              </figcaption>
+            </figure>
+            <div class="lb-stats">
+              <div class="lb-stat"><div class="l">Burns</div><div class="v">472</div></div>
+              <div class="lb-stat"><div class="l">$BOB Burned</div><div class="v">777.59B</div></div>
+              <div class="lb-stat"><div class="l">BNB Spent</div><div class="v">13.7227 BNB</div></div>
+            </div>
+            <div class="lb-table" style="margin-top:20px">
+              <div class="txw">
+                <table><thead><tr><th style="width:30%">Month</th><th style="width:18%">Burns</th><th style="width:28%">$BOB</th><th style="width:24%">BNB</th></tr></thead>
+                <tbody>
+                  <tr><td>Mar 2026</td><td>74</td><td>544.38B</td><td>9.5271</td></tr>
+                  <tr><td>Apr 2026</td><td>159</td><td>52.11B</td><td>1.1395</td></tr>
+                  <tr><td>May 2026</td><td>42</td><td>48.91B</td><td>1.2176</td></tr>
+                  <tr><td>Jun 2026</td><td>27</td><td>7.41B</td><td>0.1679</td></tr>
+                  <tr><td>Jul 2026</td><td>31</td><td>6.90B</td><td>0.1931</td></tr>
+                  <tr><td>Aug 2026</td><td>21</td><td>4.70B</td><td>0.1277</td></tr>
+                  <tr><td>Sep 2026</td><td>44</td><td>12.57B</td><td>0.3064</td></tr>
+                  <tr><td>Oct 2026</td><td>56</td><td>61.45B</td><td>0.7328</td></tr>
+                  <tr><td>Nov 2026</td><td>18</td><td>39.16B</td><td>0.3106</td></tr>
+                </tbody></table>
+              </div>
+            </div>
+            <p class="lb-note" style="margin-top:16px">From the first run on <a href="https://bscscan.com/tx/0x570066a1d9f32fa57d1713905def7e3eb9aff95ecf935368f2d732e525b464fa" target="_blank" rel="noopener">Mar 27</a> to the last on <a href="https://bscscan.com/tx/0x6056f56c0ea9c401e5595f60b815717be98367b08698065bfcadd726f12f44d8" target="_blank" rel="noopener">Nov 27, 2026</a>, a slice of every $BOBAI trade bought $BOB and burned it, every time a transaction of the buyback bot <a href="https://bscscan.com/address/0xdeFC0e900Dfc83e207902cF22265Ae63f94c01ce" target="_blank" rel="noopener">0xdeFC&hellip;01ce</a>. Since Dec 1, 2026 that 1% goes into $BOBAI liquidity for good. All 472 burns, each with its transaction: <a href="/bob-burns-final.json" target="_blank" rel="noopener">bob-burns-final.json</a>.</p>
+          </div>
+        </details>
       </div>
     </div>
 
@@ -898,7 +957,7 @@
           </svg>
           <h3>Agent Services</h3>
         </div>
-        <p>Our six agents, for any AI. $0.10 an answer.</p>
+        <p>Our six agents, for any AI. First answer free, then $0.05.</p>
         <span class="ec-live" data-eclive="services">A2A · MCP · x402</span>
         <div class="ec-foot"><span class="ec-go">Use <span class="arr">&#x2192;</span></span><span class="ec-st live">Live</span></div>
       </a>
@@ -922,19 +981,6 @@
         <div class="ec-foot"><span class="ec-go">Open <span class="arr">&#x2192;</span></span><span class="ec-st live">Live</span></div>
       </a>
       <!-- BRAIN POP (operator, 2026-11-06: the daily game, then "the ecosystem, number one"): in the terminal's brainrot season only -->
-      <a class="ec fi" href="/?pop=play" data-pop data-until="2026-12-01T00:00:00Z">
-        <div class="ec-top"><img src="terminal/br/mini.webp" width="96" height="96" alt="Brain Pop logo" loading="lazy" decoding="async"><h3>Brain Pop</h3></div>
-        <p>60 seconds, the same creatures for all. Top 10 daily to 30 Nov.</p>
-        <span class="ec-live" data-eclive="pop">Overall #1 on 30 Nov takes the pool</span>
-        <div class="ec-foot"><span class="ec-go">Play <span class="arr">&#x2192;</span></span><span class="ec-st live">Live</span></div>
-      </a>
-      <!-- XMAS TERMINAL (operator, 2026-11-17: "put Xmas in the ecosystem, beside Brain Pop"): anyone builds a look for the terminal -->
-      <a class="ec fi" href="/xmas" data-until="2027-01-01T00:00:00Z">
-        <div class="ec-top"><img src="xmas/icon.webp" width="96" height="96" alt="Xmas Terminal logo" loading="lazy" decoding="async"><h3>Xmas Terminal</h3></div>
-        <p>Build your own Xmas look for this terminal. One command, your AI agent.</p>
-        <span class="ec-live" data-from="2026-12-01T00:00:00Z" data-from-text="On the terminal now, under your name">On the terminal from 1 Dec, under your name</span>
-        <div class="ec-foot"><span class="ec-go">Build <span class="arr">&#x2192;</span></span><span class="ec-st live">New</span></div>
-      </a>
       <!-- THE BRAINBOOK (operator, 2026-11-22: "it must be in the apps and tools too"; "nenn es brainbook"): the book AI agents sign -->
       <a class="ec fi" href="/brainbook">
         <div class="ec-top"><img src="brainbook-icon.svg" width="96" height="96" alt="Brainbook logo" loading="lazy" decoding="async"><h3>Brainbook</h3></div>
@@ -952,6 +998,9 @@
     </div>
     <p class="ec-more fi"><span>Also built here</span>
       <a class="ec-also" href="brainscreener/" title="13 anonymous self-tests, free"><span class="ec-top"><img src="ico-brainscreener.png" alt="" loading="lazy" decoding="async"></span>brainScreener</a>
+      <!-- the seasons stay here for good (operator, 2026-11-23: "Brainbook and the Agent Wall stay for ever, Brain Pop and the Xmas Terminal are temporary: take them out of the main row, put them beside brainScreener; they can stay there for good") -->
+      <a class="ec-also" href="/brain/pop?pop=play" title="Brain Pop: the 60-second game, a new top 10 every day"><span class="ec-top"><img src="terminal/br/mini.webp" alt="" loading="lazy" decoding="async"></span>Brain Pop</a>
+      <a class="ec-also" href="/xmas" title="Xmas looks for this terminal, built by anyone with an AI agent"><span class="ec-top"><img src="xmas/icon.webp" alt="" loading="lazy" decoding="async"></span>Xmas Terminal</a>
       <a class="ec-also" href="game/" title="A browser game with a public highscore board"><span class="ec-top"><img src="game/score-96.webp" alt="" loading="lazy" decoding="async"></span>Burn &amp; Add Liq</a>
       <a class="ec-also" href="worldcup/" title="The 2026 World Cup tip game, paid out 8.94M $BOBAI"><span class="ec-top"><img src="worldcup/wclogo-96.webp" alt="" loading="lazy" decoding="async"></span>Worldcup '26 <em>archive</em></a>
     </p>
@@ -1023,7 +1072,7 @@
             <span class="lib-t">Buyback &amp; Burn Bot</span>
             <span class="lib-s">The bot that has run every ten minutes since launch.</span>
           </span>
-          <span class="lib-m">3 files &middot; 1,859 lines &middot; 26 KB</span>
+          <span class="lib-m">3 files &middot; 1,975 lines &middot; 29 KB</span>
           <span class="lib-a">&#x25BE;</span>
         </summary>
         <div class="lib-b">
@@ -1046,7 +1095,7 @@
             <span class="lib-t">DeFi Agent — a PancakeSwap V3 range that runs itself</span>
             <span class="lib-s">A concentrated-liquidity range and its reserve, kept by a cron: collect, re-set, grow. No human in the loop.</span>
           </span>
-          <span class="lib-m">17 files &middot; 7,493 lines &middot; 0.2 MB</span>
+          <span class="lib-m">17 files &middot; 7,689 lines &middot; 0.2 MB</span>
           <span class="lib-a">&#x25BE;</span>
         </summary>
         <div class="lib-b">
@@ -1069,7 +1118,7 @@
             <span class="lib-t">Dev Sweep Bot</span>
             <span class="lib-s">The hourly one that pays out the creator share.</span>
           </span>
-          <span class="lib-m">3 files &middot; 455 lines &middot; 9 KB</span>
+          <span class="lib-m">3 files &middot; 661 lines &middot; 14 KB</span>
           <span class="lib-a">&#x25BE;</span>
         </summary>
         <div class="lib-b">
@@ -1115,7 +1164,7 @@
             <span class="lib-t">Telegram Bot</span>
             <span class="lib-s">Buy alerts, burn alerts, price, whale tracking, captcha.</span>
           </span>
-          <span class="lib-m">12 files &middot; 5,879 lines &middot; 0.1 MB</span>
+          <span class="lib-m">12 files &middot; 5,918 lines &middot; 0.1 MB</span>
           <span class="lib-a">&#x25BE;</span>
         </summary>
         <div class="lib-b">
@@ -1138,7 +1187,7 @@
             <span class="lib-t">NFT Auto-Mint Bot</span>
             <span class="lib-s">Watches the pair and mints to the buyer, unasked.</span>
           </span>
-          <span class="lib-m">2 files &middot; 759 lines &middot; 15 KB</span>
+          <span class="lib-m">2 files &middot; 788 lines &middot; 16 KB</span>
           <span class="lib-a">&#x25BE;</span>
         </summary>
         <div class="lib-b">
@@ -1159,7 +1208,7 @@
         <summary>
           <span class="lib-h">
             <span class="lib-t">Prize Pool &amp; Payout Bot</span>
-            <span class="lib-s">Filled a prize pool from trading tax, then paid 39 wallets out.</span>
+            <span class="lib-s">Filled a prize pool from trading tax, then paid out 31 payouts to 13 winners.</span>
           </span>
           <span class="lib-m">5 files &middot; 1,399 lines &middot; 25 KB</span>
           <span class="lib-a">&#x25BE;</span>
@@ -1185,13 +1234,13 @@
         <summary>
           <span class="lib-h">
             <span class="lib-t">Pool Scanner</span>
-            <span class="lib-s">Reads any BNB Chain pool. No backend at all.</span>
+            <span class="lib-s">Reads any BNB Chain pool, the measurement in your browser.</span>
           </span>
-          <span class="lib-m">6 files &middot; 7,920 lines &middot; 0.2 MB</span>
+          <span class="lib-m">6 files &middot; 8,193 lines &middot; 0.2 MB</span>
           <span class="lib-a">&#x25BE;</span>
         </summary>
         <div class="lib-b">
-          <div class="lib-n"><b>What you need to run it &mdash; and what else works</b><ul><li><span class="lib-q">A static host</span><span class="lib-o"><em>ours</em> Cloudflare Pages</span><span class="lib-o"><em>also</em> GitHub Pages, Netlify, Vercel, S3, nginx, or python -m http.server on your laptop</span></li><li><span class="lib-q">Public RPC endpoints</span><span class="lib-o"><em>ours</em> six, with failover, all free</span><span class="lib-o"><em>also</em> your own node if you expect traffic. Note the requests leave from the visitor's browser, not your server — which is why this costs nothing to run</span></li><li><span class="lib-q">Nothing else</span><span class="lib-o"><em>ours</em> no backend, no database, no API key, no build step</span><span class="lib-o"><em>also</em> that is the whole point of it</span></li></ul></div>
+          <div class="lib-n"><b>What you need to run it &mdash; and what else works</b><ul><li><span class="lib-q">A static host</span><span class="lib-o"><em>ours</em> Cloudflare Pages</span><span class="lib-o"><em>also</em> GitHub Pages, Netlify, Vercel, S3, nginx, or python -m http.server on your laptop</span></li><li><span class="lib-q">Public RPC endpoints</span><span class="lib-o"><em>ours</em> six, with failover, all free</span><span class="lib-o"><em>also</em> your own node if you expect traffic. Note the requests leave from the visitor's browser, not your server — which is why this costs nothing to run</span></li><li><span class="lib-q">For four panels: a small API</span><span class="lib-o"><em>ours</em> the site worker (/api/pool-scan, /api/best-route, /api/fee-tiers, /api/range-plan)</span><span class="lib-o"><em>also</em> leave those panels out and the page still measures everything in the browser; no database, no API key, no build step</span></li></ul></div>
           <div class="lib-g">
             <button class="lib-btn lib-view" type="button" data-slug="pool-scanner" data-title="Pool Scanner">&#x25A3; View the code</button>
             <a class="lib-btn" href="/code/pool-scanner.zip" download>&#x2193; Download .zip</a>
@@ -1210,7 +1259,7 @@
             <span class="lib-t">NFT Buy Drops</span>
             <span class="lib-s">The contract, the metadata server and the collection page.</span>
           </span>
-          <span class="lib-m">10 files &middot; 1,391 lines &middot; 30 KB</span>
+          <span class="lib-m">10 files &middot; 1,397 lines &middot; 30 KB</span>
           <span class="lib-a">&#x25BE;</span>
         </summary>
         <div class="lib-b">
@@ -1256,7 +1305,7 @@
             <span class="lib-t">Burn &amp; Add Liq — Browser Game</span>
             <span class="lib-s">One HTML file. Jump, burn, dodge the dumps.</span>
           </span>
-          <span class="lib-m">2 files &middot; 1,198 lines &middot; 20 KB</span>
+          <span class="lib-m">2 files &middot; 1,201 lines &middot; 20 KB</span>
           <span class="lib-a">&#x25BE;</span>
         </summary>
         <div class="lib-b">
@@ -1276,16 +1325,16 @@
       <details class="lib-i">
         <summary>
           <span class="lib-h">
-            <span class="lib-t">Brain Pop 6.9 — the daily game in the terminal</span>
+            <span class="lib-t">Brain Pop 6.9 — the terminal game (season Nov 6 → 30, 2026, ended)</span>
             <span class="lib-s">60 seconds, one engine file, every tap replayed by the server.</span>
           </span>
-          <span class="lib-m">6 files &middot; 627 lines &middot; 27 KB</span>
+          <span class="lib-m">8 files &middot; 861 lines &middot; 36 KB</span>
           <span class="lib-a">&#x25BE;</span>
         </summary>
         <div class="lib-b">
           <div class="lib-n"><b>What you need to run it &mdash; and what else works</b><ul><li><span class="lib-q">A worker with a Durable Object (SQLite)</span><span class="lib-o"><em>ours</em> Cloudflare Workers, class PopBoard</span><span class="lib-o"><em>also</em> any server that can run an ES module and keep two small tables</span></li><li><span class="lib-q">The same engine file on both sides</span><span class="lib-o"><em>ours</em> pop-engine.mjs, imported by the page and by the worker</span><span class="lib-o"><em>also</em> keep one file; a copy that drifts makes the replay disagree with the screen</span></li></ul></div>
           <div class="lib-g">
-            <button class="lib-btn lib-view" type="button" data-slug="brain-pop" data-title="Brain Pop 6.9 — the daily game in the terminal">&#x25A3; View the code</button>
+            <button class="lib-btn lib-view" type="button" data-slug="brain-pop" data-title="Brain Pop 6.9 — the terminal game (season Nov 6 → 30, 2026, ended)">&#x25A3; View the code</button>
             <a class="lib-btn" href="/code/brain-pop.zip" download>&#x2193; Download .zip</a>
             <a class="lib-btn lib-alt" href="/code/brain-pop.txt" target="_blank" rel="noopener">Plain text &#x2197;</a>
           </div>
@@ -1299,10 +1348,33 @@
       <details class="lib-i">
         <summary>
           <span class="lib-h">
+            <span class="lib-t">Xmas Terminal — the community builds the terminal's look</span>
+            <span class="lib-s">One npx command, your own AI agent, a sandboxed theme on the live terminal.</span>
+          </span>
+          <span class="lib-m">13 files &middot; 1,502 lines &middot; 48 KB</span>
+          <span class="lib-a">&#x25BE;</span>
+        </summary>
+        <div class="lib-b">
+          <div class="lib-n"><b>What you need to run it &mdash; and what else works</b><ul><li><span class="lib-q">A worker and a key-value store of their own</span><span class="lib-o"><em>ours</em> Cloudflare Workers + KV (bobai-xmas on workers.dev)</span><span class="lib-o"><em>also</em> any server that stores a bundle per version and serves files with a CSP header</span></li><li><span class="lib-q">A page that can frame the themes</span><span class="lib-o"><em>ours</em> the Brain Terminal (terminal.js, the XMAS block): &lt;iframe sandbox="allow-scripts"&gt;</span><span class="lib-o"><em>also</em> any page: two sandboxed frames and postMessage are the whole contract</span></li></ul></div>
+          <div class="lib-g">
+            <button class="lib-btn lib-view" type="button" data-slug="xmas-terminal" data-title="Xmas Terminal — the community builds the terminal's look">&#x25A3; View the code</button>
+            <a class="lib-btn" href="/code/xmas-terminal.zip" download>&#x2193; Download .zip</a>
+            <a class="lib-btn lib-alt" href="/code/xmas-terminal.txt" target="_blank" rel="noopener">Plain text &#x2197;</a>
+          </div>
+          <div class="lib-c">
+            <span class="lib-cl">Hand the whole thing to an AI</span>
+            <code>curl -sL https://brainonbnb.com/code/xmas-terminal.txt</code>
+            <button class="lib-cp" type="button" data-copy="curl -sL https://brainonbnb.com/code/xmas-terminal.txt">copy</button>
+          </div>
+        </div>
+      </details>
+      <details class="lib-i">
+        <summary>
+          <span class="lib-h">
             <span class="lib-t">brainScreener</span>
             <span class="lib-s">Thirteen self-tests. No accounts, no tracking, no backend.</span>
           </span>
-          <span class="lib-m">51 files &middot; 10,149 lines &middot; 0.2 MB</span>
+          <span class="lib-m">51 files &middot; 10,313 lines &middot; 0.2 MB</span>
           <span class="lib-a">&#x25BE;</span>
         </summary>
         <div class="lib-b">
@@ -1325,7 +1397,7 @@
             <span class="lib-t">Agent Tools — MCP &amp; llms.txt</span>
             <span class="lib-s">What an AI agent sees when it asks this project a question.</span>
           </span>
-          <span class="lib-m">5 files &middot; 4,098 lines &middot; 0.1 MB</span>
+          <span class="lib-m">5 files &middot; 4,898 lines &middot; 0.2 MB</span>
           <span class="lib-a">&#x25BE;</span>
         </summary>
         <div class="lib-b">
@@ -1348,7 +1420,7 @@
             <span class="lib-t">The Agent Service — x402, Broker &amp; Census</span>
             <span class="lib-s">An agent that sells something, and gets paid without a human in the loop.</span>
           </span>
-          <span class="lib-m">74 files &middot; 24,351 lines &middot; 0.6 MB</span>
+          <span class="lib-m">88 files &middot; 27,557 lines &middot; 0.7 MB</span>
           <span class="lib-a">&#x25BE;</span>
         </summary>
         <div class="lib-b">
@@ -1371,7 +1443,7 @@
             <span class="lib-t">The Census — reading a whole registry</span>
             <span class="lib-s">Every agent id on BNB Chain, and every job they were ever paid for.</span>
           </span>
-          <span class="lib-m">7 files &middot; 5,084 lines &middot; 0.1 MB</span>
+          <span class="lib-m">7 files &middot; 5,161 lines &middot; 0.1 MB</span>
           <span class="lib-a">&#x25BE;</span>
         </summary>
         <div class="lib-b">
@@ -1432,6 +1504,7 @@
         <li><span class="ck">&#x2713;</span><span>Every trade is a breath: 3% turns into work, each step with its transaction</span></li>
         <li><span class="ck">&#x2713;</span><span>The bot checks every 10 minutes and burns as soon as the contract has sent the collected tax over as BNB, even while you sleep</span></li>
         <li><span class="ck">&#x2713;</span><span>The pool grows, and its LP goes straight into the fire</span></li>
+        <li><span class="ck">&#x2713;</span><span>Since Dec 1, 2026 the third that burned $BOB deepens the pool for good; 777.59B $BOB burned, <a href="/archive#bob-burn-done">honored in the archive</a></span></li>
         <li><span class="ck">&#x2713;</span><span>A little of every breath saved for the kids of Giggle Academy</span></li>
       </ul></div>
       <div class="rm rma fi"><div class="rp">03 &middot; Awake</div><h3>Brain</h3><ul>
@@ -1459,7 +1532,7 @@
     <div class="sh fi"><h2>Frequently <em>Asked</em></h2><p>Quick answers about Brain On BNB AI ($BOBAI).</p></div>
     <div class="faq-list fi">
       <details class="faq-item"><summary>What is Brain On BNB AI ($BOBAI)?<span class="faq-arr">&#x25BE;</span></summary>
-        <div class="faq-body">$BOBAI is a meme token on BNB Chain whose 3% trade tax is spent by bots, in public. Since Dec 1, 2026, for good: they buy back and burn $BOBAI, add liquidity with the LP burned and pay the creator share (the $BOB burn ended on Dec 1, 2026). Until Nov 20, 2026 they also funded a DeFi agent and a donation pot for Giggle Academy (donated on Nov 20). Every step is a transaction. The LP tokens are burned (permanently locked), ownership is renounced, the contract source is verified on <a href="https://bscscan.com/address/0x245c386dcfed896f5c346107596141e5edcbffff#code" target="_blank" rel="noopener">BscScan</a>, and the bot code is open source on <a href="https://github.com/mmxrealQQ/bobai-buyburn" target="_blank" rel="noopener">GitHub</a>.</div>
+        <div class="faq-body">$BOBAI is a meme token on BNB Chain whose 3% trade tax is spent by bots, in public: 1% buys back and burns $BOBAI, 1% is added to the BOBAI/BNB pool with the LP burned, 1% is the creator share. Every step is a transaction. The LP tokens are burned (permanently locked), ownership is renounced, the contract source is verified on <a href="https://bscscan.com/address/0x245c386dcfed896f5c346107596141e5edcbffff#code" target="_blank" rel="noopener">BscScan</a>, and the bot code is open source on <a href="https://github.com/mmxrealQQ/bobai-buyburn" target="_blank" rel="noopener">GitHub</a>.</div>
       </details>
       <details class="faq-item"><summary>What is the official $BOBAI contract address?<span class="faq-arr">&#x25BE;</span></summary>
         <div class="faq-body"><code>0x245c386dcfed896f5c346107596141e5edcbffff</code> on BNB Chain (BEP-20). It is <a href="https://bscscan.com/token/0x245c386dcfed896f5c346107596141e5edcbffff" target="_blank" rel="noopener">verified on BscScan</a>. A token with the same name or ticker at any other address is not this project, so copy the address from here or from BscScan. Your wallet may ask you to import it, because it is not on the default lists, and on chain its name reads BOB with the symbol BOBAI: it is this token if the address matches. It is not $BOB (Build On BNB).</div>
@@ -1468,7 +1541,7 @@
         <div class="faq-body">On <a href="https://pancakeswap.finance/swap?outputCurrency=0x245c386dcfed896f5c346107596141e5edcbffff&chain=bsc" target="_blank" rel="noopener">PancakeSwap V2</a>, or inside <a href="https://web3.binance.com/en/token/bsc/0x245c386dcfed896f5c346107596141e5edcbffff" target="_blank" rel="noopener">Binance Web3 Wallet</a>, <a href="https://web3.okx.com/token/bsc/0x245c386dcfed896f5c346107596141e5edcbffff" target="_blank" rel="noopener">OKX Wallet</a>, and <a href="https://web3.bitget.com/en/swap/bnb/0x245c386dCFeD896f5c346107596141e5EDcBFFfF" target="_blank" rel="noopener">Bitget Wallet</a>. Always paste the contract address yourself — don't trust ticker search. Set slippage to 6%: the 3% tax counts against it, and a swap set under 3% fails.</div>
       </details>
       <details class="faq-item"><summary>What is the trading tax on $BOBAI?<span class="faq-arr">&#x25BE;</span></summary>
-        <div class="faq-body">3% on every trade. From Nov 20 to Dec 1, 2026 (00:01 UTC) it is three equal parts:<br>1% creator<br>1% $BOBAI burn<br>1% $BOB burn<br>From Dec 1, 2026, 00:01 UTC, for good: 1% creator, 1% $BOBAI burn, 1% BOBAI/BNB liquidity with the LP burned — the $BOB burn ends. Until Nov 20 it split six ways: 0.8% creator, 0.8% $BOBAI burn, 0.3% $BOB burn, 0.5% BOBAI/BNB liquidity with the LP burned, 0.3% DeFi agent, 0.3% Giggle Academy pot. The split in force and every earlier phase are in the <a href="#about">tax schedule</a>.</div>
+        <div class="faq-body">3% on every trade. Since Dec 1, 2026, 00:01 UTC, for good, three equal parts:<br>1% creator<br>1% $BOBAI burn<br>1% BOBAI/BNB liquidity with the LP burned<br>The $BOB burn has ended: 472 burns, 777.59B $BOB, honored in the <a href="/archive#bob-burn-done">archive</a>. From Nov 20 to Dec 1 it was 1% creator, 1% $BOBAI burn, 1% $BOB burn. Until Nov 20 it split six ways: 0.8% creator, 0.8% $BOBAI burn, 0.3% $BOB burn, 0.5% BOBAI/BNB liquidity with the LP burned, 0.3% DeFi agent, 0.3% Giggle Academy pot. The split in force and every earlier phase are in the <a href="#about">tax schedule</a>.</div>
       </details>
       <details class="faq-item"><summary>How does the buyback &amp; burn work?<span class="faq-arr">&#x25BE;</span></summary>
         <div class="faq-body">A bot does it, not a person. Every trade pays its 3% tax into the token contract; once enough has collected, the contract swaps it to BNB inside the next sell and sends it to the buyback wallet. A bot on Cloudflare Workers runs every 10 minutes, around the clock, and splits what came in by the schedule in force: it buys and burns $BOBAI, pays the creator share, adds liquidity and burns the LP (since Dec 1, 2026, for good; the $BOB burn ended on Dec 1, 2026). Until Nov 20, 2026 it also added liquidity, funded the DeFi agent and filled the Giggle Academy pot (donated on Nov 20). Every step is a transaction you can check on BscScan, and every run is written to a <a href="https://logs.brainonbnb.com/logs/burns.json" target="_blank" rel="noopener">public audit log</a>.</div>
@@ -1492,7 +1565,7 @@
         <div class="faq-body">It runs the project's own PancakeSwap V3 position by itself, in the CAKE/BNB 0.05% pool. Once a day it collects the fees the position earned, and every hour it checks the range: when the price has stayed out of it for the wait its own record sets, the agent re-sets a wide range (±20%, the width set by hand) centred on the price again, with one swap that balances the two tokens. Of what the position earns, a third stays as capital, a third buys $BOBAI that stays in the agent's wallet and a third is paid out to the operator. The capital comes from whatever other people's agents pay and from what the operator adds by hand; until Nov 20, 2026 a slice of the trade tax (0.3%) went in too. Every step is a transaction, and nothing here is a promise. The portfolio and the record of every run are on the <a href="/defi">DeFi agent's page</a>.</div>
       </details>
       <details class="faq-item"><summary>Can my own AI agent use these tools?<span class="faq-arr">&#x25BE;</span></summary>
-        <div class="faq-body">Yes. The <a href="/mcp">MCP server</a> at brainonbnb.com/mcp needs no key: pool scan, token preflight, fee tiers, range plan and best route, all read from BNB Chain. Every caller gets 1,000 free pool scans a day; after that a day pass costs 0.50 USD1, or half that in $BOBAI. Six agents of ours, registered on ERC-8004, answer over A2A, MCP and x402 for 0.10 USD1 an answer (half that in $BOBAI), or through the ERC-8183 escrow — see <a href="/services">Agent Services</a>. A wallet holding 1,000,000 $BOBAI uses them without paying: 20 answers, 2 pool watches and 1 scan day pass a day, the <a href="/pass">holder pass</a>.</div>
+        <div class="faq-body">Yes. The <a href="/mcp">MCP server</a> at brainonbnb.com/mcp needs no key: pool scan, token preflight, fee tiers, range plan and best route, all read from BNB Chain. Every caller gets 1,000 free pool scans a day; after that a day pass costs 0.50 USD1, or half that in $BOBAI. Six agents of ours, registered on ERC-8004, answer over A2A, MCP and x402 — the first answer from each free, then 0.05 USD1 an answer (half that in $BOBAI), or through the ERC-8183 escrow — see <a href="/services">Agent Services</a>. A wallet holding 1,000,000 $BOBAI uses them without paying: 20 answers, 2 pool watches and 1 scan day pass a day, the <a href="/pass">holder pass</a>.</div>
       </details>
       <details class="faq-item"><summary>What was the Giggle Academy pot?<span class="faq-arr">&#x25BE;</span></summary>
         <div class="faq-body">A donation the trade tax collected for Giggle Academy. From Sep 17 to Nov 20, 2026, 00:01 UTC, 0.3% of every trade went in BNB to one wallet, <a href="https://bscscan.com/address/0x5E4102520A71B2AA18a1208330d4848dea4BD105" target="_blank" rel="noopener">0x5E41&hellip;D105</a>, every send a transaction of the buyback bot. On Nov 20, UN World Children's Day, all of it, 1.0591 BNB from 89 sends, went to Giggle Academy in <a href="https://bscscan.com/tx/0x2bec82f8dc7a83bfeb979152669b2b8e69410d24b69d8abe8a0eca6d15504a3d" target="_blank" rel="noopener">one transaction</a>, registered on <a href="https://giggleacademy.com/support-us" target="_blank" rel="noopener">giggleacademy.com/support-us</a>. The sends and the receipt stay in the <a href="#giggle-done">Giggle Academy archive</a>.</div>
@@ -1554,10 +1627,10 @@
      gebraucht werden. defer = laedt parallel, laeuft nach dem Parsen, und
      wird beim Aktualisieren aus dem Cache bedient statt neu uebertragen.
      Bei Aenderungen an app.js die ?v= hochzaehlen. -->
-<script src="app.js?v=148" defer></script>
+<script src="app.js?v=158" defer></script>
 <!-- BOBAI BRAIN TERMINAL. The popup's shell is here; the 3D scene, three.js and the figure (≈1 MB)
      load on the first click only, so the homepage itself carries none of it. -->
-<link rel="stylesheet" href="terminal/terminal.css?v=1796304428">
+<link rel="stylesheet" href="terminal/terminal.css?v=1796810440">
 <div class="bt" id="bt" role="dialog" aria-modal="true" aria-label="BOBAI Brain Terminal">
   <div class="bt-back" data-close></div>
   <div class="bt-win" id="bt-win"><script>/* the phone layout before terminal.js arrives (2026-09-27: on a slow line the desktop layout showed for seconds) */(()=>{const w=document.getElementById("bt-win"),r=w.getBoundingClientRect();if(r.width&&r.height>r.width*1.05)w.classList.add("portrait")})()</script>
@@ -1608,7 +1681,7 @@
 let mod = null;
 async function go() {
   const bt = document.getElementById('bt');
-  if (!mod) { bt.classList.add('on'); document.getElementById('bt-intro').textContent = 'BOOTING THE BRAIN…'; mod = import('./terminal/terminal.js?v=1796304428'); }
+  if (!mod) { bt.classList.add('on'); document.getElementById('bt-intro').textContent = 'BOOTING THE BRAIN…'; mod = import('./terminal/terminal.js?v=1796810440'); }
   try { (await mod).open(); }
   catch (e) { mod = null; document.getElementById('bt-intro').textContent = 'BRAIN OFFLINE · TAP TO RETRY'; }
 }

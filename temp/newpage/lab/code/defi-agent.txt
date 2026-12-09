@@ -2,7 +2,7 @@
 # A concentrated-liquidity range and its reserve, kept by a cron: collect, re-set, grow. No human in the loop.
 #
 # This is the complete defi-agent bundle as a single file, so it can be read in
-# one fetch. 17 files, 7493 lines.
+# one fetch. 17 files, 7689 lines.
 # Download as a zip: https://brainonbnb.com/code/defi-agent.zip
 # Everything else:   https://brainonbnb.com/code/index.txt
 #
@@ -52,7 +52,7 @@ import {
   planRebalance, planRelocate, executeRelocate, executeRebalance, ticksAdjacent, positionSide, planLadder, healLadder, readPosition, mintedIn, heldIds, HELD_IDS_CAP, shareShortfallSale, gasPriceNow, GAS_BUMP_PLAIN, GAS_BUMP_RESET,
 } from '../shared/lp-agent.js';
 import {
-  refuseCollect, refuseSweep, refuseIncrease, refuseRebalance, refuseRelocate, HOME_POOL, rebalanceWait, depositForcesReset, DEPOSIT_RESET_SHARE, RESET_AFTER_HOURS,
+  refuseCollect, refuseSweep, sweepable, refuseIncrease, refuseRebalance, refuseRelocate, HOME_POOL, rebalanceWait, depositForcesReset, DEPOSIT_RESET_SHARE, RESET_AFTER_HOURS,
   GAS_RESERVE_BNB, MIN_GAS_BNB, MIN_COLLECT_BNB, MIN_SWEEP_BNB, MIN_INCREASE_BNB, MIN_REBALANCE_BNB,
   splitFees, FEE_SHARE_KEPT_PCT, resetForward, MIN_RESET_FORWARD_BNB, reserveCollect, RESERVE_COLLECT_MIN_BNB,
   widthUpgrade, widthClassOf, rangeLeft, RANGE_LEFT_TICKS, ONE_SIDED_GAP_TICKS, pickWidth, WIDTH_FLOOR_PCT, WIDTH_UPGRADE_ENABLED, ladderDecision, LADDER_GATE, ladderActive, ladderHeal, resumeSide, ladderActsInWatch,
@@ -227,7 +227,7 @@ if (SELF) {
   is('income is summed per source', fl.in.income.length === 1 && fl.in.income[0].source === 'x402' && near(fl.in.income[0].bnb, 0.007) && fl.in.income[0].runs === 1);
   is('a sweep that did not act is not a source', !fl.in.income.some((s) => s.source === 'provider'));
   // 2026-10-14: the income buys $BOBAI held in its wallet — the flow counts it per source and the sentence names it
-  is('a sweep that bought $BOBAI is counted as $BOBAI held, not as BNB', (() => { const f2 = moneyFlow({ history: [{ at: '2026-10-15T04:23:00Z', steps: { sweep: [{ source: 'x402', token: 'USD1', acted: true, sold: '1.6', bobai_bought: '6200', txs: [] }] } }] }); const s = f2.in.income.find((x) => x.source === 'x402'); return s && s.bobai === 6200 && s.bnb === 0 && /6,200 \$BOBAI held from 1.6 USD1/.test(flowLines(f2).income || JSON.stringify(flowLines(f2))); })());
+  is('a sweep that bought $BOBAI is counted as $BOBAI held, not as BNB', (() => { const f2 = moneyFlow({ history: [{ at: '2026-10-15T04:23:00Z', steps: { sweep: [{ source: 'x402', token: 'USD1', acted: true, sold: '1.6', bobai_bought: '6200', txs: [] }] } }] }); const s = f2.in.income.find((x) => x.source === 'x402'); return s && s.bobai === 6200 && s.bnb === 0 && /6,200 \$BOBAI held from 1\.60 USD1/.test(flowLines(f2).income || JSON.stringify(flowLines(f2))); })());
   is('the sweep buys $BOBAI into the income wallet, never BNB into the DeFi wallet (source pin)', (() => { const src = fs.readFileSync(new URL('../shared/lp-agent.js', import.meta.url), 'utf8'); const body = src.slice(src.indexOf('export async function executeSweep'), src.indexOf('export async function executeSweep') + 2600); return /swapExactTokensForTokensSupportingFeeOnTransferTokens/.test(body) && /ADDR\.WBNB, ADDR\.BOBAI\], holder/.test(body) && !/ADDR\.LP_WALLET/.test(body); })());
   // 2026-10-14 (operator: the fees "an alle drei gleichmässig"): what a collect or a re-set paid the operator is counted
   // as paid out, and a re-set's payout is never counted as capital folded in
@@ -236,7 +236,11 @@ if (SELF) {
     { at: '2026-10-17T08:50:00Z', steps: { rebalance: { acted: true, fees_folded_bnb: 0.003, bobai_bnb: 0.001, to_operator_bnb: 0.001, txs: [] } } }] });
     return f4.out.operator_bnb === 0.002 && f4.in.fees.folded_kept_bnb === 0.001 && f4.out.kept_as_capital_bnb === 0.002; })());
   // 2026-10-14 (operator: "50 % $BOBAI, the rest in stables to c3c"): half of every sweep goes to the operator as paid
-  is('a sweep counts the operator\'s half beside the $BOBAI half, and the sentence names both', (() => { const f3 = moneyFlow({ history: [{ at: '2026-10-16T04:23:00Z', steps: { sweep: [{ source: 'x402', token: 'USD1', acted: true, sold: '0.8', to_operator: '0.8', bobai_bought: '3100', txs: [] }] } }] }); const s = f3.in.income.find((x) => x.source === 'x402'); return s && s.to_operator === 0.8 && s.bobai === 3100 && /3,100 \$BOBAI held and 0.8 USD1 to the operator from 1.6 USD1/.test(flowLines(f3).income || JSON.stringify(flowLines(f3))); })());
+  is('a sweep counts the operator\'s half beside the $BOBAI half, and the sentence names both', (() => { const f3 = moneyFlow({ history: [{ at: '2026-10-16T04:23:00Z', steps: { sweep: [{ source: 'x402', token: 'USD1', acted: true, sold: '0.8', to_operator: '0.8', bobai_bought: '3100', txs: [] }] } }] }); const s = f3.in.income.find((x) => x.source === 'x402'); return s && s.to_operator === 0.8 && s.bobai === 3100 && /3,100 \$BOBAI held and 0\.80 USD1 to the operator from 1\.60 USD1/.test(flowLines(f3).income || JSON.stringify(flowLines(f3))); })());
+  // 12.11.: /lp/agent read "1.6985007791757145 $U to the operator from 3.3970017791757146 $U"
+  is('a sweep\'s operator half and its total are said in cents', (() => { const f5 = moneyFlow({ history: [{ at: '2026-11-11T04:23:00Z', steps: { sweep: [{ source: 'provider', token: '$U', acted: true, sold: '1.6985010000000001', to_operator: '1.6985007791757145', bobai_bought: '3623', txs: [] }] } }] }); const t = JSON.stringify(flowLines(f5)); return /1\.70 \$U to the operator from 3\.40 \$U/.test(t) && !/\d\.\d{5,} \$U/.test(t); })());
+  // 12.11.: the hire reserve (kept) stood under "waiting" as income that "moves once it is worth more than the gas"
+  is('a source\'s hire reserve is not income waiting; it stands apart as kept', (() => { const f6 = moneyFlow({ history: [], last: { at: '2026-11-12T04:23:00Z', steps: { sweep: [{ source: 'provider', token: '$U', acted: false, balance: 3.2798673873069237, kept: 3.2798673873069237, sweeping: 0 }, { source: 'x402', token: 'USD1', acted: false, balance: 0.3, kept: 0, sweeping: 0.3 }] } } }); return f6.waiting.income.length === 1 && f6.waiting.income[0].source === 'x402' && f6.waiting.kept.length === 1 && Math.abs(f6.waiting.kept[0].amount - 3.28) < 0.01; })());
   is('half of every sweep goes to the operator wallet 0x5c82…dC3C in the coin it was paid in (source pin)', (() => { const src = fs.readFileSync(new URL('../shared/lp-agent.js', import.meta.url), 'utf8'); return /OPERATOR_WALLET = '0x5c82D2F12EE6AC09297784f94ebF9331277Bdc3C'/.test(src) && /OPERATOR_SHARE_BPS = 5000n/.test(src) && /functionName: 'transfer', args: \[OPERATOR_WALLET, toOperator\]/.test(src); })());
   is('a collect before the split counts what it forwarded as produced', near(fl.in.fees.collected_bnb, 0.008) && fl.in.fees.collects === 3);
   is('the fees three re-sets took are fees produced', near(fl.in.fees.folded_bnb, 0.0012) && fl.in.fees.resets_with_fees === 3 && near(fl.in.fees.bnb, 0.0092));
@@ -400,6 +404,17 @@ if (SELF) {
   check('five dollars of USD1 on a wallet with gas', refuseSweep(healthySweep), false);
   check('the same in $U', refuseSweep({ ...healthySweep, symbol: '$U' }), false);
   check('a plan stage with no quote yet', refuseSweep({ ...healthySweep, impliedUsd: null }), false);
+  // the reserve a source keeps for its own hires (11.11.: the sweep took 0x7380's hire money, Bound refused)
+  const e18 = 10n ** 18n;
+  is('a balance under the reserve sweeps nothing', sweepable(33n * e18 / 10n, 4n * e18, 50n * e18) === 0n);
+  is('a balance above the reserve sweeps only the rest', sweepable(10n * e18, 4n * e18, 50n * e18) === 6n * e18);
+  is('the rest above the reserve still stops at the cap', sweepable(100n * e18, 4n * e18, 50n * e18) === 50n * e18);
+  is('a source without a reserve sweeps all of it', sweepable(33n * e18 / 10n, 0n, 50n * e18) === 33n * e18 / 10n);
+  check('nothing above the reserve', refuseSweep({ ...healthySweep, balance: 0, bnbEquivalent: 0, kept: 3.3 }), true);
+  is('the refusal names the reserve', /keeps for its own hires/.test(refuseSweep({ ...healthySweep, balance: 0, kept: 3.3 })));
+  // 12.11.: the log read "the 3.2798673873069237 $U the wallet keeps" — the reserve is said in cents
+  is('the reserve is said in cents, not 16 digits', /the 3\.28 \$U the wallet keeps/.test(refuseSweep({ ...healthySweep, symbol: '$U', balance: 0, kept: 3.2798673873069237 })));
+  is('the provider source keeps 4 $U', INCOME_SOURCES.find((s) => s.key === 'provider')?.keep === 4);
 
   console.log('increase');
   const healthyIncrease = { positions: 1, spendableBnb: 0.02, inRange: true };
@@ -1128,12 +1143,13 @@ if (!SELF && process.exitCode !== 2) await main().catch((e) => { console.error(`
 // at its block for minutes, and the public endpoints prune it within seconds.
 //
 //   node scripts/lp-fork-test.mjs            every path
-//   node scripts/lp-fork-test.mjs --only up  one of: up, down, reserve, resume, collect
+//   node scripts/lp-fork-test.mjs --only up  one of: up, down, reserve, resume, collect, thirds, sweep, sweepliq, sweepsmall, sweepfail
 import 'dotenv/config';
-import { spawn } from 'node:child_process';
+import { spawn, execSync } from 'node:child_process';
 import os from 'node:os';
 import path from 'node:path';
 import fs from 'node:fs';
+import { pathToFileURL } from 'node:url';
 import { createPublicClient, createWalletClient, createTestClient, http, parseAbi, parseEther, formatEther, encodeFunctionData } from 'viem';
 import { bsc } from 'viem/chains';
 import {
@@ -1442,7 +1458,7 @@ await scenario('EVERY AI PAYMENT: HALF BUYS $BOBAI, HALF TO THE OPERATOR (2026-1
   if (plan.no) return;
   const txs = [], done = await executeSweep(pub, walletOf(src.wallet), src.wallet, plan, () => {}, { txs });
   const usd1 = await bal(src.token, src.wallet), bobai1 = await bal(BOBAI, src.wallet), lpBnb1 = await pub.getBalance({ address: LP }), op1 = await bal(src.token, OPERATOR_WALLET);
-  ok('three transactions: half to the operator, approve, one swap USD1 -> WBNB -> $BOBAI', txs.length === 3 && /half of the USD1 to the operator/.test(txs[0].label) && /buy \$BOBAI with the other half/.test(txs[2].label), txs.map((t) => t.label).join(' · '));
+  ok('three transactions: approve, one swap USD1 -> WBNB -> $BOBAI, then half to the operator (the buy first, 2026-11-16)', txs.length === 3 && /buy \$BOBAI with the other half/.test(txs[1].label) && /half of the USD1 to the operator/.test(txs[2].label), txs.map((t) => t.label).join(' · '));
   ok('the swept USD1 has left the wallet', usd0 - usd1 === plan.amount, `${Number(usd0 - usd1) / 1e18} of ${Number(plan.amount) / 1e18}`);
   ok('the operator received exactly half, in USD1 as it was paid', op1 - op0 === plan.amount / 2n, `${Number(op1 - op0) / 1e18} USD1 of ${Number(plan.amount) / 1e18}`);
   ok('$BOBAI for the other half arrived in the income wallet, at least the floor (half the quote less the 3% tax less 5%)', bobai1 - bobai0 >= (plan.bobaiOut / 2n * 97n * 95n) / 10000n && Number(done.bobai_bought) > 0, `${done.bobai_bought} $BOBAI for half of a quote of ${(Number(plan.bobaiOut) / 1e18).toFixed(2)}`);
@@ -1492,6 +1508,39 @@ await scenario('INCOME ALSO DEEPENS THE POOL, AT TODAY\'S SIZE (22.10. evening: 
   if (done.liquidity) ok('LP of the small part burned', lp1 > lp0, `${done.liquidity.lp_burned} LP`);
 });
 
+await scenario('A REFUSED BUY SPLITS NOTHING (2026-11-16, A-Z review 15.11.) — the $BOBAI buy is refused at its floor: the operator receives nothing and the whole payment waits in the wallet for the next sweep, still half and half; the code before sent the operator half first, and the next sweep split the rest again', 'sweepfail', async () => {
+  const src = INCOME_SOURCES.find((s) => s.key === 'x402');
+  await sendAs(WHALE, { address: ADDR.V2_ROUTER, abi: parseAbi(['function swapExactETHForTokens(uint256,address[],address,uint256) payable returns (uint256[])']), functionName: 'swapExactETHForTokens', args: [0n, [ADDR.WBNB, src.token], src.wallet, BigInt(Math.floor(Date.now() / 1000) + 600)], value: parseEther('0.05') });
+  await test.setBalance({ address: src.wallet, value: parseEther('0.01') });
+  const plan = await planSweep(pub, src);
+  ok('the plan sweeps the payment', !plan.no && plan.amount > 0n, plan.no || '');
+  if (plan.no) return;
+  // a floor no pool gives: the quote doubled (a price that ran away between the read and the block)
+  const refused = { ...plan, bobaiOut: plan.bobaiOut * 2n };
+  const attempt = async (sweep) => {
+    const snap = await test.snapshot();
+    const usd0 = await bal(src.token, src.wallet), op0 = await bal(src.token, OPERATOR_WALLET);
+    let err = null; try { await sweep(pub, walletOf(src.wallet), src.wallet, refused, () => {}, { txs: [] }); } catch (e) { err = e; }
+    const r = { err, kept: usd0 - (await bal(src.token, src.wallet)), toOp: (await bal(src.token, OPERATOR_WALLET)) - op0 };
+    await test.revert({ id: snap });
+    return r;
+  };
+  const now = await attempt(executeSweep);
+  ok('the buy was refused (the step stops)', !!now.err, now.err ? String(now.err.shortMessage || now.err.message).slice(0, 90) : 'it went through');
+  ok('the operator received nothing, the whole payment is still in the wallet', now.toOp === 0n && now.kept === 0n, `operator +${Number(now.toOp) / 1e18}, wallet -${Number(now.kept) / 1e18} USD1`);
+  // the code before (git HEAD), same fork, same refused buy
+  let headSrc = null; try { headSrc = execSync('git show HEAD:shared/lp-agent.js', { cwd: process.cwd(), maxBuffer: 1e8 }).toString(); } catch { /* not in a repo */ }
+  if (headSrc && !/THE BUY FIRST, THE OPERATOR'S HALF AFTER IT/.test(headSrc)) {
+    const headCopy = path.join(process.cwd(), 'shared', '.lp-agent-head-fork.mjs');
+    fs.writeFileSync(headCopy, headSrc);
+    try {
+      const head = await import(pathToFileURL(headCopy).href);
+      const before = await attempt(head.executeSweep);
+      ok('… and the code before had sent the operator half before the refusal (the check sees the fault)', !!before.err && before.toOp === plan.amount / 2n, `operator +${Number(before.toOp) / 1e18} of ${Number(plan.amount) / 1e18} USD1`);
+    } finally { fs.rmSync(headCopy, { force: true }); }
+  }
+});
+
 console.log(`\n${n - failed}/${n} checks pass on the fork of block ${forkBlock}`);
 stop();
 process.exit(failed ? 1 : 0);
@@ -1507,7 +1556,7 @@ process.exit(failed ? 1 : 0);
 //   node scripts/lp-portfolio.mjs --self-test   pin the model's rules on synthetic records, both ways
 //
 // It reads. It signs nothing, holds no key and moves nothing.
-import { lpPortfolio, lastDay, stepWords, holdingBenchmark, sinceRange, changeText } from '../worker-agent/lp-portfolio.js';
+import { lpPortfolio, lastDay, lastDays, stepWords, holdingBenchmark, sinceRange, changeText } from '../worker-agent/lp-portfolio.js';
 import fs from 'node:fs';
 import { CANDIDATES } from '../worker-agent/lp-pools.js';
 
@@ -1543,6 +1592,11 @@ if (process.argv.includes('--self-test')) {
   is('the pool is the record\'s own, labelled from the pool list', m.pool.address === CANDIDATES[0].pool && m.pool.label === 'CAKE/BNB 0.05%' && m.pool.position === '7397034');
   is('P&L carries the split and the fee parts', m.pnl.profit_bnb === 0.00376 && m.pnl.from_price_bnb === -0.00042 && m.pnl.fee_parts.length === 3 && m.pnl.gas_bnb === 0.00065);
   is('the other token is read off the pool label', m.pnl.other_token === 'CAKE');
+  // 12.11.: bnb_usd was the run's price while every tile used today's, and profit_usd kept the run's own dollars
+  const mNow = lpPortfolio(rec, series, { now: NOW, bnbUsdNow: 700 });
+  is('one BNB price for every dollar: bnb_usd names it, profit_usd uses it, the run\'s price stays beside', mNow.bnb_usd === 700 && mNow.bnb_usd_at_run === 722 && mNow.pnl.profit_usd === Math.round(0.003762 * 700 * 100) / 100 && m.bnb_usd === 722);
+  const mTape = lpPortfolio({ ...rec, series_summary: undefined }, { ...series, summary: { ...series.summary, time_in_range: { in_range_pct: 100, samples: 4320, from: '2026-10-13T00:00:00Z' } } }, { now: NOW });
+  is('the share of time in range names the day its tape began', mTape.pnl.time_in_range_pct === 100 && mTape.pnl.time_in_range_from === '2026-10-13' && mTape.pnl.time_in_range_samples === 4320);
   is('the held $BOBAI is priced when the route has a price, and not otherwise', m.holdings.bobai_usd === 0.78 && lpPortfolio(rec, series, { now: NOW }).holdings.bobai_usd === null);
   is('the two halves of the profit are named: kept working, into $BOBAI', m.pnl.kept_working_bnb === 0.00287 && m.pnl.into_bobai_bnb === 0.00109 && m.pnl.bobai_units === 3895);
   is('the model carries no pool record: the agent stays in CAKE/BNB (2026-09-11)', !('pool_record' in m) && !m.links.pools);
@@ -1609,6 +1663,11 @@ if (process.argv.includes('--self-test')) {
     is('since this range: holding = what was in play at the mint plus each arrival, at their own prices', sr && Math.abs(sr.vs_holding_bnb - (lpSide - hold)) < 2e-4);
     is('since this range: the fees are what accrued since the mint (collected + owed), and fees + price = vs holding', sr && Math.abs(sr.fees_bnb - 0.004) < 1e-9 && Math.abs(sr.fees_bnb + sr.price_bnb - sr.vs_holding_bnb) < 2e-5);
     is('since this range: one point (just minted) or no position is no line', sinceRange(R.slice(0, 1), { position: '9' }) === null && sinceRange(R, { position: null }) === null);
+    // THE LAST DAYS (2026-12-05): the same measure from the point a window ago (an hour of slack), not from the mint
+    // counted back from the newest point at(20), not from NOW: one day + 1 h reaches at(45) -> at(40) and at(20), not at(60)
+    const l2 = lastDays(R, 1, { position: '9', now: NOW });
+    is('last days: from the newest point back, starting at the first point inside the window, not at the mint', l2 && l2.since === at(40) && Math.abs(l2.price_move_pct - Math.round((1.1 / 1.05 - 1) * 1000) / 10) < 1e-9);
+    is('last days: fees + price = vs holding, and one point in the window is no line', l2 && Math.abs(l2.fees_bnb + l2.price_bnb - l2.vs_holding_bnb) < 2e-5 && lastDays(R, 0.2, { position: '9', now: NOW }) === null);
   }
   // THE OPERATOR'S THIRD (2026-10-14): fees paid out to the operator were produced by the position, so they stand beside it and are not a loss.
   {
@@ -2174,9 +2233,9 @@ if (SELF_TEST) {
 // the plan it was given rather than reading again, so what was printed is
 // what gets sent. A chain read that fails throws — an RPC that did not answer
 // must never look like a wallet that holds nothing.
-import { parseAbi, formatEther, formatUnits, parseEther, encodeFunctionData } from 'viem';
+import { parseAbi, formatEther, formatUnits, parseEther, parseUnits, encodeFunctionData } from 'viem';
 import {
-  refuseCollect, refuseSweep, refuseIncrease, refuseRebalance, refuseRelocate, splitFees, resetForward, reserveCollect, widthClassOf, rangeLeft, ONE_SIDED_GAP_TICKS, pickWidth, ladderDecision, ladderHeal, resumeSide,
+  refuseCollect, refuseSweep, sweepable, refuseIncrease, refuseRebalance, refuseRelocate, splitFees, resetForward, reserveCollect, widthClassOf, rangeLeft, ONE_SIDED_GAP_TICKS, pickWidth, ladderDecision, ladderHeal, resumeSide,
   GAS_RESERVE_BNB, MAX_SWEEP_USD, INCREASE_GAS_BUDGET_BNB, MIN_INCREASE_BNB, FEE_SHARE_KEPT_PCT, V2_SWAP_FEE_PCT,
   MIN_GAS_BNB,
 } from './lp-guards.js';
@@ -2248,6 +2307,9 @@ export const INCOME_SOURCES = [
     wallet: '0x73809F69916FcF7Ddc5BB1315fBdf96A569a5963',
     token: '0xcE24439F2D9C6a2289F741120FE202248B666666', symbol: '$U', decimals: 18,
     earns: '$U released from ERC-8183 job escrows',
+    // 2026-11-11 (operator go): the DeFi agent's daily Bound hire (0.15 $U) pays from this wallet; the sweep leaves
+    // 4 $U (~26 days of hires, topped up from the NFT relayer) and takes only what lies above (sweepable, lp-guards.js).
+    keep: 4,
   },
   // The same wallet, USDC (2026-10-14, the wallet map): 0.208 USDC lay on the provider and no sweep knew it
   {
@@ -2811,9 +2873,10 @@ export async function planSweep(pub, source, feed = null) {
   const balance = await read(pub, source.token, ABI.ERC20, 'balanceOf', [source.wallet]);
   const gasBal = await pub.getBalance({ address: source.wallet });
   const { bnbUsd, feedAgeS } = feed || (await readBnbUsd(pub));
-  // Bounded per run: a balance above the cap is swept in daily slices.
+  // Bounded per run: a balance above the cap is swept in daily slices. A source's `keep` stays (sweepable).
   const capRaw = parseEther(String(MAX_SWEEP_USD));
-  const amount = balance > capRaw ? capRaw : balance;
+  const keepRaw = parseUnits(String(source.keep || 0), source.decimals);
+  const amount = sweepable(balance, keepRaw, capRaw);
   let bnbOut = 0n, impliedUsd = null, bobaiOut = 0n;
   if (amount > 0n) {
     const q = await read(pub, ADDR.V2_ROUTER, ABI.ROUTER, 'getAmountsOut', [amount, [source.token, ADDR.WBNB]]);
@@ -2822,14 +2885,14 @@ export async function planSweep(pub, source, feed = null) {
     bobaiOut = (await read(pub, ADDR.V2_ROUTER, ABI.ROUTER, 'getAmountsOut', [amount, [source.token, ADDR.WBNB, ADDR.BOBAI]]))[2];
     impliedUsd = (bn(bnbOut) * bnbUsd) / Number(formatUnits(amount, source.decimals));
   }
-  const state = { symbol: source.symbol, balance: Number(formatUnits(balance, source.decimals)), bnbEquivalent: bn(bnbOut), gasBnb: bn(gasBal), bnbUsd, feedAgeS, impliedUsd };
+  const state = { symbol: source.symbol, balance: Number(formatUnits(amount, source.decimals)), kept: Number(formatUnits(balance < keepRaw ? balance : keepRaw, source.decimals)), bnbEquivalent: bn(bnbOut), gasBnb: bn(gasBal), bnbUsd, feedAgeS, impliedUsd };
   return {
     step: 'sweep', source, state, no: refuseSweep(state), amount, bnbOut, bobaiOut,
     summary: {
       source: source.key, wallet: source.wallet, token: source.symbol,
-      balance: state.balance, sweeping: Number(formatUnits(amount, source.decimals)),
+      balance: Number(formatUnits(balance, source.decimals)), kept: state.kept, sweeping: Number(formatUnits(amount, source.decimals)),
       bnb_equivalent: state.bnbEquivalent, implied_usd: impliedUsd == null ? null : Number(impliedUsd.toFixed(4)),
-      capped: balance > capRaw, wallet_bnb: state.gasBnb,
+      capped: balance > keepRaw + capRaw, wallet_bnb: state.gasBnb,
     },
   };
 }
@@ -2889,13 +2952,17 @@ export async function executeSweep(pub, wallet, account, plan, log = () => {}, {
   // pool's $BOBAI are bought together, the pool's share of what arrived is taken by proportion
   const halfA = split.liq / 2n, halfB = split.liq - halfA, buyIn = split.hold + halfA;
   const bobaiQuote = (plan.bobaiOut * buyIn) / plan.amount;
+  // THE BUY FIRST, THE OPERATOR'S HALF AFTER IT (2026-11-16, A-Z review 15.11.): with the transfer first, a buy the floor
+  // refused left the $BOBAI half in the wallet, and the next sweep split that half again — the operator got three
+  // quarters, $BOBAI one. A plain transfer does not fail where a swap can; so the swap goes first, and a refused swap
+  // has moved nothing but an approval: the next sweep splits the whole again, half and half.
   const before = await read(pub, ADDR.BOBAI, ABI.ERC20, 'balanceOf', [holder]);
-  await send(`send half of the ${plan.source.symbol} to the operator`, { address: plan.source.token, abi: ABI.ERC20, functionName: 'transfer', args: [OPERATOR_WALLET, toOperator] });
-  await send(`approve ${plan.source.symbol}`, { address: plan.source.token, abi: ABI.ERC20, functionName: 'approve', args: [ADDR.V2_ROUTER, toBobai] });
+  await send(`approve ${plan.source.symbol}`,{ address: plan.source.token, abi: ABI.ERC20, functionName: 'approve', args: [ADDR.V2_ROUTER, toBobai] });
   await send(split.liq ? 'buy $BOBAI with the other half (held, and the share for the pool)' : `buy $BOBAI with the other half and hold it`, {
     address: ADDR.V2_ROUTER, abi: ABI.ROUTER, functionName: 'swapExactTokensForTokensSupportingFeeOnTransferTokens',
     args: [buyIn, bobaiBuyFloor(bobaiQuote), [plan.source.token, ADDR.WBNB, ADDR.BOBAI], holder, deadline()],
   });
+  await send(`send half of the ${plan.source.symbol} to the operator`, { address: plan.source.token, abi: ABI.ERC20, functionName: 'transfer', args: [OPERATOR_WALLET, toOperator] });
   const after = await read(pub, ADDR.BOBAI, ABI.ERC20, 'balanceOf', [holder]);
   const got = after > before ? after - before : 0n, bobaiIn = buyIn > 0n ? (got * halfA) / buyIn : 0n;
   const out = { txs, sold: formatUnits(toBobai, plan.source.decimals), to_operator: formatUnits(toOperator, plan.source.decimals), operator: OPERATOR_WALLET, bobai_bought: formatEther(got - bobaiIn), bnb_worth: formatEther(plan.bnbOut), held_by: holder };
@@ -4117,7 +4184,9 @@ export function moneyFlow(rec, { earned = null } = {}) {
   const last = rec?.last || {}, ls = last.steps || {};
   const lastSweeps = Array.isArray(ls.sweep) ? ls.sweep : [];
   const waiting = {
-    income: lastSweeps.filter((s) => s.balance > 0).map((s) => ({ source: s.source || null, token: s.token || s.source || null, amount: n(s.balance), bnb: s.bnb_equivalent != null ? n(s.bnb_equivalent) : null })),
+    // what moves at the next sweep; a source's hire reserve (`kept`, 2026-11-11) never does, so it stands apart
+    income: lastSweeps.filter((s) => n(s.sweeping ?? s.balance) > 0).map((s) => ({ source: s.source || null, token: s.token || s.source || null, amount: n(s.sweeping ?? s.balance), bnb: s.bnb_equivalent != null ? n(s.bnb_equivalent) : null })),
+    kept: lastSweeps.filter((s) => n(s.kept) > 0).map((s) => ({ source: s.source || null, token: s.token || s.source || null, amount: n(s.kept) })),
     // The newest figure: the hourly check's rebalance step reads what the
     // position owes now; the daily collect's figure is up to a day old.
     fees_owed_bnb: ls.rebalance && ls.rebalance.fees_owed_bnb != null ? r6(n(ls.rebalance.fees_owed_bnb)) : ls.collect && ls.collect.owed ? r6(n(ls.collect.owed.bnb_equivalent)) : null,   // not read is not zero (2026-09-24, D7)
@@ -4177,7 +4246,7 @@ export function flowLines(flow) {
   if (!flow) return null;
   const f = (v) => n(v).toFixed(5);
   const income = flow.in.income.length
-    ? flow.in.income.map((s) => `${[s.bnb > 0 ? `${f(s.bnb)} BNB` : '', s.bobai > 0 ? `${Math.round(s.bobai).toLocaleString('en-US')} $BOBAI held` : '', s.to_operator > 0 ? `${s.to_operator} ${s.token || ''} to the operator`.replace(/ +$/, '') : ''].filter(Boolean).join(' and ') || '0 BNB'} from ${s.sold + (s.to_operator || 0)} ${s.token || s.source} (${s.source}, ${s.runs} sweep${s.runs === 1 ? '' : 's'})`).join(', ')
+    ? flow.in.income.map((s) => `${[s.bnb > 0 ? `${f(s.bnb)} BNB` : '', s.bobai > 0 ? `${Math.round(s.bobai).toLocaleString('en-US')} $BOBAI held` : '', s.to_operator > 0 ? `${n(s.to_operator).toFixed(2)} ${s.token || ''} to the operator`.replace(/ +$/, '') : ''].filter(Boolean).join(' and ') || '0 BNB'} from ${(n(s.sold) + n(s.to_operator)).toFixed(2)} ${s.token || s.source} (${s.source}, ${s.runs} sweep${s.runs === 1 ? '' : 's'})`).join(', ')
     : 'no income swept yet';
   const fd = flow.in.fees.folded_bnb || 0, rw = flow.in.fees.resets_with_fees || 0, rf = flow.in.fees.forwarded_at_resets_bnb || 0;
   // The basis in the sentence: the re-sets that had fees to take, of all there were.
@@ -4284,6 +4353,16 @@ export const MIN_SWEEP_GAS_BNB = 0.0005;
 // balance is swept in daily slices. A bug that produced a huge balance would
 // then move a bounded amount a day rather than everything at once.
 export const MAX_SWEEP_USD = 50;
+
+// A RESERVE THE SWEEP LEAVES (2026-11-11, operator go): the provider wallet 0x7380 is an income wallet (escrow
+// releases) AND the wallet the DeFi agent's daily Bound hire pays from (0.15 $U). On 11.11. at 04:2x the sweep took
+// the 3.30 $U topped up the day before for those hires as income, and Bound was refused at 05:30 ("holds 0 $U") — it
+// had been refused since 6.11. for the same reason. A source may name `keep` (in its token's units): the sweep only
+// takes what lies above it, and never more than the per-run cap. Pure; raw bigint units. Pinned in lp-agent.mjs.
+export function sweepable(balance, keepRaw, capRaw) {
+  const spare = balance > keepRaw ? balance - keepRaw : 0n;
+  return spare > capRaw ? capRaw : spare;
+}
 // Capital under this stays as BNB in the wallet: growing the position is
 // three to four transactions (wrap, swap, increase, unwrap; approvals only
 // when the allowance is short). Was 0.01 while the gas was assumed at 1 gwei;
@@ -4439,7 +4518,9 @@ export const refuse = refuseCollect;
 // routes far from a dollar is a thin or manipulated pool, not a bargain.
 export function refuseSweep(state) {
   const sym = state.symbol || 'the token';
-  if (!(state.balance > 0)) return `nothing has arrived since the last sweep — the wallet holds no ${sym}`;
+  if (!(state.balance > 0)) return state.kept > 0
+    ? `nothing above the ${Number(state.kept).toFixed(2)} ${sym} the wallet keeps for its own hires`
+    : `nothing has arrived since the last sweep — the wallet holds no ${sym}`;
   if (state.gasBnb < MIN_SWEEP_GAS_BNB) return `the wallet holds ${Number(state.gasBnb).toFixed(6)} BNB, not enough gas for approve + swap`;
   if (state.feedAgeS > 3600) return `Chainlink BNB/USD is ${Math.round(state.feedAgeS / 60)} min old — not a live price, so the route cannot be checked`;
   if (!(state.bnbUsd >= 100 && state.bnbUsd <= 5000)) return `Chainlink reports BNB at $${state.bnbUsd} — outside the plausible range, not trusting it`;
@@ -5383,6 +5464,16 @@ export function sinceRange(points, { position, wbnbIs0 = false } = {}) {
   };
 }
 
+// sinceRange over the last `days` of the series (an hour of slack, so the run of a week ago is the start); the range
+// standing now only — after a re-set inside the window it covers the days since that re-set, and `days` says so
+// counted back from the newest point of the series, not from now (first live read 5.12.: the daily runs stand at 04:23,
+// read at 06:50 "7 days" began after the run of a week ago and covered 6)
+export function lastDays(points, days, { position, wbnbIs0 = false, now = Date.now() } = {}) {
+  const newest = Math.max(...(points || []).map((p) => Date.parse(p && p.at) || 0));
+  const from = Math.min(now, newest > 0 ? newest : now) - days * 864e5 - 36e5;
+  return sinceRange((points || []).filter((p) => p && Date.parse(p.at) >= from), { position, wbnbIs0 });
+}
+
 // The return in words, ONE wording for every surface (2026-09-19): the card
 // said '-1.2% since 3 Sep' and the page '-1.2% on the capital' of the same
 // figure — one named the period, the other the base, neither both. It is the
@@ -5395,10 +5486,22 @@ export function changeText(changePct, since) {
   return `${pct} on the capital${dd && mm ? ` since ${dd} ${MONTHS[mm - 1]}` : ''}`;
 }
 
-export function lpPortfolio(rec, series, { now = Date.now(), bobaiUsd = null, bnbUsdNow = null, width = null, outsideSince = null, centred = false } = {}) {
+// WHAT IT HOLDS IS WHAT THE CHAIN HOLDS (2026-11-16, Liste B): "BOBAI it holds" read the record's sum of the fee share's
+// buys (218,227) while the wallet held 220,273.5 — the 2,046.485 bought on 14.10. by hand (scripts/sweep-dormant.mjs,
+// the Set and Earn $U) never were in a run's record. bobaiHeldChain: the wallet's balanceOf, read beside; holdings say
+// that, the fee share's own figure stays as bobai_from_fees_units, and the rest is named. Unread: the record's, as before.
+export const HAND_BOBAI = { units: 2046.485, why: 'bought on 2026-10-14 by hand from the Set and Earn $U that lay in the wallet (scripts/sweep-dormant.mjs, tx 0xa07e6597…)' };
+export function heldBobai(feesUnits, chainUnits) {
+  const fees = n(feesUnits);
+  if (!(chainUnits != null && Number.isFinite(Number(chainUnits)))) return { units: fees, source: 'record', from_fees: fees, other: null };
+  const chain = Number(chainUnits), other = chain - fees;
+  return { units: chain, source: 'chain', from_fees: fees, other: Math.abs(other) < 0.5 ? null : { units: Math.round(other * 1000) / 1000, why: Math.abs(other - HAND_BOBAI.units) < 1 ? HAND_BOBAI.why : 'not bought by a run of the agent (a transfer in or out, or a run not on record)' } };
+}
+export function lpPortfolio(rec, series, { now = Date.now(), bobaiUsd = null, bnbUsdNow = null, width = null, outsideSince = null, centred = false, bobaiHeldChain = null } = {}) {
   const last = rec && rec.last;
   const sum = series && series.summary;
   if (!last || !last.at || !sum || !sum.profit) return null;
+  const held = heldBobai(sum.bobai_held_units, bobaiHeldChain);
   const pts = Array.isArray(series.points) ? series.points : [];
   const pt = pts.length ? pts[pts.length - 1] : null;
   const bnbUsd = n(sum.profit.bnb_usd) || null;
@@ -5500,7 +5603,7 @@ export function lpPortfolio(rec, series, { now = Date.now(), bobaiUsd = null, bn
     last: day.length ? { at: day[0].at, what: day[0].what, error: !!day[0].error } : null,
   };
   return {
-    at: last.at, date: String(last.at).slice(0, 10), checked_at: chk.at || last.at, bnb_usd: bnbUsd,
+    at: last.at, date: String(last.at).slice(0, 10), checked_at: chk.at || last.at, bnb_usd: bnbUsdNow > 0 ? bnbUsdNow : bnbUsd, bnb_usd_at_run: bnbUsd,
     pool: { address: poolAddr, label: poolLabel, position, reserve_position: reserve ? String(reserve.position) : null, in_range: inRange, range_checked_at: last.range_checked_at || chk.at || null, width_pct: widthPct, outside_since: outsideSince || null, outside_hours: outH == null ? null : Math.round(outH * 10) / 10, at_edge: !inRange && atEdge, side },
     next,
     day: daySummary,
@@ -5509,11 +5612,11 @@ export function lpPortfolio(rec, series, { now = Date.now(), bobaiUsd = null, bn
     worth: { bnb: r4(value.now), usd: bnbUsdNow > 0 ? Math.round(n(value.now) * bnbUsdNow * 100) / 100 : usd(value.now), beside_bnb: r4(besideBnb), beside_usd: bnbUsdNow > 0 ? Math.round(n(besideBnb) * bnbUsdNow * 100) / 100 : usd(besideBnb), beside_parts: besideParts, all_in_bnb: r4(n(value.now) + besideBnb) },
     holdings: {
       position_bnb: r4(value.now), fees_owed_bnb: sum.fees_owed_now_bnb == null ? null : r5(sum.fees_owed_now_bnb),
-      bobai_units: Math.round(n(sum.bobai_held_units)), bobai_bnb: r5(sum.fees_into_bobai_bnb ?? sum.fees_sent_to_buyback_bnb),
+      bobai_units: Math.round(held.units), bobai_source: held.source, bobai_from_fees_units: Math.round(held.from_fees), ...(held.other ? { bobai_other: held.other } : {}), bobai_bnb: r5(sum.fees_into_bobai_bnb ?? sum.fees_sent_to_buyback_bnb),
       // What the held $BOBAI is worth now, at the pair's own price — read by
       // the route, so the model can say "3,895 $BOBAI (≈ $x)" beside the
       // BNB it cost.
-      bobai_usd: bobaiUsd > 0 ? Math.round(n(sum.bobai_held_units) * bobaiUsd * 100) / 100 : null,
+      bobai_usd: bobaiUsd > 0 ? Math.round(held.units * bobaiUsd * 100) / 100 : null,
       bobai_usd_price: bobaiUsd > 0 ? bobaiUsd : null,
       wallet_bnb: r4(walletBnb), kept_waiting_bnb: r5(sum.fees_kept_waiting_bnb),
       // The ladder's reserve range (2026-09-16), when one stands: BNB below
@@ -5528,7 +5631,7 @@ export function lpPortfolio(rec, series, { now = Date.now(), bobaiUsd = null, bn
       kept_working_bnb: r5(sum.fees_kept_as_capital_bnb),
       into_bobai_bnb: r5(sum.fees_into_bobai_bnb ?? sum.fees_sent_to_buyback_bnb),
       bobai_units: Math.round(n(sum.bobai_held_units)),
-      profit_bnb: r5(p.bnb), profit_usd: p.usd != null ? Math.round(n(p.usd) * 100) / 100 : usd(p.bnb), change_pct: Math.round(n(value.change_pct) * 100) / 100,
+      profit_bnb: r5(p.bnb), profit_usd: usd(p.bnb), change_pct: Math.round(n(value.change_pct) * 100) / 100,
       change_text: changeText(value.change_pct, sum.since),
       from_price_bnb: r5(p.from_price_bnb), from_fees_bnb: r5(p.from_fees_bnb), fee_parts: feeParts, gas_bnb: r5(p.gas_bnb),
       // The price part in its two causes (2026-10-09): the market (a wallet that held each arrival 50/50) and the
@@ -5543,9 +5646,16 @@ export function lpPortfolio(rec, series, { now = Date.now(), bobaiUsd = null, bn
       vs_holding: vsHold,
       // the same line for the range standing now alone (sinceRange), with its width
       since_range: (() => { const s = sinceRange(pts, { position, wbnbIs0 }); return s ? { ...s, width_pct: widthPct } : null; })(),
+      // THE LAST SEVEN DAYS, THE SAME WAY (2026-12-05, operator, the market falling: "is it worth showing what the agent
+      // does in a crash?"): measured first — 2-5 Dec, BNB $565 -> $431, the fees ran at ~5x a normal day and the range
+      // stood +0.42 % against holding; a calm week reads small, a bad one negative (week of 31 Oct: -0.48 %). Whatever the
+      // week was, shown beside "this range"; in dollars the position still moves with BNB, the page says so
+      last_7d: lastDays(pts, 7, { position, wbnbIs0, now }),
       in_range_runs: n(sum.days_in_range), runs: n(sum.runs_with_a_position), since: String(sum.since || '').slice(0, 10),
       // The share of time, from the ten-minute tape; the run counts beside it lean high (D3).
       time_in_range_pct: sum.time_in_range ? sum.time_in_range.in_range_pct : null,
+      // the tape began after `since` (2026-11-12: 100 % read as "in range since 3 Sep"), so the share names its own start
+      time_in_range_from: sum.time_in_range && sum.time_in_range.from ? String(sum.time_in_range.from).slice(0, 10) : null, time_in_range_samples: sum.time_in_range ? sum.time_in_range.samples ?? null : null,
       other_token: poolLabel ? poolLabel.split('/')[0] : 'the other side',
     },
     last_24h: day,
@@ -5678,7 +5788,9 @@ export async function lpPositionFacts(params = {}) {
     pool: { address: poolInfo.pool, token0: p.pos[2], token1: p.pos[3], fee_tier_pct: Number(p.pos[4]) / 10000, tick: poolInfo.tick, ticks: [Number(p.pos[5]), Number(p.pos[6])] },
     in_range: poolInfo.inRange,
     // Distance to each edge in percent of price: how much room is left.
-    room: { to_lower_pct: +((1 - Math.pow(1.0001, Number(p.pos[5]) - poolInfo.tick)) * 100).toFixed(2), to_upper_pct: +((Math.pow(1.0001, Number(p.pos[6]) - poolInfo.tick) - 1) * 100).toFixed(2) },
+    // a full-range edge has no room to measure (2026-11-12: "to_upper_pct": 1.2e+46): null, and full_range says why
+    room: (() => { const lo = Number(p.pos[5]), hi = Number(p.pos[6]), FULL = 887000, full = lo <= -FULL || hi >= FULL;
+      return { to_lower_pct: lo <= -FULL ? null : +((1 - Math.pow(1.0001, lo - poolInfo.tick)) * 100).toFixed(2), to_upper_pct: hi >= FULL ? null : +((Math.pow(1.0001, hi - poolInfo.tick) - 1) * 100).toFixed(2), ...(full ? { full_range: true } : {}) }; })(),
     liquidity: p.pos[7].toString(),
     holds: { token0: in0, token1: in1 },
     value_bnb: valueBnb == null ? null : +valueBnb.toFixed(6),
@@ -5722,7 +5834,7 @@ export async function lpDefaultTarget(payer) {
   return { address: OWN_LP_WALLET, target: `no position was named and the paying wallet holds none: this is the plan for the position this agent runs itself (wallet ${OWN_LP_WALLET}) — name yours with position: <id> or address: 0x…` };
 }
 // A full-range position's edges are the tick limits: its room read '1.5e+62% above' (2026-10-14)
-const roomSaid = (r) => `${r.to_lower_pct >= 99.99 ? 'no lower limit' : `${r.to_lower_pct}% of room below the price`}, ${r.to_upper_pct > 10000 ? 'no upper limit (full range)' : `${r.to_upper_pct}% above`}`;
+const roomSaid = (r) => `${r.to_lower_pct == null || r.to_lower_pct >= 99.99 ? 'no lower limit' : `${r.to_lower_pct}% of room below the price`}, ${r.to_upper_pct == null || r.to_upper_pct > 10000 ? 'no upper limit (full range)' : `${r.to_upper_pct}% above`}`;
 // the fees owed as a sentence, BNB with its dollars (2026-10-28: every amount carries its USD)
 const owedSaid = (owed, usd) => { const u = usd > 0 ? ` (≈$${(owed * usd).toFixed(2)})` : ''; return owed >= 0.002 ? `Fees owed: ${owed.toFixed(6)} BNB${u} — collecting pays for its gas.` : `Fees owed: ${owed.toFixed(6)} BNB${u} — under the 0.002 BNB floor, collecting would cost more gas than it recovers.`; };
 export async function lpPositionLook(params = {}, env = null) {
@@ -5740,7 +5852,7 @@ export async function lpPositionLook(params = {}, env = null) {
     service: 'lp_position_look',
     verdict: lines.join(' '),
     the_plan: facts.against_wbnb
-      ? 'What the agent would do about it — whether a re-set is due and in which width, what the wallet\'s spare BNB would add — is the paid answer: lp_position_plan, 0.10 USD1, half that in $BOBAI, nothing for a wallet holding 1,000,000 $BOBAI. POST https://agent.brainonbnb.com/answer?service=lp_position_plan, free example at /example?service=lp_position_plan.'
+      ? 'What the agent would do about it — whether a re-set is due and in which width, what the wallet\'s spare BNB would add — is the paid answer: lp_position_plan, the first answer free, then 0.05 USD1, USDC or $U, half that in $BOBAI, nothing for a wallet holding 1,000,000 $BOBAI. POST https://agent.brainonbnb.com/answer?service=lp_position_plan, free example at /example?service=lp_position_plan.'
       : 'The position is not against WBNB. The agent reads it, but plans only WBNB pairs — that is the one thing it knows how to turn into BNB and back.',
     measured_at: new Date().toISOString(),
     source: 'PancakeSwap V3 NonfungiblePositionManager and the pool itself, read live',
@@ -6775,6 +6887,37 @@ export const KV_KEY = 'lp:agent';
 // can tell "just left" from "gone for two hours". Cleared the moment the
 // price is back inside or the range has been re-set.
 export const OUT_SINCE_KEY = 'lp:out_since';
+// THE EDGE DOES NOT RESTART THE WAIT (2026-11-16, A-Z review 15.11.): a centred range the price left by more than the
+// slack, came back to within it and left again had its note cleared at the edge and stamped anew — a price swinging
+// around edge + 0.5 % restarted the two hours every swing, and the range, earning nothing, was never re-set. Beside a
+// centred range the note now stays until the price is back INSIDE; the edge still re-sets nothing. Beside a one-sided
+// range (minted at the edge by design) it is cleared as before. Pure; pinned by scripts/lp-lock-edge-regressions.mjs.
+export function edgeKeepsClock(env, inRange) { return env.LP_RESET_MODE === 'centred' && !inRange; }
+// ONE RE-SET AT A TIME (2026-11-16, A-Z review 15.11.): a re-set asks the second opinion first (up to five minutes)
+// and then sends; the :50 check or the 04:23 run doing so can still be at it when the next ten-minute watch starts,
+// and the two would send from the same wallet into a range half unwound. The re-set holds this key while it works
+// (15 min at most, a cron's whole life); a watch that finds it held does nothing, an hourly or daily run waits for it.
+// THE RE-SET IS STILL DUE AFTER THE SECOND OPINION (2026-11-16, A-Z review 15.11.): the plan was read before the ask,
+// and the ask may take five minutes. Read again after it: null = still due (go on with the fresh plan), else the reason
+// it is not — a price back inside or at the edge is no re-set to pay for. A resume (no position, the two tokens in the
+// wallet) stays due while the fresh read still finds it. Pure; pinned by scripts/lp-lock-edge-regressions.mjs.
+export function stillDue(fresh, old) {
+  if (old.resume) return fresh.resume && !fresh.no ? null : `the re-set to finish is no longer there after the second opinion${fresh.no ? ` (${fresh.no})` : ''}`;
+  if (fresh.resume || String(fresh.summary?.position ?? '') !== String(old.summary?.position ?? '')) return 'the position changed while the second opinion was asked — nothing sent, the next check reads it anew';
+  if (fresh.summary?.in_range) return 'the price came back inside the range while the second opinion was asked — no re-set';
+  if (fresh.summary?.at_edge) return 'the price came back to the edge of the range while the second opinion was asked — no re-set';
+  if (fresh.no) return `after the second opinion: ${fresh.no}`;
+  return null;
+}
+export const BUSY_KEY = 'lp:busy';
+export const BUSY_TTL_S = 900;
+export const BUSY_WAIT_MS = 8 * 60000;
+export async function busyAfterWait(env, { watch = false, waitMs = BUSY_WAIT_MS, stepMs = 15000, sleep = (ms) => new Promise((r) => setTimeout(r, ms)) } = {}) {
+  let held = await env.AGENT.get(BUSY_KEY).catch(() => null);
+  if (!held || watch) return held;
+  for (let waited = 0; held && waited < waitMs; waited += stepMs) { await sleep(stepMs); held = await env.AGENT.get(BUSY_KEY).catch(() => null); }
+  return held;
+}
 // THE LADDER RECORD (2026-09-16): which position is the main range and
 // which the reserve range below the price (shared/lp-agent.js, planLadder).
 // Every step reads the wallet through it, so two positions it names read as
@@ -6919,6 +7062,19 @@ export async function agentTick(env, { dry = false, steps = STEPS, watch = false
   }
   const lp = account(lpKey);
   entry.wallet = lp.address;
+  // a re-set still at work (BUSY_KEY): the watch leaves the wallet to it; the hourly and daily runs wait, then stop
+  // with a red line rather than send beside it. The sweep above moved other wallets and is not held up.
+  if (!dry) {
+    const busy = await busyAfterWait(env, { watch });
+    if (busy) {
+      const why = `a re-set is still at work (${busy}) — ${watch ? 'the watch leaves the wallet to it' : `still at work after ${BUSY_WAIT_MS / 60000} min, nothing sent beside it`}`;
+      if (watch) { console.log(`[LP] ${at}: ${why}`); return { ...entry, skipped: why }; }
+      entry.ok = false;
+      for (const s of ['collect', 'relocate', 'rebalance', 'ladder', 'increase']) if (steps.includes(s)) entry.steps[s] = { acted: false, error: why };
+      entry.why = whyOf(entry.steps);
+      return record(env, entry, steps.length < STEPS.length);
+    }
+  }
   const lpWallet = () => createWalletClient({ account: lp, chain: bsc, transport: transport() });
   const ladder = await readLadder(env);
   // The record follows the chain (ladderHeal, 2026-09-17): a main range the
@@ -7009,13 +7165,14 @@ export async function agentTick(env, { dry = false, steps = STEPS, watch = false
         const forced = settled || (ladderOn && s.side === 'other') ? null : depositForcesReset({ inRange: false, spendableBnb: s.spendable_bnb, valueBnb: s.value_bnb });
         if (!forced) {
           const outSinceRaw = await env.AGENT.get(OUT_SINCE_KEY);
-          if (settled) { if (outSinceRaw != null && !dry) await env.AGENT.delete(OUT_SINCE_KEY); }
+          const edgeKeeps = edgeKeepsClock(env, s.in_range);
+          if (settled) { if (outSinceRaw != null && !dry && !edgeKeeps) await env.AGENT.delete(OUT_SINCE_KEY); }
           else if (outSinceRaw == null && !dry) await env.AGENT.put(OUT_SINCE_KEY, at);
           return {
             position: s.position, ticks: [Number(inc.pos[5]), Number(inc.pos[6])], tick: s.tick, in_range: s.in_range,
             pool: s.pool, wbnb_is0: inc.wbnbIs0, value_bnb: s.value_bnb,
             acted: false, watch: true, looked_only: true, ...(lf.outside && !lf.left ? { at_edge: true, ticks_beyond_edge: lf.ticks_away } : {}),
-            outside_since: settled ? null : (outSinceRaw || at),
+            outside_since: settled ? (edgeKeeps ? outSinceRaw : null) : (outSinceRaw || at),
             deposit_beside: { spendable_bnb: s.spendable_bnb, value_bnb: s.value_bnb },
             why: 'deposit watch: the range is re-set here only when a large deposit waits beside it; the hourly check does the rest',
           };
@@ -7040,11 +7197,14 @@ export async function agentTick(env, { dry = false, steps = STEPS, watch = false
     const outSinceRaw = await env.AGENT.get(OUT_SINCE_KEY);
     const outSince = outSinceRaw ? Date.parse(outSinceRaw) : null;
     let upgrade = null;
-    // At the edge (within the slack) counts as settled: the wait does not
-    // run, and a note that ran is cleared — the price is back at the range.
+    // At the edge (within the slack) is not a re-set: the price may be back
+    // within the hour. Beside a one-sided range a note that ran is cleared —
+    // the edge is where such a range lives. Beside a centred range the note
+    // stays (edgeKeepsClock): it is still outside and earning nothing.
     if (plan.summary.at_edge === true && !plan.summary.in_range) {
-      if (outSince != null && !dry) await env.AGENT.delete(OUT_SINCE_KEY);
-      return { ...plan.summary, acted: false, why: plan.no };
+      const edgeKeeps = edgeKeepsClock(env, false);
+      if (outSince != null && !dry && !edgeKeeps) await env.AGENT.delete(OUT_SINCE_KEY);
+      return { ...plan.summary, acted: false, ...(edgeKeeps && outSinceRaw ? { outside_since: outSinceRaw } : {}), why: plan.no };
     }
     if (plan.summary.in_range) {
       if (outSince != null && !dry) await env.AGENT.delete(OUT_SINCE_KEY);
@@ -7107,8 +7267,19 @@ export async function agentTick(env, { dry = false, steps = STEPS, watch = false
     // THE SECOND OPINION (2026-10-14, operator's choice "an agent that hires an agent"; stage 1: recorded beside the
     // run, it decides nothing): before money moves, an outside agent is paid to read the position independently
     // (agent worker /second-opinion: Mandate Range-1 over the ERC-8183 kernel, through the Altana leash). A failed or
-    // slow opinion never stops or delays the re-set beyond its one-minute cap.
+    // slow opinion never stops the re-set; it is waited for up to five minutes (askSecondOpinion), and then the plan is
+    // read again (stillDue): a price back in the range by then is no re-set any more, and one still out is re-set from
+    // the pool as it is now, not as it was five minutes before. BUSY_KEY is held from the ask to the last send.
+    await env.AGENT.put(BUSY_KEY, `${watch ? 'watch' : steps.length === STEPS.length ? 'daily run' : 'hourly check'} of ${at}`, { expirationTtl: BUSY_TTL_S }).catch(() => {});
+    try {
     entry.second_opinion = await askSecondOpinion(env, 'before a re-set', { position: plan.summary.position ?? null, in_range: plan.summary.in_range ?? null, tick: plan.summary.tick ?? null });
+    let fresh = null;
+    try { fresh = await planRebalance(pub, lp.address, { record, pool: log?.pool || null, keptPct, ladder, widthOverride: fixedWidth, centred: env.LP_RESET_MODE === 'centred' }); } catch { fresh = null; }
+    const gone = fresh ? stillDue(fresh, plan) : null;
+    if (gone) return { ...fresh.summary, ...forcedNote, acted: false, outside_since: outSinceRaw, why: gone };
+    // a read that failed keeps the plan in hand (the re-set as it was before 2026-11-16), and says so
+    const go = fresh || plan;
+    const replanNote = fresh ? {} : { replan: 'the plan could not be read again after the second opinion — the first plan was used' };
     const txs = [];
     try {
       // THE MERGE (2026-09-16). A reserve range that holds the same token as
@@ -7116,7 +7287,7 @@ export async function agentTick(env, { dry = false, steps = STEPS, watch = false
       // first; its tokens and fees come back to the wallet, and the mint
       // below takes them with the rest — one range again, no trade.
       let merged = null;
-      if (plan.summary.reserve) {
+      if (go.summary.reserve) {
         const lp2 = await planLadder(pub, lp.address, { record: widthRecord, ladder });
         if (lp2.act === 'merge') {
           const m = await executeLadder(pub, lpWallet(), lp, lp2, () => {}, { txs });
@@ -7126,13 +7297,14 @@ export async function agentTick(env, { dry = false, steps = STEPS, watch = false
       }
       // A re-set a deposit forced takes the deposit with it: wrapped after
       // the unwind, minted with the rest, no sell-then-buy-back.
-      const done = await executeRebalance(pub, lpWallet(), lp, plan, () => {}, { keptPct, wrapFirst: !!forced, txs });
+      const done = await executeRebalance(pub, lpWallet(), lp, go, () => {}, { keptPct, wrapFirst: !!forced, txs });
       if (done.new_position) { ladder.main = String(done.new_position); ladder.since = ladder.since || at; }
       const kv = await afterSend(async () => { await env.AGENT.delete(OUT_SINCE_KEY); if (done.new_position) await writeLadder(env, ladder); });
-      return { ...plan.summary, ...forcedNote, acted: true, outside_since: outSinceRaw, ...(merged || {}), ...done, ...kv };
+      return { ...go.summary, ...forcedNote, ...replanNote, acted: true, outside_since: outSinceRaw, ...(merged || {}), ...done, ...kv };
     } catch (e) {
-      return { ...plan.summary, ...forcedNote, acted: txs.length > 0, outside_since: outSinceRaw, error: String(e.shortMessage || e.message).slice(0, 300), txs };
+      return { ...go.summary, ...forcedNote, ...replanNote, acted: txs.length > 0, outside_since: outSinceRaw, error: String(e.shortMessage || e.message).slice(0, 300), txs };
     }
+    } finally { await env.AGENT.delete(BUSY_KEY).catch(() => {}); }
   });
   // The price the check saw goes on the tape, every ten minutes, whatever
   // the step decided (lp-windows.js, THE PRICE TAPE). The price is WBNB per
@@ -7517,8 +7689,19 @@ export async function settleX402Queue(env, rpcs, { expectWallet = X402_WALLET } 
   const acct = privateKeyToAccount(key.startsWith('0x') ? key : `0x${key}`);
   if (acct.address.toLowerCase() !== String(expectWallet).toLowerCase()) return { settled: 0, why: 'X402_PRIVATE_KEY does not open the x402 wallet' };
 
-  const list = await env.AGENT.list({ prefix: QUEUE_PREFIX, limit: 20 });
+  // THE WHOLE QUEUE, NOT ITS FIRST 20 KEYS (A-Z 2026-11-21): settled and failed records stay 14 days under the same
+  // prefix, so once 20 of them sorted first a new payment was never read. Every page is listed now; at most 20 open
+  // ones are worked on per firing (the next firing takes the rest).
+  const keys = [];
+  for (let cursor, i = 0; i < 50; i++) {
+    const page = await env.AGENT.list({ prefix: QUEUE_PREFIX, limit: 1000, ...(cursor ? { cursor } : {}) });
+    keys.push(...page.keys);
+    if (page.list_complete || !page.cursor) break;
+    cursor = page.cursor;
+  }
+  const list = { keys: keys.filter((k) => !/:last$/.test(k.name)) };
   if (!list.keys.length) return { settled: 0, waiting: 0 };
+  let worked = 0;
   const transport = fallback(rpcs.map((u) => http(u, { timeout: 15000 })));
   const pub = createPublicClient({ chain: bsc, transport });
   const wallet = createWalletClient({ account: acct, chain: bsc, transport });
@@ -7534,11 +7717,24 @@ export async function settleX402Queue(env, rpcs, { expectWallet = X402_WALLET } 
     const save = (patch) => env.AGENT.put(k.name, JSON.stringify({ ...rec, ...patch }), { expirationTtl: 14 * 86400 });
     const a = rec.payload && rec.payload.permit2Authorization;
     if (!a || rec.state === 'settled' || rec.state === 'failed') continue;
+    if (++worked > 20) break;
 
     // A transaction already out: only its receipt decides.
     if (rec.state === 'sent' && rec.tx) {
       const r = await pub.getTransactionReceipt({ hash: rec.tx }).catch(() => null);
-      if (!r) { out.push({ id, state: 'sent', tx: rec.tx }); continue; }
+      if (!r) {
+        // A SENT ONE THAT NEVER LANDS (A-Z 2026-11-21): a dropped transaction has no receipt ever and stayed 'sent' for
+        // good (never sent again, never failed, still counted while the authorization ran out). After 30 minutes a
+        // transaction the node no longer knows at all goes back to pending: the next step simulates it again, and a
+        // settle that did land meanwhile cannot go twice (the signed nonce is spent, the simulation refuses).
+        // only a node that ANSWERS "not found" counts (viem: TransactionNotFoundError); a node that did not answer is no news
+        const unknown = await pub.getTransaction({ hash: rec.tx }).then(() => false).catch((e) => /TransactionNotFound/.test(String(e?.name || '') + String(e?.message || '')));
+        if (unknown && Date.now() - Number(rec.sent_at || 0) > 30 * 60e3) {
+          await save({ state: 'pending', tx: null, dropped_tx: rec.tx, last_error: 'the transaction was dropped; sent again' });
+          out.push({ id, state: 'pending', dropped: rec.tx });
+        } else out.push({ id, state: 'sent', tx: rec.tx });
+        continue;
+      }
       const got = transferredIn(r.logs, a.permitted.token, a.from, a.witness.to);
       const ok = r.status === 'success' && got >= BigInt(rec.req.amount ?? rec.req.maxAmountRequired);
       await save({ state: ok ? 'settled' : 'failed', settled_at: Date.now(), ...(ok ? {} : { reason: 'the settlement landed without the payment' }) });

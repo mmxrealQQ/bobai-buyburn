@@ -1,8 +1,8 @@
 # Pool Scanner — Brain On BNB AI
-# Reads any BNB Chain pool. No backend at all.
+# Reads any BNB Chain pool, the measurement in your browser.
 #
 # This is the complete pool-scanner bundle as a single file, so it can be read in
-# one fetch. 6 files, 7920 lines.
+# one fetch. 6 files, 8193 lines.
 # Download as a zip: https://brainonbnb.com/code/pool-scanner.zip
 # Everything else:   https://brainonbnb.com/code/index.txt
 #
@@ -210,10 +210,10 @@ const throttled=e=>{
   return e&&e.code===-32005||/rate|limit|capacity|too many|quota|busy|exceed/.test(m);
 };
 let postRefusal='';
-async function tryPost(url,body){
+async function tryPost(url,body,ms=12000){
   try{
     const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify(body),signal:AbortSignal.timeout(12000)});
+      body:JSON.stringify(body),signal:AbortSignal.timeout(ms)});
     if(!r.ok){postRefusal='HTTP '+r.status;return null}
     return await r.json();
   }catch(e){postRefusal=String(e?.message||e).slice(0,100);return null}
@@ -248,9 +248,15 @@ export async function rpcBatch(calls,url,block='latest'){
 export async function rpc(method,params,url){
   const pool=url?[url]:RPCS;
   for(let n=0;n<pool.length;n++){
-    const j=await tryPost(pool[url?0:(epi+n)%pool.length],{jsonrpc:'2.0',id:1,method,params});
+    // a log read that has not answered in 6 s moves on (C22, A-Z 24.11.: one silent log node held CAKE's tax read 15 s of a
+    // 19.6 s scan; a window's logs come back in about a second where a node answers at all)
+    const j=await tryPost(pool[url?0:(epi+n)%pool.length],{jsonrpc:'2.0',id:1,method,params},method==='eth_getLogs'?6000:12000);
     if(j&&!j.error)return j.result;
     if(j&&j.error&&url)throw new Error(j.error.message);
+    // A REVERT IS AN ANSWER HERE TOO (2026-11-15), as in rpcBatch above: every node gives the same one. A multicall whose
+    // read reverts ("Multicall3: call failed") went to all five endpoints, one after the other, before multicall() fell
+    // back to its plain batch — 1.4 to 3.2 s of a BTCB preflight. Only a throttled or silent endpoint moves on.
+    if(j&&j.error&&!throttled(j.error)&&/revert/i.test(String(j.error.message||''))){const e=new Error(j.error.message);e.reverted=true;e.data=j.error.data;throw e}
   }
   throw new Error('every BSC endpoint refused '+method+(postRefusal?': '+postRefusal:''));
 }
@@ -300,8 +306,52 @@ export function controlFrom(r1,r2){
     ...(impl&&(mintHere||mintImpl)?{mint_selector_in:mintHere&&mintImpl?'proxy and implementation':mintImpl?'implementation':mintHere?'proxy':null}:{}),
   };
 }
+// CAS20 (BEP-702, BSC's Jenner hard fork, 8 Dec 2026; operator 4.12.: "ja mach 1"). A protocol-native token with
+// compliance built in: no bytecode (one sentinel byte 0xEF), its powers are roles an issuer holds — pause transfers,
+// send/receive lists, seize balances — and none of them shows as a function in code, so the owner()/mint-selector
+// read above sees nothing on such a token. Its address says what it is (bytes 0-9 = 0xCA52 + eight zero bytes, byte 10
+// the variant), and its state lies in plain storage under an ERC-7201 root, so the powers are read from storage at
+// this block: the admin count, the six policy slots, the pause mask, the supply cap. No call to the precompile, so
+// the read is the same whether a node exposes the view methods or not. Slots and lanes: BEP-702 §"Storage layout".
+export const CAS20_ROOT=0x562aafeb82006b6968827b59606253289ba8bc22c7d434d71765d5b3a068af00n;
+export const CAS20_SLOTS={supply:3,admins:8,transfer:9,mint:10,paused:11,cap:12,seize:14};
+export const CAS20_UNCAPPED=(1n<<128n)-1n;
+export const isCas20=a=>/^0xca520{16}[0-9a-f]{20}$/.test(String(a||'').toLowerCase());
+const slotHex=n=>'0x'+(CAS20_ROOT+BigInt(n)).toString(16).padStart(64,'0');
+const PAUSABLE=['transfer','mint','burn','seize'];
+const POLICY_TYPES=['blocklist','allowlist','union','intersect'];
+// A policy id names its own type in its top byte (0 blocklist, 1 allowlist, 2 union, 3 intersect); 0 is ALWAYS_ALLOW
+// (an empty blocklist: everyone), 0x0100000000000001 ALWAYS_BLOCK (an empty allowlist: no one).
+export function cas20Policy(id){
+  id=BigInt(id);
+  if(id===0n)return {id:'0',type:'blocklist',open:true,note:'always allow'};
+  if(id===0x0100000000000001n)return {id:'0x0100000000000001',type:'allowlist',open:false,closed:true,note:'always block'};
+  const t=Number(id>>56n);
+  return {id:'0x'+id.toString(16).padStart(16,'0'),type:POLICY_TYPES[t]??'invalid',open:false};
+}
+const lane=(w,i)=>(BigInt(w&&w!=='0x'?w:'0x0')>>(64n*BigInt(i)))&0xffffffffffffffffn;
+// words: [code, supply, admins, transfer, mint, paused, cap, seize] as the node returned them (null = not answered)
+export function cas20From(token,words){
+  token=String(token||'').toLowerCase();
+  if(!isCas20(token))return null;
+  const vb=parseInt(token.slice(22,24),16);
+  const variant=vb===0?'asset':vb===1?'stablecoin':'unknown variant 0x'+token.slice(22,24);
+  if(!words||words.some(w=>w==null))return {standard:'CAS20 (BEP-702)',variant,read:false};
+  const [code,supply,admins,transfer,mint,paused,cap,seize]=words;
+  const big=w=>BigInt(w&&w!=='0x'?w:'0x0');
+  const mask=Number(big(paused)&0xfn),capN=big(cap);
+  return {standard:'CAS20 (BEP-702)',variant,read:true,
+    exists:String(code).toLowerCase()==='0xef',
+    admin_count:Number(big(admins)),
+    paused:PAUSABLE.filter((_,i)=>mask&(1<<i)),
+    policies:{transfer_sender:cas20Policy(lane(transfer,0)),transfer_receiver:cas20Policy(lane(transfer,1)),transfer_executor:cas20Policy(lane(transfer,2)),
+      mint_receiver:cas20Policy(lane(mint,0)),seize_holder:cas20Policy(lane(seize,0)),seize_receiver:cas20Policy(lane(seize,1))},
+    supply_raw:big(supply).toString(),
+    supply_cap_raw:capN===CAS20_UNCAPPED||capN===0n?null:capN.toString()};
+}
 export async function readControl(token){
   token=String(token||'').toLowerCase();
+  const cas=isCas20(token);
   const r1=await mixedBatch([
     {method:'eth_blockNumber',params:[]},
     {method:'eth_getCode',params:[token,'latest']},
@@ -309,13 +359,15 @@ export async function readControl(token){
     {method:'eth_call',params:[{to:token,data:'0x893d20e8'},'latest']},
     {method:'eth_getStorageAt',params:[token,EIP1967_IMPL,'latest']},
     {method:'eth_getStorageAt',params:[token,EIP1967_ADMIN,'latest']},
+    ...(cas?['supply','admins','transfer','mint','paused','cap','seize'].map(k=>CAS20_SLOTS[k]).map(n=>({method:'eth_getStorageAt',params:[token,slotHex(n),'latest']})):[]),
   ]).catch(()=>null);
   if(!r1)return controlFrom(null);
   const pre=controlFrom(r1,null);
   const addrs=[...new Set([pre.owner?.address,pre.proxy?.implementation,pre.proxy?.admin].filter(a=>a&&!DEADS.has(a)))];
   let r2=null;
   if(addrs.length){const c=await mixedBatch(addrs.map(a=>({method:'eth_getCode',params:[a,'latest']}))).catch(()=>null);if(c)r2={addrs,codes:c}}
-  return controlFrom(r1,r2);
+  const out=controlFrom(r1,r2);
+  return cas?{...out,cas20:cas20From(token,[r1[1],...r1.slice(6,13)])}:out;
 }
 
 // === WHAT IS THIS ADDRESS? ===
@@ -859,6 +911,35 @@ export async function venues(token){
     return list.length?list:null;
   }catch(e){return null}
 }
+// THE OTHER POOLS' DEPTH FROM THE CHAIN (2026-11-12, operator: "the scanner perfect, the part below too"): DexScreener
+// stays the index that FINDS the pools; their size is read here. For each pool (the deepest eight with an address) both
+// sides are read with balanceOf: the side quoted in BNB or a dollar coin at its price, the token's side at the token's
+// on-chain price (its WBNB pair, priceToken). A concentrated V3 pool often holds far more of one side, so doubling one
+// side would misstate it (CAKE's Uniswap pool: $156k doubled against $3.4M held). No token price: the quote side
+// doubled. A pool quoted in anything else keeps the index's figure and says so (source 'index'); read here: 'chain'.
+export async function measureVenues(list,bnbUsd,token){
+  if(!Array.isArray(list)||!list.length||!(bnbUsd>0))return list;
+  const usdOf={};QUOTES.forEach(([a,,stable])=>{usdOf[a]=stable?1:bnbUsd});
+  const top=list.filter(x=>/^0x[0-9a-f]{40}$/.test(x.pair)&&x.source!=='quoter').slice(0,8);
+  list.forEach(x=>{if(!x.source)x.source='index'});
+  if(!top.length)return list;
+  try{
+    const tok=String(token||'').toLowerCase(), tp=tok?await priceToken(tok,bnbUsd).catch(()=>null):null;
+    const tUsd=tp&&tp.usd>0?tp.usd:null, tDec=tp&&tp.dec!=null?tp.dec:18;
+    const tk=await multicall(top.flatMap(x=>[call(x.pair,'0x0dfe1681'),call(x.pair,'0xd21220a7')]));
+    const sides=top.map((x,i)=>{const a=[tk[2*i],tk[2*i+1]].map(h=>h&&h.length>=66?'0x'+h.slice(-40).toLowerCase():null);
+      const q=a.find(t=>t&&t!==tok&&usdOf[t]!=null)||null;return {q,t:tUsd&&a.includes(tok)?tok:null}});
+    const bal=(t,p)=>call(t,'0x70a08231'+p.slice(2).padStart(64,'0'));
+    const want=top.flatMap((x,i)=>sides[i].q?[bal(sides[i].q,x.pair),...(sides[i].t?[bal(sides[i].t,x.pair)]:[])]:[]);
+    const got=await multicall(want);
+    let k=0;
+    top.forEach((x,i)=>{const s=sides[i];if(!s.q)return;const hq=got[k++],ht=s.t?got[k++]:null;if(!(hq&&hq.length>=66))return;
+      const qUsd=Number(hx(hq))/1e18*usdOf[s.q];
+      const oUsd=ht&&ht.length>=66?Number(hx(ht))/Math.pow(10,tDec)*tUsd:qUsd;
+      x.liq=Math.round(qUsd+oUsd);x.source='chain'});
+  }catch(e){/* the index's figures stand, named as such */}
+  return list.sort((a,b)=>b.liq-a.liq);
+}
 
 // === THE TAX, MEASURED ===
 // Not read off a label — read off trades that actually happened. The pair says
@@ -897,16 +978,28 @@ export const int256=h=>{const v=BigInt('0x'+h);return v>=TWO255?v-TWO256:v};
 async function windowSpan(from,to){
   try{
     const [a,b]=await Promise.all([
-      rpc('eth_getBlockByNumber',['0x'+from.toString(16),false],LOGS_RPC),
-      rpc('eth_getBlockByNumber',['0x'+to.toString(16),false],LOGS_RPC)]);
+      rpc('eth_getBlockByNumber',['0x'+from.toString(16),false]),
+      rpc('eth_getBlockByNumber',['0x'+to.toString(16),false])]);   // block headers: any node, with the usual fallback (15.11.)
     const s=parseInt(b.timestamp,16)-parseInt(a.timestamp,16);
     if(!(s>0))return null;
     return s<5400?Math.round(s/60)+' minutes':(s/3600).toFixed(1).replace(/\.0$/,'')+' hours';
   }catch(e){return null}
 }
+// The chain head from the first log host that answers, and which one it was (2026-11-15): the reads that start from
+// it asked LOGS_RPC alone, so one host the browser may not reach (Pocket, missing from the CSP for two weeks) emptied
+// the tax, the trades and the four.meme feed of every scan in a browser. Throws only when none of them answers.
+export async function logHead(){
+  for(const url of [LOGS_RPC,...LOGS_RPCS.filter(u=>u!==LOGS_RPC)]){
+    try{const h=parseInt(await rpc('eth_blockNumber',[],url),16);if(isFinite(h)&&h>0)return {head:h,url}}catch(e){}
+  }
+  throw new Error('no log endpoint answered the chain head');
+}
 export async function measureTax(token,pair,tokenIs0,kind){
   try{
-    const head=parseInt(await rpc('eth_blockNumber',[],LOGS_RPC),16)-HEAD_BACK;
+    // EVERY LOG HOST FOR THE HEAD, NOT THE FIRST ALONE (2026-11-15): Pocket went first on 2.11. and the page's CSP did
+    // not name it, so in a browser this one read failed in 3 ms and no scan there measured a tax or read its trades
+    // for two weeks, while publicnode answered. The next host is asked; the window reads below already did that.
+    const head=(await logHead()).head-HEAD_BACK;
     // One window, and only one: the hour WINDOW_BLOCKS names (7,900 blocks,
     // 59 min — the endpoint answers that in one call and refuses only beyond
     // ~12,000 as "archive"). Until 2026-09-12 this read 4,999 blocks (38 min)
@@ -1876,6 +1969,8 @@ const addrWord=(h,i)=>h&&h.length>=66+64*i?addrAt('0x'+h.slice(2+64*i,66+64*i)):
 // null when the address is not a four.meme token at all (the helper returns a
 // zero version), an object otherwise — including for tokens that have long
 // since graduated, where `liquidityAdded` is true and the pool path applies.
+// a quote token we do not list keeps its own name (A-Z 1 Dec: TENCENTB showed as "?")
+async function quoteSymOf(a,url){try{return decStr((await rpcBatch([call(a,SEL.symbol)],url))[0]).slice(0,12)||null}catch(e){return null}}
 export async function curveInfo(token,url){
   let r;
   try{r=(await rpcBatch([call(FOURMEME_HELPER,CURVE_SEL.info+pad(token))],url))[0]}
@@ -1891,7 +1986,7 @@ export async function curveInfo(token,url){
   return {
     version, manager:addrWord(r,1),
     quoteAddr:isBnb?null:quoteAddr,
-    quoteSym:isBnb?'BNB':known?known[1]:null,
+    quoteSym:isBnb?'BNB':known?known[1]:await quoteSymOf(quoteAddr,url),
     quoteIsStable:!isBnb&&!!known&&known[2]===1,
     // quote per whole token, as a plain number
     price:Number(wordAt(r,3))/1e18,
@@ -1999,7 +2094,7 @@ export async function flapInfo(token,url){
   return {
     platform:'flap.sh', status, stage:FLAP_STATUS[status]||'unknown',
     quoteAddr:isBnb?null:quoteAddr,
-    quoteSym:isBnb?'BNB':known?known[1]:null,
+    quoteSym:isBnb?'BNB':known?known[1]:await quoteSymOf(quoteAddr,url),
     quoteIsStable:!isBnb&&!!known&&known[2]===1,
     price:Number(wordAt(s,3))/1e18,
     reserve:Number(wordAt(s,1))/1e18,
@@ -2044,14 +2139,21 @@ export async function flapLadder(token,info,quoteUsd,sizesUsd,url){
 // at a handful of blocks per call, hence the windows. No event signature is
 // assumed: every log the manager writes about a token carries that token's
 // address in its first data word, and that is all this reads.
-export async function curveFeed({blocks=300,window=10,max=8,quoteUsd={bnb:0},sizeUsd=100}={}){
-  const url=LOGS_RPCS[0];
-  const head=Number(await rpc('eth_blockNumber',[],url))-HEAD_BACK;
+// THREE CALLS, NOT THIRTY (2026-11-20, A-Z: one press sent 30 windows of 10 blocks at once to one host, 20 came back
+// HTTP 429 — red in the console, and the list read 5, 3, 3 tokens on three presses). Windows of 100 blocks, one after the
+// other, each split by getLogsSplit when a host refuses the range, the next host when one refuses the call.
+export async function curveFeed({blocks=300,window=100,max=8,quoteUsd={bnb:0},sizeUsd=100}={}){
+  const {head:h0,url}=await logHead();   // the host that answered reads the windows too (15.11.)
+  const head=h0-HEAD_BACK;
   const windows=[];
   for(let to=head;to>head-blocks;to-=window)windows.push([to-window+1,to]);
-  const logs=(await Promise.all(windows.map(([from,to])=>
-    rpc('eth_getLogs',[{address:FOURMEME_MANAGER,fromBlock:'0x'+from.toString(16),toBlock:'0x'+to.toString(16)}],url).catch(()=>[])
-  ))).flat().filter(l=>Array.isArray(l.topics)&&l.data&&l.data.length>=130);
+  const hosts=[url,...LOGS_RPCS.filter(u=>u!==url)], got=[];
+  for(const [from,to] of windows){
+    let part=null;
+    for(const h of hosts){part=await getLogsSplit({address:FOURMEME_MANAGER},from,to,h).catch(()=>null);if(part)break}
+    if(part)got.push(...part);
+  }
+  const logs=got.filter(l=>Array.isArray(l.topics)&&l.data&&l.data.length>=130);
   // Newest first; one entry per token, the block it was last seen in.
   logs.sort((a,b)=>Number(b.blockNumber)-Number(a.blockNumber)||Number(b.logIndex)-Number(a.logIndex));
   const seen=new Map();
@@ -2062,12 +2164,13 @@ export async function curveFeed({blocks=300,window=10,max=8,quoteUsd={bnb:0},siz
     if(seen.size>=max*3)break;
   }
   for(const l of logs){const t=addrAt('0x'+l.data.slice(2,66));const e=t&&seen.get(t);if(e&&e.lastBlock!==Number(l.blockNumber))e.trades++;}
-  const out=[];
+  const out=[], qPx=new Map(); // an unlisted quote is priced through its own pool, once per feed
   for(const e of seen.values()){
     if(out.length>=max)break;
     const cv=await curveInfo(e.token);
     if(!cv||cv.liquidityAdded)continue;
-    const q=cv.quoteSym==='BNB'?quoteUsd.bnb:cv.quoteIsStable?1:0;
+    if(cv.quoteAddr&&!cv.quoteIsStable&&cv.quoteSym!=='BNB'&&!qPx.has(cv.quoteAddr))qPx.set(cv.quoteAddr,(await priceQuote(cv.quoteAddr,quoteUsd.bnb).catch(()=>null))?.usd||0);
+    const q=cv.quoteSym==='BNB'?quoteUsd.bnb:cv.quoteIsStable?1:(qPx.get(cv.quoteAddr)||0);
     let symbol=null;
     try{const s=await rpcBatch([call(e.token,S.symbol)]);symbol=decStr(s[0])||null}catch(err){}
     const rows=q>0?await curveLadder(e.token,cv,q,[sizeUsd]).catch(()=>[]):[];
@@ -2176,6 +2279,12 @@ export async function readHolders({gp,token,tokDec,supply,burned,skip=[],poolTok
   }
   if(!cand.length||cand.every(h=>own.has(h.address.toLowerCase())))
     return unknown('the only holders GoPlus lists are pools, burn or lock addresses and the wallet holding the LP — that is the pool’s plumbing, not a holder list');
+  // A LENDING MARKET IS NOT ONE HOLDER (A-Z 1 Dec: WBNB's top holders were Aave's aBnbWBNB and Venus's vWBNB, read as
+  // single wallets that can sell): a contract holder whose own name() says lending, vault or staking is named apart
+  {const cons=cand.filter(h=>String(h.is_contract)==='1').slice(0,10);
+   if(cons.length){const nm=await rpcBatch(cons.map(h=>call(h.address,S.name))).catch(()=>[]);
+    const POOLISH=/\b(venus|aave|compound|morpho|radiant|kinza|lista|vault|stak(e|ed|ing)|lend(ing)?|savings|deposit)\b/i;
+    cons.forEach((h,i)=>{const n=decStr(nm[i]||'0x').slice(0,40);if(n&&POOLISH.test(n)){named.push({address:h.address.toLowerCase(),kind:'lending',name:n+' (a lending, vault or staking contract)'});cand.splice(cand.indexOf(h),1)}})}}
   const pick=cand.slice(0,10),exc=named.slice(0,6);
   const bals=await rpcBatch([...pick,...exc].map(h=>call(token,balOf(h.address.toLowerCase()))));
   const circ=supply-(burned||0);
@@ -2265,18 +2374,21 @@ export async function lpCustody({pair,lpTot,feeTo=null,gp=null,head}){
     const k=knownHolder(a),code=codes?!!(codes[i]&&codes[i]!=='0x'):null;
     const kind=k&&k.kind==='burn'?'burned':a===feeTo?'exchange_fee':k&&k.kind==='locker'?'locked'
       :gpLocked.has(a)&&code?'locked':k&&k.kind==='staking'?'farm':code===null?'unclassified':code?'contract':'wallet';
-    return {address:a,pct:Math.floor(Number(hx(bals[i]))/1e18/lpTot*1e6)/1e4,kind,
+    return {address:a,pct:Number(hx(bals[i]))/1e18/lpTot*100,kind,
       ...(k&&k.kind!=='burn'?{name:k.name}:{}),...(a===creator?{tokenCreator:true}:{}),
       ...(a===firstLp?{addedFirstLiquidity:true}:{}),...(a===owner&&owner!==NULLA?{tokenOwner:true}:{})};
   }).filter(r=>r.pct>0).sort((a,b)=>b.pct-a.pct);
-  const sum=k=>+rows.filter(r=>r.kind===k).reduce((s,r)=>s+r.pct,0).toFixed(4);
+  // Summed unrounded, floored once (2026-11-17: CAKE's dead 0.000138% + zero 0.000069% were floored row by row to
+  // 0.0001 + 0, so custody.burnedPct said 0.0001 beside lp.burnedPct 0.0002 in the same answer).
+  const fl4=v=>Math.floor(v*1e4+1e-9)/1e4;
+  const sum=k=>fl4(rows.filter(r=>r.kind===k).reduce((s,r)=>s+r.pct,0));
   const read=rows.reduce((s,r)=>s+r.pct,0);
-  const lw=rows.find(r=>r.kind==='wallet'||r.kind==='unclassified')||null;
+  const lw=rows.find(r=>(r.kind==='wallet'||r.kind==='unclassified')&&r.pct>=0.0001)||null;
   // The pair's logs of the hour (LP Transfers and Mints) ride along for readFlow, not enumerable.
   return Object.defineProperty({
     read:complete?'complete':'partial',
     burnedPct:sum('burned'),lockedPct:sum('locked'),farmPct:sum('farm'),exchangeFeePct:sum('exchange_fee'),
-    walletPct:+(sum('wallet')+sum('unclassified')).toFixed(4),contractPct:sum('contract'),
+    walletPct:fl4(rows.filter(r=>r.kind==='wallet'||r.kind==='unclassified').reduce((s,r)=>s+r.pct,0)),contractPct:sum('contract'),
     unreadPct:complete?0:Math.max(0,+(100-read).toFixed(2)),
     largestWallet:lw?{address:lw.address,pct:+lw.pct.toFixed(2),deployer:!!(lw.tokenCreator||lw.addedFirstLiquidity),
       ...(lw.tokenCreator?{tokenCreator:true}:{}),...(lw.addedFirstLiquidity?{addedFirstLiquidity:true}:{})}:null,
@@ -2394,19 +2506,20 @@ export async function readActivity(token,pair,tokenIs0,kind,tax,quoteUsd){
   let logs=tax.swapLogs,blocks=tax.windowBlocks||0;
   const range=b=>({fromBlock:'0x'+(head-(b-1)).toString(16),toBlock:'0x'+head.toString(16)});
   const topic=kind==='v3'?[[SWAP_V3_T,SWAP_V3_UNI]]:[SWAP_T];
-  if(blocks<WINDOW_BLOCKS&&logs.length<300){
-    for(const url of LOGS_RPCS){
-      try{const l=await rpc('eth_getLogs',[{address:pair,topics:topic,...range(WINDOW_BLOCKS)}],url);if(l){logs=l;blocks=WINDOW_BLOCKS;break}}
-      catch(e){if(/max results|exceeds|too (large|many)/i.test(String(e&&e.message)))break}
-    }
-  }
+  // the swaps over the whole window and the token's transfers into the pool, side by side (C22, A-Z 24.11.: one after the
+  // other they were 3-4 s of every scan); the transfers are asked over the window the swaps will cover
+  const wantWide=blocks<WINDOW_BLOCKS&&logs.length<300, xferBlocks=wantWide?WINDOW_BLOCKS:blocks;
+  const swapsP=wantWide?(async()=>{for(const url of LOGS_RPCS){
+      try{const l=await rpc('eth_getLogs',[{address:pair,topics:topic,...range(WINDOW_BLOCKS)}],url);if(l)return l}
+      catch(e){if(/max results|exceeds|too (large|many)/i.test(String(e&&e.message)))return null}
+    }return null})():Promise.resolve(null);
+  const xferP=(async()=>{for(const url of LOGS_RPCS){
+      try{const l=await rpc('eth_getLogs',[{address:token,topics:[XFER_T,null,'0x'+pad(pair)],...range(xferBlocks)}],url);if(l)return l}catch(e){}
+    }return null})();
+  const [wide,xfer]=await Promise.all([swapsP,xferP]);
+  if(wide){logs=wide;blocks=WINDOW_BLOCKS}
   let sellers=null,toPair=null;
-  for(const url of LOGS_RPCS){
-    try{
-      const l=await rpc('eth_getLogs',[{address:token,topics:[XFER_T,null,'0x'+pad(pair)],...range(blocks)}],url);
-      if(l){toPair=l;sellers=new Map();for(const x of l)if(!sellers.has(x.transactionHash)&&x.topics[1])sellers.set(x.transactionHash,('0x'+x.topics[1].slice(26)).toLowerCase());break}
-    }catch(e){}
-  }
+  if(xfer){toPair=xfer;sellers=new Map();for(const x of xfer)if(!sellers.has(x.transactionHash)&&x.topics[1])sellers.set(x.transactionHash,('0x'+x.topics[1].slice(26)).toLowerCase())}
   const out={...activityFromSwaps(logs,{kind,tokenIs0,sellers,quoteUsd}),
     window:{blocks,minutes:Math.round(blocks*0.45/60),toBlock:head}};
   // The raw logs ride along for readFlow (2026-09-27), NOT enumerable: the answer's JSON stays what it was, and
@@ -2705,9 +2818,9 @@ import {
   balOf, call, hx, addrAt, res2, decStr, rpcBatch, rpc,
   classify, priceToken, discover, indexedPool, UNI_QUOTER, priceQuote, flapInfo, flapLadder, FLAP_PORTAL, INF_CL_QUOTER,
   infinityFind, infinityPool, infReachUsd,
-  ladderV2, onePctV2, ladderV3, onePctV3, ladderInf, onePctInf, measureTax, venues, simulateRoundTrip,
+  ladderV2, onePctV2, ladderV3, onePctV3, ladderInf, onePctInf, measureTax, venues, measureVenues, simulateRoundTrip,
   STEPS, curveInfo, curveLadder, decOf,
-  readHolders, lpCustody, contractAges, readActivity, readFlow,
+  readHolders, lpCustody, contractAges, readActivity, readFlow, isCas20,
 } from './scanner-chain.js';
 
 const parseInput = (s) => {
@@ -2717,6 +2830,11 @@ const parseInput = (s) => {
 
 // `code` (2026-10-09) is the refusal in one machine-readable word — not_a_token,
 // is_wallet — so a caller can branch on it instead of on the sentence.
+// A NEAR MISS OF A BIG TOKEN (C28, A-Z 24.11.: a USDT address with a mangled tail, 0x55d3…dd1f55, was only 'a wallet'):
+// the same first four hex digits as one of these, and the answer names it
+const BIG = [['0x55d398326f99059ff775485246999027b3197955', 'USDT'], ['0x8ac76a51cc950d9822d68b83fe1ad97b32cd580d', 'USDC'], ['0xbb4cdb9cbd36b01bd1cbaebf2de08d9173bc095c', 'WBNB'], ['0xe9e7cea3dedca5984780bafc599bd69add087d56', 'BUSD'], ['0x8d0d000ee44948fc98c9b98a4fa4921476f08b0d', 'USD1'], ['0x0e09fabb73bd3ade0a17ecc321fd13a19e81ce82', 'CAKE'], ['0x2170ed0880ac9a755fd29b2688956bd959f933f8', 'ETH'], ['0x7130d2a12b9bcbfae4f2634d864a1ee1ce3ead9c', 'BTCB'], ['0x245c386dcfed896f5c346107596141e5edcbffff', 'BOBAI']];
+export function nearMiss(a) { const x = String(a || '').toLowerCase(), m = BIG.find(([b]) => b !== x && b.slice(0, 6) === x.slice(0, 6)); return m ? `Did you mean ${m[1]}, ${m[0]}? It starts the same. ` : ''; }
+
 export class ScanError extends Error {
   constructor(headline, detail, code) {
     super(headline);
@@ -2840,17 +2958,18 @@ const sha1Hex = async (s) => {
 // concatenation order was read correctly.
 export const goPlusSign = (key, time, secret) => sha1Hex(`${key}${time}${secret}`);
 
-// One token per isolate, renewed a minute before it lapses. `inflight` matters:
-// several scans can land at once on a cold isolate, and without it each would
-// fetch its own token.
-let gpTok = { value: null, expires: 0, inflight: null };
+// One token per isolate, renewed a minute before it lapses. Only the token (a string) is shared between requests,
+// never the fetch that gets it (2026-11-19): the old `inflight` promise was handed to every scan that landed while it
+// ran, and a Worker refuses a promise made by another request ("This promise was created by a request that has since
+// ended") — 6 of 9 concurrent preflights failed with it, and others hung until the client gave up. On a cold isolate
+// several scans may now each fetch a token; that costs one small request each, once.
+let gpTok = { value: null, expires: 0 };
 
 const goPlusToken = (env) => {
   if (!env || !env.GOPLUS_APP_KEY || !env.GOPLUS_APP_SECRET) return Promise.resolve(null);
   const now = () => Math.floor(Date.now() / 1000);
   if (gpTok.value && gpTok.expires > now() + 60) return Promise.resolve(gpTok.value);
-  if (gpTok.inflight) return gpTok.inflight;
-  gpTok.inflight = (async () => {
+  return (async () => {
     try {
       const time = now();
       const sign = await goPlusSign(env.GOPLUS_APP_KEY, time, env.GOPLUS_APP_SECRET);
@@ -2877,11 +2996,8 @@ const goPlusToken = (env) => {
     } catch {
       gpWhy.reason = 'account key request failed';
       return null;
-    } finally {
-      gpTok.inflight = null;
     }
   })();
-  return gpTok.inflight;
 };
 
 const askGoPlus = (a, env) => gpCached(a, async () => {
@@ -2933,10 +3049,18 @@ export async function scan(input, env, timing = null) {
       'The public BSC node refused or timed out. Nothing is cached here, so a retry in a few seconds usually works.',
     );
   }
+  // the zero and the burn address are no wallet anybody holds (C21, A-Z 24.11.: 0x000…000 was called 'a wallet')
+  if (/^0x0{40}$/.test(input) || /^0x0{36}dead$/.test(input))
+    throw new ScanError('That is the ' + (/dead$/.test(input) ? 'burn address (0x…dEaD)' : 'zero address') + ', not a token.',
+      'Tokens are sent there to be burned or minted from; nothing trades at it. Paste the token’s contract address (or its pool, or a link containing one).', 'is_null_address');
+  // a CAS20 address (BEP-702) with no code is a token address nobody has created yet, not a wallet (4.12.)
+  if (code === '0x' && isCas20(input))
+    throw new ScanError('No CAS20 token has been created at that address yet.',
+      'It lies in the reserved CAS20 token space of BEP-702 (0xCA52…), but the factory has not created a token there, so there is nothing to trade or measure.', 'cas20_not_created');
   if (code === '0x')
     throw new ScanError(
       'That address is a wallet, not a token.',
-      'There is no contract code at it on BNB Smart Chain, so there is nothing to trade or measure. Paste the token’s contract address (or its pool, or a link containing one).',
+      'There is no contract code at it on BNB Smart Chain, so there is nothing to trade or measure. ' + nearMiss(input) + 'Paste the token’s contract address (or its pool, or a link containing one).',
       'is_wallet',
     );
 
@@ -3065,7 +3189,7 @@ export async function scan(input, env, timing = null) {
   // "returning 1%" — a liquid token that read like a honeypot. The right
   // refusal came only on the calls where DexScreener happened to fail.
   mark('pool');
-  const dsAll = (await venues(token)) || [];
+  const dsAll = await measureVenues((await venues(token)) || [], bnbUsd, token);
   // PancakeSwap Infinity CL pools no index lists (2026-10-19, infinityFind): found from their keys on chain, sized by
   // the quoter, and put beside the index's pools — named as measured, never as an index figure.
   // Measured even when an index lists the pool: GoPlus listed AEON's $1M pool at $127 (19.10.), and that figure would
@@ -3114,7 +3238,7 @@ export async function scan(input, env, timing = null) {
   const byPair = new Map();
   for (const x of dsAll || [])
     if (x.pair && x.pair.toLowerCase() !== mineKey)
-      byPair.set(x.pair.toLowerCase(), { pair: x.pair, name: x.name + (x.quote ? ' · ' + x.quote : ''), liquidity: x.liq || 0 });
+      byPair.set(x.pair.toLowerCase(), { pair: x.pair, name: x.name + (x.quote ? ' · ' + x.quote : ''), liquidity: x.liq || 0, source: x.source === 'chain' || x.source === 'quoter' ? 'chain' : 'index' });
   for (const x of gp.dex || []) {
     const key = String(x.pair || '').toLowerCase();
     if (!key || key === mineKey) continue;
@@ -3123,6 +3247,22 @@ export async function scan(input, env, timing = null) {
     else if (liq > had.liquidity) had.liquidity = liq;
   }
   const others = [...byPair.values()].sort((a, b) => b.liquidity - a.liquidity);
+  // INDEX FIGURES CHECKED ON CHAIN (A-Z 1 Dec: SafeMoon v1 was told most of its liquidity sat in a V1 pool "about $18,576
+  // by index figures" that held 3.27 WBNB, ~$3,680 both sides): a V2-type pair against BNB or a stable has its reserves read,
+  // and that figure (both sides, from the quote side) replaces the index's
+  {
+    const check = others.filter((x) => /^0x[0-9a-fA-F]{40}$/.test(x.pair || '')).slice(0, 6); // 'chain' figures too: the V1 pool's came as 'chain' and counted the token side at its price
+    const q = check.length ? await rpcBatch(check.flatMap((x) => [call(x.pair, S.reserves), call(x.pair, S.token0), call(x.pair, S.token1)])).catch(() => null) : null;
+    if (q) check.forEach((x, i) => {
+      const r = res2(q[i * 3]), t0 = q[i * 3 + 1] && addrAt(q[i * 3 + 1]), t1 = q[i * 3 + 2] && addrAt(q[i * 3 + 2]);
+      if (!r || !t0 || !t1) return;
+      const me = String(token).toLowerCase(), other = t0.toLowerCase() === me ? t1.toLowerCase() : t1.toLowerCase() === me ? t0.toLowerCase() : null;
+      const k = other && QUOTES.find(([qa]) => qa === other); if (!k) return;
+      const usd = k[0] === WBNB ? bnbUsd : k[2] === 1 ? 1 : 0; if (!(usd > 0)) return;
+      x.liquidity = (other === t0.toLowerCase() ? r[0] : r[1]) / 1e18 * usd * 2; x.source = 'chain'; x.measured = true;
+    });
+    others.sort((p, n) => n.liquidity - p.liquidity);
+  }
   const otherLiq = others.reduce((s, x) => s + (x.liquidity || 0), 0);
   const hard = pool ? (pool.q || 0) * pool.usd : 0;
 
@@ -3267,12 +3407,12 @@ export async function scan(input, env, timing = null) {
       // "Most of it sits at …" only when that pool really holds more than the one read (2026-10-18): a token spread over
       // a dozen pools was told "most of it sits at" a pool smaller than the one measured
       reason: (pool
-        ? `The readable pool (${poolName(pool)}) holds ${(share * 100).toFixed(0)}% of this token’s liquidity by index figures, spread over ${others.filter((x) => (x.liquidity || 0) >= VENUE_DUST_USD).length + 1} pools — too small a share to describe its market.`
+        ? `The readable pool (${poolName(pool)}) holds ${(share * 100).toFixed(share < 0.1 ? 1 : 0)}% of this token’s liquidity by ${others.some((x) => x.measured) ? 'index figures and reserves read on chain' : 'index figures'}, spread over ${others.filter((x) => (x.liquidity || 0) >= VENUE_DUST_USD).length + 1} pools — too small a share to describe its market.`
         : oneSided.length
           ? `Pool found (${poolName(oneSided[0])}, ${oneSided[0].pair}), but it holds no ${oneSided[0].sym} to sell into — only the token’s own side, so a sell has nothing to be paid out of.`
           : 'No pool at a venue whose swap fee has been verified here.')
         + (others[0] && others[0].liquidity >= 1000 && !(pool && mine != null && others[0].liquidity <= mine)
-          ? ` Most of it sits at ${others[0].name} (about $${Math.round(others[0].liquidity).toLocaleString('en-US')} by index figures, not measured here).`
+          ? ` Most of it sits at ${others[0].name} (about $${Math.round(others[0].liquidity).toLocaleString('en-US')} ${others[0].measured ? 'both sides, its reserves read on chain' : 'by index figures, not measured here'}).`
           : ''),
       liquidity: { readablePoolUsd: Math.round(hard), elsewhereUsd: Math.round(otherLiq), shareOfLiquidity: +share.toFixed(4) },
       ...(oneSided.length ? { oneSidedPools: oneSided.slice(0, 4).map((c) => ({ pair: c.pair, name: poolName(c), tokenReserve: c.tok, quoteReserve: 0 })) } : {}),
@@ -3309,12 +3449,11 @@ export async function scan(input, env, timing = null) {
   const inf = pool.kind === 'inf';
   const agesP = contractAges(inf ? [token] : [pool.pair, token]).catch(() => null);
   mark('before_tax');
-  let tax = await measureTax(token, pool.pair.toLowerCase(), tokenIs0, pool.kind);
-  // Can it be sold at all? Asked of the chain, not of a label (see the
-  // function's header). V2 pairs only; anything else says so.
-  let sim = inf
-    ? { ok: false, reason: 'the sell test covers PancakeSwap V2 pairs and V3 pools; the sell side of this Infinity pool is priced by its own quoter below, hook included' }
-    : await simulateRoundTrip(token, pool.pair.toLowerCase(), tokenIs0, pool.kind);
+  // The tax from executed trades and the sell test, side by side (C22, A-Z 24.11.: they ran one after the other; neither
+  // needs the other). Can it be sold at all? Asked of the chain, not of a label (see the function's header).
+  let [tax, sim] = await Promise.all([measureTax(token, pool.pair.toLowerCase(), tokenIs0, pool.kind),
+    inf ? { ok: false, reason: 'the sell test covers PancakeSwap V2 pairs and V3 pools; the sell side of this Infinity pool is priced by its own quoter below, hook included' }
+      : simulateRoundTrip(token, pool.pair.toLowerCase(), tokenIs0, pool.kind)]);
   // One patient retry before the label wins. Measured on 2026-09-08: one scan
   // in ten came back with status 200 and the tax "labelled by GoPlus" and the
   // sell test "every BSC endpoint refused" — the same question, answered by
@@ -3642,19 +3781,19 @@ export async function scan(input, env, timing = null) {
   <link rel="apple-touch-icon" href="logo.png?v=4">
   <meta property="og:title" content="Pool Scanner — what would buying this token really cost?">
   <meta property="og:description" content="Price impact, real cost, measured transfer tax and LP ownership for any BNB Chain token. Read live from the chain.">
-  <meta property="og:image" content="https://brainonbnb.com/og-banner.png">
+  <meta property="og:image" content="https://brainonbnb.com/og/page/scanner.png">
   <meta property="og:url" content="https://brainonbnb.com/scanner">
   <meta property="og:type" content="website">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Pool Scanner — what would buying this token really cost?">
   <meta name="twitter:description" content="Price impact, real cost, measured transfer tax and LP ownership for any BNB Chain token.">
-  <meta name="twitter:image" content="https://brainonbnb.com/og-banner.png">
+  <meta name="twitter:image" content="https://brainonbnb.com/og/page/scanner.png">
   <!-- The dashboard's own stylesheet, same ?v= as index.html so a visitor who
        has been there already has it in cache. Nav, footer, section frame, the
        colour tokens and the aurora all come from it — this page is part of the
        site rather than a lookalike. Bump this ?v= together with index.html. -->
-  <link rel="preload" href="styles.css?v=79" as="style">
-  <link rel="stylesheet" href="styles.css?v=79">
+  <link rel="preload" href="styles.css?v=86" as="style">
+  <link rel="stylesheet" href="styles.css?v=86">
   <style>
     /* Only what the dashboard has no equivalent for: the search field, the
        result header, the ladder and the flag grid. Everything reuses the
@@ -3716,6 +3855,7 @@ export async function scan(input, env, timing = null) {
     .sc-feed-t{width:100%;border-collapse:collapse;margin-top:12px;font-size:.78rem}
     .sc-feed-t th{text-align:left;font-weight:600;color:var(--muted);font-size:.68rem;letter-spacing:.4px;text-transform:uppercase;padding:4px 8px 6px;border-bottom:1px solid var(--border)}
     .sc-feed-t td{padding:8px;border-bottom:1px solid rgba(255,255,255,.06);vertical-align:top;white-space:nowrap}
+    @media(max-width:640px){.sc-feed-t,.sc-feed-t tbody{display:block}.sc-feed-t tr:first-child{display:none}.sc-feed-t tr{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px 10px;padding:10px 2px;border-bottom:1px solid rgba(255,255,255,.08);cursor:pointer}.sc-feed-t td{border:0;padding:0;white-space:normal;min-width:0}.sc-feed-t td:first-child{grid-column:1/-1}.sc-feed-t td:nth-child(2){grid-column:1/-1}.sc-feed-t td[data-l]:not(:first-child)::before{content:attr(data-l);display:block;font-size:.6rem;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}}
     .sc-feed-t tr[tabindex]{cursor:pointer}
     .sc-feed-t tr[tabindex]:hover td,.sc-feed-t tr[tabindex]:focus-visible td{background:rgba(240,185,11,.06)}
     .sc-feed-t tr:focus-visible{outline:none}
@@ -3874,7 +4014,7 @@ export async function scan(input, env, timing = null) {
        forgotten, and it is gone by the time there are actual numbers on screen —
        which is exactly when this needs to be readable. So it lives in the
        document, below the result, and nothing ever hides it. */
-    .sc-note{margin-top:34px;padding:20px 22px;border:1px solid rgba(240,185,11,.22);
+    .sc-note{margin-top:34px;margin-left:auto;margin-right:auto;max-width:620px;padding:20px 22px; /* as wide as its text: a full-width box left an empty band on the right (A-Z 23.11.) */ border:1px solid rgba(240,185,11,.22);
       border-radius:16px;background:rgba(240,185,11,.035)}
     .sc-note h2{font-family:'Space Grotesk',sans-serif;font-size:.86rem;font-weight:700;
       color:var(--gold);letter-spacing:-.2px;margin-bottom:10px}
@@ -3908,6 +4048,8 @@ export async function scan(input, env, timing = null) {
     .vd-mid::before{content:'\0021';color:#ffc46b}
     .vd-bad::before{content:'\26a0';color:#ff8f6b}
     .vd-unknown::before{content:'\003f';color:var(--muted)}
+    .vd-size{padding-left:13px;border-style:dashed}.vd-size .rt-form{margin-top:0}.vd-size .rt-inp{width:96px;padding:6px 9px}.vd-size .sc-tierbtn{padding:6px 14px}
+    .vd-size .vd-size-out:empty{display:none}.vd-size .vd-size-out{color:var(--text,#f3ece6);font-size:.78rem}
     .vd-good{border-color:rgba(63,224,154,.28)}
     .vd-mid{border-color:rgba(255,196,107,.28)}
     .vd-bad{border-color:rgba(255,143,107,.32)}
@@ -4037,7 +4179,7 @@ export async function scan(input, env, timing = null) {
       </div>
       <div class="sc-status" id="sc-status" role="status" aria-live="polite"></div>
       <div class="sc-try" id="sc-try"></div>
-      <p class="hx-trust"><span><span class="hx-dot"></span>Free, no wallet, nothing sent from your account</span><span><b>Still being built.</b> Our own reading of the chain, never advice. <a href="#sc-note">Read the note</a></span><span>On PancakeSwap? <a href="/pancakeswap">All PancakeSwap tools</a></span><span>Building a bot? <a href="/api/">The same scan as JSON, no key</a></span></p>
+      <p class="hx-trust"><span><span class="hx-dot"></span>Free, no wallet, nothing sent from your account</span><span>Our own reading of the chain, never advice. <a href="#sc-note">Read the note</a></span><span>On PancakeSwap? <a href="/pancakeswap">All PancakeSwap tools</a></span><span>Building a bot? <a href="/api/">The same scan as JSON, no key</a></span></p>
       <!-- The launch curve, live. Read from four.meme's own contract on
            demand: which tokens traded in the last few minutes, how far the
            raise is, and what $100 costs to buy and to sell — before any pool
@@ -4045,6 +4187,12 @@ export async function scan(input, env, timing = null) {
       <div class="sc-feed" id="sc-feed">
         <div class="sc-feed-h"><b>On four.meme right now</b><span>The tokens traded on the launch curve in the last few minutes, and what $100 costs to buy and to sell there &mdash; before any pool exists. Read from four.meme&rsquo;s contract when you ask.</span><button id="sc-feed-go" type="button">Show me</button></div>
         <div id="sc-feed-body"></div>
+      </div>
+      <!-- WHERE LIQUIDITY IS LEAVING (2026-12-05, the whole market falling): the same box, the whole chain — every
+           removal of liquidity in the last 24 h, net of the adds, ranked (agent worker liq-exits.js, read by our node) -->
+      <div class="sc-feed" id="sc-exits">
+        <div class="sc-feed-h"><b>Where liquidity is leaving</b><span>The BSC pools that lost the most liquidity in the last 24 hours, net of what was added back, and how much of each pool that was. Read from the chain by our own node.</span><button id="sc-exits-go" type="button">Show me</button></div>
+        <div id="sc-exits-body"></div>
       </div>
     </div>
 
@@ -4110,12 +4258,12 @@ export async function scan(input, env, timing = null) {
   <div class="fm">
     <p>Read live from BNB Chain in your own browser &mdash; the route comparison, the fee tiers and the range replay ask our server, which counts the call and keeps no address &middot; contract properties by <a href="https://gopluslabs.io" target="_blank" rel="noopener">GoPlus</a> &middot; venue index by <a href="https://dexscreener.com" target="_blank" rel="noopener">DexScreener</a></p>
     <p style="margin-top:6px;opacity:.75">Made by <a href="/">Brain On BNB AI</a> &middot; <a href="/whitepaper">Whitepaper</a></p>
-    <p style="margin-top:6px;opacity:.75"><a href="/">Home</a> &middot; <a href="/token">Token</a> &middot; <a href="/defi">DeFi Agent</a> &middot; <a href="/registry">Brain Plaza</a> &middot; <a href="/roadmap">Brainmap</a> &middot; <a href="/faq">Questions</a> &middot; <a href="/archive">Archive</a> &middot; <a href="/library">Library</a></p>
+    <p style="margin-top:6px;opacity:.75"><a href="/">Home</a> &middot; <a href="/token">Token</a> &middot; <a href="/defi">DeFi Agent</a> &middot; <a href="/registry">Brain Plaza</a> &middot; <a href="/roadmap">Brainmap</a> &middot; <a href="/faq">Questions</a> &middot; <a href="/archive">Archive</a> &middot; <a href="/library">Source code</a></p>
   </div>
 </div></footer>
 </div>
 <!-- Bump both ?v= when editing: the files are cached for a week. -->
-<script src="scanner.js?v=83" type="module"></script>
+<script src="scanner.js?v=97" type="module"></script>
 </body>
 </html>
 
@@ -4138,9 +4286,9 @@ export async function scan(input, env, timing = null) {
 import {RPC,GOPLUS,V2FACTORY,WBNB,BNB_PAIR,DEAD,NULLA,QUOTES,V2_FEE,STEPS,SEL as S,
   balOf,call,hx,addrAt,res2,decStr,rpcBatch,classify,priceToken,discover,indexedPool,priceQuote,flapInfo,flapLadder,UNI_QUOTER,
   ladderV2,onePctV2,ladderV3,onePctV3,ladderInf,onePctInf,infinityFind,infinityPool,infReachUsd,INF_CL_QUOTER,
-  measureTax,venues,FACTORIES,simulateRoundTrip,
+  measureTax,venues,measureVenues,FACTORIES,simulateRoundTrip,
   curveInfo,curveLadder,curveFeed,FOURMEME_MANAGER,decOf,
-  readHolders,lpCustody,contractAges,readActivity,readFlow,knownHolder} from './scanner-chain.js?v=37';
+  readHolders,lpCustody,contractAges,readActivity,readFlow,knownHolder} from './scanner-chain.js?v=42';
 
 const $=id=>document.getElementById(id);
 const NF={};const nf=(n,d=0)=>(NF[d]||(NF[d]=new Intl.NumberFormat('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}))).format(Number(n)); // one formatter per decimal count, kept: toLocaleString built a new one on every call (35x slower, 2026-10-06), same output
@@ -4285,7 +4433,7 @@ function routeCard(token){
   const form=el('div','rt-form');
   const lab=el('label','rt-lab','Size in USD');
   const inp=document.createElement('input');
-  inp.type='number';inp.min='1';inp.max='1000000';inp.step='1';inp.value='250';inp.className='rt-inp';inp.inputMode='decimal';
+  inp.type='number';inp.min='1';inp.max='1000000';inp.step='1';inp.value='500';inp.className='rt-inp'; /* the short answer's size (round 2: the two cards quoted $500 and $250) */inp.inputMode='decimal';
   inp.setAttribute('aria-label','Trade size in US dollars');
   const btn=el('button','sc-tierbtn','Quote the routes');
   btn.type='button';
@@ -4773,7 +4921,7 @@ function verdictCard(d,pool,gp,gpOk,tax){
     // 0.05% pool with none.
     const tone=toll>0?(worst<=toll*1.5?'good':worst<=toll*3?'mid':'bad'):'mid';
     line(tone,'A $'+nf(ref.usd)+' trade costs you '+pc(ref.buyCost)+' to buy and '+pc(ref.sellCost)+' to sell.',
-      'That is the whole cost: the pool fee, any transfer tax, and how far your own trade moves the price. '
+      'That is the whole cost in this pool: the pool fee, any transfer tax, and how far your own trade moves the price. '
       +(toll>0?'About '+toll.toFixed(toll<1?2:1)+'% of it is unavoidable at any size in this pool; the rest is depth.'
              :'Round trip, that is about '+pc(ref.buyCost+ref.sellCost)+' before the price moves at all.')
       // the round trip in one figure (2026-10-09 review): what is left of the money if you sold straight back
@@ -4798,6 +4946,11 @@ function verdictCard(d,pool,gp,gpOk,tax){
   }else if(measured){
     line('good','No transfer tax. You keep what you trade, minus the pool fee.',
       'Measured from trades that actually executed. A token can still add one later if its contract allows it.');
+  }else if(d.simB||d.simS){
+    // SIMULATED 0% IS AN ANSWER (2026-11-15): with no executed trade to read, a buy and a sell simulated at this block
+    // that both came to 0% said "could not be established" here, while the tax section and the cost note below said 0%
+    line('good','No transfer tax in a buy and sell simulated at this block.',
+      'Run on the chain from a fresh address and its gap read, not a label. No executed trade was available to measure it from; real wallets can be treated differently, and a token can add a tax later if its contract allows it.');
   }else{
     line('unknown','Whether it takes a transfer tax could not be established.',
       'No executed trade was available to measure it from, and no label is trusted in its place. Treat the cost above as a floor.');
@@ -5064,7 +5217,8 @@ function shareBar(token,symb){
   const share=(label,href)=>{const a=document.createElement('a');a.className='sc-sh';a.textContent=label;a.href=href;a.target='_blank';a.rel='noopener';return a};
   const acts=document.createElement('span');acts.className='sc-acts';
   acts.append(b,share('Post on X','https://x.com/intent/post?text='+encodeURIComponent(say)+'&url='+encodeURIComponent(url)),share('Telegram','https://t.me/share/url?url='+encodeURIComponent(url)+'&text='+encodeURIComponent(say)));
-  d.append(t,acts);o.prepend(d);
+  // under the short answer (C26, A-Z 24.11.: on a phone it stood above the token's name and the answer)
+  d.append(t,acts);const vc=o.querySelector('.vd-card');if(vc)vc.after(d);else o.prepend(d);
   if(symb)d.title='Anyone who opens it sees '+symb+' scanned again, live';
 }
 
@@ -5116,15 +5270,35 @@ function render(d){
   { const vc=o.lastChild, list=vc&&vc.querySelector('.vd'), rs=(d.rows||[]).slice().sort((a,b)=>Math.abs(a.usd-500)-Math.abs(b.usd-500)), ref=rs.find(r=>r.buyCost!=null&&r.sellCost!=null);
     if(list&&ref){
       const here=(1-ref.buyCost/100)*(1-ref.sellCost/100)*100;
-      fetch('/api/best-route?address='+encodeURIComponent(addr)+'&usd='+encodeURIComponent(ref.usd)).then(r=>r.json()).then(b=>{
+      const cost=[...list.children].find(x=>/^A \$/.test(x.firstChild&&x.firstChild.textContent||''));
+      // 24.11. (A-Z B): the best route LEADS - it stood under the deepest pool's cost, so the first figure a trader read
+      // was the dearer one; and the short answer has its own size field (the only one sat in the route card far below)
+      const cheaper=(b)=>{
         const rt=b&&b.round_trip;
         if(!rt||rt.you_keep_pct==null||!b.best_route_pool||b.best_route_pool.toLowerCase()===String(pool.pair).toLowerCase()||rt.you_keep_pct-here<0.1||(b.refuse_to_trade||[]).length)return;
-        const r=el('div','vd-r vd-good'), s=el('span',null,'The cost above is for the deepest pool. At $'+nf(ref.usd)+', buying and selling straight back through '+(b.best_route||'another pool')+' keeps '+pc(rt.you_keep_pct)+' instead of '+pc(here)+' — quoted by PancakeSwap’s own quoter at block '+b.block+'. The swap page’s router usually finds it by itself; check that it did. Pool ');
-        r.appendChild(el('b',null,'A cheaper way in: PancakeSwap '+(b.best_route||'')+'.'));
+        const r=el('div','vd-r vd-good'), s=el('span',null,'At $'+nf(ref.usd)+', buying and selling straight back through '+(b.best_route||'another pool')+' keeps '+pc(rt.you_keep_pct)+' — the deepest pool, measured below, keeps '+pc(here)+'. Quoted by PancakeSwap’s own quoter at block '+b.block+'. The swap page’s router usually finds it by itself; check that it did. Pool ');
+        r.appendChild(el('b',null,'The cheapest way in: PancakeSwap '+(b.best_route||'')+'.'));
         s.appendChild(link(short(b.best_route_pool),'https://bscscan.com/address/'+b.best_route_pool)); r.appendChild(s);
-        const cost=[...list.children].find(x=>/^A \$/.test(x.firstChild&&x.firstChild.textContent||''));
-        list.insertBefore(r,cost?cost.nextSibling:list.firstChild);
-      }).catch(()=>{});
+        list.insertBefore(r,cost||list.firstChild);
+        if(cost&&cost.firstChild)cost.firstChild.textContent='Through the deepest pool, a'+cost.firstChild.textContent.slice(1);
+      };
+      fetch('/api/best-route?address='+encodeURIComponent(addr)+'&usd='+encodeURIComponent(ref.usd)).then(r=>r.json()).then(cheaper).catch(()=>{});
+      // your own size: the best route and the round trip in one line, here
+      const row=el('div','vd-r vd-size'), form=el('div','rt-form'), inp=document.createElement('input'), btn=el('button','sc-tierbtn','Quote'), res=el('span','vd-size-out');
+      inp.type='number';inp.min='1';inp.max='1000000';inp.step='1';inp.value=String(ref.usd);inp.className='rt-inp';inp.inputMode='decimal';inp.setAttribute('aria-label','Your trade size in US dollars');btn.type='button';
+      form.append(el('label','rt-lab','Your size in USD'),inp,btn);row.append(form,res);
+      const ask=async()=>{
+        if(btn.disabled)return; const usdSize=Math.min(1000000,Math.max(1,Number(inp.value)||ref.usd)); inp.value=String(usdSize);
+        btn.disabled=true;btn.textContent='Quoting…';res.textContent='';
+        try{
+          const b=await (await fetch('/api/best-route?address='+encodeURIComponent(addr)+'&usd='+encodeURIComponent(usdSize))).json(), rt=b&&b.round_trip;
+          if(b.error||!b.best_route){res.textContent=b.error?String(b.error):'No pool quoted $'+nf(usdSize)+' just now — try a smaller size or again in a moment.';return;}
+          res.textContent='At $'+nf(usdSize)+': '+b.best_route+' returns the most'+(rt&&rt.you_keep_pct!=null?'; buy and sell straight back keeps '+pc(rt.you_keep_pct):'')+(b.slippage_bps_needed!=null?'; slippage '+(b.slippage_bps_needed/100)+'% is enough':'')+'. Every pool in the route card below.';
+        }catch(e){res.textContent='The quote did not come back — a retry usually works.';}
+        finally{btn.disabled=false;btn.textContent='Quote';}
+      };
+      btn.addEventListener('click',ask);inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();ask();}});
+      list.appendChild(row);
     }
   }
 
@@ -5163,10 +5337,10 @@ function render(d){
     {v:usd(hard),l:'Hard '+quoteSym+' backing',
       s:nf(d.q,d.q<100?3:2)+' '+quoteSym+(v3
         ?' in the pool right now — not a fixed floor: as the price falls, positions convert toward the token side'
-        :' — keeps its value if the price falls')},
+        :' in the pool now — real BNB, but sells take it out: the less the price, the less of it')},
     {v:mcap?pc(hard/mcap*100,1):'—',l:'Hard backing / Mcap',
       s:v3?'how much of the valuation is currently backed by '+quoteSym+' in range'
-          :'the floor under the market cap'},
+          :'how much of the valuation the pool holds in '+quoteSym+' right now (not a floor)'},
     // "More than X" is an answer; a dash is not. On a concentrated-liquidity
     // pool the sweep can run out of range before the price gives way — USDC/USDT
     // does not move one percent for any size the quoter will price — and
@@ -5309,12 +5483,12 @@ function render(d){
         hidden=(d.others||[]).length-shown.length;
   if(shown.length){
     const ov=card('Where else it trades',
-      'Everything above measures one pool, read exactly from the chain. These are the others, as DexScreener indexes them — its dollar figures are its own and can differ a little from the chain’s.');
+      'Everything above measures one pool, read exactly from the chain. These are the others: DexScreener’s index finds them, and each one’s depth is read from the chain too — both sides of the pool, in BNB or dollars. A figure marked “index” is DexScreener’s own (a pool quoted in another token).');
     const l=el('div','vn');
     shown.slice(0,6).forEach(x=>{
       const r=el('div','vn-r');
       r.appendChild(el('span','vn-n',x.name||'Unknown'));
-      r.appendChild(el('span','vn-v',usd(x.liquidity||0)));
+      r.appendChild(el('span','vn-v',usd(x.liquidity||0)+(x.source==='index'?' · index':'')));
       r.appendChild(/^0x[a-fA-F0-9]{40}$/.test(x.pair)
         ? link(short(x.pair),'https://bscscan.com/address/'+x.pair,'lk dim')
         : el('span','lk dim','position-based'));
@@ -5509,7 +5683,7 @@ function renderElsewhere(gp,addr,name,symb,hard,others,otherLiq,share,hasPool,on
     others.slice(0,6).forEach(x=>{
       const r=el('div','vn-r');
       r.appendChild(el('span','vn-n',x.name||'Unknown'));
-      r.appendChild(el('span','vn-v',usd(x.liquidity||0)));
+      r.appendChild(el('span','vn-v',usd(x.liquidity||0)+(x.source==='index'?' · index':'')));
       r.appendChild(/^0x[a-fA-F0-9]{40}$/.test(x.pair)
         ? link(short(x.pair),'https://bscscan.com/address/'+x.pair,'lk dim')
         : el('span','lk dim','position-based'));
@@ -5630,14 +5804,44 @@ const at=s=>{stage=s;step(s)};
 // then raced, the slower one drew the page last and set ?token= to an address
 // the input field no longer showed. A scan in flight finishes first.
 let scanning=false;
+// THE ANSWER BEFORE THE MEASUREMENT (C22, A-Z 24.11.: a scan took 15 s on a desktop and 28 s on a phone before anything
+// stood on the page, while /api/preflight answers the same token in 4-6 s): the preflight is asked beside the in-browser
+// read, and its short answer stands until the full measurement replaces it (every full render clears #sc-out first)
+let scanSeq=0;
+function quickCard(p,seq){
+  if(seq!==scanSeq||!p||!p.gate)return;
+  const o=$('sc-out');if(!o.hidden&&o.children.length)return;   // the full answer (or a curve's) is there already
+  const c=el('section','cd vd-card sc-quick'),h=el('div','cd-h');
+  h.appendChild(el('h3',null,'The short answer'+(p.token&&p.token.symbol?' · '+p.token.symbol:'')));
+  h.appendChild(el('p',null,'A first reading from our pre-trade check at block '+(p.block?nf(+p.block):'—')+'. The full measurement, every figure and its source, is still reading and replaces this in a moment.'));
+  c.appendChild(h);const list=el('div','vd');
+  const line=(tone,head,body)=>{const r=el('div','vd-r vd-'+tone);r.appendChild(el('b',null,head));if(body)r.appendChild(el('span',null,body));list.appendChild(r)};
+  if(p.gate==='stop')line('bad','Something here stops an automated trade.',null);
+  for(const x of (p.stop||[]))line('bad',x.short||x.why,null);
+  const en=p.entry||{},ex=p.exit||{};
+  if(ex.sellable===true)line('good','A sell goes through right now.','Simulated on the chain at this block, from a fresh address.');
+  // a pool token's answer carries the round trip through the best route; a curve token's carries both legs
+  if(en.cost_pct==null&&ex.round_trip_cost_pct!=null)line(p.gate==='stop'?'mid':'good','Buy $'+nf(p.size_usd||500)+' and sell straight back'+(en.route?' through PancakeSwap '+en.route:'')+': it costs '+pc(ex.round_trip_cost_pct)+'.',ex.round_trip_keep_pct!=null?'You keep about '+pc(ex.round_trip_keep_pct)+' — pool fees, your own price impact and any tax included.':null);
+  else if(en.cost_pct!=null&&ex.cost_pct!=null)line(p.gate==='stop'?'mid':'good','A $'+nf(p.size_usd||500)+' trade costs '+pc(en.cost_pct)+' to buy and '+pc(ex.cost_pct)+' to sell.',ex.round_trip_cost_pct!=null?'Round trip about '+pc(ex.round_trip_cost_pct)+(p.venue?', through '+p.venue:'')+'.':null);
+  const tx=p.tax||{};
+  if(tx.buy_pct!=null||tx.sell_pct!=null)line(tx.buy_pct>=10||tx.sell_pct>=10?'bad':(tx.buy_pct||tx.sell_pct)?'mid':'good',(tx.buy_pct||tx.sell_pct)?'Transfer tax: '+pc(tx.buy_pct||0)+' on a buy, '+pc(tx.sell_pct||0)+' on a sell.':'No transfer tax.',tx.source||null);
+  for(const x of (p.caution||[]).slice(0,4))line('mid',x.short||x.why,null);
+  if(p.gate==='no_known_stop')line('good','Nothing this read found stops a trade.','What it found, never a promise of safety.');
+  c.appendChild(list);
+  o.textContent='';o.appendChild(c);o.hidden=false;$('sc-err').hidden=true;
+}
 async function scan(input){
   if(scanning)return;
+  // every way in, not only the box (A-Z 1 Dec: ?token=0x000…000, a chip or a feed row scanned it as native BNB)
+  {const a=String(input||'').toLowerCase();if(a==='0x0000000000000000000000000000000000000000'||a==='0x000000000000000000000000000000000000dead')return fail('That is the '+(a.endsWith('dead')?'burn':'zero')+' address, not a token.','Paste the address of a BSC token or pool.')}
   scanning=true;
   try{return await scanOnce(input)}finally{scanning=false}
 }
 async function scanOnce(input){
   stage='start';
   busy(true,'identifying the address…');
+  { const seq=++scanSeq; $('sc-out').hidden=true; $('sc-out').textContent='';
+    fetch('/api/preflight?address='+encodeURIComponent(input)+'&usd=500').then(r=>r.ok?r.json():null).then(p=>{if($('sc-go').disabled)quickCard(p,seq)}).catch(()=>{}); }
   try{
     const askGoPlus=a=>fetch(GOPLUS+a).then(r=>r.ok?r.json():null)
       .then(j=>j&&j.result&&(j.result[a]||j.result[a.toLowerCase()])).catch(()=>null);
@@ -5741,7 +5945,7 @@ async function scanOnce(input){
     // Venues from DexScreener, which indexes the small DEXes; GoPlus's list is
     // the fallback and only covers what it happens to know.
     at('checking where else it trades…');
-    const dsAll=(await venues(token))||[];
+    const dsAll=await measureVenues((await venues(token))||[],bnbUsd,token);
     // PancakeSwap Infinity CL pools found from their keys on chain and sized by the quoter (2026-10-19, infinityFind;
     // the same as scanner-scan.js): measured even when an index lists them, the larger figure stands.
     if(what.kind!=='v2pair'&&what.kind!=='v3pool'){
@@ -5773,7 +5977,7 @@ async function scanOnce(input){
     }
     const others=dsAll.length
       ? dsAll.filter(x=>!pool||x.pair!==pool.pair.toLowerCase())
-        .map(x=>({pair:x.pair,name:x.name+(x.quote?' · '+x.quote:''),liquidity:x.liq}))
+        .map(x=>({pair:x.pair,name:x.name+(x.quote?' · '+x.quote:''),liquidity:x.liq,source:x.source||'index'}))
       : (gp.dex||[]).filter(x=>x.pair&&(!pool||x.pair.toLowerCase()!==pool.pair.toLowerCase()))
         .map(x=>({pair:x.pair,name:x.name||x.liquidity_type||'Unknown',liquidity:parseFloat(x.liquidity)||0}))
         .sort((a,b)=>b.liquidity-a.liquidity);
@@ -5816,7 +6020,7 @@ async function scanOnce(input){
     if(!pool&&!others.length&&!gpOk&&!(supply>0)&&!decStr(nameInfo[0])){
       // A wallet is told so (2026-10-09 review): no contract code at all is a fact the chain gives, not a guess
       const code=await fetch(RPC,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'eth_getCode',params:[token,'latest']}),signal:AbortSignal.timeout(8000)}).then(r=>r.json()).then(j=>j&&j.result).catch(()=>null);
-      if(code==='0x')return fail('That is a wallet, not a token.','There is no contract code at this address. Paste the token’s contract address instead — it is on the token’s BscScan page, or in the swap that bought it.');
+      if(code==='0x')return fail('No contract at this address.','It is a wallet, or the address is mistyped (one wrong character is another address). Paste the token’s contract address instead — it is on the token’s BscScan page, or in the swap that bought it.');
       return fail('That address is not a BSC token.',
         'It answers nothing to symbol() or totalSupply(), has no pool at any venue this page can read, and GoPlus does not list it. A wallet address, or a contract that is not a token, looks exactly like this.');
     }
@@ -5827,9 +6031,13 @@ async function scanOnce(input){
       at('asking four.meme whether it is still on the curve…');
       const cv=await curveInfo(token);
       if(cv&&!cv.liquidityAdded){
-        const quoteUsd=cv.quoteSym==='BNB'?bnbUsd:cv.quoteIsStable?1:0;
+        const hq=cv.quoteAddr&&!cv.quoteIsStable&&cv.quoteSym!=='BNB'?await priceQuote(cv.quoteAddr,bnbUsd).catch(()=>null):null; // an unlisted quote, priced through its pool (A-Z 1 Dec)
+        const quoteUsd=cv.quoteSym==='BNB'?bnbUsd:cv.quoteIsStable?1:(hq&&hq.usd)||0;
         const rows=await curveLadder(token,cv,quoteUsd,STEPS);
         renderCurve(gp,token,name,symb,cv,rows,quoteUsd);
+        // a token on its curve is the one people share most (2026-11-20, A-Z: no link, no ?token=, a reload lost it)
+        try{history.replaceState(null,'','?token='+token)}catch(e){}
+        shareBar(token,symb);
         remember(token,symb);
         return;
       }
@@ -5845,6 +6053,8 @@ async function scanOnce(input){
         const cvF={...fl,quoteSym:fl.quoteSym||(hopQ&&hopQ.sym)||null,feePct:fl.feeBuyPct,sellFeePct:fl.feeSellPct,indexUsd:otherLiq};
         const rows=await flapLadder(token,fl,quoteUsd,STEPS);
         renderCurve(gp,token,name,symb,cvF,rows,quoteUsd);
+        try{history.replaceState(null,'','?token='+token)}catch(e){}
+        shareBar(token,symb);
         remember(token,symb);
         return;
       }
@@ -5980,6 +6190,8 @@ function submit(){
   const a=parseInput($('sc-in').value);
   if(!a)return fail('That is not a contract address.',
     'Paste a BSC token address, a pool address, or a BscScan / DexScreener link that contains one.');
+  // the zero and the burn address are not tokens (round 2: 0x000…000 was scanned as native BNB with a share link)
+  if(a==='0x0000000000000000000000000000000000000000'||a==='0x000000000000000000000000000000000000dead')return fail('That is the '+(a.endsWith('dead')?'burn':'zero')+' address, not a token.','Paste the address of a BSC token or pool.');
   scan(a);
 }
 $('sc-go').addEventListener('click',submit);
@@ -6073,10 +6285,11 @@ function drawFeed(){
         r.appendChild(el('td','sc-feed-m',(()=>{const sec=Math.round(x.blocksAgo*0.45);return x.blocksAgo<=2?'just now':sec<90?'~'+sec+' s ago':'~'+Math.round(sec/60)+' min ago'})()));
         const go=()=>{$('sc-in').value=x.token;showClear();scan(x.token);window.scrollTo({top:0,behavior:'smooth'})};
         r.addEventListener('click',go);r.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}});
+        // each cell names its column, so a phone shows the row as a card (C27, A-Z 24.11.: the table needed a sideways swipe)
+        [...r.children].forEach((td,i)=>td.setAttribute('data-l',['Token','Raised','Price','$100 buy','$100 sell','Last trade'][i]));
         t.appendChild(r);
       }
       body.appendChild(t);
-      if(matchMedia('(max-width:640px)').matches)body.appendChild(el('p','sc-feed-note','Swipe the table sideways for the sell cost and the last trade.')); // the box is narrower than the table on a phone (2026-10-09)
       body.appendChild(el('p','sc-feed-note','Read from four.meme’s contract at block '+nf(f.head)+': the last '+f.blocks+' blocks, newest first, tokens that have not graduated. Cost is four.meme’s own quote for that size, its fee included. Tap a row to scan it. Not a recommendation of anything.'));
     }catch(e){
       body.appendChild(el('p','sc-feed-note','The log nodes did not answer just now. Try again in a few seconds.'));
@@ -6084,6 +6297,45 @@ function drawFeed(){
   });
 }
 drawFeed();
+// ---- where liquidity is leaving, the whole chain (2026-12-05) ---------------
+// The quiet exits of a falling market: every liquidity removal on PancakeSwap V2/V3, Uniswap V2/V3 and Biswap in the
+// last 24 h, net of the adds into the same pool, ranked — kept by the agent worker (liq-exits.js) from its own log
+// reads. Behind a button like the four.meme list; one tap on a row scans the token.
+function drawExits(){
+  const btn=$('sc-exits-go'),body=$('sc-exits-body');if(!btn||!body)return;
+  const H=['Token','Pool','Net out','Of the pool','Pool now','Largest'];
+  btn.addEventListener('click',async()=>{
+    btn.disabled=true;btn.textContent='Reading…';body.textContent='';
+    try{
+      const d=await fetch('https://agent.brainonbnb.com/liquidity-exits?limit=15',{signal:AbortSignal.timeout(20000)}).then(r=>r.json());
+      if(!d.pools||!d.pools.length){body.appendChild(el('p','sc-feed-note','No pool lost more than $'+nf(d.min_usd||5000)+' net in the hours read so far.'));return}
+      const t=el('table','sc-feed-t');
+      const hd=el('tr');H.forEach(h=>hd.appendChild(el('th',null,h)));t.appendChild(hd);
+      for(const x of d.pools){
+        const r=el('tr');r.tabIndex=0;r.setAttribute('role','button');r.setAttribute('aria-label','Scan '+(x.symbol||x.token));r.title='Scan '+x.token;
+        const name=el('td');name.setAttribute('translate','no');name.appendChild(el('b',null,x.symbol||short(x.token)));name.appendChild(el('span','sc-feed-a',short(x.token)));r.appendChild(name);
+        {const p=el('td','sc-feed-m',x.dex+' · '+x.quote);p.setAttribute('translate','no');r.appendChild(p)}
+        r.appendChild(el('td',null,'$'+nf(x.net_out_usd)));
+        const sh=x.share_removed;
+        r.appendChild(el('td','sc-feed-c'+(sh==null?'':sh>=80?' bad':sh>=40?' mid':' good'),sh==null?'—':sh.toFixed(sh>=99.95?0:1)+'%'));
+        r.appendChild(el('td',null,x.pool_now_usd==null?'—':'$'+nf(x.pool_now_usd)));
+        const big=el('td','sc-feed-m');
+        if(x.largest&&x.largest.tx){const a=el('a',null,'$'+nf(x.largest.usd)+' ↗');a.href='https://bscscan.com/tx/'+x.largest.tx;a.target='_blank';a.rel='noopener';a.addEventListener('click',e=>e.stopPropagation());big.appendChild(a)}else big.textContent='—';
+        r.appendChild(big);
+        const go=()=>{$('sc-in').value=x.token;showClear();scan(x.token);window.scrollTo({top:0,behavior:'smooth'})};
+        r.addEventListener('click',go);r.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}});
+        [...r.children].forEach((td,i)=>td.setAttribute('data-l',H[i]));
+        t.appendChild(r);
+      }
+      body.appendChild(t);
+      const cov=d.hours_covered<d.window_hours?' (the first '+d.hours_covered+' of '+d.window_hours+' hours read so far)':'';
+      body.appendChild(el('p','sc-feed-note','Net out = removed minus added back over the last '+d.window_hours+' h'+cov+'; “of the pool” = that net against what the pool held before it. Pools with a BNB or dollar-stable side; the token side never counts for more than that side. A removal is not a rug by itself — tap a row to scan the token. Also as a tool for agents: bsc_liquidity_exits. Not a recommendation of anything.'));
+    }catch(e){
+      body.appendChild(el('p','sc-feed-note','The ledger did not answer just now. Try again in a few seconds.'));
+    }finally{btn.disabled=false;btn.textContent='Refresh'}
+  });
+}
+drawExits();
 (function(){const raw=new URLSearchParams(location.search).get('token'),t=parseInput(raw);
   // A link that carries something that is not an address gets the same answer
   // a typed one does, instead of a page that silently shows nothing.
@@ -6112,6 +6364,9 @@ export { flagsCard, verdictCard };
    That wait was the white screen on mobile — the browser cannot paint anything
    before the stylesheet is there.
    When editing this file, bump the ?v= in index.html. */
+    /* no lone last word (A-Z 23.11.: "burn." alone under a headline, "read" / "on each." alone under a paragraph): headings balance their lines, text avoids an orphan; browsers without it simply wrap as before */
+    h1,h2,h3,h4,.sh p{text-wrap:balance}
+    p,li,figcaption{text-wrap:pretty}
     :root{
       --gold:#F0B90B;--gold2:#ffd54f;--gold-glow:rgba(240,185,11,.12);
       --red:#ff3028;--green:#00e676;--blue:#4040ff;--purple:#a040ff;
@@ -6251,6 +6506,13 @@ export { flagsCard, verdictCard };
       .nb{padding:7px 14px;font-size:.72rem}
       /* 360 px: both buttons on one line each, the label centred (2026-10-02: it wrapped and sat left) */
       @media (max-width:380px){.nb{padding:7px 10px}.nb-group{gap:6px}}
+      /* 2026-11-20 (A-Z): with the EN | ع switch in the row, "Buy $BOBAI" ran 39 px past a 390 px screen (to 429) and 69 px
+         past a 344 px Fold; up to 440 px the terminal button says "Terminal" (the dot keeps it the live one) */
+      @media (max-width:440px){.nb{padding:7px 10px}.nb-group{gap:6px}.nbt{font-size:0!important;gap:6px}.nbt::after{content:'Terminal';font-size:.72rem}}
+      /* 2026-11-23 (A-Z): the group still ended 1 px past a 390 px screen, "Buy $BOBAI" touching the edge: 14 px sides */
+      @media (max-width:440px){.nav{padding:0 14px}}
+      /* a 344 px Fold: logo, EN | ع, Terminal and Buy are wider than the screen ("Buy $BOBAI" cut 47 px): the logo alone */
+      @media (max-width:380px){.nl span{display:none}}
       .nav{gap:8px}
       .brand-link{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     }
@@ -6329,7 +6591,7 @@ export { flagsCard, verdictCard };
     .hb1{background:linear-gradient(135deg,var(--gold),#e0a800);color:#000;
       box-shadow:0 4px 24px rgba(240,185,11,.28)}
     .hb1:hover{transform:translateY(-2px);box-shadow:0 8px 36px rgba(240,185,11,.45)}
-    .hb2{border:1px solid rgba(240,185,11,.35);color:var(--gold);background:rgba(240,185,11,.04)}
+    .hb2{border:1px solid rgba(240,185,11,.35);color:var(--gold);background:rgba(10,8,20,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)} /* readable over the bright sky of the art (A-Z 23.11.) */
     .hb2:hover{background:rgba(240,185,11,.1);transform:translateY(-2px)}
     /* MOBILE HERO — copy sits BELOW the art instead of on top of it. The wide
        2:1 crop is only ~195px tall on a phone, so overlaid text spilled out of
@@ -6346,7 +6608,7 @@ export { flagsCard, verdictCard };
       .hero-cta{justify-content:center}
       .hero::after{display:none}
       .hero::before{display:none}
-      .hero picture{position:relative}
+      .hero picture{position:relative;overflow:hidden} /* 641-900 px: the zoomed wide art (scale 1.136) hung 27 px under its fade as a bright strip (A-Z 23.11.) */
       .hero picture::after{content:'';position:absolute;inset:0;pointer-events:none;
         background:linear-gradient(to bottom,rgba(12,11,12,0) 66%,var(--bg) 97%)}
     }
@@ -6477,7 +6739,7 @@ export { flagsCard, verdictCard };
       box-shadow:inset 0 0 40px rgba(0,0,0,.4)}
     .about-text h3{font-family:'Space Grotesk',sans-serif;font-size:1.3rem;font-weight:700;margin-bottom:10px}
     .about-text h3 em{font-style:normal;color:var(--gold)}
-    .about-text p{color:var(--muted);font-size:.88rem;line-height:1.7;max-width:540px}
+    .about-text p{color:var(--muted);font-size:.88rem;line-height:1.7;max-width:680px} /* 540 left ~300 px empty beside the text in a 1270 px row (A-Z 23.11.) */
     .about-tags{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
     .about-tags span{font-size:.62rem;padding:4px 10px;border-radius:6px;border:1px solid var(--border);color:var(--muted);font-weight:500;letter-spacing:.5px;text-transform:uppercase}
 
@@ -6495,7 +6757,7 @@ export { flagsCard, verdictCard };
     .tax-flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:820px;margin:0 auto}
     .tax-flow .ta{display:none!important}
     .tax-flow .tf{min-width:0}
-    @media(max-width:560px){.tax-flow{grid-template-columns:1fr 1fr;gap:8px}.tax-flow .tf{padding:14px 10px}}
+    @media(max-width:560px){.tax-flow{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.tax-flow .tf{padding:12px 6px}.tax-flow .tf .d{font-size:.62rem}} /* three shares in three columns: in two, the third stood alone (A-Z 23.11.) */
     .ts-inline{font-size:.9em;color:var(--muted);opacity:.7;font-style:italic}
     .ts-inline.active{color:var(--gold);opacity:1;font-style:normal}
     .tax-schedule{margin-top:28px;border-top:1px solid var(--border);padding-top:20px}
@@ -6525,6 +6787,7 @@ export { flagsCard, verdictCard };
 
     /* FLOW STEPS */
     .fl{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+    .fl + .tax{margin-top:24px} /* the step cards stood on the tax box with no gap (A-Z 23.11.) */
     /* overflow stays visible so the chain link between cards isn't clipped —
        the cover image gets its own clipping wrapper instead. */
     .fs{background:var(--card);backdrop-filter:blur(16px);border:1px solid var(--border);border-radius:22px;padding:0 0 22px;text-align:center;position:relative;transition:transform .35s cubic-bezier(.34,1.56,.64,1),border-color .25s,box-shadow .35s}
@@ -6729,6 +6992,7 @@ export { flagsCard, verdictCard };
       .lb-bb3 td{white-space:nowrap}.lb-bb3 th,.lb-bb3 td{padding:8px 5px}.lb-bb3 th:nth-child(1){width:auto!important}
       .lb-bb3 td .tc-z{display:none}.lb-bb3 th:nth-child(1)::after{content:' (UTC)'}   /* said once, not on every row */
       .lb-bb3 th{white-space:nowrap}
+      .lb-table th{white-space:nowrap;letter-spacing:.6px} /* Liquidity for good: BNB SLICE / LP BURNED broke in two beside one-line TIME and TX (A-Z 23.11.) */
       .lb-bb3-stats .lb-stat{padding:14px 6px}.lb-bb3-stats .lb-stat .v{font-size:.78rem;white-space:nowrap}.lb-bb3-stats .lb-stat .v .usdv{display:block;font-size:.7rem}
       /* Live Burns on a phone (2026-09-19). Its four columns cannot be narrower
          than about 285px — a type badge, "1,019,870,471" and a tx link do not
@@ -6747,7 +7011,7 @@ export { flagsCard, verdictCard };
     @media (max-width:340px){.burns-wrap .bw-card{padding:24px 8px}.txw th,.txw td,#tx-body td{font-size:.54rem;padding:6px 3px}.txw .txl,#tx-body .txl{font-size:.5rem}#tx-body .tb{font-size:.44rem;padding:2px 3px}}
     .tb{background:rgba(255,48,40,.07);color:var(--red);padding:3px 8px;border-radius:5px;font-size:.64rem;font-weight:600}
     .tba{background:rgba(0,230,118,.07);color:var(--green);padding:3px 8px;border-radius:5px;font-size:.64rem;font-weight:600}
-    .tcr{background:rgba(64,64,255,.07);color:var(--blue);padding:3px 8px;border-radius:5px;font-size:.64rem;font-weight:600}
+    .tcr{background:rgba(64,64,255,.07);color:#8a8aff;padding:3px 8px;border-radius:5px;font-size:.64rem;font-weight:600}
     .tlp{background:rgba(255,200,0,.08);color:var(--gold);padding:3px 8px;border-radius:5px;font-size:.64rem;font-weight:600}
     .tgg{background:rgba(255,160,0,.1);color:var(--gold);padding:3px 8px;border-radius:5px;font-size:.64rem;font-weight:600}
     .lb-cd-caption{text-align:center;color:var(--muted);font-size:.72rem;margin:-6px 0 14px;letter-spacing:.3px}
@@ -6804,6 +7068,9 @@ export { flagsCard, verdictCard };
     .lb-stat{background:rgba(0,230,118,.03);border:1px solid rgba(0,230,118,.08);border-radius:10px;padding:16px 12px;text-align:center}
     .lb-stat .l{font-size:.58rem;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);font-weight:600;margin-bottom:4px}
     .lb-stat .v{font-family:'Space Grotesk',sans-serif;font-size:1.05rem;font-weight:700;color:var(--green)}
+    /* what the pool can take (2026-12-05): its labels are longer than the stats above them — on a folded phone (344 px)
+       "LOCKED FOR GOOD" and "99.99%" ran past their cells; tighter there, the figures still one line */
+    @media (max-width:420px){.lfg-depth{gap:8px}.lfg-depth .lb-stat{padding:12px 4px}.lfg-depth .lb-stat .l{letter-spacing:.5px}.lfg-depth .lb-stat .v{font-size:.9rem;white-space:nowrap}}
 
     /* LIQ BOOST ARCHIVE — collapsible card, sits under Live Burns */
     .lb-archive summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:24px 28px;user-select:none}
@@ -6966,6 +7233,10 @@ export { flagsCard, verdictCard };
     @media (max-width:700px){.ecg{grid-template-columns:repeat(2,minmax(0,1fr))}}
     @media (max-width:420px){.ecg{grid-template-columns:1fr}}
     @media (max-width:700px){.ecg.ecg3{grid-template-columns:1fr}}
+    /* eight cards (23.11., Brainbook + Agent Wall joined): in three columns the last row stood two and a hole; four on a wide screen, two on a tablet */
+    .ecg:has(> .ec:nth-child(8):last-child){grid-template-columns:repeat(4,minmax(0,1fr))}
+    @media (max-width:1100px){.ecg:has(> .ec:nth-child(8):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media (max-width:420px){.ecg:has(> .ec:nth-child(8):last-child){grid-template-columns:1fr}}
     /* the fourth card, the Plaza Board (2026-10-23): four across, two on a tablet, one on a phone */
     .ecg.ecg4{grid-template-columns:repeat(4,minmax(0,1fr))}
     @media (max-width:1100px){.ecg.ecg4{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -7132,7 +7403,7 @@ export { flagsCard, verdictCard };
     .rmn::before{background:linear-gradient(90deg,rgba(240,185,11,.12),transparent)}
     .rm:hover{border-color:rgba(240,185,11,.1);transform:translateY(-2px)}
     .rp{font-size:.58rem;text-transform:uppercase;letter-spacing:1.5px;font-weight:600;margin-bottom:6px}
-    .rmd .rp{color:var(--gold)}.rma .rp{color:var(--blue)}.rmn .rp{color:var(--muted)}
+    .rmd .rp{color:var(--gold)}.rma .rp{color:#8a8aff}.rmn .rp{color:var(--muted)}
     .rm h3{font-size:.88rem;margin-bottom:8px}
     .rm ul{list-style:none}
     /* Left-aligned: the old right-align read fine with 3-word items but tears
@@ -7521,7 +7792,7 @@ import {
   call, hx, addrAt, res2, decStr, rpcBatch, rpc,
   classify, priceToken, discover,
   SWAP_T, SWAP_V3_T, SWAP_V3_UNI, int256,
-  bandDepthV2, bandDepthV3, windowMinutes, getLogsSplit, keptLogs, keepLogs, logsRefusal, WINDOW_BLOCKS, HEAD_BACK, V2_LP_SHARE, decOf,
+  bandDepthV2, bandDepthV3, windowMinutes, getLogsSplit, keptLogs, keepLogs, logsRefusal, WINDOW_BLOCKS, HEAD_BACK, V2_LP_SHARE, decOf, logHead,
 } from './scanner-chain.js';
 
 // How wide "at the price" is taken to be. Two percent is not a preference: it
@@ -7533,10 +7804,11 @@ import {
 const BAND_PCT = 2;
 
 export class TierError extends Error {
-  constructor(headline, detail) {
+  constructor(headline, detail, code) {
     super(headline);
     this.headline = headline;
     this.detail = detail;
+    if (code) this.code = code;
   }
 }
 
@@ -7612,6 +7884,7 @@ export async function feeTiers(input) {
     throw new TierError(
       'No pool found for that address.',
       'The factories were asked directly for every fee tier against BNB, USDT, BUSD, USDC and USD1, and none of them has a pool.',
+      'no_pool',   // C20 (A-Z 24.11.): it went out as not_measurable, 'asking again will not change it' - a curve token graduates
     );
 
   const quote = pinnedQuote || cands[0].quote;
@@ -7667,7 +7940,7 @@ export async function feeTiers(input) {
       'It trades on other venues only, and comparing PancakeSwap fee tiers is not a question that has an answer here.',
     );
 
-  const head = parseInt(await rpc('eth_blockNumber', [], LOGS_RPC), 16) - HEAD_BACK;
+  const head = (await logHead()).head - HEAD_BACK;
   // One window, and only one: an hour of chain (WINDOW_BLOCKS in scanner-chain);
   // the endpoint answers anything much older by demanding a personal token.
   const from = head - (WINDOW_BLOCKS - 1);

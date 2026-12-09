@@ -34,7 +34,7 @@
 // trading). `why` stays the same sentence.
 import { scan, ScanError } from './scanner-scan.js';
 import { swapRoute } from './swap-route.js';
-import { readControl } from './scanner-chain.js';
+import { readControl, knownHolder, FOURMEME_MANAGER } from './scanner-chain.js';
 
 export class PreflightError extends Error {
   constructor(headline, detail, code) { super(headline); this.headline = headline; this.detail = detail; if (code) this.code = code; }
@@ -57,6 +57,15 @@ const round = (n, d = 2) => (n == null || !Number.isFinite(n) ? null : +n.toFixe
 // The figure of a stop/caution item (2026-10-09): only where there is a number.
 const fig = (value, line, unit) => (value == null || !Number.isFinite(Number(value)) ? {} : { value: Number(value), line: line ?? null, unit });
 export const gateOf = (stop, caution) => (stop.length ? 'stop' : caution.length ? 'weigh' : 'no_known_stop');
+// the established tokens whose formal points are info, not caution (A-Z 24.11.), and the points that are formal
+export const shortWhy = (w) => { const t = String(w || '').replace(/\s*\([^()]*\)/g, '').split(/(?<=[.!?])\s+|\s+—\s+|;\s+/)[0].trim(); return t.length <= 120 ? t : t.slice(0, 117).replace(/\s+\S*$/, '') + '…'; };
+export const ESTABLISHED = new Map([
+  ['0xbb4cdb9cbd36b01bd1cbaebf2de08d9173bc095c', 'WBNB'], ['0x55d398326f99059ff775485246999027b3197955', 'USDT (Binance-Peg)'],
+  ['0x8ac76a51cc950d9822d68b83fe1ad97b32cd580d', 'USDC (Binance-Peg)'], ['0xe9e7cea3dedca5984780bafc599bd69add087d56', 'BUSD (Binance-Peg)'],
+  ['0x8d0d000ee44948fc98c9b98a4fa4921476f08b0d', 'USD1'], ['0x0e09fabb73bd3ade0a17ecc321fd13a19e81ce82', 'CAKE'],
+  ['0x2170ed0880ac9a755fd29b2688956bd959f933f8', 'ETH (Binance-Peg)'], ['0x7130d2a12b9bcbfae4f2634d864a1ee1ce3ead9c', 'BTCB (Binance-Peg)'],
+]);
+export const FORMAL = new Set(['contract_flags', 'owner_is_eoa', 'holders_concentrated', 'holders_unknown', 'liquidity_leaving']);   // holders_unknown: USDT's list is too long to read — a gap, not a risk, on these
 
 // The cost of a size the ladder does not carry, read between the two rungs
 // around it. Used only when the route check could not answer (a venue outside
@@ -75,11 +84,29 @@ export function costAtSize(rows, usd, key) {
 // The shaping, apart from the chain, so it can be pinned offline: `s` is a
 // pool-scan answer, `r` a route answer or null, `routeError` why it is null,
 // `control` the own read of who controls the contract (readControl) or null.
-export function shape(s, r, usd, routeError = null, control = null) {
+// LIQUIDITY LEAVING IN THE LAST 24 H (2026-12-05, the market falling): the agent worker's ledger of every liquidity
+// removal and add on BSC (liq-exits.js, ?token=) — the pool that lost the most, net of what came back. A caution when
+// it lost at least $1,000 net AND a quarter of what it held; its size is the ledger's, or for the pool scanned here
+// twice its hard side (the ledger values a V2 removal at twice its BNB/stable side, the same basis). Informative only:
+// owners move and rebalance pools too, the sentence says so, and on an established token it is info (FORMAL).
+export const EXITS_LINE_PCT = 25, EXITS_MIN_USD = 1000;
+export function exitsPoint(exits, s) {
+  const top = exits && Array.isArray(exits.pools) ? exits.pools[0] : null;
+  if (!top || !(top.net_out_usd >= EXITS_MIN_USD)) return null;
+  const scanned = s?.pool?.address && String(s.pool.address).toLowerCase() === String(top.pool).toLowerCase();
+  const now = top.pool_now_usd != null ? top.pool_now_usd : scanned && s.pool.liquidityUsd != null ? 2 * s.pool.liquidityUsd : null;
+  if (now == null) return null;
+  const share = Math.round((top.net_out_usd / (top.net_out_usd + now)) * 1000) / 10;
+  if (share < EXITS_LINE_PCT) return null;
+  const big = top.largest ? `; the largest single removal $${top.largest.usd} (tx ${top.largest.tx})` : '';
+  return { code: 'liquidity_leaving', why: `In the last ${exits.hours_covered < exits.window_hours ? exits.hours_covered : exits.window_hours} h, $${top.net_out_usd} more liquidity was taken out of this token’s ${top.dex} ${top.quote || ''} pool (${top.pool}) than was put back — ${share}% of what it held (line drawn at ${EXITS_LINE_PCT}%)${big}. A removal is not a rug by itself: owners move and rebalance pools too.`, ...fig(share, EXITS_LINE_PCT, 'pct'), pool: top.pool };
+}
+export function shape(s, r, usd, routeError = null, control = null, exits = null) {
   const stop = [], caution = [];
   const details = {
     pool_scan: `https://brainonbnb.com/api/pool-scan?address=${s.address}`,
-    best_route: `https://brainonbnb.com/api/best-route?address=${s.address}&usd=${usd}`,
+    // a token on its launch curve has no route yet: no link to an answer that only says so (A-Z round 2, 1 Dec)
+    ...(!s.quotable && s.curve ? {} : { best_route: `https://brainonbnb.com/api/best-route?address=${s.address}&usd=${usd}` }),
   };
   // One shape on every branch (2026-10-09): `kind` names which of the three
   // answers this is, and `block` / `measured_at` are always there — the curve
@@ -87,12 +114,29 @@ export function shape(s, r, usd, routeError = null, control = null) {
   // the control read's head otherwise.
   const kind = s.quotable ? 'pool' : s.curve ? 'curve' : 'unquotable';
   // the scanned pool's spot price (2026-10-30: get_token_price was asked for, and no tool gave a BSC token's price)
-  const priceUsd = Number(s.price?.usd) > 0 ? Number(Number(s.price.usd).toPrecision(6)) : null;
+  // A token still on its launch curve has no pool price: the curve's own (2026-11-17, a stranger: preflight said
+  // null while pool-scan gave curve.priceUsd for the same token, and llms.txt points bots at token.price_usd).
+  const rawPrice = [s.price?.usd, s.curve?.priceUsd].map(Number).find((v) => v > 0);
+  const priceUsd = rawPrice ? Number(rawPrice.toPrecision(6)) : null;
   const head = { tool: 'bsc_token_preflight', kind, token: { address: s.address, symbol: s.symbol ?? null, name: s.name ?? null, price_usd: priceUsd }, size_usd: usd,
     block: s.block ?? (control?.read ? control.block : null) ?? null, measured_at: s.measuredAt ?? new Date().toISOString() };
   const ctl = controlBlock(control);
+  { const p = cas20Points(control?.cas20); stop.push(...p.stop); caution.push(...p.caution); }
   // The verdict word sits next to stop/caution, worked out once both are final.
-  const out = (o) => ({ ...head, gate: gateOf(o.stop, o.caution), ...o });
+  // AN ESTABLISHED TOKEN'S FORMAL POINTS ARE INFO (A-Z 24.11., operator: "formale Punkte als info"): CAKE, ETH, BTCB, WBNB and
+  // the dollar coins all read "weigh" — GoPlus mint labels, the Binance-Peg owner, exchange and staking wallets — so the verdict
+  // never told them apart from a meme minted an hour ago. On those tokens the three formal points move to info[] (shown, not
+  // weighed); anything measured (tax, depth, sellability, the round trip) stays where it was.
+  const out = (o) => {
+    if (ESTABLISHED.has(String(s.address || '').toLowerCase()) && Array.isArray(o.caution)) {
+      const formal = o.caution.filter((c) => FORMAL.has(c.code));
+      if (formal.length) o = { ...o, caution: o.caution.filter((c) => !FORMAL.has(c.code)), info: [...(o.info || []), ...formal.map((c) => ({ ...c, established: ESTABLISHED.get(String(s.address).toLowerCase()) }))] };
+    }
+    // SHORT FIRST (C25, A-Z 24.11.: CAKE's holders_concentrated 'why' ran ~450 characters with nested asides): each point
+    // carries 'short', its first sentence within 120 characters; 'why' stays whole for the bots that read it
+    for (const k of ['stop', 'caution', 'info']) if (Array.isArray(o[k])) o = { ...o, [k]: o[k].map((c) => (c && c.why && !c.short ? { code: c.code, short: shortWhy(c.why), ...c } : c)) };
+    return { ...head, gate: gateOf(o.stop, o.caution), ...o };
+  };
 
   // Still on its four.meme curve: no pool, no route — the curve's own figures.
   if (!s.quotable && s.curve) {
@@ -115,7 +159,10 @@ export function shape(s, r, usd, routeError = null, control = null) {
       // ONE SHAPE FOR A POOL AND A CURVE (2026-10-27, a stranger wiring this into a trading bot: "a curve token breaks the
       // parser — exit.sell_quoted instead of exit.sellable, no tax, round_trip_cost_pct or slippage_bps_needed"). The
       // fields a bot branches on are always there, null where the curve has no such figure, and the curve's own stay.
+      // C23 (A-Z 24.11.): a curve answer gave cost_pct and no amount, so an agent could not set a minimum out. The tokens
+      // follow from the price and the measured cost at this size: usd / (price x (1 + cost)); the minimum leaves 1 % room
       entry: { cost_pct: round(buy.pct, 3), fee_pct: c.feePct ?? null, slippage_bps_needed: null,
+        ...(c.priceUsd > 0 && buy.pct != null && !buy.beyondLadder ? { receive_tokens: +(usd / (c.priceUsd * (1 + buy.pct / 100))).toPrecision(6), min_tokens_out_1pct: +(0.99 * usd / (c.priceUsd * (1 + buy.pct / 100))).toPrecision(6), receive_note: 'From the price and the cost measured at this size, this block; the curve moves with every buy.' } : { receive_tokens: null }),
         slippage_note: 'A curve trade goes through the launchpad’s own contract, which takes its own minimum; size it from cost_pct.' },
       exit: { sellable: c.sellQuoted ? true : null, sell_quoted: !!c.sellQuoted, cost_pct: round(sell.pct, 3),
         round_trip_cost_pct: buy.pct == null || sell.pct == null ? null : round(buy.pct + sell.pct, 2) },
@@ -203,11 +250,12 @@ export function shape(s, r, usd, routeError = null, control = null) {
     const hardUsd = s.pool?.liquidityUsd;
     caution.push({ code: 'lp_pullable', why: `${who} (${lw.address}) holds ${lw.pct}% of the LP and can withdraw ${lw.pct >= 99.99 ? 'all of the liquidity' : 'that share of the liquidity'}${hardUsd != null ? ` — about $${Math.round(hardUsd * lw.pct / 100)} of the pool’s hard side` : ''} — at any moment (line drawn at ${LP_PULL_PCT}% of the LP; ${cu.read === 'complete' ? 'every LP transfer since the pair was created was read' : `${cu.unreadPct}% of the LP could not be attributed`}).`, ...fig(lw.pct, LP_PULL_PCT, 'pct') });
   } else if (!cuRead && s.lp && s.lp.burnedPct != null && s.lp.burnedPct < 50 && (s.pool?.liquidityUsd ?? 0) < THIN_POOL_USD)
-    caution.push({ code: 'lp_withdrawable', why: `${s.lp.burnedPct}% of the LP is burned and the pool holds $${s.pool.liquidityUsd} on its hard side (line drawn at $${THIN_POOL_USD}): whoever holds the rest of the LP can take the liquidity out.`, ...fig(s.lp.burnedPct, 50, 'pct') });
+    caution.push({ code: 'lp_withdrawable', why: `Only ${s.lp.burnedPct}% of the LP is burned (line drawn at 50%) and the pool holds ${s.pool.liquidityUsd} on its hard side (under ${THIN_POOL_USD}): whoever holds the rest of the LP can take the liquidity out.`, ...fig(s.lp.burnedPct, 50, 'pct') });
   // Liquidity that has ALREADY gone: GOL and SUPE, half an hour old at the
   // review, had 99.9% of all the LP ever minted withdrawn — the pool the scan
   // measured is what was left behind.
   const gone = (cu?.withdrawnSinceCreation || [])[0];
+  { const lx = exitsPoint(exits, s); if (lx) caution.push(lx); }
   if (gone && gone.pctOfLpEverMinted >= 50)
     caution.push({ code: 'lp_withdrawn', why: `${gone.pctOfLpEverMinted}% of all the LP ever minted for this pair has already been withdrawn, by ${gone.address}${gone.tokenCreator ? ' (the token’s creator)' : gone.addedFirstLiquidity ? ' (the wallet that added the first liquidity)' : ''}. The pool measured here is what is left.`, ...fig(gone.pctOfLpEverMinted, 50, 'pct') });
   // WHO IS SELLING (2026-09-27, the scan's flow block): the three sellers a buyer
@@ -272,7 +320,7 @@ export function shape(s, r, usd, routeError = null, control = null) {
   else if (hd.largestSellTakesPctOfPool >= 25 || hd.top10PctOfCirculating >= 50) {
     const big = hd.top?.[0];
     const named = (hd.excluded || []).slice(0, 3).map((x) => `${x.name} ${x.pct}%`).join(', ');
-    caution.push({ code: 'holders_concentrated', why: `The largest wallet${big?.contract ? ' (a contract the list does not name)' : ''} holds ${hd.largestPct}% of the circulating supply${hd.largestSellTakesPctOfPool != null ? ` — selling it all at once would take about ${hd.largestSellTakesPctOfPool}% of the hard side of every pool found for it (all of its liquidity, not only the pool measured below)` : ''}; the top ${hd.wallets} hold ${hd.top10PctOfCirculating}% (lines drawn at 25% of the pool and 50% of the float; balances read on-chain, the list is GoPlus's${named ? `; left out as exchange, lock or staking wallets: ${named}` : ''}).`,
+    caution.push({ code: 'holders_concentrated', why: `${hd.largestSellTakesPctOfPool >= 25 ? `Selling the largest wallet's holding at once would take about ${hd.largestSellTakesPctOfPool}% of the hard side of every pool found for it. ` : ''}The largest wallet${big?.contract ? ' (a contract the list does not name)' : ''} holds ${hd.largestPct}% of the circulating supply${hd.largestSellTakesPctOfPool != null ? ` — selling it all at once would take about ${hd.largestSellTakesPctOfPool}% of the hard side of every pool found for it (all of its liquidity, not only the pool measured below)` : ''}; the top ${hd.wallets} hold ${hd.top10PctOfCirculating}% (lines drawn at 25% of the pool and 50% of the float; balances read on-chain, the list is GoPlus's${named ? `; left out as exchange, lock or staking wallets: ${named}` : ''}).`,
       ...(hd.largestSellTakesPctOfPool >= 25 ? fig(hd.largestSellTakesPctOfPool, 25, 'pct') : fig(hd.top10PctOfCirculating, 50, 'pct')) });
   }
   if (flags.length) caution.push({ code: 'contract_flags', why: `GoPlus reads these as true: ${flags.join(', ')}. A label, not a measurement — and none of them has to have been used yet.` });
@@ -302,6 +350,8 @@ export function shape(s, r, usd, routeError = null, control = null) {
       receive_tokens: r.you_would_receive ?? null,
       receive_tokens_after_tax: r.you_would_receive_after_tax ?? null,
       best_route_is_the_deepest_pool: r.best_route_is_the_deepest_pool ?? null,
+      // said where it is false (2026-11-18, stranger test: "false has no explanation next to it")
+      ...(r.best_route_is_the_deepest_pool === false ? { route_note: 'The pool that returns the most at this size is not the deepest one: swap through entry.pool; depth describes the deepest.' } : {}),
       slippage_bps_needed: r.slippage_bps_needed ?? null,
     };
     exit = {
@@ -343,7 +393,9 @@ export function shape(s, r, usd, routeError = null, control = null) {
         : { pool: s.pool?.address ?? null, venue: s.pool?.venue ?? null, from: 'the pool scan' }])) },
     // `pool` names what the depth describes — the pool the scan measured, which
     // is not always the pool the best route goes through (entry.pool).
-    depth: { pool: s.pool?.address ?? null, one_percent_buy_usd: d.buyUsd ?? null, one_percent_sell_usd: d.sellUsd ?? null, pool_hard_side_usd: s.pool?.liquidityUsd ?? null },
+    depth: { pool: s.pool?.address ?? null, one_percent_buy_usd: d.buyUsd ?? null, one_percent_sell_usd: d.sellUsd ?? null, pool_hard_side_usd: s.pool?.liquidityUsd ?? null,
+      // two pools in one answer, named as two (2026-11-18, stranger test: "a bot could easily mix them up")
+      ...(entry?.pool && s.pool?.address && entry.pool.toLowerCase() !== s.pool.address.toLowerCase() ? { note: 'Read on the pool the scan measured, not on entry.pool (the one the trade goes through).' } : {}) },
     lp_burned_pct: lpBurned,
     // Who holds the rest (2026-09-27), in the scan's own words — null on a V3
     // pool (position NFTs, not read) or when the reads failed.
@@ -374,18 +426,20 @@ export function shape(s, r, usd, routeError = null, control = null) {
     // /stats/detail had the rug watch's terms read 14 times by others and registered 0 times — it stood nested under
     // the paid pool watch. Now the free watch leads, filled in for this token, one call; the holder line says what
     // 1,000,000 $BOBAI changes; the paid pool watch follows with its fields where they were (what/how/terms).
+    // SHORT (2026-11-18, a stranger test of /connect: "about 2 KB of upsell in every reply", 27% of the answer, context an
+    // agent pays for on every call): the same offers in the same order, one line each; the full terms are one GET away.
     keep_watching: s.pool?.address ? {
-      why: `${s.pool?.kind === 'v2' ? 'This answer is one block. If you hold, the depth that lets you out can leave after it.' : 'This answer is one block. If you hold, what it found can change after it.'} The free rug watch below keeps reading this token for you: one call, nothing to pay.`,
+      why: 'One block; it can change after it. The free rug watch below keeps reading this token for you.',
       rug_watch: {
-        what: 'Free, one call with just the token: this preflight is read again every 15 minutes and an alert is raised when the sell stops going through, the liquidity is pulled, a tax rises, LP is withdrawn, or the owner or the proxy changes — and, from its own 24-hour history, when the volume looks faked by a handful of wallets, the price is pumped or dumped after a pump, or it bleeds in a slow rug while insiders sell. Add your https callback and each alert is POSTed to it; without one, read them at the status_url you get back (?since=<time> for the new ones). One watch free per caller; 25 for wallets holding 1,000,000 $BOBAI.',
+        what: 'Free: re-read every 15 minutes; alerts when the sell stops, liquidity or LP goes, a tax rises, the owner changes, on fake volume, a pump, the dump after it, a slow rug.',
         how: `POST https://agent.brainonbnb.com/rug-watch {"token":"${s.address}"}`,
-        terms: 'GET https://agent.brainonbnb.com/rug-watch. Over MCP: bsc_rug_watch at https://brainonbnb.com/mcp.',
-        holder: 'A wallet holding 1,000,000 $BOBAI watches 25 tokens instead of one: add wallet, issued and a personal_sign of "BOBAI rug watch\\nwallet: <lowercase address>\\nissued: <ISO time>" — a signature, no transaction. The same pass makes the paid answers free (20 a day).',
+        terms: 'GET https://agent.brainonbnb.com/rug-watch · MCP: bsc_rug_watch at https://brainonbnb.com/mcp',
+        holder: 'Holding 1,000,000 $BOBAI: 25 tokens instead of one, paid answers free.',
       },
       ...(s.pool?.kind === 'v2' ? {
-        what: 'A paid watch re-reads this pool on a schedule and POSTs your callback when the size that moves the price 1% falls below the figure you set — in the call below, your trade size; set it to the depth you need to get out.',
+        what: 'Paid: a callback when this pool’s 1% depth falls below your figure.',
         how: `POST https://agent.brainonbnb.com/watch {"token":"${s.address}","pair":"${s.pool.address}","depthBelowUsd":${usd},"callback":"https://…"}`,
-        terms: 'Sent without payment, it answers 402 with the price and the term. Over MCP: bsc_pool_watch at https://agent.brainonbnb.com/mcp.',
+        terms: 'Unpaid: 402 with price and term · MCP: bsc_pool_watch at https://agent.brainonbnb.com/mcp',
       } : {}),
     } : null,
     // Who controls the contract, read on-chain (2026-10-09; controlBlock below).
@@ -399,19 +453,48 @@ export function shape(s, r, usd, routeError = null, control = null) {
   });
 }
 
+// CAS20 (BEP-702, 4.12.2026): what an issuer's roles can do to a trade on this token, from its storage at this
+// block (scanner-chain.js cas20From). A paused transfer or a send/receive list that admits no one ends the trade;
+// a list that admits only some, a seize policy and an admin who can still change all of it are weighed. Nothing
+// here is a label: each sentence names the slot it read.
+export function cas20Points(c) {
+  const stop = [], caution = [];
+  if (!c) return { stop, caution };
+  if (!c.read) { caution.push({ code: 'cas20_unread', why: `This is a CAS20 token (BEP-702, ${c.variant}), whose issuer can pause transfers, list who may send or receive, and seize balances — and its storage could not be read at this block, so none of that is known.` }); return { stop, caution }; }
+  if (!c.exists) return { stop, caution };
+  if (c.paused.includes('transfer')) stop.push({ code: 'cas20_transfers_paused', why: 'Transfers of this CAS20 token are paused by its issuer (pause mask, BEP-702): no buy, sell or transfer goes through until they are unpaused.' });
+  const P = c.policies, side = { transfer_sender: 'send', transfer_receiver: 'receive' };
+  for (const k of ['transfer_sender', 'transfer_receiver']) {
+    const p = P[k];
+    if (p.open) continue;
+    if (p.closed) stop.push({ code: 'cas20_transfers_blocked', why: `The ${k.replace('_', ' ')} policy of this CAS20 token is ALWAYS_BLOCK: no address may ${side[k]} it.` });
+    else if (p.type === 'blocklist') caution.push({ code: 'cas20_blocklist', why: `The issuer has a blocklist on who may ${side[k]} this CAS20 token (policy ${p.id}): an address on it cannot ${side[k]}, and its admin can add one at any block.` });
+    else caution.push({ code: 'cas20_allowlist', why: `Only addresses the issuer admits may ${side[k]} this CAS20 token (${p.type} policy ${p.id}): a wallet not on it cannot ${k === 'transfer_receiver' ? 'buy or receive it' : 'sell or send it'}.` });
+  }
+  if (!P.seize_holder.open) caution.push({ code: 'cas20_seizable', why: `This CAS20 token has a seize policy set (${P.seize_holder.type} ${P.seize_holder.id}): a holder it does not authorise can have the balance taken by the issuer's SEIZE_ROLE.` });
+  if (c.admin_count > 0) caution.push({ code: 'cas20_admin', why: `This CAS20 token has ${c.admin_count} admin${c.admin_count === 1 ? '' : 's'} (DEFAULT_ADMIN_ROLE): at any block the issuer can pause transfers, put send/receive lists in place and make balances seizable — protocol powers of the standard, not code you can read.`, ...fig(c.admin_count, 0, 'admins') });
+  return { stop, caution };
+}
+
 // The control read as the answer states it (2026-10-09): own eth_call /
 // eth_getStorageAt / eth_getCode reads, no label. null when it was not run.
 export function controlBlock(c) {
   if (!c) return null;
   if (!c.read) return { read: false, reason: c.reason || 'not read' };
+  const oa = String(c.owner?.address || '').toLowerCase();
+  const ownerName = oa === FOURMEME_MANAGER ? 'four.meme’s token manager, the contract that runs the launch curve' : knownHolder(oa)?.name ?? null;
   return {
     read: true,
-    owner: c.owner ? { address: c.owner.address, kind: c.owner.kind, source: c.owner.source } : null,
-    owner_note: c.owner ? ({ renounced: 'The owner is the zero or dead address: ownership was given up.', eoa: 'The owner is a plain wallet: one private key.', contract: 'The owner is a contract (a multisig, a timelock or anything else — not read further).', unread: 'Whether the owner has code could not be read.' })[c.owner.kind] ?? null
+    owner: c.owner ? { address: c.owner.address, kind: c.owner.kind, source: c.owner.source, ...(ownerName ? { name: ownerName } : {}) } : null,
+    // A contract the scanner knows by name is named, as the page does (2026-11-17: four.meme's manager and
+    // MasterChef v1 were "anything else — not read further" here while the page said "Owned by four.meme").
+    owner_note: c.owner ? (c.owner.kind === 'contract' && ownerName ? `The owner is a contract: ${ownerName}.`
+      : ({ renounced: 'The owner is the zero or dead address: ownership was given up.', eoa: 'The owner is a plain wallet: one private key.', contract: 'The owner is a contract (a multisig, a timelock or anything else — not read further).', unread: 'Whether the owner has code could not be read.' })[c.owner.kind] ?? null)
       : 'Neither owner() nor getOwner() answers: no owner function of the usual name (powers held another way are not seen here).',
     proxy: c.proxy ? { standard: c.proxy.standard, implementation: c.proxy.implementation, admin: c.proxy.admin ?? null, admin_kind: c.proxy.admin_kind ?? null } : null,
     mint_selector: !!c.mint_selector,
     ...(c.mint_selector_in ? { mint_selector_in: c.mint_selector_in } : {}),
+    ...(c.cas20 ? { cas20: c.cas20, cas20_source: 'the token’s own storage at this block under the BEP-702 root (admin count, the six policy slots, the pause mask, the supply cap); a CAS20 token has no bytecode, so owner() and the mint selector say nothing about it' } : {}),
     source: 'own reads at this block: owner() and getOwner(), the EIP-1967 implementation and admin slots, eth_getCode on each address found, and the bytecode searched for the mint(address,uint256) selector 0x40c10f19 (a function by that name exists; who may call it is not read)',
   };
 }
@@ -434,10 +517,12 @@ export async function preflight(input, opts = {}, env) {
   // other, not side by side: both walk the same pools, and an account cut off
   // at fifty outbound calls a request should lose the route — which has a
   // fallback in the scan's own ladder — and never the scan.
+  // the liquidity-exit ledger beside the route: one small read of our own agent worker, at most 3 s, nothing on failure
+  const exitsP = s.quotable && /^0x[0-9a-f]{40}$/.test(String(s.address || '')) ? fetch(`https://agent.brainonbnb.com/liquidity-exits?token=${String(s.address).toLowerCase()}`, { signal: AbortSignal.timeout(3000) }).then((x) => (x.ok ? x.json() : null)).catch(() => null) : Promise.resolve(null);
   let r = null, routeError = null;
   if (s.quotable) {
     try { r = await swapRoute(address, { usd, codeChecked: true }); }
     catch (e) { routeError = e?.headline || e?.message || 'route check failed'; }
   }
-  return shape(s, r, usd, routeError, await ctl2P);
+  return shape(s, r, usd, routeError, await ctl2P, await exitsP);
 }

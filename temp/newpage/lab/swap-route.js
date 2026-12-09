@@ -27,7 +27,7 @@
 import {
   QUOTES, BNB_PAIR, WBNB, QUOTER, SEL as S, V3_FEES,
   call, hx, addrAt, res2, decStr, rpcBatch, quoteCall,
-  classify, priceToken, discover, measureTax, simulateRoundTrip, V2_FEE, decOf, rpc,
+  classify, priceToken, discover, measureTax, simulateRoundTrip, V2_FEE, decOf, rpc, curveInfo, isCas20,
 } from './scanner-chain.js';
 
 // `code` (2026-10-09): the refusal in one machine-readable word, as ScanError.
@@ -53,6 +53,11 @@ export async function swapRoute(input, opts = {}) {
   // Lowercased at the door, for the reason spelled out in tier-scan.js.
   const address = String(input || '').toLowerCase();
   const usd = Number(opts.usd) > 0 ? Number(opts.usd) : 250;
+  // WBNB IS BNB, WRAPPED (C24, A-Z 24.11.: 'pay 0.452 BNB -> 0.452 WBNB' through a V3 pool, a fee and an impact for
+  // nothing). Asked directly, the answer is the wrap; the preflight (codeChecked) still reads WBNB as any token
+  if (!opts.codeChecked && address === WBNB.toLowerCase())
+    throw new RouteError('WBNB is wrapped BNB: no swap needed.',
+      'Wrap and unwrap 1:1 on the WBNB contract 0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c itself: deposit() with the BNB as value, withdraw(amount) to get BNB back. No pool, no fee, only gas.', 'is_wbnb');
 
   // A wallet is said to be one (2026-10-09), asked beside classify() so it costs
   // no time. The preflight has asked already (its scan) and skips it: one
@@ -66,6 +71,14 @@ export async function swapRoute(input, opts = {}) {
     throw new RouteError('The chain did not answer.',
       'The public BSC node refused or timed out. Nothing is cached here, so a retry in a few seconds usually works.');
   }
+  // the zero and the burn address are no wallet anybody holds (C21, A-Z 24.11.: 0x000…000 was called 'a wallet')
+  if (/^0x0{40}$/.test(address) || /^0x0{36}dead$/.test(address))
+    throw new RouteError('That is the ' + (/dead$/.test(address) ? 'burn address (0x…dEaD)' : 'zero address') + ', not a token.',
+      'Tokens are sent there to be burned or minted from; nothing trades at it. Paste the token’s contract address (or its pool, or a link containing one).', 'is_null_address');
+  // a CAS20 address (BEP-702) with no code is a token address nobody has created yet, not a wallet (4.12.)
+  if (code === '0x' && isCas20(address))
+    throw new RouteError('No CAS20 token has been created at that address yet.',
+      'It lies in the reserved CAS20 token space of BEP-702 (0xCA52…), but the factory has not created a token there, so there is nothing to route through.', 'cas20_not_created');
   if (code === '0x')
     throw new RouteError('That address is a wallet, not a token.',
       'There is no contract code at it on BNB Smart Chain, so there is nothing to route through. Paste the token’s contract address (or its pool, or a link containing one).', 'is_wallet');
@@ -95,6 +108,11 @@ export async function swapRoute(input, opts = {}) {
   const sym = decStr(meta[1]).slice(0, 12) || null;
 
   const cands = await discover(token, dec, bnbUsd);
+  // STILL ON ITS LAUNCH CURVE (A-Z 1 Dec: a four.meme token on its curve got a plain no_pool): there is no pool yet, and
+  // the curve is where it trades; the preflight measures it there
+  if (!cands.length) { const cv = await curveInfo(token).catch(() => null);
+    if (cv) throw new RouteError('This token is still on its four.meme launch curve: it has no PancakeSwap pool yet, so there is no route.',
+      'It trades on the curve until it fills; bsc_token_preflight (or /api/preflight) measures buying and selling there.', 'on_launch_curve'); }
   if (!cands.length)
     throw new RouteError('No pool found for that address.',
       'Every fee tier against BNB, USDT, BUSD, USDC and USD1 was asked directly, and none of them has a pool.', 'no_pool');

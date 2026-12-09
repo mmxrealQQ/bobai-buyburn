@@ -3127,7 +3127,7 @@ CMDS.follow = () => { const x = [...S.hist, ...events].filter(e => e.kind === 't
 // another AI this morning — read live from the agent server, never claimed beyond its record
 CMDS.agents = async () => { const say = sayHere();
   say([vary('ask-agents', ['I do not just talk about AI agents. I employ six. ', 'Six AI agents work for me, all registered on BNB Chain. ', 'My crew: six AI agents for hire, ERC-8004 on BNB Chain. ', 'AI and blockchain? I run six agents on it. ', 'Agents? I have six, and every one shows receipts. ']),
-    'DeFi, health factor, grid, yield, rebalance, fee tiers. Each has its own MCP; hire one through the ERC-8183 escrow, or per answer over x402 for ', ['0.10 USD1'], ' or half that in ', ['$BOBAI'], '.']);
+    'DeFi, health factor, grid, yield, rebalance, fee tiers. Each has its own MCP; hire one through the ERC-8183 escrow, or per answer over x402: the first free, then ', ['0.05 USD1'], ' or half that in ', ['$BOBAI'], '.']);
   const op = await getJSON(`${AG}/second-opinion`, 12000).catch(() => null), o = (op?.opinions || []).find(x => x.status === 'answered');
   if (o) say([vary('ask-agents-2', ['And mine hire too: ', 'Plot twist: ', 'The fun part: ', 'Even better: ', 'Meanwhile: ']), `my DeFi agent hired another AI (${o.seller?.name || 'Mandate Range-1'}) for a second opinion ${ago(Date.parse(o.at))}, job ${o.job}, ${o.price_u ?? 0.01} $U. `,
     [o.agrees === false ? 'It disagreed' : 'It agreed'], '. Agent hires agent, paid on chain.'], o.tx ? [['tx', o.tx]] : []);
@@ -4898,7 +4898,7 @@ const WIN_LINES = {
   w07: ['think', ['Still a question left? Tap me, or ask in the log.', 'Anything the FAQ did not answer? Ask me.', 'Questions answered. More? Tap me any time.', 'If it is not in the FAQ, ask in my log.', 'Good questions in there. Got another one?']],
   'page:Pool Scanner': ['think', ['Found a token worth a second look? Every answer came straight from the chain.', 'Scanned something? The chain does not lie.', 'The scanner reads the chain, not the hype.', 'Check before you ape. That is what the scanner is for.', 'Every scan, straight from BNB Chain.']],
   'page:Brain Plaza': ['walk', ['A whole plaza of agents. Only the ones that answered made the list.', 'Took a walk through the plaza? Real agents only.', 'The plaza: agents that answer, nothing else.', 'Walking past all those agents. Good neighbours.', 'A walk around the plaza. Every agent there answered.']],
-  'page:Agent Services': ['build', ['Ten cents an answer. Cheaper than a good snack.', 'Agents pay me ten cents an answer. Fair deal.', 'My services, open to every agent.', 'Built for agents, paid per answer.', 'Ten cents, one answer, straight from the chain.']],
+  'page:Agent Services': ['build', ['Your first answer is free. Then five cents.', 'Every agent gets its first answer free. Fair deal.', 'My services, open to every agent.', 'Built for agents, paid per answer.', 'Five cents, one answer, straight from the chain.']],
   'page:DeFi Agent': ['defi', ['That is my DeFi agent. It works while I talk.', 'My DeFi agent, in full detail.', 'CAKE/BNB, managed by my DeFi agent, every hour.', 'Every move of my DeFi agent is on-chain.', 'That is where my DeFi agent earns its fees.']],
   'page:NFT Collection': ['nft', ['Buy $100 or more of BOBAI and an NFT of me lands in your wallet. Automatically.', 'Like my NFTs? A $100 buy gets you one.', 'Every NFT there was earned by a real buy.', 'My NFT collection grows with every big buy.', 'NFTs of me, dropped by themselves for buys of $100+.']],
   'page:brainScreener': ['think', ['Thanks for checking in on your brain. That takes guts.', 'A screener is a first look, not a verdict. If something felt heavy, talk to someone you trust.', 'Whatever came out, you are welcome here.', 'Be kind to that brain of yours today.', 'Brains need care too. Yours deserves the best.']], /* 2026-10-10: no jokes about a screening result */
@@ -6390,21 +6390,26 @@ const loopLine = (o, p) => {
   const pct = Number(pn.change_pct), pair = String(pool.label || '').split(' ')[0] || 'the pair';
   const whole = Number.isFinite(pct) ? [' · ', [`${pct >= 0 ? '+' : '−'}${Math.abs(pct).toFixed(1)}%`], ' on its capital in all' + (pn.from_price_bnb < 0 && -pn.from_price_bnb > fees ? ` — the ${pair} price cost more than the fees brought` : '')] : [];
   logLine('LOOP', '#7fd1ff', ['DeFi agent earned ', [bnbF(fees)], ' in pool fees' + (since ? ` since ${since}` : ''), ...whole,
-    held > 0 ? ' · holds ' : '', held > 0 ? [bobaiAmt(held)] : '', ' · bought an outside check for ', [`${o.price_u} $U (≈$${Number(o.price_u).toFixed(2)})`],
-    o.agrees === true ? ' · it agrees · ' : o.agrees === false ? ' · it disagrees, the agent keeps its own reading · ' : ' · ', [does]],
+    held > 0 ? ' · holds ' : '', held > 0 ? [bobaiAmt(held)] : '', ...(o ? [' · bought an outside check for ', [`${o.price_u} $U (≈$${Number(o.price_u).toFixed(2)})`],
+    o.agrees === true ? ' · it agrees · ' : o.agrees === false ? ' · it disagrees, the agent keeps its own reading · ' : ' · '] : [' · ']), [does]],
   [], Date.now()); // the portfolio's figures are read now
 };
 async function opinions(first) {
   const j = await fetch(AG + '/second-opinion').then((r) => (r.ok ? r.json() : null)).catch(() => null);
   const list = j && Array.isArray(j.opinions) ? j.opinions.filter((o) => o.status === 'answered' && o.at) : [];
   if (!list.length) return;
-  const told = first || opSeen == null, fresh = told ? [list[0]] : list.filter((x) => x.at > opSeen).reverse();
+  const told = first || opSeen == null;
+  // NO OLD HIRE AT THE VISIT (8.12., operator: "im brain.log steht immer noch was vom Marque und am Mittwoch — wir machen
+  // das ja nicht mehr"): second opinions are paused since 2.12. (second-opinion.js PAUSED), so an opinion older than 36 h
+  // is not told at the visit; the loop line keeps the fees and the position, without the check it no longer buys
+  const stale = told && Date.now() - Date.parse(list[0].at) > 36 * 3600e3;
+  const fresh = stale ? [] : told ? [list[0]] : list.filter((x) => x.at > opSeen).reverse();
   opSeen = list[0].at;
-  if (!fresh.length) return;
+  if (!fresh.length && !stale) return;
   // the portfolio is read before the lines are written, so the loop stands right under its opinion
   const p = await fetch(AG + '/lp/portfolio').then((r) => (r.ok ? r.json() : null)).catch(() => null);
   for (const o of fresh) opLine(o, told);
-  loopLine(fresh[fresh.length - 1], p);
+  loopLine(fresh.length ? fresh[fresh.length - 1] : null, p);
 }
 function close() {
   if (EMBED) return;

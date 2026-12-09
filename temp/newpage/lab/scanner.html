@@ -21,19 +21,19 @@
   <link rel="apple-touch-icon" href="logo.png?v=4">
   <meta property="og:title" content="Pool Scanner — what would buying this token really cost?">
   <meta property="og:description" content="Price impact, real cost, measured transfer tax and LP ownership for any BNB Chain token. Read live from the chain.">
-  <meta property="og:image" content="https://brainonbnb.com/og-banner.png">
+  <meta property="og:image" content="https://brainonbnb.com/og/page/scanner.png">
   <meta property="og:url" content="https://brainonbnb.com/scanner">
   <meta property="og:type" content="website">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Pool Scanner — what would buying this token really cost?">
   <meta name="twitter:description" content="Price impact, real cost, measured transfer tax and LP ownership for any BNB Chain token.">
-  <meta name="twitter:image" content="https://brainonbnb.com/og-banner.png">
+  <meta name="twitter:image" content="https://brainonbnb.com/og/page/scanner.png">
   <!-- The dashboard's own stylesheet, same ?v= as index.html so a visitor who
        has been there already has it in cache. Nav, footer, section frame, the
        colour tokens and the aurora all come from it — this page is part of the
        site rather than a lookalike. Bump this ?v= together with index.html. -->
-  <link rel="preload" href="styles.css?v=79" as="style">
-  <link rel="stylesheet" href="styles.css?v=79">
+  <link rel="preload" href="styles.css?v=86" as="style">
+  <link rel="stylesheet" href="styles.css?v=86">
   <style>
     /* Only what the dashboard has no equivalent for: the search field, the
        result header, the ladder and the flag grid. Everything reuses the
@@ -95,6 +95,7 @@
     .sc-feed-t{width:100%;border-collapse:collapse;margin-top:12px;font-size:.78rem}
     .sc-feed-t th{text-align:left;font-weight:600;color:var(--muted);font-size:.68rem;letter-spacing:.4px;text-transform:uppercase;padding:4px 8px 6px;border-bottom:1px solid var(--border)}
     .sc-feed-t td{padding:8px;border-bottom:1px solid rgba(255,255,255,.06);vertical-align:top;white-space:nowrap}
+    @media(max-width:640px){.sc-feed-t,.sc-feed-t tbody{display:block}.sc-feed-t tr:first-child{display:none}.sc-feed-t tr{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px 10px;padding:10px 2px;border-bottom:1px solid rgba(255,255,255,.08);cursor:pointer}.sc-feed-t td{border:0;padding:0;white-space:normal;min-width:0}.sc-feed-t td:first-child{grid-column:1/-1}.sc-feed-t td:nth-child(2){grid-column:1/-1}.sc-feed-t td[data-l]:not(:first-child)::before{content:attr(data-l);display:block;font-size:.6rem;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}}
     .sc-feed-t tr[tabindex]{cursor:pointer}
     .sc-feed-t tr[tabindex]:hover td,.sc-feed-t tr[tabindex]:focus-visible td{background:rgba(240,185,11,.06)}
     .sc-feed-t tr:focus-visible{outline:none}
@@ -253,7 +254,7 @@
        forgotten, and it is gone by the time there are actual numbers on screen —
        which is exactly when this needs to be readable. So it lives in the
        document, below the result, and nothing ever hides it. */
-    .sc-note{margin-top:34px;padding:20px 22px;border:1px solid rgba(240,185,11,.22);
+    .sc-note{margin-top:34px;margin-left:auto;margin-right:auto;max-width:620px;padding:20px 22px; /* as wide as its text: a full-width box left an empty band on the right (A-Z 23.11.) */ border:1px solid rgba(240,185,11,.22);
       border-radius:16px;background:rgba(240,185,11,.035)}
     .sc-note h2{font-family:'Space Grotesk',sans-serif;font-size:.86rem;font-weight:700;
       color:var(--gold);letter-spacing:-.2px;margin-bottom:10px}
@@ -287,6 +288,8 @@
     .vd-mid::before{content:'\0021';color:#ffc46b}
     .vd-bad::before{content:'\26a0';color:#ff8f6b}
     .vd-unknown::before{content:'\003f';color:var(--muted)}
+    .vd-size{padding-left:13px;border-style:dashed}.vd-size .rt-form{margin-top:0}.vd-size .rt-inp{width:96px;padding:6px 9px}.vd-size .sc-tierbtn{padding:6px 14px}
+    .vd-size .vd-size-out:empty{display:none}.vd-size .vd-size-out{color:var(--text,#f3ece6);font-size:.78rem}
     .vd-good{border-color:rgba(63,224,154,.28)}
     .vd-mid{border-color:rgba(255,196,107,.28)}
     .vd-bad{border-color:rgba(255,143,107,.32)}
@@ -416,7 +419,7 @@
       </div>
       <div class="sc-status" id="sc-status" role="status" aria-live="polite"></div>
       <div class="sc-try" id="sc-try"></div>
-      <p class="hx-trust"><span><span class="hx-dot"></span>Free, no wallet, nothing sent from your account</span><span><b>Still being built.</b> Our own reading of the chain, never advice. <a href="#sc-note">Read the note</a></span><span>On PancakeSwap? <a href="/pancakeswap">All PancakeSwap tools</a></span><span>Building a bot? <a href="/api/">The same scan as JSON, no key</a></span></p>
+      <p class="hx-trust"><span><span class="hx-dot"></span>Free, no wallet, nothing sent from your account</span><span>Our own reading of the chain, never advice. <a href="#sc-note">Read the note</a></span><span>On PancakeSwap? <a href="/pancakeswap">All PancakeSwap tools</a></span><span>Building a bot? <a href="/api/">The same scan as JSON, no key</a></span></p>
       <!-- The launch curve, live. Read from four.meme's own contract on
            demand: which tokens traded in the last few minutes, how far the
            raise is, and what $100 costs to buy and to sell — before any pool
@@ -424,6 +427,12 @@
       <div class="sc-feed" id="sc-feed">
         <div class="sc-feed-h"><b>On four.meme right now</b><span>The tokens traded on the launch curve in the last few minutes, and what $100 costs to buy and to sell there &mdash; before any pool exists. Read from four.meme&rsquo;s contract when you ask.</span><button id="sc-feed-go" type="button">Show me</button></div>
         <div id="sc-feed-body"></div>
+      </div>
+      <!-- WHERE LIQUIDITY IS LEAVING (2026-12-05, the whole market falling): the same box, the whole chain — every
+           removal of liquidity in the last 24 h, net of the adds, ranked (agent worker liq-exits.js, read by our node) -->
+      <div class="sc-feed" id="sc-exits">
+        <div class="sc-feed-h"><b>Where liquidity is leaving</b><span>The BSC pools that lost the most liquidity in the last 24 hours, net of what was added back, and how much of each pool that was. Read from the chain by our own node.</span><button id="sc-exits-go" type="button">Show me</button></div>
+        <div id="sc-exits-body"></div>
       </div>
     </div>
 
@@ -494,6 +503,6 @@
 </div></footer>
 </div>
 <!-- Bump both ?v= when editing: the files are cached for a week. -->
-<script src="scanner.js?v=83" type="module"></script>
+<script src="scanner.js?v=97" type="module"></script>
 </body>
 </html>

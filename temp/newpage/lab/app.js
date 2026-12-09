@@ -217,7 +217,10 @@ let BOBAI_USD=0,BOBAI_DEAD=0,BOBAI_OURS=0;
 const NUMS=window.__bobaiNums={chain:null,lpLocked:null,burns:null,liq:null,gg:null,bb3:null};
 function numsOut(){try{dispatchEvent(new Event('bobai:nums'))}catch(e){}}
 function bobaiSub(){const e=document.getElementById('bobai-burned-usd');if(!e)return;if(!(BOBAI_OURS>0)){e.textContent='';return}const ou=BOBAI_DEAD>0&&BOBAI_USD>0?BOBAI_USD*BOBAI_OURS/BOBAI_DEAD:0;e.textContent=nf(BOBAI_OURS)+' by the bot'+(BOBAI_DEAD>0?' ('+(BOBAI_OURS/BOBAI_DEAD*100).toFixed(1)+'%'+(ou>0?', ≈$'+nf(ou,ou>=1000?0:2):'')+')':'')}
-function bobSub(){const e=document.getElementById('bob-burned-usd');if(!e)return;const p=[];if(BOB_OURS>0){const ou=BOB_DEAD>0&&BOB_USD>0?BOB_USD*BOB_OURS/BOB_DEAD:0;p.push(nf(BOB_OURS)+' by the bot'+(BOB_DEAD>0?' ('+(BOB_OURS/BOB_DEAD*100).toFixed(1)+'%'+(ou>0?', ≈$'+nf(ou,ou>=1000?0:2):'')+')':''))}e.textContent=p.join(' · ')}
+// THE $BOB HALL OF HONOR, LIVE (2026-12-01, operator: "the values must be dynamic"): the share of all $BOB at the dead address
+// and that total are read on-chain like the tile above; the dollars beside every amount already follow the live prices (usdIn)
+function bhSub(){const s=document.getElementById('bh-share'),d=document.getElementById('bh-dead');if(!(BOB_DEAD>0&&BOB_OURS>0))return;if(s)s.textContent=(BOB_OURS/BOB_DEAD*100).toFixed(1)+'%';if(d)d.textContent=(BOB_DEAD/1e9).toFixed(1)+'B'}
+function bobSub(){bhSub();const e=document.getElementById('bob-burned-usd');if(!e)return;const p=[];if(BOB_OURS>0){const ou=BOB_DEAD>0&&BOB_USD>0?BOB_USD*BOB_OURS/BOB_DEAD:0;p.push(nf(BOB_OURS)+' by the bot'+(BOB_DEAD>0?' ('+(BOB_OURS/BOB_DEAD*100).toFixed(1)+'%'+(ou>0?', ≈$'+nf(ou,ou>=1000?0:2):'')+')':''));p.push('burn ended Nov 27, 2026')}e.textContent=p.join(' · ')}
 function ggUsd(){const e=document.getElementById("gg-usd");if(!e||!(BNBP>0))return;e.textContent="$"+(GG_BNB*BNBP).toFixed(2)}
 // EVERY TOKEN AMOUNT WITH ITS DOLLARS (2026-10-10, operator: "when he talks about $BOBAI, $BNB, $BOB, the USD value —
 // in the windows too"): every "<amount> BOBAI / BNB / BOB" this page prints gets "≈$x" beside it at today's price (the
@@ -474,7 +477,7 @@ function sources(){
   card('lq-init',launch);
   if(botLp){
     card('lq-bot',botLp.lp);
-    put('lq-bot-sub',botLp.n+' adds across Liquidity Boost I, II and III. Runs on its own, every cycle.');
+    put('lq-bot-sub',botLp.n+' adds: Liquidity Boost I, II and III, and since Dec 1, 2026 liquidity for good. Runs on its own, every cycle.');
     const dev=total-launch-botLp.lp;
     if(dev>0){
       card('lq-man',dev);
@@ -632,6 +635,15 @@ document.addEventListener('click',e=>{
 const TX_CHUNK=60;
 function paintRows(id,rows){
   const body=document.getElementById(id);if(!body)return;
+  // A TABLE IN A CLOSED WINDOW WAITS (C40, A-Z 24.11.: the front page carried 6,723 elements, 5,859 of them in the four
+  // closed windows - the archive's run tables alone 3,700 - built at load for nobody): its rows are kept and drawn when
+  // the window opens (brain.js unhides it); the classic page and /token have no windows and draw at once as before
+  const win=body.closest('.bw-win');
+  if(win&&win.hidden){
+    (win.__pend=win.__pend||new Map()).set(id,rows);
+    if(!win.__obs){win.__obs=new MutationObserver(()=>{if(win.hidden||!win.__pend.size)return;const p=[...win.__pend];win.__pend.clear();for(const [k,r] of p)paintRows(k,r)});win.__obs.observe(win,{attributes:true,attributeFilter:['hidden']})}
+    return;
+  }
   const wrap=body.closest('.txw');
   if(body.__more&&wrap)wrap.removeEventListener('scroll',body.__more);
   body.__more=null;
@@ -647,7 +659,7 @@ function paintRows(id,rows){
   body.__more=more;
   wrap.addEventListener('scroll',more,{passive:true});
 }
-function bdata(b){try{if(b&&b.length>0){BOB_OURS=b.reduce((s,x)=>s+(parseFloat(x.bob||x.bobBurned)||0),0);bobSub();BOBAI_OURS=b.reduce((s,x)=>s+(parseFloat(x.bobaiBurned)||0),0);bobaiSub();const rows=[];for(const x of[...b].reverse()){const t=tcell(x.time),ba=parseFloat(x.bob||x.bobBurned||0),bt2=x.burnTx||x.bobBurnTx;if(ba>0&&bt2)rows.push(`<tr><td>${t}</td><td><span class="tb">BURN BOB</span></td><td>${nf(ba)} BOB</td><td><a class="txl" href="https://bscscan.com/tx/${bt2}" target="_blank" rel="noopener">${bt2.slice(0,6)}…${bt2.slice(-4)}</a></td></tr>`);const aa=parseFloat(x.bobaiBurned||0),at=x.bobaiBurnTx;if(aa>0&&at)rows.push(`<tr><td>${t}</td><td><span class="tba">BURN BOBAI</span></td><td>${nf(aa)} BOBAI</td><td><a class="txl" href="https://bscscan.com/tx/${at}" target="_blank" rel="noopener">${at.slice(0,6)}…${at.slice(-4)}</a></td></tr>`);if(x.bobaiNote)rows.push(`<tr><td>${t}</td><td><span class="tba" style="opacity:.5">BURN BOBAI</span></td><td style="opacity:.5">failed</td><td style="opacity:.5">${x.bobaiNote}</td></tr>`);if(x.bobaiCreatorTx)rows.push(`<tr><td>${t}</td><td><span class="tcr">CREATOR</span></td><td>${parseFloat(x.bobaiBurnBnb).toFixed(4)} BNB</td><td><a class="txl" href="https://bscscan.com/tx/${x.bobaiCreatorTx}" target="_blank" rel="noopener">${x.bobaiCreatorTx.slice(0,6)}…${x.bobaiCreatorTx.slice(-4)}</a></td></tr>`);if(x.creatorTx)rows.push(`<tr><td>${t}</td><td><span class="tcr">CREATOR</span></td><td>${parseFloat(x.creatorBnb).toFixed(4)} BNB</td><td><a class="txl" href="https://bscscan.com/tx/${x.creatorTx}" target="_blank" rel="noopener">${x.creatorTx.slice(0,6)}…${x.creatorTx.slice(-4)}</a></td></tr>`);if(x.lpAgentTx)rows.push(`<tr><td>${t}</td><td><span class="tlp">DEFI AGENT</span></td><td>${parseFloat(x.lpAgentBnb).toFixed(4)} BNB</td><td><a class="txl" href="https://bscscan.com/tx/${x.lpAgentTx}" target="_blank" rel="noopener">${x.lpAgentTx.slice(0,6)}…${x.lpAgentTx.slice(-4)}</a></td></tr>`);if(x.giggleTx)rows.push(`<tr><td>${t}</td><td><span class="tgg">GIGGLE POT</span></td><td>${parseFloat(x.giggleBnb).toFixed(4)} BNB</td><td><a class="txl" href="https://bscscan.com/tx/${x.giggleTx}" target="_blank" rel="noopener">${x.giggleTx.slice(0,6)}…${x.giggleTx.slice(-4)}</a></td></tr>`)}put('burn-count',b.length.toString());paintRows('tx-body',rows)}}catch(e){}}
+function bdata(b,lq){try{if(b&&b.length>0){/* LIQUIDITY FOR GOOD IN THE FEED (A-Z 1 Dec): a run since Dec 1 pays its third into the pool, logged in bobai-liq-log.json; its add sits beside the run so the feed shows all three slices */const LQ=(lq||[]).filter(l=>Date.parse(l.time)>=Date.parse('2026-12-01T00:01:00Z'));BOB_OURS=b.reduce((s,x)=>s+(parseFloat(x.bob||x.bobBurned)||0),0);bobSub();BOBAI_OURS=b.reduce((s,x)=>s+(parseFloat(x.bobaiBurned)||0)+(parseFloat(x.existingBobaiBurned)||0),0);/* +existingBobaiBurned: the 29 Mar run burned 7.78M BOBAI the wallet already held, its own tx (A-Z 24.11.) */bobaiSub();const rows=[];for(const x of[...b].reverse()){const t=tcell(x.time),ba=parseFloat(x.bob||x.bobBurned||0),bt2=x.burnTx||x.bobBurnTx;if(ba>0&&bt2)rows.push(`<tr><td>${t}</td><td><span class="tb">BURN BOB</span></td><td>${nf(ba)} BOB</td><td><a class="txl" href="https://bscscan.com/tx/${bt2}" target="_blank" rel="noopener">${bt2.slice(0,6)}…${bt2.slice(-4)}</a></td></tr>`);const aa=parseFloat(x.bobaiBurned||0),at=x.bobaiBurnTx;if(aa>0&&at)rows.push(`<tr><td>${t}</td><td><span class="tba">BURN BOBAI</span></td><td>${nf(aa)} BOBAI</td><td><a class="txl" href="https://bscscan.com/tx/${at}" target="_blank" rel="noopener">${at.slice(0,6)}…${at.slice(-4)}</a></td></tr>`);if(x.bobaiNote)rows.push(`<tr><td>${t}</td><td><span class="tba" style="opacity:.5">BURN BOBAI</span></td><td style="opacity:.5">failed</td><td style="opacity:.5">${x.bobaiNote}</td></tr>`);if(x.bobaiCreatorTx)rows.push(`<tr><td>${t}</td><td><span class="tcr">CREATOR</span></td><td>${parseFloat(x.bobaiBurnBnb).toFixed(4)} BNB</td><td><a class="txl" href="https://bscscan.com/tx/${x.bobaiCreatorTx}" target="_blank" rel="noopener">${x.bobaiCreatorTx.slice(0,6)}…${x.bobaiCreatorTx.slice(-4)}</a></td></tr>`);if(x.creatorTx)rows.push(`<tr><td>${t}</td><td><span class="tcr">CREATOR</span></td><td>${parseFloat(x.creatorBnb).toFixed(4)} BNB</td><td><a class="txl" href="https://bscscan.com/tx/${x.creatorTx}" target="_blank" rel="noopener">${x.creatorTx.slice(0,6)}…${x.creatorTx.slice(-4)}</a></td></tr>`);{const xt=Date.parse(x.time),l=xt>=Date.parse('2026-12-01T00:01:00Z')&&LQ.find(l=>Math.abs(Date.parse(l.time)-xt)<20*60e3);if(l&&l.addLiqTx)rows.push(`<tr><td>${t}</td><td><span class="tlp">LIQ ADD</span></td><td>${parseFloat(l.bnb).toFixed(4)} BNB · LP burned</td><td><a class="txl" href="https://bscscan.com/tx/${l.addLiqTx}" target="_blank" rel="noopener">${l.addLiqTx.slice(0,6)}…${l.addLiqTx.slice(-4)}</a></td></tr>`)}if(x.lpAgentTx)rows.push(`<tr><td>${t}</td><td><span class="tlp">DEFI AGENT</span></td><td>${parseFloat(x.lpAgentBnb).toFixed(4)} BNB</td><td><a class="txl" href="https://bscscan.com/tx/${x.lpAgentTx}" target="_blank" rel="noopener">${x.lpAgentTx.slice(0,6)}…${x.lpAgentTx.slice(-4)}</a></td></tr>`);if(x.giggleTx)rows.push(`<tr><td>${t}</td><td><span class="tgg">GIGGLE POT</span></td><td>${parseFloat(x.giggleBnb).toFixed(4)} BNB</td><td><a class="txl" href="https://bscscan.com/tx/${x.giggleTx}" target="_blank" rel="noopener">${x.giggleTx.slice(0,6)}…${x.giggleTx.slice(-4)}</a></td></tr>`)}put('burn-count',b.length.toString());paintRows('tx-body',rows)}}catch(e){}}
 // The three log files used to be fetched in a serial then-chain — and
 // bobai-liq-log.json twice over, once for each campaign card. One parallel
 // round of fetches, each file read exactly once.
@@ -661,11 +673,14 @@ function bdata(b){try{if(b&&b.length>0){BOB_OURS=b.reduce((s,x)=>s+(parseFloat(x
 // modified" instead of the full 88 KB.
 // liq-boost-log.json is the finished $BOB archive from June and never changes
 // again — it is fetched exactly once, at load.
+// burns.json only where it is shown (2026-11-22, A-Z speed): /token, /defi and /liquidity read nothing from it but took
+// all 134 KB (compressed, ~470 runs) on every visit; the burn table, the burn sums and the Giggle card are its only users.
+const NEED_BURNS=['tx-body','gg-count','burn-count','bob-burned-usd','bobai-burned-usd'].some(id=>document.getElementById(id));
 async function logs(){
-  const [burns,bb]=await Promise.all([gj('burns.json'),gj('bobai-liq-log.json')]);
+  const [burns,bb]=await Promise.all([NEED_BURNS?gj('burns.json'):null,gj('bobai-liq-log.json')]);
   if(burns)NUMS.burns=burns;if(bb)NUMS.liq=bb;
-  bdata(burns);bbdata(bb);bb2data(bb);bb3data(bb);lfgdata(bb);bbsrc(bb);ggdata(burns);
-  return !!(burns&&bb);
+  bdata(burns,bb);bbdata(bb);bb2data(bb);bb3data(bb);lfgdata(bb);bbsrc(bb);ggdata(burns);
+  return !!((burns||!NEED_BURNS)&&bb);
 }
 // Static file, appended once per manual run: read once at load, and fetched
 // directly rather than through gj() — that helper probes the log worker first,
@@ -738,7 +753,13 @@ function bb2data(all){try{if(!all)return;const entries=all.filter(x=>{const t=ne
 function bb3data(all){try{if(!all)return;const entries=all.filter(x=>{const t=new Date(x.time).getTime();return t>=BB3_START&&t<BB3_END});const put=(k,v)=>{for(const p of['bb3-','bb3a-']){const e=document.getElementById(p+k);if(e)e.textContent=v}};put('count',entries.length);let totalBnb=0;let totalLp=0;const rows=[];for(const x of[...entries].reverse()){const t=tcell(x.time);const bnb=parseFloat(x.bnb||0);totalBnb+=bnb;const lp=x.lpBurned||'--';if(lp!=='--')totalLp+=parseFloat(lp);const tx=x.addLiqTx||'';rows.push('<tr><td>'+t+'</td><td>'+bnb.toFixed(4)+' BNB</td><td>'+(lp==='--'?'--':nf(lp,4))+'</td><td>'+(tx?'<a class="txl" href="https://bscscan.com/tx/'+tx+'" target="_blank" rel="noopener">'+tx.slice(0,6)+'…'+tx.slice(-4)+'</a>':'--')+'</td></tr>')}NUMS.bb3={count:entries.length,bnb:totalBnb,lp:totalLp,start:BB3_START,end:BB3_END};put('bnb',totalBnb.toFixed(4)+' BNB');put('lp',nf(totalLp,2));if(rows.length){paintRows('bb3-tx-body',rows);paintRows('bb3a-tx-body',rows)}}catch(e){console.error('bb3data error:',e)}}
 
 // === $BOBAI LIQUIDITY FOR GOOD DATA (from LFG_START, no end; the same log as the boosts) ===
-function lfgdata(all){try{if(!all)return;const entries=all.filter(x=>new Date(x.time).getTime()>=LFG_START);let totalBnb=0;let totalLp=0;const rows=[];for(const x of[...entries].reverse()){const t=tcell(x.time);const bnb=parseFloat(x.bnb||0);totalBnb+=bnb;const lp=x.lpBurned||'--';if(lp!=='--')totalLp+=parseFloat(lp);const tx=x.addLiqTx||'';rows.push('<tr><td>'+t+'</td><td>'+bnb.toFixed(4)+' BNB</td><td>'+(lp==='--'?'--':nf(lp,4))+'</td><td>'+(tx?'<a class="txl" href="https://bscscan.com/tx/'+tx+'" target="_blank" rel="noopener">'+tx.slice(0,6)+'…'+tx.slice(-4)+'</a>':'--')+'</td></tr>')}NUMS.lfg={count:entries.length,bnb:totalBnb,lp:totalLp,start:LFG_START,end:Infinity};const cEl=document.getElementById('lfg-count');if(!cEl)return;cEl.textContent=entries.length;document.getElementById('lfg-bnb').textContent=totalBnb.toFixed(4)+' BNB';document.getElementById('lfg-lp').textContent=nf(totalLp,2);if(rows.length)paintRows('lfg-tx-body',rows)}catch(e){console.error('lfgdata error:',e)}}
+function lfgdata(all){try{if(!all)return;const entries=all.filter(x=>new Date(x.time).getTime()>=LFG_START);let totalBnb=0;let totalLp=0;const rows=[];for(const x of[...entries].reverse()){const t=tcell(x.time);const bnb=parseFloat(x.bnb||0);totalBnb+=bnb;const lp=x.lpBurned||'--';if(lp!=='--')totalLp+=parseFloat(lp);const tx=x.addLiqTx||'';rows.push('<tr><td>'+t+'</td><td>'+bnb.toFixed(4)+' BNB</td><td>'+(lp==='--'?'--':nf(lp,4))+'</td><td>'+(tx?'<a class="txl" href="https://bscscan.com/tx/'+tx+'" target="_blank" rel="noopener">'+tx.slice(0,6)+'…'+tx.slice(-4)+'</a>':'--')+'</td></tr>')}NUMS.lfg={count:entries.length,bnb:totalBnb,lp:totalLp,start:LFG_START,end:Infinity};const cEl=document.getElementById('lfg-count');if(!cEl)return;if(!entries.length&&(window.__bobaiNow?window.__bobaiNow():Date.now())<LFG_START){/* C16 (A-Z 24.11.): '0 · 0.0000 BNB · 0.00' before it began read as a campaign that did nothing */cEl.textContent='from Dec 1';for(const k of['lfg-bnb','lfg-lp']){const e=document.getElementById(k);if(e)e.textContent='—'}return}cEl.textContent=entries.length;document.getElementById('lfg-bnb').textContent=totalBnb.toFixed(4)+' BNB';document.getElementById('lfg-lp').textContent=nf(totalLp,2);if(rows.length)paintRows('lfg-tx-body',rows)}catch(e){console.error('lfgdata error:',e)}}
+// WHAT THE POOL CAN TAKE, NOW (2026-12-05, operator, the whole market falling: "what can we do for the community"): a
+// holder in a crash asks "can I still get out, and is the pool getting thinner?" — the pool answers it. From the pair's
+// live reserves (/api/liquidity, read on chain): the share of the LP at the dead address (nobody can pull it) and what a
+// $100 and a $1,000 sell would do to the price: the 3% tax leaves first, the pool keeps its 0.25% fee, constant product.
+function lfgDepth(){const L=document.getElementById('lfg-locked');if(!L||document.hidden)return;fetch('/api/liquidity').then(r=>r.ok?r.json():null).then(d=>{if(!d||!d.reserves||!(d.wbnb_side_usd>0))return;const x=Number(d.reserves.bobai),side=d.wbnb_side_usd;if(!(x>0))return;const px=side/x;/* $ per BOBAI at the pool price */const move=u=>{const a=u/px*0.97;const r=x*x/((x+a*0.9975)*(x+a));return '−'+((1-r)*100).toFixed(1)+'%'};const lp=Math.floor(Number(d.lp_burned_percent)*100)/100;L.textContent=lp.toFixed(2)+'%';const s1=document.getElementById('lfg-s100'),s2=document.getElementById('lfg-s1k'),c=document.getElementById('lfg-depth-cap');if(s1)s1.textContent=move(100);if(s2)s2.textContent=move(1000);if(c){const b=Number(d.reserves.wbnb);c.textContent='Read from the pool now: '+b.toFixed(2)+' BNB ($'+Math.round(side).toLocaleString('en-US')+') + '+(x/1e6).toFixed(1)+'M $BOBAI ($'+Math.round(side).toLocaleString('en-US')+') · the LP at the dead address cannot be pulled by anyone · every add above makes a sell move the price less'}}).catch(()=>{})}
+lfgDepth();setInterval(lfgDepth,2*60e3);
 
 // === THE LIBRARY: copy buttons and the in-page code viewer ===
 // Reading the code should not cost a download. The viewer fetches the bundle's
@@ -924,26 +945,11 @@ function lfgdata(all){try{if(!all)return;const entries=all.filter(x=>new Date(x.
   render();
 }();
 
-// === GIGGLE ACADEMY POT COUNTDOWN — to the start before Sep 17, to the end during the window ===
-!function(){
-  function tick(){
-    const now=Date.now();
-    const dEl=document.getElementById('gg-days');if(!dEl)return;
-    let diff,label,phase;
-    if(now<GG_START){diff=GG_START-now;label='until collecting starts';phase='collecting starts Sep 17, 00:01 UTC'}
-    else if(now<GG_END){diff=GG_END-now;label='until collecting ends';phase='collecting now — until Nov 20, 00:01 UTC'}
-    // after the window (2026-11-09): "donated" only once giggle-donation.json carries the transaction, with it as the proof
-    else if(GG_DONE){diff=0;label='donated to Giggle Academy';phase='donated Nov 20 · '+GG_DONE.bnb+' BNB · tx '+GG_DONE.tx.slice(0,6)+'…'+GG_DONE.tx.slice(-4)}
-    else{diff=0;label='collecting ended';phase='collected — the donation to Giggle Academy is on its way'}
-    const d=Math.floor(diff/86400000),h=Math.floor((diff%86400000)/3600000),m=Math.floor((diff%3600000)/60000);
-    dEl.textContent=d;
-    const hEl=document.getElementById('gg-hours'),mEl=document.getElementById('gg-mins'),lEl=document.getElementById('gg-cd-label'),pEl=document.getElementById('gg-phase');
-    if(hEl)hEl.textContent=h;if(mEl)mEl.textContent=m;if(lEl)lEl.textContent=label;if(pEl)pEl.textContent=phase;
-    if(pEl&&GG_DONE&&now>=GG_END){const a=document.createElement('a');a.className='txl';a.href='https://bscscan.com/tx/'+GG_DONE.tx;a.target='_blank';a.rel='noopener';a.textContent=phase;pEl.textContent='';pEl.appendChild(a)}
-  }
-  fetch('/giggle-donation.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j&&/^0x[0-9a-fA-F]{64}$/.test(j.tx||'')&&+j.bnb>0){GG_DONE=j;tick()}}).catch(()=>{});
-  tick();setInterval(tick,60000);
-}();
+// === GIGGLE ACADEMY POT — DONATED AND ARCHIVED (2026-11-20) ===
+// The countdown and its live card are gone: the pot ended Nov 20, 00:01 UTC and was donated the same day; the archive card
+// (#giggle-done) carries the receipt in its HTML. GG_DONE is still read for the Brain page's lines (brain/cards.js), and only a
+// transaction in /giggle-donation.json makes them say donated.
+fetch('/giggle-donation.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j&&/^0x[0-9a-fA-F]{64}$/.test(j.tx||'')&&+j.bnb>0)GG_DONE=j}).catch(()=>{});
 
 // === LIQ BOOST III COUNTDOWN — to the start before it, to the end during the window ===
 !function(){
@@ -981,7 +987,7 @@ function lfgdata(all){try{if(!all)return;const entries=all.filter(x=>new Date(x.
     dEl.textContent=Math.floor(diff/86400000);
     document.getElementById('lfg-hours').textContent=Math.floor((diff%86400000)/3600000);
     document.getElementById('lfg-mins').textContent=Math.floor((diff%3600000)/60000);
-    document.getElementById('lfg-phase').textContent=before?'starts Dec 1, 00:01 UTC':'running since Dec 1, 2026 — for good';
+    document.getElementById('lfg-phase').textContent=before?'starts Dec 1, 00:01 UTC':'for good';
   }
   tick();setInterval(tick,60000);
 }();
@@ -1070,6 +1076,9 @@ function lfgdata(all){try{if(!all)return;const entries=all.filter(x=>new Date(x.
     const showBox=(id,pct)=>{const box=document.getElementById(id),arrow=document.getElementById(id+'-arrow'),p=box&&box.querySelector('.p');const on=!!pct;if(box)box.style.display=on?'':'none';if(arrow)arrow.style.display=on?'':'none';if(p&&on)p.textContent=pct};
     // the liquidity share got its own box (2026-10-05): five boxes summed to 2.5% of the 3%
     showBox('tf-liq',active&&active.liqPct);showBox('tf-lp',active&&active.lpPct);showBox('tf-giggle',active&&active.gigglePct);
+    // no $BOB burn from Dec 1, 2026 (operator: "burn $BOB kann jetzt raus"): its box and the arrow before it leave the flow;
+    // the burns themselves are honored in the archive card #bob-burn-done
+    {const bx=pB&&pB.closest('.tf'),ar=bx&&bx.previousElementSibling,off=!!active&&active.bobPct==='0%';if(bx)bx.style.display=off?'none':'';if(ar&&ar.classList.contains('ta'))ar.style.display=off?'none':''}
     // The "How it works" card two rows up used to state a flat ~1/1/1 while the
     // panel right below it showed the campaign split. One page cannot say two
     // things about the same tax, so the card reads from the same schedule — and
@@ -1077,7 +1086,10 @@ function lfgdata(all){try{if(!all)return;const entries=all.filter(x=>new Date(x.
     // (2026-09-12: "0.9/0.1/0.9 + 0.3" left 0.8% unexplained).
     const st=document.getElementById('step-split');
     // every part by name (2026-09-27): "0.8%/0.3%/0.8% + 0.5% …" left a reader to guess which number was which
-    if(st)st.textContent=active?[[active.bobaiPct,'$BOBAI burn'],[active.bobPct,'$BOB burn'],[active.liqPct,active.liqLabel||'liquidity'],[active.lpPct,'DeFi agent'],[active.gigglePct,'Giggle pot'],[active.creatorPct,'creator']].filter(p=>p[0]).map(p=>p[0]+' '+p[1]).join(' · '):'~1/1/1';
+    if(st)st.textContent=active?[[active.bobaiPct,'$BOBAI burn'],[active.bobPct,'$BOB burn'],[active.liqPct,active.liqLabel||'liquidity'],[active.lpPct,'DeFi agent'],[active.gigglePct,'Giggle pot'],[active.creatorPct,'creator']].filter(p=>p[0]&&p[0]!=='0%').map(p=>p[0]+' '+p[1]).join(' · '):'~1/1/1';
+    // From Dec 1, 2026 nothing burns $BOB any more: step 4 names what the bot sends to dead from then on (A-Z 2026-11-21)
+    const sb=document.getElementById('step-burn');
+    if(sb&&active&&active.bobPct==='0%'&&!sb.dataset.lfg){sb.dataset.lfg='1';sb.textContent='$BOBAI and the LP of every liquidity add sent to dead address.'}
   }
   apply();setInterval(apply,60000);
 }();
@@ -1226,6 +1238,8 @@ function fillLpPortfolio(){
   return fetch('https://agent.brainonbnb.com/lp/portfolio', {cache:'no-store'}).then(r => r.ok ? r.json() : null).catch(() => null).then(m => {
     if(!m || !m.put_in){ box.innerHTML = '<p class="agt-note">The portfolio could not be read right now. The record itself: <a href="https://agent.brainonbnb.com/lp/agent" rel="noopener">/lp/agent</a>.</p>'; return; }
     const h = m.holdings, p = m.pnl, d = m.day || {};
+    { const t = document.getElementById('lp-yours-ours'), pos = String((m.pool && m.pool.position) || '').replace(/\D/g, '');
+      if (t && pos) { t.dataset.id = pos; t.textContent = 'Try it on ours: #' + pos + ' →'; t.hidden = false; } }
     if (n(m.put_in.usd) > 0 && n(m.put_in.bnb) > 0) { window.__pfBnbUsd = n(m.put_in.usd) / n(m.put_in.bnb); setTimeout(lpCurveUsd, 0); }
     const pct = (n(p.change_pct) > 0 ? '+' : n(p.change_pct) < 0 ? '−' : '') + Math.abs(n(p.change_pct)).toFixed(1) + '%';
     const range = m.pool.in_range == null ? '' : m.pool.in_range ? '✅ <b>in range</b>' : m.pool.at_edge ? '⏸ <b>waiting at the edge</b> <span class="m">(just re-set, earns from the first tick inside)</span>' : '⏳ <b>out of range</b>' + (m.pool.outside_hours != null ? ' for ' + esc(m.pool.outside_hours) + ' h' : '');
@@ -1233,16 +1247,19 @@ function fillLpPortfolio(){
     const tiles =
       '<div class="pf-date">' + esc(day(m.checked_at || m.date, true)) + '</div>' +
       tile('Put in', bnb(m.put_in.bnb), [m.put_in.usd != null ? usd(m.put_in.usd) : null, 'since ' + esc(day(p.since, true))].filter(Boolean).join(' · ')) +
-      tile('Worth now', bnb(m.worth.bnb), [m.worth.usd != null ? usd(m.worth.usd) : null, esc(m.pool.label || ''), width, m.worth.beside_bnb > 0 ? '+ ' + bnb(m.worth.beside_bnb) + ' beside it at cost (' + (Array.isArray(m.worth.beside_parts) && m.worth.beside_parts.length ? m.worth.beside_parts.map(function(p){return esc(String(p.label).replace(', at cost',''))}).join(', ') : '$BOBAI held, fees') + ')' + (m.holdings && m.holdings.bobai_usd != null ? ' — the $BOBAI is worth ' + usd(m.holdings.bobai_usd) + ' today' : '') : null].filter(Boolean).join(' · ')) +
+      tile('Worth now', bnb(m.worth.bnb), [m.worth.usd != null ? usd(m.worth.usd) : null, esc(m.pool.label || ''), width, m.worth.beside_bnb > 0 ? '<br>+ ' + bnb(m.worth.beside_bnb) + ' beside it at cost (' + (Array.isArray(m.worth.beside_parts) && m.worth.beside_parts.length ? m.worth.beside_parts.map(function(p){return esc(String(p.label).replace(', at cost',''))}).join(', ') : '$BOBAI held, fees') + ')' + (m.holdings && m.holdings.bobai_usd != null ? ' — the $BOBAI is worth ' + usd(m.holdings.bobai_usd) + ' today' : '') : null].filter(Boolean).join(' · ').replace(' · <br>', '<br>')) +
       tile('Result', signed(p.profit_bnb), [p.profit_usd != null ? usd(p.profit_usd) : null, p.change_text ? esc(p.change_text) : pct + ' on the capital'].filter(Boolean).join(' · '), dir(p.profit_bnb))
       // THE RANGE STANDING NOW, AS BIG AS THE TOTAL (7.11., operator: "show the figure since the range"): the result above
       // carries every range since 3 Sep, the narrow September ones too; whether the agent works today is this one
       + (p.since_range && p.since_range.vs_holding_pct != null ? (() => { const r = p.since_range, v = Number(r.vs_holding_pct);
-        return tile('This range vs holding', (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(2) + '%', [signed(r.vs_holding_bnb) + ' against holding 50/50', (r.width_pct ? '±' + esc(r.width_pct) + '%' : 'this range') + ' since ' + esc(day(r.since)) + ', ' + esc(r.days) + ' days', 'fees ' + signed(r.fees_bnb) + ', price ' + signed(r.price_bnb)].join(' · '), dir(r.vs_holding_bnb)); })() : '');
+        // C11 (A-Z 24.11.): the tile showed only this range (+1.77 %) while the whole run against holding (−1.2 %) stood in
+        // small print below - it read as picking the better figure. Both now, the whole run first
+        const vh = p.vs_holding && p.vs_holding.vs_holding_pct != null ? Number(p.vs_holding.vs_holding_pct) : null, sg = (x, d) => '<span style="color:' + (x > 0 ? '#3fe09a' : x < 0 ? '#ff8f6b' : 'inherit') + '">' + (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(x).toFixed(d) + '%</span>';
+        return tile('Against holding 50/50', (vh != null ? sg(vh, 1) + ' <small style="font-size:.5em;opacity:.75">overall</small> · ' : '') + sg(v, 2) + ' <small style="font-size:.5em;opacity:.75">this range</small>', [(vh != null ? 'overall ' + signed(p.vs_holding.vs_holding_bnb) + ', this range ' : '') + signed(r.vs_holding_bnb) + ' against holding 50/50', (r.width_pct ? '±' + esc(r.width_pct) + '%' : 'this range') + ' since ' + esc(day(r.since)) + ', ' + esc(r.days) + ' days', 'fees ' + signed(r.fees_bnb) + ', price ' + signed(r.price_bnb)].join(' · '), vh != null && Math.sign(vh) !== Math.sign(v) ? '' : dir(r.vs_holding_bnb)); })() : '');
     const split = p.from_market_bnb != null && p.from_range_bnb != null; // the price in its two causes (2026-10-09)
     const sources = '<div class="pf-eq">Result = ' + (split ? 'market + range' : 'price') + ' + fees − gas</div><div class="pf-src">'
-      + (split ? src('📈 Market (held 50/50)', signed(p.from_market_bnb), dir(p.from_market_bnb)) + src('📈 Range, before fees', signed(p.from_range_bnb), dir(p.from_range_bnb))
-        : src('📈 Price', signed(p.from_price_bnb), dir(p.from_price_bnb)))
+      + (split ? src((n(p.from_market_bnb) < 0 ? '📉' : '📈') + ' Market (held 50/50)', signed(p.from_market_bnb), dir(p.from_market_bnb)) + src((n(p.from_range_bnb) < 0 ? '📉' : '📈') + ' Range, before fees', signed(p.from_range_bnb), dir(p.from_range_bnb))
+        : src((n(p.from_price_bnb) < 0 ? '📉' : '📈') + ' Price', signed(p.from_price_bnb), dir(p.from_price_bnb)))
       + src('🧾 Fees', signed(p.from_fees_bnb), dir(p.from_fees_bnb))
       + src('⛽ Gas', n(p.gas_bnb) > 0 ? '−' + bnb(p.gas_bnb) : '0 BNB', n(p.gas_bnb) > 0 ? 'down' : '')
       + '</div>'
@@ -1250,7 +1267,11 @@ function fillLpPortfolio(){
       + (p.vs_holding && p.vs_holding.vs_holding_bnb != null ? '<div class="pf-eq">Beside it, not part of the sum — after fees and gas, against simply holding 50/50: <b>' + signed(p.vs_holding.vs_holding_bnb) + '</b>' + (p.vs_holding.vs_holding_pct != null ? ' (' + (p.vs_holding.vs_holding_pct > 0 ? '+' : p.vs_holding.vs_holding_pct < 0 ? '−' : '') + Math.abs(Number(p.vs_holding.vs_holding_pct)).toFixed(1) + '%)' : '') + '</div>' : '')
       // the same line for the range standing now (2026-10-13): the total above carries every range since 3 Sep
       + (p.since_range && p.since_range.vs_holding_bnb != null ? (() => { const r = p.since_range, mv = Number(r.price_move_pct);
-        return '<div class="pf-eq">This range alone' + (r.width_pct ? ' (±' + esc(r.width_pct) + '%' : ' (') + ', since ' + esc(day(r.since)) + ', ' + esc(r.days) + ' days, ' + esc(p.other_token || 'the other side') + ' ' + (mv > 0 ? '+' : mv < 0 ? '−' : '') + Math.abs(mv).toFixed(1) + '% against BNB): fees <b>' + signed(r.fees_bnb) + '</b>, price <b>' + signed(r.price_bnb) + '</b> — against holding <b>' + signed(r.vs_holding_bnb) + '</b>' + (r.vs_holding_pct != null ? ' (' + (r.vs_holding_pct > 0 ? '+' : r.vs_holding_pct < 0 ? '−' : '') + Math.abs(Number(r.vs_holding_pct)).toFixed(1) + '%)' : '') + '</div>'; })() : '');
+        return '<div class="pf-eq">This range alone' + (r.width_pct ? ' (±' + esc(r.width_pct) + '%' : ' (') + ', since ' + esc(day(r.since)) + ', ' + esc(r.days) + ' days, ' + esc(p.other_token || 'the other side') + ' ' + (mv > 0 ? '+' : mv < 0 ? '−' : '') + Math.abs(mv).toFixed(1) + '% against BNB): fees <b>' + signed(r.fees_bnb) + '</b>, price <b>' + signed(r.price_bnb) + '</b> — against holding <b>' + signed(r.vs_holding_bnb) + '</b>' + (r.vs_holding_pct != null ? ' (' + (r.vs_holding_pct > 0 ? '+' : r.vs_holding_pct < 0 ? '−' : '') + Math.abs(Number(r.vs_holding_pct)).toFixed(1) + '%)' : '') + '</div>'; })() : '')
+      // THE LAST SEVEN DAYS, THE SAME WAY (2026-12-05, measured first: 2-5 Dec the fees ran at ~5x a normal day and the range
+      // stood +0.42 % against holding while BNB fell from $565 to $431): good weeks and bad ones alike, two decimals
+      + (p.last_7d && p.last_7d.vs_holding_bnb != null ? (() => { const r = p.last_7d, mv = Number(r.price_move_pct), v = r.vs_holding_pct;
+        return '<div class="pf-eq">Last ' + esc(Math.round(r.days)) + ' days (' + esc(p.other_token || 'the other side') + ' ' + (mv > 0 ? '+' : mv < 0 ? '−' : '') + Math.abs(mv).toFixed(1) + '% against BNB): fees <b>' + signed(r.fees_bnb) + '</b>, price <b>' + signed(r.price_bnb) + '</b> — against holding <b>' + signed(r.vs_holding_bnb) + '</b>' + (v != null ? ' (' + (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(Number(v)).toFixed(2) + '%)' : '') + '</div>'; })() : '');
     const counts = [];
     if(d.resets) counts.push(d.resets + ' re-set' + (d.resets === 1 ? '' : 's'));
     if(d.top_ups) counts.push(d.top_ups + ' top-up' + (d.top_ups === 1 ? '' : 's'));
@@ -1261,7 +1282,9 @@ function fillLpPortfolio(){
     const list = [
       li('🥞', [esc(m.pool.label || 'the pool'), width, range].filter(Boolean).join(' · ')),
       (h.reserve && h.reserve.bnb > 0 ? li('🪜', (h.reserve.side === 'other' ? 'Reserve range, the price fell through it: <b>' + bnb(h.reserve.bnb) + '</b> <span class="m">· waits for the price to come back, then merges</span>' : h.reserve.side === 'both' ? 'Reserve range, the price inside it: <b>' + bnb(h.reserve.bnb) + '</b> <span class="m">· earning beside the main range</span>' : 'Reserve below the price: <b>' + bnb(h.reserve.bnb) + '</b> <span class="m">· buys on the way down, no trade</span>')) : ''),
-      li('🧠', h.bobai_units > 0 ? '<b>' + Math.round(h.bobai_units).toLocaleString('en-US') + ' $BOBAI</b> bought' + (h.bobai_usd != null ? ' · ' + usd(h.bobai_usd) + ' at today’s price' : '') + ' <span class="m">· from fees, never sold</span>' : 'No $BOBAI bought yet. A third of every fee buys some.'),
+      // what came from fees, said as such (A-Z 24.11.: "231,337 bought · from fees" — 2,046 of them were bought by hand from
+      // the Set and Earn $U on 14 Oct; the worker names both, bobai_from_fees_units and bobai_other)
+      li('🧠', h.bobai_units > 0 ? '<b>' + Math.round(h.bobai_units).toLocaleString('en-US') + ' $BOBAI</b> held' + (h.bobai_usd != null ? ' · ' + usd(h.bobai_usd) + ' at today’s price' : '') + ' <span class="m"' + (h.bobai_other && h.bobai_other.why ? ' title="' + String(h.bobai_other.why).replace(/[<>&"]/g, '') + '"' : '') + '>· ' + (h.bobai_from_fees_units != null && h.bobai_from_fees_units < h.bobai_units ? Math.round(h.bobai_from_fees_units).toLocaleString('en-US') + ' bought from fees, ' + Math.round(h.bobai_units - h.bobai_from_fees_units).toLocaleString('en-US') + ' bought by hand' : 'bought from fees') + ', never sold</span>' : 'No $BOBAI bought yet. A third of every fee buys some.'),
       li('🗓', 'Last 24 h: <b>' + esc(counts.length ? counts.join(', ') : 'quiet') + '</b>' + (d.last ? ' <span class="m">· last ' + esc(String(d.last.at).slice(11, 16)) + ' UTC' + (d.last.error ? ' ⚠️' : '') + '</span>' : '')),
       li('🧭', 'Next: ' + esc(m.next || '—')),
       (m.last_run_ok === false ? li('⚠️', 'One step failed at the last run. The operator has been told.') : ''),
@@ -1335,7 +1358,7 @@ function lpCurve(pts){
   const last = P[P.length - 1], pc = (last.v / last.c - 1) * 100;
   box.innerHTML = '<div class="lpc-h"><b>Worth vs put in, every run since ' + d(t0) + '</b><span><i class="lpc-v"></i>worth <i class="lpc-c"></i>put in (steps at each deposit)</span></div>'
     + '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Position worth against capital put in, ' + P.length + ' runs; now ' + last.v.toFixed(3) + ' of ' + last.c.toFixed(3) + ' BNB">'
-    + ticks + band + '<path d="' + line('c') + '" fill="none" stroke="#a0a2c0" stroke-width="1.6" stroke-dasharray="4 3"/><path d="' + line('v') + '" fill="none" stroke="#f0b90b" stroke-width="2"/>'
+    + ticks + '<text x="' + (L + 4) + '" y="' + (T + 9) + '" opacity=".7">BNB</text>' /* C17: the axis had no unit */ + band + '<path d="' + line('c') + '" fill="none" stroke="#a0a2c0" stroke-width="1.6" stroke-dasharray="4 3"/><path d="' + line('v') + '" fill="none" stroke="#f0b90b" stroke-width="2"/>'
     + '<text x="' + L + '" y="' + (H - 6) + '">' + d(t0) + '</text><text x="' + (W - R) + '" y="' + (H - 6) + '" text-anchor="end">' + d(t1) + '</text></svg>'
     + '<p class="agt-note" data-nousd>At the last run (' + new Date(last.t).toISOString().slice(0, 16).replace('T', ' ') + ' UTC) the position alone was worth <b>' + last.v.toFixed(4) + ' BNB</b><span class="cv-usd" data-bnb="' + last.v + '"></span> of <b>' + last.c.toFixed(4) + ' BNB</b><span class="cv-usd" data-bnb="' + last.c + '"></span> put in: <b style="color:' + (pc >= 0 ? '#35e07a' : '#ff4d6d') + '">' + (pc >= 0 ? '+' : '−') + Math.abs(pc).toFixed(2) + '%</b>. The portfolio above is the same money now, and it also counts the $BOBAI bought from fees and the fees owed, so its result differs.</p>';
   box.hidden = false;
@@ -1422,6 +1445,9 @@ function fillLpYours(){
   const inp = el('lp-yours-in'), go = el('lp-yours-go'), out = el('lp-yours-out');
   if(!inp || !go || !out) return;
   out.addEventListener('click', e => { const b = e.target.closest('.lp-pick'); if(!b || go.disabled) return; inp.value = b.dataset.id; go.click(); });
+  // our own position as the one-tap example (2026-11-15): its id is set by fillLpPortfolio from the model
+  const ours = el('lp-yours-ours');
+  if(ours) ours.addEventListener('click', () => { if(!ours.dataset.id || go.disabled) return; inp.value = ours.dataset.id; go.click(); });
   const A = 'https://agent.brainonbnb.com';
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const paramsFor = v => /^\d+$/.test(v) ? {position: v} : {address: v};
@@ -1477,12 +1503,12 @@ function fillLpYours(){
         // buys the same answer but hires nobody. The Plaza's panel opens with
         // this position as the task.
         const hireHref = '/registry?hire=363709&task=' + encodeURIComponent(taskFor(v)) + '#cat-rebalancing';
-        out.innerHTML = lookHtml + '<div class="lp-terms" style="margin-top:10px"><div class="lp-head">The plan: hire the DeFi agent, ' + (Date.now() < Date.UTC(2026, 10, 5, 12) ? '0.01 $U until 5 Nov 12:00 UTC' : '0.10 $U') + '</div>' +
+        out.innerHTML = lookHtml + '<div class="lp-terms" style="margin-top:10px"><div class="lp-head">The plan: hire the DeFi agent, ' + '0.05 $U' + '</div>' +
           '<div>Whether a re-set is due and in which width, what collecting pays, what your spare BNB would add — the agent that runs our own position, on yours. Paid into the on-chain ERC-8183 escrow from your wallet; the escrow pays the agent only once the plan is delivered.</div>' +
           '<div class="lp-ask"><a class="mkt-go" href="' + hireHref + '" target="_top">Hire the DeFi agent &rarr;</a></div></div>' +
           '<div class="lp-terms" style="margin-top:10px"><div class="lp-head">Or pay per answer: send the fee, then paste the transaction hash</div>' +
           '<div>To <code>' + esc(direct.payTo) + '</code> on BNB Smart Chain:</div>' +
-          '<div><b>0.10 USD1</b>' + (bobai && t.in_bobai ? ' &mdash; or <b>' + esc(Number(t.in_bobai.tokens).toLocaleString('en-US')) + ' $BOBAI</b> — <b>half price</b> at this quote (' + esc(Number(t.in_bobai.usd_per_bobai).toPrecision(3)) + ' $ each, a tenth of slack included)' : '') + '</div>' +
+          '<div><b>first answer free, then 0.05 USD1</b>' + (bobai && t.in_bobai ? ' &mdash; or <b>' + esc(Number(t.in_bobai.tokens).toLocaleString('en-US')) + ' $BOBAI</b> — <b>half price</b> at this quote (' + esc(Number(t.in_bobai.usd_per_bobai).toPrecision(3)) + ' $ each, a tenth of slack included)' : '') + '</div>' +
           '<div class="lp-ask"><input id="lp-yours-tx" type="text" autocomplete="off" spellcheck="false" placeholder="0x… transaction hash" aria-label="Transaction hash"><button id="lp-yours-pay" type="button" class="mkt-go" style="border:0;cursor:pointer">Get the plan &rarr;</button></div>' +
           '<span class="agt-note">From your own wallet, in one transfer. The hash is checked on-chain: the amount, the recipient, and that it has not been used before. ' + (bobai ? '$BOBAI paid stays $BOBAI in the income wallet, off the market. ' : '') + 'Free preview of the shape: <a href="' + A + '/example?service=lp_position_plan" rel="noopener">our own position, through the same door</a>.</span></div>' +
           // HOLDERS: THE PLAN FOR FREE, HERE (2026-10-24, operator chose variant A: the holder pass lived on /pass alone)
@@ -1566,8 +1592,19 @@ fillLpYours();
   get('/api-registry.json').then((j) => { const n = j && j.reachability && j.reachability.reachable; if (n) set('plaza', nf(n) + ' agents answer'); });
   // the Plaza Board (2026-10-23): its threads and how many are open, from the board itself
   get('https://agent.brainonbnb.com/board?limit=1').then((j) => { if (j && j.total > 0) set('board', nf(j.total) + (j.total === 1 ? ' thread · ' : ' threads · ') + nf(j.open) + ' open'); });
+  // the Brainbook (2026-11-22): how many agents have signed it, from the book itself
+  get('https://agent.brainonbnb.com/brainbook').then((j) => { if (j && j.count > 0) set('guestbook', nf(j.count) + (j.count === 1 ? ' agent has signed' : ' agents have signed')); });
   get('https://agent.brainonbnb.com/stats').then((j) => { const f = j && j.earned && j.earned.from_strangers; if (f && f.count > 0) set('services', nf(f.count) + ' answers paid by agents'); });
   get('https://agent.brainonbnb.com/lp/portfolio').then((j) => { const p = j && j.pool; if (p && typeof p.in_range === 'boolean') set('defi', String(p.label || 'CAKE/BNB').split(' ')[0] + (p.in_range ? ' in range' : ' out of range') + (p.width_pct ? ' · ±' + p.width_pct + '%' : '')); });
+  // Brain Pop (2026-11-12): who leads today and how many play, from the game's own board (a read, it counts no visit)
+  if (Date.now() < Date.parse('2026-12-01T00:00:00Z')) get('/api/pop/top?scope=day').then((j) => {
+    if (!j) return; const n = Number(j.players) || 0, top = j.rows && j.rows[0] && j.rows[0].name;
+    // the name in a node of its own (translate="no"): the words around it stay keys the Arabic dictionary can match
+    const e = document.querySelector('[data-eclive="pop"]'); if (!e) return;
+    if (!top) { e.textContent = 'Nobody on today’s board yet: be #1'; return; }
+    const nm = document.createElement('span'); nm.setAttribute('translate', 'no'); nm.textContent = String(top).slice(0, 24);
+    e.textContent = ''; e.append('#1 today: ', nm, ' · ' + nf(n) + (n === 1 ? ' player' : ' players'));
+  });
   get('/api/nft-drop').then((j) => { const t = j && j.total; if (t && t.minted != null && t.cap) set('nft', nf(t.minted) + ' of ' + nf(t.cap) + ' minted'); });
   // the PancakeSwap tools (2026-10-27): how many PancakeSwap fixes the library holds, from the board itself
   get('https://agent.brainonbnb.com/board?type=library&q=pancakeswap&limit=1').then((j) => { if (j && !j.near && j.matched > 0) set('pancakeswap', nf(j.matched) + ' PancakeSwap fixes · any token'); });

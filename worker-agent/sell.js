@@ -78,6 +78,24 @@ const quoteWindow = async () => readDisputeWindow(async (to, data) => {
 import { submitDeliverable, providerAccount } from './submit.js';
 import { accountFor, accountForAgent, ourAccounts } from './agent-wallets.js';
 import { signedQuote, agentMessage } from './standard-quote.js';
+
+// THE BUYER'S STABLECOIN (2026-12-09, operator: "ja mach das mit pokter"). The escrow on BNB Chain funds a job in $U,
+// USDT, USDC or USD1 (all 18 decimals there), and Pokter's request board is priced almost only in USDT; Pokter asks
+// with preferred_currency { chain_id, token } and refuses a proposal whose quote is in another token. A quote is now
+// signed in the token the buyer names when it is one of those four on chain 56, else in $U as before. The price is
+// the same number in every one of them (escrowWei, 18 decimals); delivery reads the funded amount, not the token.
+const ESCROW_STABLES = {
+  '0xce24439f2d9c6a2289f741120fe202248b666666': '0xcE24439F2D9C6a2289F741120FE202248B666666', // $U
+  '0x55d398326f99059ff775485246999027b3197955': '0x55d398326f99059fF775485246999027B3197955', // USDT (Binance-Peg)
+  '0x8ac76a51cc950d9822d68b83fe1ad97b32cd580d': '0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d', // USDC (Binance-Peg)
+  '0x8d0d000ee44948fc98c9b98a4fa4921476f08b0d': '0x8d0D000Ee44948FC98c9B98A4FA4921476f08B0d', // USD1
+};
+export function quoteCurrency(d) {
+  const named = [d?.terms?.currency, d?.preferred_currency?.token ?? d?.preferred_currency, d?.request?.preferred_currency?.token]
+    .find((v) => typeof v === 'string' && /^0x[0-9a-fA-F]{40}$/.test(v));
+  const chain = d?.preferred_currency?.chain_id ?? d?.chain_id ?? 56;
+  return named && Number(chain) === 56 && ESCROW_STABLES[named.toLowerCase()] ? ESCROW_STABLES[named.toLowerCase()] : ERC8183.paymentToken;
+}
 import { parseTask, answerTask } from './plain-tasks.js';
 import { understoodReply, understand, readHoldings, readTargets, tokenBySymbol } from './understand.js';
 
@@ -820,7 +838,7 @@ export async function handleA2A(request, env, opts = {}) {
     // signed by the agentWallet of the agent selling it: the key an SDK buyer checks the quote against
     const seller = await sellerOf(service.id);
     if (!seller.account) return rpcOk(id, agentMessage({ accepted: false, reason_code: '0x05', reason: `${seller.reason}.` }));
-    const q = await signedQuote({ data, service, account: seller.account, chainId: ERC8183.chainId, verifyingContract: ERC8183.commerce, currency: ERC8183.paymentToken, note: wbnbDefault ? WBNB_NOTE : holdingsDefault ? REBALANCE_DEFAULT_NOTE : plainAsk ? PLAIN_ASK_NOTE : null });
+    const q = await signedQuote({ data, service, account: seller.account, chainId: ERC8183.chainId, verifyingContract: ERC8183.commerce, currency: quoteCurrency(data), note: wbnbDefault ? WBNB_NOTE : holdingsDefault ? REBALANCE_DEFAULT_NOTE : plainAsk ? PLAIN_ASK_NOTE : null });
     if (!q.ok) return rpcOk(id, agentMessage({ accepted: false, reason_code: q.reason_code, reason: q.reason }));
     return rpcOk(id, agentMessage({ ...q.envelope, job_requirements: jobRequirements(await quoteWindow()) }));
   }
@@ -916,7 +934,7 @@ export async function handleA2A(request, env, opts = {}) {
     // as negotiate-erc8183-job next to the flat fields; if it cannot be signed the flat quote stands as before.
     // SafeHire nests the same ask under data.request.
     const ask = data.terms ? data : data.request?.terms ? { ...data, ...data.request } : null;
-    const signed = ask ? await signedQuote({ data: ask, service, account: seller.account, chainId: ERC8183.chainId, verifyingContract: ERC8183.commerce, currency: ERC8183.paymentToken }).catch(() => null) : null;
+    const signed = ask ? await signedQuote({ data: ask, service, account: seller.account, chainId: ERC8183.chainId, verifyingContract: ERC8183.commerce, currency: quoteCurrency(ask) }).catch(() => null) : null;
     return rpcOk(id, flatMessage({
       ...(signed?.ok ? signed.envelope : {}),
       // Flat dialect: a provider address and a price, which is everything a

@@ -10,8 +10,9 @@ const WBNB = '0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c';
 // A TOKEN NAMED BY ITS SYMBOL (2026-11-15): "grid plan for CAKE" was told to name an address, and "CAKE on BNB Chain" was
 // read as WBNB (the chain's name is not the token). The majors of BNB Chain, each with exactly one contract; a sentence
 // that names exactly one of them gets that contract, two or none get nothing.
-const SYMBOL_TOKENS = { CAKE: '0x0e09fabb73bd3ade0a17ecc321fd13a19e81ce82', BNB: WBNB, WBNB, BTCB: '0x7130d2a12b9bcbfae4f2634d864a1ee1ce3ead9c', ETH: '0x2170ed0880ac9a755fd29b2688956bd959f933f8', BOBAI: '0x245c386dcfed896f5c346107596141e5edcbffff' };
-const SYMBOL_WORDS = /(?<![\w$])\$?(CAKE|WBNB|BNB|BTCB|ETH|BOBAI)(?!\w)(?!\s*(?:smart\s*)?chain)/gi;
+const SYMBOL_TOKENS = { CAKE: '0x0e09fabb73bd3ade0a17ecc321fd13a19e81ce82', BNB: WBNB, WBNB, BTCB: '0x7130d2a12b9bcbfae4f2634d864a1ee1ce3ead9c', BTC: '0x7130d2a12b9bcbfae4f2634d864a1ee1ce3ead9c', ETH: '0x2170ed0880ac9a755fd29b2688956bd959f933f8', BOBAI: '0x245c386dcfed896f5c346107596141e5edcbffff' };
+// BTC is BTCB on BNB Chain (2026-12-09: "a BTC/USDT grid" on Pokter was not read)
+const SYMBOL_WORDS = /(?<![\w$])\$?(CAKE|WBNB|BNB|BTCB|BTC|ETH|BOBAI)(?!\w)(?!\s*(?:smart\s*)?chain)/gi;
 export function tokenBySymbol(text = '') {
   const named = [...new Set([...String(text).matchAll(SYMBOL_WORDS)].map((m) => SYMBOL_TOKENS[m[1].toUpperCase()]))];
   // a pair against BNB ("CAKE/BNB") is about the other token: BNB is the side it is quoted in
@@ -77,6 +78,20 @@ export function understand(service, text = '') {
     const v = m ? Number(m[1]) : Number(named(t, 'currentApyPct'));
     if (v > 0) p.currentApyPct = v;
     if (need.includes('from') && m?.[2] && !/^(today|now|it|my|the|venus)$/i.test(m[2])) p.from = m[2];
+  }
+  // THE QUESTION PEOPLE ACTUALLY ASK (2026-12-09, Pokter's yield requests): "My 250 USDT is currently earning 2%. Over
+  // 90 days, is there a Venus Core market that beats it by at least 0.5 points": the stablecoin held (after the
+  // amount), the period, and the bar to clear. "sitting idle" earns nothing.
+  if (need.includes('from') && !p.from) {
+    const held = t.match(/\b\d[\d,]*(?:\.\d+)?\s*(USDT|USDC|FDUSD|USD1|DAI|TUSD|lisUSD|USDe)\b/i)?.[1];
+    if (held) p.from = held.toUpperCase() === 'LISUSD' ? 'lisUSD' : held.toUpperCase() === 'USDE' ? 'USDe' : held.toUpperCase();
+  }
+  if (need.includes('currentApyPct') && p.currentApyPct == null && /\b(idle|earning nothing|earns nothing|not earning)\b/i.test(t)) p.currentApyPct = 0;
+  if (need.includes('amountUsd') || need.includes('capitalUsd')) {
+    const d = t.match(/\b(?:over|for|held|holding it|across|in)\s+(?:the\s+next\s+)?(\d{1,4})\s*days?\b/i) || t.match(/\b(\d{1,4})[- ]day\b/i);
+    if (d && Number(d[1]) > 0) p.days = Number(d[1]);
+    const g = t.match(/\bby at least\s+(\d+(?:\.\d+)?)\s*(?:percentage\s+)?(?:points?|pp|%)/i) || t.match(/\bat least\s+(\d+(?:\.\d+)?)\s*(?:percentage\s+)?points?\b/i);
+    if (g) p.minGainPct = Number(g[1]);
   }
   if (need.includes('from') && !p.from) {
     const v = named(t, 'from') || t.match(/\b(?:from|out of|holding|hold|in)\s+(v[A-Z]{2,8}|[A-Z]{3,6})\b/)?.[1];

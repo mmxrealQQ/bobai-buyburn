@@ -122,7 +122,10 @@ for (const [lim, ok] of [['abc', false], [0, false], [-3, false], [500, false], 
   const sc = j.result?.structuredContent || {}, txt = j.result?.content?.[0]?.text || '';
   check(ok ? !j.result?.isError : (j.result?.isError === true && /limit must be a whole number from 1 to 25/.test(txt + JSON.stringify(sc))), `find_agents limit ${JSON.stringify(lim)} ${ok ? 'taken' : 'refused in words'}`, txt.slice(0, 90));
 }
-{ const j = await mcp('tools/call', { name: 'bnb_agent_chart', arguments: { id: '363709' } }); const txt = j.result?.content?.[0]?.text || '';
-  check(j.result?.isError === true && /"agent_id"/.test(txt) && /got "id"/.test(txt), 'bnb_agent_chart with {"id":…} names agent_id and what it got', txt.slice(0, 120)); }
+// 2026-12-09: {"id":…} is now taken as agent_id (guessed-paths-regressions); a name we do not take still names both
+{ const j = await mcp('tools/call', { name: 'bnb_agent_chart', arguments: { id: '363709' } });
+  check(!j.result?.isError, 'bnb_agent_chart with {"id":…} is taken as agent_id', (j.result?.content?.[0]?.text || '').slice(0, 120)); }
+{ const j = await mcp('tools/call', { name: 'bnb_agent_chart', arguments: { number: '363709' } }); const txt = j.result?.content?.[0]?.text || '';
+  check(j.result?.isError === true && /"agent_id"/.test(txt) && /got "number"/.test(txt), 'bnb_agent_chart with {"number":…} names agent_id and what it got', txt.slice(0, 120)); }
 globalThis.fetch = realFetch;
 console.log(`\n${pass} pass, ${fail} fail`); process.exit(fail ? 1 : 0);

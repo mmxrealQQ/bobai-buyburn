@@ -3,6 +3,8 @@
   "include": [
     "/api/*",
     "/openapi.json",
+    "/openapi.yaml",
+    "/swagger.json",
     "/mcp*",
     "/join*",
     "/ask*",

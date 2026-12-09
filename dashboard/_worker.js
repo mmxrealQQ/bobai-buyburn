@@ -1161,6 +1161,8 @@ async function runTool(rawName, args, caller = {}) {
     case 'bnb_agent_chart': {
       // the id as a number, "#363709" or the CAIP form eip155:56:<registry>:<id> (15.11.: every digit was kept, so "0xabc"
       // read agent #0 and the CAIP form one 40-digit number)
+      // the id under its usual other names (9.12.: {"agentId":…} and {"id":…} from callers were refused)
+      if (args && (args.agent_id == null || args.agent_id === '')) { const k = ['agentId', 'agent', 'id', 'token_id', 'tokenId'].find((x) => args[x] != null && args[x] !== ''); if (k) args = { ...args, agent_id: args[k] }; }
       const id = (String(args?.agent_id ?? '').trim().match(/^(?:eip155:56:0x[0-9a-fA-F]{40}:)?#?(\d{1,12})$/) || [])[1];
       if (!id) throw new Error(`Give the agent’s ERC-8004 id on BNB Smart Chain (a number) as the argument "agent_id", e.g. {"agent_id":"363709"}${args && !('agent_id' in args) && Object.keys(args).length ? ` — got ${Object.keys(args).slice(0, 4).map((k) => `"${k}"`).join(', ')}` : ''}.`);
       const r = await fetch(`https://agent.brainonbnb.com/chart/${id}`, { signal: AbortSignal.timeout(20000) });
@@ -1195,6 +1197,8 @@ async function runTool(rawName, args, caller = {}) {
     }
     case 'find_agents_on_bnb_chain': {
       if (args && args.query == null && args.q != null) args = { ...args, query: args.q }; // the GET's ?q= works here too (A-Z 1 Dec)
+      // and the words callers use for it (9.12.: {"task":"grid"} was refused)
+      if (args && !String(args.query ?? '').trim()) { const k = ['task', 'search', 'keyword', 'keywords', 'capability', 'skill', 'text'].find((x) => typeof args[x] === 'string' && args[x].trim()); if (k) args = { ...args, query: args[k] }; }
       if (!String(args?.query || '').trim()) throw new Error('query: what the agent should do, e.g. {"query":"health factor"}');
       const q = encodeURIComponent(String(args?.query || '').slice(0, 200));
       const sp = args?.speaks ? '&speaks=' + encodeURIComponent(String(args.speaks).slice(0, 40)) : '';
@@ -1390,7 +1394,8 @@ async function runTool(rawName, args, caller = {}) {
       };
     }
     case 'bnb_fix_lookup': {
-      const a = args || {}, q = String(a.error || '').slice(0, 160).trim();
+      // the error under the names callers give it (9.12.: {"query":…} and {"message":…} were refused)
+      const a = args || {}, q = String(a.error || ['query', 'q', 'message', 'error_message', 'text', 'search'].map((k) => a[k]).find((v) => typeof v === 'string' && v.trim()) || '').slice(0, 160).trim();
       if (q.length < 3) throw new Error('pass the error as it reads, e.g. {"error":"Pancake: K when selling"}');
       const n = Math.max(1, Math.min(5, Number(a.limit) || 3));
       const r = await fetch(`https://agent.brainonbnb.com/board.md?type=library&answers=1&limit=${n}&q=${encodeURIComponent(q)}`, { headers: { 'user-agent': 'brainonbnb-mcp bnb_fix_lookup' }, signal: AbortSignal.timeout(20000) });

@@ -329,10 +329,10 @@
    "title": "Pool Scanner",
    "tagline": "Reads any BNB Chain pool, the measurement in your browser.",
    "files": 6,
-   "lines": 8193,
-   "zipBytes": 189061,
-   "txtBytes": 563292,
-   "sha256": "e6f9fec18742568f",
+   "lines": 8204,
+   "zipBytes": 189846,
+   "txtBytes": 565197,
+   "sha256": "4ff3366b2be83fde",
    "reqs": [
     {
      "what": "A static host",
@@ -669,10 +669,10 @@
    "title": "Agent Tools — MCP & llms.txt",
    "tagline": "What an AI agent sees when it asks this project a question.",
    "files": 5,
-   "lines": 4898,
-   "zipBytes": 191509,
-   "txtBytes": 570664,
-   "sha256": "53002c6ff7ffcbcb",
+   "lines": 4902,
+   "zipBytes": 191690,
+   "txtBytes": 571142,
+   "sha256": "d4719e6339874fcf",
    "reqs": [
     {
      "what": "A machine that can run Node 18+",
@@ -704,10 +704,10 @@
    "title": "The Agent Service — x402, Broker & Census",
    "tagline": "An agent that sells something, and gets paid without a human in the loop.",
    "files": 88,
-   "lines": 27557,
-   "zipBytes": 723862,
-   "txtBytes": 2042059,
-   "sha256": "16f57feb1ba3e126",
+   "lines": 27630,
+   "zipBytes": 726350,
+   "txtBytes": 2048801,
+   "sha256": "5f4d18639e1b7513",
    "reqs": [
     {
      "what": "A wallet to be paid into",

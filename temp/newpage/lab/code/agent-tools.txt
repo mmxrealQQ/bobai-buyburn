@@ -2,7 +2,7 @@
 # What an AI agent sees when it asks this project a question.
 #
 # This is the complete agent-tools bundle as a single file, so it can be read in
-# one fetch. 5 files, 4898 lines.
+# one fetch. 5 files, 4902 lines.
 # Download as a zip: https://brainonbnb.com/code/agent-tools.zip
 # Everything else:   https://brainonbnb.com/code/index.txt
 #
@@ -3725,7 +3725,7 @@ function secureHeaders(h) {
 | erc8183_escrow_status | where an ERC-8183 job stands, and what releases it | https://agent.brainonbnb.com/job?id=<job id> |
 | bobai_token | everything about $BOBAI itself, what=price, info, liquidity, activity, tokenomics, purchase … | https://brainonbnb.com/api/price (the price) |
 
-All 19 tools: https://brainonbnb.com/mcp (tools/list). The rest of this file is the detail.
+All 20 tools: https://brainonbnb.com/mcp (tools/list). The rest of this file is the detail.
 
 ## What you can use, without an account
 
@@ -4266,6 +4266,8 @@ export function shape(s, r, usd, routeError = null, control = null, exits = null
   const levers = [];
   if ((taxBuy ?? 0) > 0 || (taxSell ?? 0) > 0) levers.push(`takes a transfer tax (${taxBuy ?? '?'}% buy, ${taxSell ?? '?'}% sell)`);
   if (ctl?.mint_selector) levers.push('carries a mint(address,uint256) function in its bytecode');
+  // 9.12.: pause / blacklist / fee-setter functions found by name in the bytecode
+  for (const [g, what] of [["pause", "can switch trading off"], ["blacklist", "can block wallets"], ["fee", "can set its fees"]]) if (ctl?.levers?.[g]?.length) levers.push(`${what} (${ctl.levers[g].join(", ")} in its bytecode)`);
   if (ctl?.proxy) levers.push(`is an upgradeable EIP-1967 proxy (implementation ${ctl.proxy.implementation})`);
   if (ctl?.owner?.kind === 'eoa' && levers.length)
     caution.push({ code: 'owner_is_eoa', why: `The owner (${ctl.owner.address}, read from ${ctl.owner.source}) is a plain wallet — one private key, no contract or timelock in front of it — and the token ${levers.join(', ')}. Whatever the contract lets its owner do, that one key can do at any block.` });
@@ -4426,6 +4428,8 @@ export function controlBlock(c) {
       : 'Neither owner() nor getOwner() answers: no owner function of the usual name (powers held another way are not seen here).',
     proxy: c.proxy ? { standard: c.proxy.standard, implementation: c.proxy.implementation, admin: c.proxy.admin ?? null, admin_kind: c.proxy.admin_kind ?? null } : null,
     mint_selector: !!c.mint_selector,
+    // the other levers an owner may hold, by function name in the bytecode (2026-12-09, scanner-chain.js LEVER_SELS)
+    ...(c.levers ? { levers: c.levers } : {}),
     ...(c.mint_selector_in ? { mint_selector_in: c.mint_selector_in } : {}),
     ...(c.cas20 ? { cas20: c.cas20, cas20_source: 'the token’s own storage at this block under the BEP-702 root (admin count, the six policy slots, the pause mask, the supply cap); a CAS20 token has no bytecode, so owner() and the mint selector say nothing about it' } : {}),
     source: 'own reads at this block: owner() and getOwner(), the EIP-1967 implementation and admin slots, eth_getCode on each address found, and the bytecode searched for the mint(address,uint256) selector 0x40c10f19 (a function by that name exists; who may call it is not read)',

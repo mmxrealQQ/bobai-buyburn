@@ -1,9 +1,9 @@
 {
- "/services": [],
  "/": [
-  "bob-burns-final.json"
+  "“Where can I buy {0}?”",
+  "bob-burns-final.json",
+  "An agent paid {0} for a yield plan answer"
  ],
- "/defi": [],
- "/pass": [],
- "/whitepaper": []
+ "/faq": [],
+ "/services": []
 }

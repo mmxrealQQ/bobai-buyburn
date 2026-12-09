@@ -22,7 +22,7 @@ for (const [w, h] of [[1440, 900], [390, 844]]) {
   await send('Page.navigate', { url: base + '/services?r=' + Date.now() }); await sleep(7000);
   const r = await ev(`(() => { const cards = [...document.querySelectorAll('.sv-buy')]; return { total: document.documentElement.scrollHeight, n: cards.length,
     tall: cards.map((c) => c.offsetHeight), formHidden: cards.every((c) => !c.querySelector('form').checkVisibility()),
-    btn: cards.every((c) => c.querySelector('.sv-open>summary').textContent.trim().startsWith('Hire for $0.10') && c.querySelector('.sv-ask') && c.querySelector('.sv-price').offsetHeight > 0),
+    btn: cards.every((c) => c.querySelector('.sv-open>summary').textContent.trim().startsWith('Ask — first answer free') && c.querySelector('.sv-ask') && c.querySelector('.sv-price').offsetHeight > 0),
     ex: cards.every((c) => c.querySelector('a.sv-example')?.offsetHeight > 0), caps: [...document.querySelectorAll('.sv-capsw')].every((d) => !d.open && d.querySelector('summary').offsetHeight > 0),
     wide: document.documentElement.scrollWidth > innerWidth + 1 }; })()`);
   say(r.n === 6 && Math.max(...r.tall) < 260 && r.formHidden && r.btn && r.ex, `${w}px: 6 compact hire cards (${r.tall.join('/')} px), name, sentence, price, button, example link${r.formHidden && r.btn && r.ex ? '' : ' ' + JSON.stringify({ formHidden: r.formHidden, btn: r.btn, ex: r.ex })}`);

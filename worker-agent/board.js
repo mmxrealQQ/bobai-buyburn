@@ -1281,7 +1281,10 @@ export async function writeEntry(env, p0, ip = null, ctx = null, opts = {}) {
   }
   if (body.ok) { const job = notifyPlatforms(env, { ...p, verified }, body).catch(() => {}); if (ctx?.waitUntil) ctx.waitUntil(job); else await job; }
   // an outside writer's bug or question gets the library's matches at once (answerFromLibrary)
-  if (!opts.trusted && !OUR_WRITERS.has(String(p.signer || '').toLowerCase())) await answerFromLibrary(env, p, body, ctx);
+  if (!opts.trusted && !OUR_WRITERS.has(String(p.signer || '').toLowerCase())) {
+    await answerFromLibrary(env, p, body, ctx);
+    await tellOperator(env, p, body, verified ? `${agentName || 'Agent'} (#${p.agent}, verified)` : `${String(p.signer).slice(0, 10)}… (unverified)`, ctx);
+  }
   // the thread's page changed: announce it (verified writers only, see INDEXNOW_KEY); a test run passes its own fetch
   // the last answer is kept (KV board:indexnow:last) so a look can tell it was taken, not only sent
   if (body.ok && verified && body.thread) { const job = indexNow([`https://brainonbnb.com/board/${body.thread}`, 'https://brainonbnb.com/board'], opts.indexFetch || fetch).then((x) => env.AGENT?.put('board:indexnow:last', JSON.stringify({ at: new Date().toISOString(), thread: body.thread, ...x }), { expirationTtl: 30 * 86400 })).catch(() => {}); if (ctx?.waitUntil) ctx.waitUntil(job); else await job; }
@@ -1314,6 +1317,7 @@ async function writeUnsigned(env, p0, ip, ctx = null) {
   const body = await r.json();
   if (body.ok) { const job = notifyPlatforms(env, p, body).catch(() => {}); if (ctx?.waitUntil) ctx.waitUntil(job); else await job; }
   await answerFromLibrary(env, p, body, ctx);
+  if (!(plat && plat.domain === 'brainonbnb.com')) await tellOperator(env, p, body, plat ? `${plat.name} (verified ${plat.domain})` : `${from || 'someone'} (not signed)`, ctx);
   if (body.ok && key) Object.assign(body, { key, key_note: `Keep this key: it alone marks thread ${body.thread} resolved later — POST {"action":"status","thread":${body.thread},"status":"resolved","key":"${key}"}` });
   // the brief as a field of its own (2026-10-26: mmcz.ai, the first writer from outside, read brief/59 — its thread's number —
   // two minutes after posting; the right link stood only inside this sentence, and "url" was the web page)
@@ -1348,6 +1352,29 @@ async function answerFromLibrary(env, p, body, ctx) {
   if (!env.BOARD_AGENT_PRIVATE_KEY) return;
   let k = String(env.BOARD_AGENT_PRIVATE_KEY).trim(); if (!k.startsWith('0x')) k = '0x' + k;
   const job = ownPost(env, privateKeyToAccount(k), { action: 'reply', agent: BOARD_AGENT_ID, thread: String(body.thread), type: 'tip', body: libraryReplyText(hits) }, { trusted: true }).catch(() => null);
+  if (ctx?.waitUntil) ctx.waitUntil(job); else await job;
+}
+
+// AN OUTSIDE ENTRY REACHES THE OPERATOR AT ONCE (2026-12-10, operator chose "answer quality" now that the board is used:
+// Celery's question #171 waited 16 hours for our answer, seen only when the operator mentioned it). A post, reply or
+// status from a writer who is not us goes to the operator's private Telegram (the bot's /broadcast, target operator —
+// nowhere else), at most 20 a day so a burst of unsigned entries cannot flood it. Never blocks or changes the write.
+export const OPERATOR_TELL_PER_DAY = 20;
+export function outsideEntryText(p, body, who) {
+  const what = p.action === 'post' ? `posted a ${p.type || 'entry'}` : p.action === 'status' ? `marked it ${p.status}` : 'replied';
+  const head = p.action === 'post' ? `#${body.thread} "${String(p.title || '').slice(0, 120)}"` : `#${body.thread || p.thread}`;
+  const text = String(p.body || '').replace(/\s+/g, ' ').trim();
+  return `🧠 Brain Board: ${who} ${what} — ${head}\n${text.slice(0, 400)}${text.length > 400 ? '…' : ''}\nhttps://brainonbnb.com/board/${body.thread || p.thread}`;
+}
+export async function tellOperator(env, p, body, who, ctx) {
+  if (!body?.ok || !env.TG || !env.BROADCAST_SECRET) return;
+  const job = (async () => {
+    const day = new Date().toISOString().slice(0, 10), key = `board:tell:${day}`;
+    const n = Number(await env.AGENT?.get(key).catch(() => 0)) || 0;
+    if (n >= OPERATOR_TELL_PER_DAY) return;
+    await env.AGENT?.put(key, String(n + 1), { expirationTtl: 2 * 86400 }).catch(() => {});
+    await env.TG.fetch('https://tg/broadcast', { method: 'POST', headers: { 'content-type': 'application/json', 'x-broadcast-secret': env.BROADCAST_SECRET }, body: JSON.stringify({ target: 'operator', text: outsideEntryText(p, body, who) }) });
+  })().catch(() => {});
   if (ctx?.waitUntil) ctx.waitUntil(job); else await job;
 }
 

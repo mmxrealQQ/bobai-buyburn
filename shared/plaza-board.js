@@ -175,7 +175,7 @@ export function filterThreads(threads, q = {}) {
 // found nothing — "my" and "on" had to stand in a thread — and "how do I set agentWallet" matched a thread for "how",
 // "do" and "i". The small words of a sentence are left out (a query of only small words keeps them), and when no thread
 // holds every word, the threads holding most of them (at least half, at least two) answer, marked `near`.
-const SMALL = new Set('a an the my our your their i we you it its is are am was were be been being do does did how what why when where which who whom can could should would will shall may might must to of on in at for with from and or by as this that these those me us them please help hi hey get got say says said tell tells many much after before there here into about any some just still also then than so if too very'.split(' '));   // too, very: A-Z 24.11. ("nonce too low" met "tool")
+const SMALL = new Set('a an the my our your their i we you it its is are am was were be been being do does did how what why when where which who whom can could should would will shall may might must to of on in at for with from and or by as this that these those me us them please help hi hey get got say says said tell tells many much after before there here into about any some just still also then than so if too very has have had one'.split(' '));   // has, have, had, one: 10.12. (#171's title spent 3 of its 8 words on "has", "0", "one" and lost "gas reservation")   // too, very: A-Z 24.11. ("nonce too low" met "tool")
 export const searchTerms = (s) => {
   const str = String(s || '').toLowerCase().slice(0, 160), out = [];
   // ONE DOOR, ONE READING (2026-11-16, the seventh stranger test: board.md?q=x402-tx-from found nothing, /learn/x402-tx-from
@@ -185,7 +185,8 @@ export const searchTerms = (s) => {
     const parts = m[1] ? [raw] : raw.split(/(?<=[\p{L}\p{N}])-(?=[\p{L}\p{N}])/u);
     for (const p of parts) { const w = p.trim(); if (w && !out.includes(w)) out.push(w); }
   }
-  const big = out.filter((w) => w.includes(' ') || !SMALL.has(w));
+  // a lone digit says nothing either ("0 BNB"); a number of two digits or more stays ("agent card 404")
+  const big = out.filter((w) => w.includes(' ') || (!SMALL.has(w) && !/^\d$/.test(w)));
   return (big.length ? big : out).slice(0, 8);
 };
 // a word of four letters or fewer stands alone (A-Z 2026-11-24: "low" inside "below" put the gas-floor entry #100 up as the
@@ -217,7 +218,9 @@ const matchTerms = (list, textOf0, terms0) => {
   const starts = (s, w) => new RegExp('(^|[^\\p{L}\\p{N}$])' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + (short.has(w) ? '(?:e?s)?(?![\\p{L}\\p{N}])' : ''), 'u').test(s);
   const texts = new Map(list.map((t) => [t, textOf(t)]));
   const rare = new Set(terms.filter((w) => [...texts.values()].filter((s) => starts(s, w)).length <= Math.max(2, list.length / 4)));
-  const need = Math.max(2, Math.ceil(terms.length / 2)), n = new Map();
+  // half the words; a long query (a title of six words or more) a third — #171's seven-word title held four nowhere
+  // together and found nothing, while #72 held three of them and a rare one (2026-12-10)
+  const need = Math.max(2, Math.ceil(terms.length / (terms.length >= 6 ? 3 : 2))), n = new Map();
   for (const [t, s] of texts) { const got = terms.filter((w) => starts(s, w)); if (got.length >= need && got.some((w) => rare.has(w))) n.set(t, got.length); }
   // a word in the title counts twice: "agent card 404" in a title beats a checkup that names card and 8004scan in its body
   const title = (t) => terms.filter((w) => String(t.title || '').toLowerCase().includes(w)).length;

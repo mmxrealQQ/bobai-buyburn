@@ -4267,7 +4267,7 @@ export function shape(s, r, usd, routeError = null, control = null, exits = null
   if ((taxBuy ?? 0) > 0 || (taxSell ?? 0) > 0) levers.push(`takes a transfer tax (${taxBuy ?? '?'}% buy, ${taxSell ?? '?'}% sell)`);
   if (ctl?.mint_selector) levers.push('carries a mint(address,uint256) function in its bytecode');
   // 9.12.: pause / blacklist / fee-setter functions found by name in the bytecode
-  for (const [g, what] of [["pause", "can switch trading off"], ["blacklist", "can block wallets"], ["fee", "can set its fees"]]) if (ctl?.levers?.[g]?.length) levers.push(`${what} (${ctl.levers[g].join(", ")} in its bytecode)`);
+  for (const [g, what] of [["pause", "can switch trading off"], ["blacklist", "can block wallets"], ["seize", "can move or burn a blocked wallet's tokens"], ["fee", "can set its fees"]]) if (ctl?.levers?.[g]?.length) levers.push(`${what} (${ctl.levers[g].join(", ")} in its bytecode)`);
   if (ctl?.proxy) levers.push(`is an upgradeable EIP-1967 proxy (implementation ${ctl.proxy.implementation})`);
   if (ctl?.owner?.kind === 'eoa' && levers.length)
     caution.push({ code: 'owner_is_eoa', why: `The owner (${ctl.owner.address}, read from ${ctl.owner.source}) is a plain wallet — one private key, no contract or timelock in front of it — and the token ${levers.join(', ')}. Whatever the contract lets its owner do, that one key can do at any block.` });
@@ -4432,7 +4432,7 @@ export function controlBlock(c) {
     ...(c.levers ? { levers: c.levers } : {}),
     ...(c.mint_selector_in ? { mint_selector_in: c.mint_selector_in } : {}),
     ...(c.cas20 ? { cas20: c.cas20, cas20_source: 'the token’s own storage at this block under the BEP-702 root (admin count, the six policy slots, the pause mask, the supply cap); a CAS20 token has no bytecode, so owner() and the mint selector say nothing about it' } : {}),
-    source: 'own reads at this block: owner() and getOwner(), the EIP-1967 implementation and admin slots, eth_getCode on each address found, and the bytecode searched for the mint(address,uint256) selector 0x40c10f19 (a function by that name exists; who may call it is not read)',
+    source: 'own reads at this block: owner() and getOwner(), the EIP-1967 implementation and admin slots, eth_getCode on each address found, and the bytecode searched for mint(address,uint256) 0x40c10f19 or mint(uint256) 0xa0712d68 and the lever names below (a function by that name exists; who may call it is not read)',
   };
 }
 

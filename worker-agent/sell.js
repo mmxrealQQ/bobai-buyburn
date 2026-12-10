@@ -54,6 +54,7 @@ import { gridPlan } from './grid.js';
 import { yieldPlan } from './yield.js';
 import { rebalancePlan, rebalanceDefaultTarget } from './rebalance.js';
 import { lpTierPlan } from './lp-tiers.js';
+import { ownerPowers } from './owner-powers.js';
 import { lpPositionPlan, lpPositionFacts, lpRangeCheck } from './lp-service.js';
 import { decodeJob, ERC8183, readDisputeWindow } from './hire.js';
 
@@ -104,7 +105,7 @@ export const TOKEN_CHECK = {
   category: 'token-safety',
   get price() { return String(escrowWei()); },
   get price_display() { return `${(Number(escrowWei()) / 1e18).toFixed(2)} $U`; },
-  deliverables: 'What a BNB Chain token contract lets its owner do and what a trade costs, read from the chain at one block: the owner (renounced, a wallet or a contract), an upgradeable proxy, mint, pause, blacklist and fee-setter functions found in the bytecode, the buy and sell tax measured from executed trades, a sell simulated at your size, the share of the LP burned, holder concentration, and a verdict (stop, weigh, or no known stop) with what was not checked.',
+  deliverables: 'What a BNB Chain token contract lets its owner do and what a trade costs, read from the chain at one block: the owner (renounced, a wallet or a contract), an upgradeable proxy, mint, pause, freeze/blacklist, seize and fee-setter functions found in the bytecode — and, when the source is verified, every privileged function with the address that may call it today (role members behind a governor contract, Safe thresholds, BscScan links), the buy and sell tax measured from executed trades, a sell simulated at your size, the share of the LP burned, holder concentration, and a verdict (stop, weigh, or no known stop) with what was not checked.',
   needs: { address: 'the token contract (0x…)' },
 };
 const TOKEN_ASK = /\b(safe|safety|honeypot|rug|scam|owner (?:powers?|can)|can the owner|blacklist|mint|tax(?:es)?|before (?:i|a) (?:buy|trade))\b/i;
@@ -117,22 +118,31 @@ export async function tokenCheck(address, usd = 100) {
   const p = await r.json().catch(() => null);
   if (!r.ok || !p || p.error) throw new Error(`the pre-trade check could not read ${a}: ${String(p?.error || r.status).slice(0, 160)}`);
   const c = p.control || {}, lv = c.levers || {};
-  const yes = (list) => (list && list.length ? `yes — ${list.join(', ')} in the bytecode (who may call it is not read)` : 'no function of the usual names found');
+  // EVERY OWNER POWER WITH ITS HOLDER (2026-12-10, owner-powers.js): from the verified source and the chain — who may
+  // call each function, the role members behind a governor, Safe thresholds, links. A read that fails leaves the
+  // bytecode answers below standing, and says so.
+  const powers = await ownerPowers(a).catch((e) => ({ error: `the owner powers could not be read: ${String(e.message || e).slice(0, 120)}` }));
+  const wc = powers && powers.who_can;
+  const yes = (list, key) => (wc && wc[key] && !/^no owner-only/.test(wc[key][0]) ? `yes — ${wc[key].join(' | ')}`
+    : wc && wc[key] ? `${wc[key][0]}${list && list.length ? ` (the bytecode has ${list.join(', ')})` : ''}`
+    : list && list.length ? `yes — ${list.join(', ')} in the bytecode (who may call it is not read)` : 'no function of the usual names found');
   const renounced = c.owner?.kind === 'renounced';
   return {
     service: 'token_check',
     token: p.token, block: p.block, measured_at: p.measured_at, size_usd: p.size_usd,
     verdict: p.gate, stop: p.stop, caution: p.caution,
     answers: {
-      owner: c.owner ? `${c.owner.address} (${c.owner.kind})${renounced ? ' — ownership given up: owner-only functions cannot be called' : ''}` : (c.owner_note || 'no owner function of the usual name'),
-      can_the_owner_mint: c.mint_selector ? 'a mint function exists in the bytecode (who may call it is not read)' : 'no mint function of the usual names found',
-      can_the_owner_pause_trading: yes(lv.pause),
-      can_the_owner_blacklist_wallets: yes(lv.blacklist),
-      can_the_owner_change_fees: yes(lv.fee),
-      upgradeable: c.proxy ? `yes — EIP-1967 proxy, implementation ${c.proxy.implementation}, admin ${c.proxy.admin ?? 'unread'} (${c.proxy.admin_kind ?? 'unread'})` : 'no EIP-1967 proxy',
+      owner: c.owner ? `${c.owner.address} (${c.owner.kind})${renounced ? ' — ownership given up: owner-only functions cannot be called' : ''}${powers?.owner_note ? ` — ${powers.owner_note}` : ''}` : (c.owner_note || 'no owner function of the usual name'),
+      can_the_owner_mint: wc ? yes(null, 'mint') : c.mint_selector ? 'a mint function exists in the bytecode (who may call it is not read)' : 'no mint function of the usual names found',
+      can_the_owner_pause_trading: yes(lv.pause, 'pause'),
+      can_the_owner_blacklist_wallets: yes(lv.blacklist, 'freeze_or_blacklist'),
+      can_the_owner_take_a_blocked_wallets_tokens: yes(lv.seize, 'seize_funds'),
+      can_the_owner_change_fees: yes(lv.fee, 'change_fees'),
+      upgradeable: wc && powers.proxy ? `yes — EIP-1967 proxy, implementation ${powers.proxy.implementation}; ${powers.proxy.who_can_upgrade}` : c.proxy ? `yes — EIP-1967 proxy, implementation ${c.proxy.implementation}, admin ${c.proxy.admin ?? 'unread'} (${c.proxy.admin_kind ?? 'unread'})` : 'no EIP-1967 proxy',
       buy_and_sell_tax: p.tax ? `${p.tax.buy_pct ?? '?'}% buy, ${p.tax.sell_pct ?? '?'}% sell — ${p.tax.source || 'measured'}` : 'not measured',
       liquidity_burned: p.lp_burned_pct != null ? `${p.lp_burned_pct}% of the LP is burned or locked` : 'not read',
     },
+    owner_powers: powers,
     control: c, tax: p.tax, lp_custody: p.lp_custody, entry: p.entry, exit: p.exit, depth: p.depth,
     cannot_see: p.cannot_see,
     method: 'Brain on BNB AI pre-trade check (bsc_token_preflight, https://brainonbnb.com/mcp): every figure read from BNB Chain at the block above. Measurement, not advice; nothing here says "safe".',

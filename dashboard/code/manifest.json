@@ -329,10 +329,10 @@
    "title": "Pool Scanner",
    "tagline": "Reads any BNB Chain pool, the measurement in your browser.",
    "files": 6,
-   "lines": 8204,
-   "zipBytes": 189846,
-   "txtBytes": 565197,
-   "sha256": "4ff3366b2be83fde",
+   "lines": 8206,
+   "zipBytes": 190036,
+   "txtBytes": 565659,
+   "sha256": "0e04d7b58017baa8",
    "reqs": [
     {
      "what": "A static host",
@@ -670,9 +670,9 @@
    "tagline": "What an AI agent sees when it asks this project a question.",
    "files": 5,
    "lines": 4902,
-   "zipBytes": 191690,
-   "txtBytes": 571142,
-   "sha256": "d4719e6339874fcf",
+   "zipBytes": 191730,
+   "txtBytes": 571240,
+   "sha256": "6cd9e2617b9a9a09",
    "reqs": [
     {
      "what": "A machine that can run Node 18+",
@@ -703,11 +703,11 @@
    "group": "apps",
    "title": "The Agent Service — x402, Broker & Census",
    "tagline": "An agent that sells something, and gets paid without a human in the loop.",
-   "files": 88,
-   "lines": 27922,
-   "zipBytes": 735010,
-   "txtBytes": 2074374,
-   "sha256": "900ab479b7034109",
+   "files": 89,
+   "lines": 28168,
+   "zipBytes": 741955,
+   "txtBytes": 2093737,
+   "sha256": "6476d51c860b8b94",
    "reqs": [
     {
      "what": "A wallet to be paid into",
@@ -799,6 +799,7 @@
     "worker-agent/net.js",
     "worker-agent/own-jobs.js",
     "worker-agent/own-wallets.js",
+    "worker-agent/owner-powers.js",
     "worker-agent/package.json",
     "worker-agent/plain-tasks.js",
     "worker-agent/pop-chain.js",

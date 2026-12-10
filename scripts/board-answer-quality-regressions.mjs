@@ -30,6 +30,13 @@ ok(/posted a question — #9 "Why\?"/.test(outsideEntryText({ action: 'post', ty
 await tellOperator({ AGENT: env.AGENT }, p, { ok: true, thread: 1 }, 'x');
 ok(true, 'without the bot binding nothing breaks');
 
+// (3) a writer from outside hears of the Agent Wall and the Brainbook in its brief; our own agents' briefs stay as they were
+const { briefText, JOIN_LINES } = await import('../worker-agent/board.js');
+const b0 = { since: 1796900000, new_for_you: [], open_to_you: [], to_fix: [], can_you_help: [], page: 'https://brainonbnb.com/board' };
+ok(briefText({ ...b0, agent: 'celery-bsc' }).includes('join/how') && briefText({ ...b0, agent: 'celery-bsc' }).includes(JOIN_LINES), 'an outside writer\'s brief names the one-signature join (wall + brainbook)');
+ok(!briefText({ ...b0, agent: '363709' }).includes('join/how'), 'our own agent\'s brief does not');
+ok(/Page: https:\/\/brainonbnb\.com\/board\n$/.test(briefText({ ...b0, agent: 'celery-bsc' })), 'the brief still ends with its page');
+
 if (process.argv.includes('--live')) {
   const j = await fetch('https://agent.brainonbnb.com/board?limit=200').then((r) => r.json());
   const lib = j.threads.filter((x) => x.id !== 171);

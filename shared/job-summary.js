@@ -16,6 +16,14 @@
 const n = (v, d = 2) => (v == null || !isFinite(Number(v)) ? '—' : Number(v).toLocaleString('en-US', { maximumFractionDigits: d, minimumFractionDigits: 0 }));
 const usd = (v) => (v == null || !isFinite(Number(v)) ? '—' : '$' + n(v, Number(v) >= 100 ? 0 : 2));
 const pct = (v, d = 2) => (v == null || !isFinite(Number(v)) ? '—' : n(v, d) + '%');
+// a position's room (lp-service facts.room: to_lower_pct / to_upper_pct, null = a full-range edge)
+export const roomRow = (room) => {
+  if (!room) return ['Room to the edges', '—'];
+  const lo = room.to_lower_pct, hi = room.to_upper_pct;
+  if (hi != null && Number(hi) < 0) return ['Back in range', `the price is above the range — it would have to fall ${pct(-hi)} to reach the upper edge`];
+  if (lo != null && Number(lo) < 0) return ['Back in range', `the price is below the range — it would have to rise ${pct(-lo)} to reach the lower edge`];
+  return ['Room to the edges', `${lo == null ? 'no lower limit' : pct(lo) + ' below'}, ${hi == null ? 'no upper limit (full range)' : pct(hi) + ' above'}`];
+};
 
 export function summarize(service, result) {
   const r = result || {};
@@ -107,7 +115,9 @@ export function summarize(service, result) {
         headline: (p.in_range ? 'In range' : 'Out of range') + ` — position #${p.position} worth ${n(p.value_bnb, 4)} BNB${$b(p.value_bnb)}`,
         facts: [
           ['Pool', p.pool ? `${pct(p.pool.fee_tier_pct)} tier, ticks ${p.pool.ticks.join(' … ')}, price at ${p.pool.tick}` : '—'],
-          ['Room to the edges', p.room ? `${pct(p.room.to_lower_pct)} below, ${pct(p.room.to_upper_pct)} above` : '—'],
+          // OUT OF RANGE SAID AS SUCH (2026-12-10): a paid plan read "Room to the edges: 46.68% below, -45.6% above" for a
+          // price above the range. Out of range, the row says which side and how far the price must move to come back.
+          roomRow(p.room),
           ['Fees owed', owed == null ? '—' : `${n(owed, 6)} BNB${$b(owed)} — ${p.collect && p.collect.pays_for_gas ? 'collecting pays for its gas' : 'under the gas floor, left to grow'}`],
           ['Re-set', p.rebalance ? (p.rebalance.why || (p.rebalance.new_ticks ? `due: ticks ${p.rebalance.new_ticks.join(' … ')}, ±${p.rebalance.width_pct}%` : '—')) : '—'],
           ['Grow', p.increase ? (p.increase.why || (p.increase.wbnb ? `${p.increase.wbnb} WBNB from spare BNB` : '—')) : '—'],

@@ -60,6 +60,12 @@ export function readTargets(t, holdings = []) {
 // "amountUsd 5000", "from: vUSDT" — a field named the way the card names it is read as that field
 const named = (t, key) => t.match(new RegExp('\\b' + key + '\\b["\']?\\s*[:=]?\\s*["\']?([^\\s,;"\'}]+)', 'i'))?.[1];
 
+// A COMPARISON ACROSS LENDERS (2026-12-10, Pokter e76b60fa: "the USDT supply APY on Venus Core Pool, Aave v3 on BNB
+// Chain and Lista Lending ... base rate and any reward rate separately, and each market's utilisation"): the yield
+// agent then delivers supply-compare.js beside its Venus ranking. Asked = another lender named + supply + a rate word.
+export const supplyCompareAsked = (text = '') => /\b(aave|lista)\b/i.test(text) && /\b(supply|supplied|lend|lending|deposit)\b/i.test(text) && /\b(apy|apr|rates?|yield)\b/i.test(text);
+export const supplyCompareAsset = (text = '') => (String(text).match(/\b(USDT|USDC|USD1|FDUSD)\b/i)?.[1] || 'USDT').toUpperCase();
+
 // what each service takes, read from the sentence (only the keys the service names in its `needs`)
 export function understand(service, text = '') {
   const t = String(text), addrs = [...new Set(t.match(ADDR) || [])], p = {};
@@ -97,6 +103,7 @@ export function understand(service, text = '') {
     const v = named(t, 'from') || t.match(/\b(?:from|out of|holding|hold|in)\s+(v[A-Z]{2,8}|[A-Z]{3,6})\b/)?.[1];
     if (v && !/^(USD|BSC|VENUS)$/i.test(v)) p.from = v;
   }
+  if (service.id === 'yield_plan' && supplyCompareAsked(t)) p.compare = supplyCompareAsset(t);
   if (need.includes('levels')) { const m = t.match(/(\d{1,3})\s*[- ]?\s*(?:levels?|grids?|steps?)/i); if (m) p.levels = Number(m[1]); }
   // AN EXPLICIT RANGE AND A STOP (2026-10-23): "between 500 and 5500 … stop below 400" (Marque job 57037) is a grid
   // with fixed bounds, not a ± band around the price; the stop is kept and reported, not traded

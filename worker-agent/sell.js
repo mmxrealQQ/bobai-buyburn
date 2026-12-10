@@ -52,6 +52,7 @@
 import { healthFactor, drawdownToLiquidation } from './venus.js';
 import { gridPlan } from './grid.js';
 import { yieldPlan } from './yield.js';
+import { supplyCompare } from './supply-compare.js';
 import { rebalancePlan, rebalanceDefaultTarget } from './rebalance.js';
 import { lpTierPlan } from './lp-tiers.js';
 import { ownerPowers } from './owner-powers.js';
@@ -358,6 +359,11 @@ export async function doWork(serviceId, params, env = null) {
     return { service: 'grid_plan', plan: await gridPlan(params || {}) };
   }
   if (serviceId === 'yield_plan') {
+    // three lenders asked for (understand.js supplyCompareAsked): the comparison leads, the Venus ranking stays as evidence
+    if (params?.compare) {
+      const [comparison, plan] = await Promise.all([supplyCompare({ asset: params.compare }), yieldPlan(params || {})]);
+      return { service: 'yield_plan', answer: comparison.summary, comparison, plan };
+    }
     return { service: 'yield_plan', plan: await yieldPlan(params || {}) };
   }
   if (serviceId === 'rebalance_plan') {

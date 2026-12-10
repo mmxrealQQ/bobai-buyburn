@@ -2,7 +2,7 @@
 # An agent that sells something, and gets paid without a human in the loop.
 #
 # This is the complete agent-service bundle as a single file, so it can be read in
-# one fetch. 88 files, 27871 lines.
+# one fetch. 88 files, 27912 lines.
 # Download as a zip: https://brainonbnb.com/code/agent-service.zip
 # Everything else:   https://brainonbnb.com/code/index.txt
 #
@@ -10285,12 +10285,13 @@ async function ethCall(to, data) {
 // σ of hourly log moves over `lookbackDays`, from the feed's own rounds
 export function hourlyVolatility(points) {
   const p = points.filter((x) => x.price > 0).sort((a, b) => a.t - b.t);
-  const r = [];
-  for (let i = 1; i < p.length; i++) { const hrs = (p[i].t - p[i - 1].t) / 3600; if (hrs > 0.2) r.push(Math.log(p[i].price / p[i - 1].price) / Math.sqrt(hrs)); }
-  if (r.length < 24) return null;
-  const mean = r.reduce((a, b) => a + b, 0) / r.length;
-  const sd = Math.sqrt(r.reduce((a, b) => a + (b - mean) ** 2, 0) / (r.length - 1));
-  return { sigma_hour: sd, samples: r.length, low: Math.min(...p.map((x) => x.price)), high: Math.max(...p.map((x) => x.price)), from: p[0].t, to: p[p.length - 1].t };
+  // realized volatility: the squared log moves summed over the hours they span — the same figure however unevenly the
+  // rounds fall in time (9.12.: a per-interval σ moved 20% between two runs minutes apart as the sample grid shifted)
+  let sq = 0, hours = 0, n = 0;
+  for (let i = 1; i < p.length; i++) { const hrs = (p[i].t - p[i - 1].t) / 3600; if (hrs <= 0) continue; sq += Math.log(p[i].price / p[i - 1].price) ** 2; hours += hrs; n++; }
+  if (n < 24 || hours <= 0) return null;
+  const sd = Math.sqrt(sq / hours);
+  return { sigma_hour: sd, samples: n, low: Math.min(...p.map((x) => x.price)), high: Math.max(...p.map((x) => x.price)), from: p[0].t, to: p[p.length - 1].t };
 }
 async function volatilityOf(token, lookbackDays = 7) {
   const feed = CHAINLINK[String(token).toLowerCase()];
@@ -10299,11 +10300,11 @@ async function volatilityOf(token, lookbackDays = 7) {
   const latest = await ethCall(feed[0], '0xfeaf968c');
   if (!latest) return null;
   const rid = BigInt('0x' + latest.slice(2, 66)), t0 = Number(BigInt('0x' + latest.slice(2 + 192, 2 + 256)));
-  const probe = await ethCall(feed[0], '0x9a6fc8f5' + (rid - 200n).toString(16).padStart(64, '0'));
+  const probe = await ethCall(feed[0], '0x9a6fc8f5' + (rid - 2000n).toString(16).padStart(64, '0'));
   const t1 = probe ? Number(BigInt('0x' + probe.slice(2 + 192, 2 + 256))) : 0;
   if (!(t0 > t1 && t1 > 0)) return null;
-  const perHour = 200 / ((t0 - t1) / 3600);
-  const want = Math.min(400, Math.round(24 * lookbackDays)), step = BigInt(Math.max(1, Math.round(perHour * 24 * lookbackDays / want)));
+  const perHour = 2000 / ((t0 - t1) / 3600);
+  const want = Math.min(400, Math.round(48 * lookbackDays)), step = BigInt(Math.max(1, Math.round(perHour * 24 * lookbackDays / want)));
   const phaseStart = (rid >> 64n) << 64n, calls = [];
   for (let i = 0; i <= want; i++) { const id = rid - step * BigInt(i); if (id <= phaseStart) break; calls.push({ to: feed[0], data: '0x9a6fc8f5' + id.toString(16).padStart(64, '0') }); }
   const res = await multicallReads(calls).catch(() => null);
@@ -10406,7 +10407,7 @@ export async function gridPlan(input = {}) {
   else if (named) rangeBasis = `the ±${bandPct}% the buyer named`;
   else if (vol) {
     bandPct = +clamp(vol.sigma_hour * Math.sqrt(24 * days) * 100, 1, 60).toFixed(2);
-    rangeBasis = `one standard deviation of the last ${vol.lookback_days} days' hourly moves (σ ${(vol.sigma_hour * 100).toFixed(3)}% an hour over ${vol.samples} hourly samples of the Chainlink ${vol.feed_name} feed ${vol.feed}, read on chain), scaled to the ${days} days the grid runs: ±${bandPct}%. Under a random walk the price stays inside about two thirds of the time. The last ${vol.lookback_days} days ranged ${+vol.low.toPrecision(6)}–${+vol.high.toPrecision(6)}.`;
+    rangeBasis = `one standard deviation of the last ${vol.lookback_days} days' price moves (realized σ ${(vol.sigma_hour * 100).toFixed(3)}% an hour from ${vol.samples} samples of the Chainlink ${vol.feed_name} feed ${vol.feed}, read on chain), scaled to the ${days} days the grid runs: ±${bandPct}%. Under a random walk the price stays inside about two thirds of the time. The last ${vol.lookback_days} days ranged ${+vol.low.toPrecision(6)}–${+vol.high.toPrecision(6)}.`;
   } else rangeBasis = `the default ±${bandPct}%: no on-chain price history (a Chainlink feed on BNB Chain) was found for this token, so the band is not sized from volatility — name bandPct or bounds to set it`;
   const low = fixed ? lo : price * (1 - bandPct / 100);
   const high = fixed ? hi : price * (1 + bandPct / 100);
@@ -12296,7 +12297,7 @@ const ESCROW_STATUS_SKILL = {
 import { runCensusTick, runFrontierTick } from './census.js';
 import { handleFind } from './find.js';
 import { dexterAccepts, verifyAndSettle, parsePaymentHeader, v2Shape } from './x402.js';
-import { eip3009Accepts, isEip3009, settleEip3009, U } from './x402-eip3009.js';
+import { eip3009Accepts, isEip3009, settleEip3009, precheckEip3009, U } from './x402-eip3009.js';
 import { permit2Mismatch, settleCalldata, permit2Id, PERMIT2_PROXY, QUEUE_PREFIX } from '../shared/x402-permit2.js';
 import { handleDispatch } from './dispatch.js';
 import { readSessions, MAX_SESSIONS, trackRecord, sessionOrigins, originOf, ORIGIN_MARKED_SINCE } from './sessions.js';
@@ -13756,7 +13757,7 @@ async function sellAnswer(env, ctx, payTo, serviceId, body, proof, trialKey = nu
         or_escrow: 'The same answer is sold through the ERC-8183 escrow on https://brainonbnb.com/registry, for buyers who want a kernel between them and the seller.',
         // WHAT HAPPENS TO THE MONEY IF THE ANSWER FAILS (2026-10-27, a stranger reading this 402: "nothing says what happens
         // to my money if delivery fails" — the code has always kept it; now the offer says so) and the one step Permit2 needs
-        if_the_answer_fails: 'Send your input with the payment: missing or malformed input is refused once the signature is checked and before anything is settled (422, nothing charged). A request without a payment gets these terms (402) whatever its input. If the payment went through and the answer then cannot be built, the payment is kept as a credit on its own transaction: send the same request with the same PAYMENT-SIGNATURE (input fixed) and it is used for that answer, not charged again.',
+        if_the_answer_fails: 'Send your input with the payment: missing or malformed input is refused once the signature is checked and before anything is settled (422, nothing charged). A request without a payment gets these terms (402) whatever its input. The answer is built before the payment is settled: if it cannot be built (nothing to plan, a read that fails), the answer is 422 and nothing is charged.',
         usdc_via_permit2: 'USDC is paid through Permit2: the paying wallet needs a one-time approve of the Permit2 contract (0x000000000022D473030F116dDEE9F6B43aC78BA3) for USDC before its first signature.',
         accepts: v2Shape(requirements, { url: resource }).accepts,
       },
@@ -13794,30 +13795,35 @@ async function sellAnswer(env, ctx, payTo, serviceId, body, proof, trialKey = nu
   }
   const lacks = missingInput(serviceId, wanted);
   if (lacks) return { status: 422, body: { error: lacks, needs: service.needs, payment: 'not taken — nothing was charged; send the same request with the input added' } };
-  const pay = await chargeX402(env, { payTo, price: ANSWER_PRICE, description, resource, proof, sold: `answer:${serviceId}`,
-    alt: bobai ? { asset: BOBAI, min: bobai.atomic, label: 'BOBAI' } : null });
-  if (!pay.ok) return { status: pay.status, body: pay.body };
   const params = target ? wanted : { ...understand(service, String(body?.task || body?.inputs?.task || '')), ...extractParams(String(body?.task || body?.inputs?.task || ''), { ...bareFields(body), ...(body?.inputs || {}), ...(body?.params || {}), service: serviceId }) };
+  // THE WORK FIRST, THE CHARGE AFTER (2026-12-10). The charge settled the payment on the chain before the work ran: a
+  // plan that could not be made (Mandate, 10 Dec 04:15 UTC, a wallet with five positions) took 0.05 and answered 422,
+  // leaving a credit no paying bot comes back for. Now the answer is made first; a failure costs nothing, for every
+  // service and every proof, and the payment is taken only for an answer that exists.
+  const charge = () => chargeX402(env, { payTo, price: ANSWER_PRICE, description, resource, proof, sold: `answer:${serviceId}`,
+    alt: bobai ? { asset: BOBAI, min: bobai.atomic, label: 'BOBAI' } : null });
+  // a proof that is no payment at all (neither a signed x402 payment, a tx hash nor a holder pass) gets no work done
+  let early = null;
+  if (!isHolderProof(proof) && parsePaymentHeader(proof).kind === 'unknown') { early = await charge(); if (!early.ok) return { status: early.status, body: early.body }; }
+  // a signed EIP-3009 payment is checked against our terms and its signature first (no chain, nothing changes)
+  { const pp = isHolderProof(proof) ? null : parsePaymentHeader(proof), inner = pp && pp.kind === 'x402' && pp.value && pp.value.payload;
+    if (isEip3009(inner)) { const pre = await precheckEip3009(inner, { payTo, price: ANSWER_PRICE }); if (!pre.ok) return { status: 402, body: { error: 'payment not accepted', stage: pre.stage, reason: pre.reason } }; } }
   let result;
   try {
     result = await doWork(serviceId, params, env);
   } catch (e) {
-    // Paid and not deliverable — the one case that must never be silent.
-    // The payment is recorded as unspent again so the caller can retry with
-    // the input fixed, and the reason is the service's own.
-    // A credit, held by the same hash — never a deletion: deleting freed the
-    // hash for whoever raced this request, the delivered answer included.
-    await settlePayment(env, pay.tx, pay.claim, 'credit', { failed: String(e.message || e).slice(0, 120) }).catch(() => {});
-    await env.AGENT.delete(`earn:${pay.tx}`).catch(() => {});
-    return { status: 422, body: { error: `could not produce the answer: ${String(e.message || e).slice(0, 200)}`, needs: service.needs, payment: 'not consumed — repeat with the same PAYMENT-SIGNATURE once the input is fixed' } };
+    return { status: 422, body: { error: `could not produce the answer: ${String(e.message || e).slice(0, 200)}`, needs: service.needs, payment: 'not taken — nothing was charged; send the same request with the input fixed' } };
   }
+  const producedAt = new Date().toISOString();
+  const pay = early || await charge();
+  if (!pay.ok) return { status: pay.status, body: pay.body };
   await settlePayment(env, pay.tx, pay.claim, 'delivered').catch(() => {});
   ctx.waitUntil(bump(env, 'answer_sold'));
   return { status: 200, body: {
     ok: true, service: serviceId, name: service.name, tx: pay.tx,
     paid: pay.holder ? `nothing — ${pay.holder.tier === 'agent_id' ? 'Agent ID pass (Agent ID + a place in the Agent ID Book)' : '$BOBAI holder pass'} of ${pay.from}, answer ${pay.holder.used} of ${pay.holder.of} today` : `${fmtUsd1(pay.paid)} ${pay.asset || 'USD1'}`,
     ...paymentFate(pay),
-    produced_at: new Date().toISOString(),
+    produced_at: producedAt,
     ...(target ? { input: target.target } : {}),
     result,
     summary: summarize(serviceId, result),
@@ -18518,7 +18524,7 @@ export function lpPortfolio(rec, series, { now = Date.now(), bobaiUsd = null, bn
 // PancakeSwap V3 position reads, plans and re-sets it every day from ONE core
 // (shared/lp-agent.js). This module points the same reading and the same
 // planning at any position on the chain — by token id, or by the wallet that
-// holds exactly one — and returns what the agent would decide about it: is it
+// holds it (with several, the one holding the most liquidity) — and returns what the agent would decide about it: is it
 // in range, what it is worth, what it is owed, whether collecting pays for its
 // own gas, whether a re-set is due and in which width (the width that netted
 // the most per day when every width was replayed over the window record's
@@ -18566,11 +18572,29 @@ async function readById(pub, tokenId) {
 
 // The facts of a position, read from the chain: what it holds, whether it is
 // in range and how much room is left, what it is worth, what it is owed.
+// A WALLET WITH SEVERAL POSITIONS AND NONE NAMED (2026-12-10): Mandate paid 0.05 for a plan of a wallet holding five
+// (two of them empty) and got a 422 "name one". The plan is now made for the one holding the most liquidity, and the
+// answer names the others. Up to ten are read (the dead address holds tens of thousands of burned LP NFTs).
+async function pickPosition(pub, address, n) {
+  const ids = [];
+  for (let i = 0n; i < BigInt(Math.min(n, 10)); i++) ids.push(String(await read(pub, ADDR.V3_POSITION_MANAGER, ABI.NPM, 'tokenOfOwnerByIndex', [address, i])));
+  let best = ids[0], bestL = -1n;
+  for (const id of ids) {
+    const pos = await read(pub, ADDR.V3_POSITION_MANAGER, ABI.NPM, 'positions', [BigInt(id)]).catch(() => null);
+    const L = pos ? BigInt(pos[7]) : -1n;
+    if (L > bestL) { best = id; bestL = L; }
+  }
+  return { id: best, ids, others: ids.filter((id) => id !== best) };
+}
+const pickedNote = (id, n, address) => `no position was named: this is the plan for #${id}, the one holding the most liquidity of the ${n} PancakeSwap V3 positions wallet ${address} holds — name another with position: <id>`;
+
 // Shared by the free look (/lp/look) and the paid plan — the plan is these
-// facts plus the agent's decisions about them.
+// facts plus the agent's decisions about them. params.pick: with several
+// positions and none named, take the one with the most liquidity (the plan);
+// without it the look lists the ids to choose from.
 export async function lpPositionFacts(params = {}) {
   const pub = client();
-  let tokenId = null, alsoHeld = null;
+  let tokenId = null, alsoHeld = null, alsoHeldNote = null;
   const idIn = params.position ?? params.tokenId ?? params.id;
   if (idIn != null && /^\d+$/.test(String(idIn))) tokenId = BigInt(String(idIn));
   const address = String(params.address || params.wallet || params.owner || '').match(/0x[a-fA-F0-9]{40}/)?.[0] || null;
@@ -18590,6 +18614,12 @@ export async function lpPositionFacts(params = {}) {
       if (ladder && ids.includes(String(ladder.main))) {
         tokenId = BigInt(String(ladder.main));
         alsoHeld = ids.filter((id) => id !== String(ladder.main));
+        alsoHeldNote = 'the wallet holds these too; this is the main range of the ladder the agent runs, the other is its reserve range';
+      } else if (params.pick) {
+        const got = await pickPosition(pub, address, n);
+        tokenId = BigInt(got.id);
+        alsoHeld = got.others;
+        alsoHeldNote = pickedNote(got.id, n, address);
       } else {
         return { facts: { service: 'lp_position_plan', address, positions: n, position_ids: ids, verdict: `This wallet holds ${n} PancakeSwap V3 positions${n > ids.length ? ` (the first ${ids.length})` : ''}: ${ids.map((id) => '#' + id).join(', ')}. Name one by its id (position: <tokenId>) and the plan is for that one.` } };
       }
@@ -18641,7 +18671,7 @@ export async function lpPositionFacts(params = {}) {
     fees_owed: { token0: bn(p.owed0), token1: bn(p.owed1), bnb_equivalent: owedBnbEquiv == null ? null : +owedBnbEquiv.toFixed(6) },
     against_wbnb: wbnbIs0 || wbnbIs1,
     ...(flip ? { the_flip: flip } : {}),
-    ...(alsoHeld ? { also_held: alsoHeld, also_held_note: 'the wallet holds these too; this is the main range of the ladder the agent runs, the other is its reserve range' } : {}),
+    ...(alsoHeld ? { also_held: alsoHeld, also_held_note: alsoHeldNote } : {}),
   };
   return { facts, pub, p, owner, poolInfo, owedBnbEquiv };
 }
@@ -18671,8 +18701,8 @@ export async function lpDefaultTarget(payer) {
     const pub = client(), n = Number(await read(pub, ADDR.V3_POSITION_MANAGER, ABI.NPM, 'balanceOf', [payer]));
     if (n === 1) return { address: payer, target: `no position was named: this is the plan for the one PancakeSwap V3 position the paying wallet ${payer} holds` };
     if (n > 1) {
-      const id = String(await read(pub, ADDR.V3_POSITION_MANAGER, ABI.NPM, 'tokenOfOwnerByIndex', [payer, 0n]));
-      return { position: id, target: `no position was named: this is the plan for #${id}, the first of the ${n} the paying wallet ${payer} holds — name another with position: <id>` };
+      const { id } = await pickPosition(pub, payer, n);
+      return { position: id, target: `no position was named: this is the plan for #${id}, the one holding the most liquidity of the ${n} the paying wallet ${payer} holds — name another with position: <id>` };
     }
   }
   return { address: OWN_LP_WALLET, target: `no position was named and the paying wallet holds none: this is the plan for the position this agent runs itself (wallet ${OWN_LP_WALLET}) — name yours with position: <id> or address: 0x…` };
@@ -18705,12 +18735,13 @@ export async function lpPositionLook(params = {}, env = null) {
 
 export async function lpPositionPlan(params = {}, env = null) {
   params = await withLadder(params, env);
-  const r = await lpPositionFacts(params);
+  const r = await lpPositionFacts({ ...params, pick: true });
   // A PAID PLAN THAT HAS NO POSITION TO PLAN IS NOT DELIVERED (2026-09-18). A
   // wallet with none, or with several and no id named, used to be answered
   // with the free look's facts — and charged 0.10 for it, because the sale
   // refunds only when the work throws. It throws, with the same sentence (and
-  // the ids to choose from): the buyer keeps the payment as a credit.
+  // the ids to choose from). Since 2026-12-10 a wallet with several is planned for the one with the most liquidity
+  // (pick), and the x402 sale builds the answer before it charges: a throw here costs the buyer nothing.
   if (r.facts.positions !== 1) throw new Error(`${r.facts.verdict}${Array.isArray(r.facts.position_ids) && r.facts.position_ids.length ? ` Position ids: ${r.facts.position_ids.join(', ')}.` : ''} The free look says the same: https://agent.brainonbnb.com/lp/look`);
   const { facts, pub, p, owner, poolInfo, owedBnbEquiv } = r;
   // NOT A WBNB PAIR: THE RANGE CHECK (2026-10-23). It used to be handed back with one sentence ("plans only WBNB
@@ -23197,7 +23228,7 @@ export const SERVICES = {
     price: '100000000000000000',
     price_display: '0.05 $U',   // (18.11.) the escrow settles in $U only — it said USD1 since 3 Sep, two places patched it with .replace
     deliverables: 'What the agent that runs this project\'s own PancakeSwap V3 position would decide about yours, from the same code: whether it is in range and how much room is left to each edge, what it holds and is worth in BNB, what it is owed in fees and whether collecting pays for its own gas, whether a re-set is due and in which width — the width that ended the most ahead against simply holding over the last week when every width was replayed over the recorded prices (its fees, less the gas of its re-sets, plus where it stood against a wallet that held), the width in use kept unless another leads it by a tenth — and what the wallet\'s spare BNB would add. It reads and plans; it signs nothing on your position.',
-    needs: { position: 'the PancakeSwap V3 position id (tokenId)', address: 'or the wallet that holds exactly one position (0x…)' },
+    needs: { position: 'the PancakeSwap V3 position id (tokenId)', address: 'or the wallet that holds it (0x…); with several, the plan is for the one holding the most liquidity' },
   },
 };
 
@@ -23286,7 +23317,7 @@ export async function cannotPlan(serviceId, params = {}) {
   }
   if (serviceId !== 'lp_position_plan') return null;
   try {
-    const { facts } = await lpPositionFacts(params);
+    const { facts } = await lpPositionFacts({ ...params, pick: true });
     if (facts.positions !== 1) return facts.verdict || `That wallet holds ${facts.positions} PancakeSwap V3 positions; name the one to plan by its id.`;
     if (facts.liquidity === '0') return `Position #${facts.position} holds no liquidity — nothing to plan.`;
     // not against WBNB (2026-10-23): quoted — the delivery is the range check of that position (lpPositionPlan)
@@ -23307,7 +23338,7 @@ export function missingInput(serviceId, params = {}) {
   if (serviceId === 'grid_plan' || serviceId === 'lp_tier_plan') return addr(p.token) || addr(p.address) ? null : `${serviceId} needs \`token\`: the token or pool address (0x…)`;
   // a range check (2026-10-23) needs the position or the wallet that holds them
   if (serviceId === 'rebalance_plan') return (Array.isArray(p.holdings) && p.holdings.length) || (p.range && (/^\d+$/.test(String(p.position ?? '')) || addr(p.address))) ? null : 'rebalance_plan needs `holdings`: [{ "token": "0x…", "usd": 1000 }, …] — or, for a range check of PancakeSwap V3 positions, `position` (the tokenId) or `address` (the wallet that holds them)';
-  if (serviceId === 'lp_position_plan') return /^\d+$/.test(String(p.position ?? p.tokenId ?? p.id ?? '')) || addr(p.address) || addr(p.wallet) || addr(p.owner) ? null : 'lp_position_plan needs `position` (the PancakeSwap V3 tokenId) or `address` (a wallet that holds exactly one)';
+  if (serviceId === 'lp_position_plan') return /^\d+$/.test(String(p.position ?? p.tokenId ?? p.id ?? '')) || addr(p.address) || addr(p.wallet) || addr(p.owner) ? null : 'lp_position_plan needs `position` (the PancakeSwap V3 tokenId) or `address` (the wallet that holds it; with several, the one holding the most liquidity is planned)';
   if (serviceId === 'token_check') return addr(p.address) || addr(p.token) ? null : 'token_check needs `address`: the token contract to check (0x…)';
   return null;   // yield_plan starts with nothing
 }
@@ -27475,6 +27506,16 @@ export async function eip3009Token(inner) {
     if (signer.toLowerCase() === message.from.toLowerCase()) return { token: t, signer };
   }
   return { token: null, signer };
+}
+
+// The checks that need no chain and change nothing (2026-12-10): our terms and the signature. The sale runs them
+// before it builds an answer, so a forged or wrong payment gets no work done; settleEip3009 runs them again.
+export async function precheckEip3009(inner, { payTo, price }) {
+  const bad = eip3009Mismatch(inner, { payTo, price });
+  if (bad) return { ok: false, stage: 'verify', reason: bad };
+  const { token, signer } = await eip3009Token(inner);
+  if (!token) return { ok: false, stage: 'verify', reason: signer ? `the signature is not ${inner.authorization.from}'s under USD1's or $U's domain` : 'the signature does not recover' };
+  return { ok: true };
 }
 
 // Settle it. Returns { ok:true, tx, from, value } or { ok:false, reason }.

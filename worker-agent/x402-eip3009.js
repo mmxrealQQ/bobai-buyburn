@@ -105,6 +105,16 @@ export async function eip3009Token(inner) {
   return { token: null, signer };
 }
 
+// The checks that need no chain and change nothing (2026-12-10): our terms and the signature. The sale runs them
+// before it builds an answer, so a forged or wrong payment gets no work done; settleEip3009 runs them again.
+export async function precheckEip3009(inner, { payTo, price }) {
+  const bad = eip3009Mismatch(inner, { payTo, price });
+  if (bad) return { ok: false, stage: 'verify', reason: bad };
+  const { token, signer } = await eip3009Token(inner);
+  if (!token) return { ok: false, stage: 'verify', reason: signer ? `the signature is not ${inner.authorization.from}'s under USD1's or $U's domain` : 'the signature does not recover' };
+  return { ok: true };
+}
+
 // Settle it. Returns { ok:true, tx, from, value } or { ok:false, reason }.
 export async function settleEip3009(env, inner, { payTo, price }) {
   const bad = eip3009Mismatch(inner, { payTo, price });

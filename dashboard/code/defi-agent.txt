@@ -2,7 +2,7 @@
 # A concentrated-liquidity range and its reserve, kept by a cron: collect, re-set, grow. No human in the loop.
 #
 # This is the complete defi-agent bundle as a single file, so it can be read in
-# one fetch. 17 files, 7689 lines.
+# one fetch. 17 files, 7714 lines.
 # Download as a zip: https://brainonbnb.com/code/defi-agent.zip
 # Everything else:   https://brainonbnb.com/code/index.txt
 #
@@ -5674,7 +5674,7 @@ export function lpPortfolio(rec, series, { now = Date.now(), bobaiUsd = null, bn
 // PancakeSwap V3 position reads, plans and re-sets it every day from ONE core
 // (shared/lp-agent.js). This module points the same reading and the same
 // planning at any position on the chain — by token id, or by the wallet that
-// holds exactly one — and returns what the agent would decide about it: is it
+// holds it (with several, the one holding the most liquidity) — and returns what the agent would decide about it: is it
 // in range, what it is worth, what it is owed, whether collecting pays for its
 // own gas, whether a re-set is due and in which width (the width that netted
 // the most per day when every width was replayed over the window record's
@@ -5722,11 +5722,29 @@ async function readById(pub, tokenId) {
 
 // The facts of a position, read from the chain: what it holds, whether it is
 // in range and how much room is left, what it is worth, what it is owed.
+// A WALLET WITH SEVERAL POSITIONS AND NONE NAMED (2026-12-10): Mandate paid 0.05 for a plan of a wallet holding five
+// (two of them empty) and got a 422 "name one". The plan is now made for the one holding the most liquidity, and the
+// answer names the others. Up to ten are read (the dead address holds tens of thousands of burned LP NFTs).
+async function pickPosition(pub, address, n) {
+  const ids = [];
+  for (let i = 0n; i < BigInt(Math.min(n, 10)); i++) ids.push(String(await read(pub, ADDR.V3_POSITION_MANAGER, ABI.NPM, 'tokenOfOwnerByIndex', [address, i])));
+  let best = ids[0], bestL = -1n;
+  for (const id of ids) {
+    const pos = await read(pub, ADDR.V3_POSITION_MANAGER, ABI.NPM, 'positions', [BigInt(id)]).catch(() => null);
+    const L = pos ? BigInt(pos[7]) : -1n;
+    if (L > bestL) { best = id; bestL = L; }
+  }
+  return { id: best, ids, others: ids.filter((id) => id !== best) };
+}
+const pickedNote = (id, n, address) => `no position was named: this is the plan for #${id}, the one holding the most liquidity of the ${n} PancakeSwap V3 positions wallet ${address} holds — name another with position: <id>`;
+
 // Shared by the free look (/lp/look) and the paid plan — the plan is these
-// facts plus the agent's decisions about them.
+// facts plus the agent's decisions about them. params.pick: with several
+// positions and none named, take the one with the most liquidity (the plan);
+// without it the look lists the ids to choose from.
 export async function lpPositionFacts(params = {}) {
   const pub = client();
-  let tokenId = null, alsoHeld = null;
+  let tokenId = null, alsoHeld = null, alsoHeldNote = null;
   const idIn = params.position ?? params.tokenId ?? params.id;
   if (idIn != null && /^\d+$/.test(String(idIn))) tokenId = BigInt(String(idIn));
   const address = String(params.address || params.wallet || params.owner || '').match(/0x[a-fA-F0-9]{40}/)?.[0] || null;
@@ -5746,6 +5764,12 @@ export async function lpPositionFacts(params = {}) {
       if (ladder && ids.includes(String(ladder.main))) {
         tokenId = BigInt(String(ladder.main));
         alsoHeld = ids.filter((id) => id !== String(ladder.main));
+        alsoHeldNote = 'the wallet holds these too; this is the main range of the ladder the agent runs, the other is its reserve range';
+      } else if (params.pick) {
+        const got = await pickPosition(pub, address, n);
+        tokenId = BigInt(got.id);
+        alsoHeld = got.others;
+        alsoHeldNote = pickedNote(got.id, n, address);
       } else {
         return { facts: { service: 'lp_position_plan', address, positions: n, position_ids: ids, verdict: `This wallet holds ${n} PancakeSwap V3 positions${n > ids.length ? ` (the first ${ids.length})` : ''}: ${ids.map((id) => '#' + id).join(', ')}. Name one by its id (position: <tokenId>) and the plan is for that one.` } };
       }
@@ -5797,7 +5821,7 @@ export async function lpPositionFacts(params = {}) {
     fees_owed: { token0: bn(p.owed0), token1: bn(p.owed1), bnb_equivalent: owedBnbEquiv == null ? null : +owedBnbEquiv.toFixed(6) },
     against_wbnb: wbnbIs0 || wbnbIs1,
     ...(flip ? { the_flip: flip } : {}),
-    ...(alsoHeld ? { also_held: alsoHeld, also_held_note: 'the wallet holds these too; this is the main range of the ladder the agent runs, the other is its reserve range' } : {}),
+    ...(alsoHeld ? { also_held: alsoHeld, also_held_note: alsoHeldNote } : {}),
   };
   return { facts, pub, p, owner, poolInfo, owedBnbEquiv };
 }
@@ -5827,8 +5851,8 @@ export async function lpDefaultTarget(payer) {
     const pub = client(), n = Number(await read(pub, ADDR.V3_POSITION_MANAGER, ABI.NPM, 'balanceOf', [payer]));
     if (n === 1) return { address: payer, target: `no position was named: this is the plan for the one PancakeSwap V3 position the paying wallet ${payer} holds` };
     if (n > 1) {
-      const id = String(await read(pub, ADDR.V3_POSITION_MANAGER, ABI.NPM, 'tokenOfOwnerByIndex', [payer, 0n]));
-      return { position: id, target: `no position was named: this is the plan for #${id}, the first of the ${n} the paying wallet ${payer} holds — name another with position: <id>` };
+      const { id } = await pickPosition(pub, payer, n);
+      return { position: id, target: `no position was named: this is the plan for #${id}, the one holding the most liquidity of the ${n} the paying wallet ${payer} holds — name another with position: <id>` };
     }
   }
   return { address: OWN_LP_WALLET, target: `no position was named and the paying wallet holds none: this is the plan for the position this agent runs itself (wallet ${OWN_LP_WALLET}) — name yours with position: <id> or address: 0x…` };
@@ -5861,12 +5885,13 @@ export async function lpPositionLook(params = {}, env = null) {
 
 export async function lpPositionPlan(params = {}, env = null) {
   params = await withLadder(params, env);
-  const r = await lpPositionFacts(params);
+  const r = await lpPositionFacts({ ...params, pick: true });
   // A PAID PLAN THAT HAS NO POSITION TO PLAN IS NOT DELIVERED (2026-09-18). A
   // wallet with none, or with several and no id named, used to be answered
   // with the free look's facts — and charged 0.10 for it, because the sale
   // refunds only when the work throws. It throws, with the same sentence (and
-  // the ids to choose from): the buyer keeps the payment as a credit.
+  // the ids to choose from). Since 2026-12-10 a wallet with several is planned for the one with the most liquidity
+  // (pick), and the x402 sale builds the answer before it charges: a throw here costs the buyer nothing.
   if (r.facts.positions !== 1) throw new Error(`${r.facts.verdict}${Array.isArray(r.facts.position_ids) && r.facts.position_ids.length ? ` Position ids: ${r.facts.position_ids.join(', ')}.` : ''} The free look says the same: https://agent.brainonbnb.com/lp/look`);
   const { facts, pub, p, owner, poolInfo, owedBnbEquiv } = r;
   // NOT A WBNB PAIR: THE RANGE CHECK (2026-10-23). It used to be handed back with one sentence ("plans only WBNB

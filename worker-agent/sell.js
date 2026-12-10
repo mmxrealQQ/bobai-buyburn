@@ -220,7 +220,7 @@ export const SERVICES = {
     price: '100000000000000000',
     price_display: '0.05 $U',   // (18.11.) the escrow settles in $U only — it said USD1 since 3 Sep, two places patched it with .replace
     deliverables: 'What the agent that runs this project\'s own PancakeSwap V3 position would decide about yours, from the same code: whether it is in range and how much room is left to each edge, what it holds and is worth in BNB, what it is owed in fees and whether collecting pays for its own gas, whether a re-set is due and in which width — the width that ended the most ahead against simply holding over the last week when every width was replayed over the recorded prices (its fees, less the gas of its re-sets, plus where it stood against a wallet that held), the width in use kept unless another leads it by a tenth — and what the wallet\'s spare BNB would add. It reads and plans; it signs nothing on your position.',
-    needs: { position: 'the PancakeSwap V3 position id (tokenId)', address: 'or the wallet that holds exactly one position (0x…)' },
+    needs: { position: 'the PancakeSwap V3 position id (tokenId)', address: 'or the wallet that holds it (0x…); with several, the plan is for the one holding the most liquidity' },
   },
 };
 
@@ -309,7 +309,7 @@ export async function cannotPlan(serviceId, params = {}) {
   }
   if (serviceId !== 'lp_position_plan') return null;
   try {
-    const { facts } = await lpPositionFacts(params);
+    const { facts } = await lpPositionFacts({ ...params, pick: true });
     if (facts.positions !== 1) return facts.verdict || `That wallet holds ${facts.positions} PancakeSwap V3 positions; name the one to plan by its id.`;
     if (facts.liquidity === '0') return `Position #${facts.position} holds no liquidity — nothing to plan.`;
     // not against WBNB (2026-10-23): quoted — the delivery is the range check of that position (lpPositionPlan)
@@ -330,7 +330,7 @@ export function missingInput(serviceId, params = {}) {
   if (serviceId === 'grid_plan' || serviceId === 'lp_tier_plan') return addr(p.token) || addr(p.address) ? null : `${serviceId} needs \`token\`: the token or pool address (0x…)`;
   // a range check (2026-10-23) needs the position or the wallet that holds them
   if (serviceId === 'rebalance_plan') return (Array.isArray(p.holdings) && p.holdings.length) || (p.range && (/^\d+$/.test(String(p.position ?? '')) || addr(p.address))) ? null : 'rebalance_plan needs `holdings`: [{ "token": "0x…", "usd": 1000 }, …] — or, for a range check of PancakeSwap V3 positions, `position` (the tokenId) or `address` (the wallet that holds them)';
-  if (serviceId === 'lp_position_plan') return /^\d+$/.test(String(p.position ?? p.tokenId ?? p.id ?? '')) || addr(p.address) || addr(p.wallet) || addr(p.owner) ? null : 'lp_position_plan needs `position` (the PancakeSwap V3 tokenId) or `address` (a wallet that holds exactly one)';
+  if (serviceId === 'lp_position_plan') return /^\d+$/.test(String(p.position ?? p.tokenId ?? p.id ?? '')) || addr(p.address) || addr(p.wallet) || addr(p.owner) ? null : 'lp_position_plan needs `position` (the PancakeSwap V3 tokenId) or `address` (the wallet that holds it; with several, the one holding the most liquidity is planned)';
   if (serviceId === 'token_check') return addr(p.address) || addr(p.token) ? null : 'token_check needs `address`: the token contract to check (0x…)';
   return null;   // yield_plan starts with nothing
 }

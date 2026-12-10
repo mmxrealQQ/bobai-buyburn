@@ -69,7 +69,7 @@ const ESCROW_STATUS_SKILL = {
 import { runCensusTick, runFrontierTick } from './census.js';
 import { handleFind } from './find.js';
 import { dexterAccepts, verifyAndSettle, parsePaymentHeader, v2Shape } from './x402.js';
-import { eip3009Accepts, isEip3009, settleEip3009, U } from './x402-eip3009.js';
+import { eip3009Accepts, isEip3009, settleEip3009, precheckEip3009, U } from './x402-eip3009.js';
 import { permit2Mismatch, settleCalldata, permit2Id, PERMIT2_PROXY, QUEUE_PREFIX } from '../shared/x402-permit2.js';
 import { handleDispatch } from './dispatch.js';
 import { readSessions, MAX_SESSIONS, trackRecord, sessionOrigins, originOf, ORIGIN_MARKED_SINCE } from './sessions.js';
@@ -1529,7 +1529,7 @@ async function sellAnswer(env, ctx, payTo, serviceId, body, proof, trialKey = nu
         or_escrow: 'The same answer is sold through the ERC-8183 escrow on https://brainonbnb.com/registry, for buyers who want a kernel between them and the seller.',
         // WHAT HAPPENS TO THE MONEY IF THE ANSWER FAILS (2026-10-27, a stranger reading this 402: "nothing says what happens
         // to my money if delivery fails" — the code has always kept it; now the offer says so) and the one step Permit2 needs
-        if_the_answer_fails: 'Send your input with the payment: missing or malformed input is refused once the signature is checked and before anything is settled (422, nothing charged). A request without a payment gets these terms (402) whatever its input. If the payment went through and the answer then cannot be built, the payment is kept as a credit on its own transaction: send the same request with the same PAYMENT-SIGNATURE (input fixed) and it is used for that answer, not charged again.',
+        if_the_answer_fails: 'Send your input with the payment: missing or malformed input is refused once the signature is checked and before anything is settled (422, nothing charged). A request without a payment gets these terms (402) whatever its input. The answer is built before the payment is settled: if it cannot be built (nothing to plan, a read that fails), the answer is 422 and nothing is charged.',
         usdc_via_permit2: 'USDC is paid through Permit2: the paying wallet needs a one-time approve of the Permit2 contract (0x000000000022D473030F116dDEE9F6B43aC78BA3) for USDC before its first signature.',
         accepts: v2Shape(requirements, { url: resource }).accepts,
       },
@@ -1567,30 +1567,35 @@ async function sellAnswer(env, ctx, payTo, serviceId, body, proof, trialKey = nu
   }
   const lacks = missingInput(serviceId, wanted);
   if (lacks) return { status: 422, body: { error: lacks, needs: service.needs, payment: 'not taken — nothing was charged; send the same request with the input added' } };
-  const pay = await chargeX402(env, { payTo, price: ANSWER_PRICE, description, resource, proof, sold: `answer:${serviceId}`,
-    alt: bobai ? { asset: BOBAI, min: bobai.atomic, label: 'BOBAI' } : null });
-  if (!pay.ok) return { status: pay.status, body: pay.body };
   const params = target ? wanted : { ...understand(service, String(body?.task || body?.inputs?.task || '')), ...extractParams(String(body?.task || body?.inputs?.task || ''), { ...bareFields(body), ...(body?.inputs || {}), ...(body?.params || {}), service: serviceId }) };
+  // THE WORK FIRST, THE CHARGE AFTER (2026-12-10). The charge settled the payment on the chain before the work ran: a
+  // plan that could not be made (Mandate, 10 Dec 04:15 UTC, a wallet with five positions) took 0.05 and answered 422,
+  // leaving a credit no paying bot comes back for. Now the answer is made first; a failure costs nothing, for every
+  // service and every proof, and the payment is taken only for an answer that exists.
+  const charge = () => chargeX402(env, { payTo, price: ANSWER_PRICE, description, resource, proof, sold: `answer:${serviceId}`,
+    alt: bobai ? { asset: BOBAI, min: bobai.atomic, label: 'BOBAI' } : null });
+  // a proof that is no payment at all (neither a signed x402 payment, a tx hash nor a holder pass) gets no work done
+  let early = null;
+  if (!isHolderProof(proof) && parsePaymentHeader(proof).kind === 'unknown') { early = await charge(); if (!early.ok) return { status: early.status, body: early.body }; }
+  // a signed EIP-3009 payment is checked against our terms and its signature first (no chain, nothing changes)
+  { const pp = isHolderProof(proof) ? null : parsePaymentHeader(proof), inner = pp && pp.kind === 'x402' && pp.value && pp.value.payload;
+    if (isEip3009(inner)) { const pre = await precheckEip3009(inner, { payTo, price: ANSWER_PRICE }); if (!pre.ok) return { status: 402, body: { error: 'payment not accepted', stage: pre.stage, reason: pre.reason } }; } }
   let result;
   try {
     result = await doWork(serviceId, params, env);
   } catch (e) {
-    // Paid and not deliverable — the one case that must never be silent.
-    // The payment is recorded as unspent again so the caller can retry with
-    // the input fixed, and the reason is the service's own.
-    // A credit, held by the same hash — never a deletion: deleting freed the
-    // hash for whoever raced this request, the delivered answer included.
-    await settlePayment(env, pay.tx, pay.claim, 'credit', { failed: String(e.message || e).slice(0, 120) }).catch(() => {});
-    await env.AGENT.delete(`earn:${pay.tx}`).catch(() => {});
-    return { status: 422, body: { error: `could not produce the answer: ${String(e.message || e).slice(0, 200)}`, needs: service.needs, payment: 'not consumed — repeat with the same PAYMENT-SIGNATURE once the input is fixed' } };
+    return { status: 422, body: { error: `could not produce the answer: ${String(e.message || e).slice(0, 200)}`, needs: service.needs, payment: 'not taken — nothing was charged; send the same request with the input fixed' } };
   }
+  const producedAt = new Date().toISOString();
+  const pay = early || await charge();
+  if (!pay.ok) return { status: pay.status, body: pay.body };
   await settlePayment(env, pay.tx, pay.claim, 'delivered').catch(() => {});
   ctx.waitUntil(bump(env, 'answer_sold'));
   return { status: 200, body: {
     ok: true, service: serviceId, name: service.name, tx: pay.tx,
     paid: pay.holder ? `nothing — ${pay.holder.tier === 'agent_id' ? 'Agent ID pass (Agent ID + a place in the Agent ID Book)' : '$BOBAI holder pass'} of ${pay.from}, answer ${pay.holder.used} of ${pay.holder.of} today` : `${fmtUsd1(pay.paid)} ${pay.asset || 'USD1'}`,
     ...paymentFate(pay),
-    produced_at: new Date().toISOString(),
+    produced_at: producedAt,
     ...(target ? { input: target.target } : {}),
     result,
     summary: summarize(serviceId, result),

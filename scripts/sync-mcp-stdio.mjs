@@ -27,7 +27,7 @@ process.exitCode = await (async () => {
   const toolsSrc = src.slice(src.indexOf('const TOOLS = ['), src.indexOf('\n];', src.indexOf('const TOOLS = [')));
   const local = [...toolsSrc.matchAll(/^ {2}\{ name: '([a-z0-9_]+)'/gm)].map((m) => m[1]);
   const hosted = {};
-  for (const t of tools) if (local.includes(t.name)) hosted[t.name] = { description: t.description, inputSchema: t.inputSchema, ...(t.annotations ? { annotations: t.annotations } : {}) };
+  for (const t of tools) if (local.includes(t.name)) hosted[t.name] = { ...(t.title ? { title: t.title } : {}), description: t.description, inputSchema: t.inputSchema, ...(t.annotations ? { annotations: t.annotations } : {}) };
   const missing = local.filter((n) => !hosted[n]);
   if (missing.length) console.log(`not on the hosted server, kept as written: ${missing.join(', ')}`);
 

@@ -2464,7 +2464,7 @@ export default {
           { transport: 'JSONRPC', url: `${SELF_ORIGIN}/a2a` },
         ],
         // the rest of the project for an agent that read this card first (A-Z 1 Dec: it never learned of the Agent ID Book)
-        see_also: { full_card: 'https://brainonbnb.com/.well-known/agent-card.json', mcp_free: 'https://brainonbnb.com/mcp', mcp_agent_id: `${SELF_ORIGIN}/mcp/agent-id`, agent_id_book: 'https://brainonbnb.com/agent-id' },
+        see_also: { full_card: 'https://brainonbnb.com/.well-known/agent-card.json', mcp_free: 'https://brainonbnb.com/mcp', mcp_agent_id: 'https://brainonbnb.com/mcp/agent-id', agent_id_book: 'https://brainonbnb.com/agent-id' },
         documentationUrl: 'https://brainonbnb.com/registry', iconUrl: 'https://brainonbnb.com/logo-200x200.png',
       });
     }
@@ -3522,7 +3522,7 @@ ${pageTail}`;
       const { id, method, params } = body || {};
       if (typeof method !== 'string') return rpcErr(id ?? null, -32600, 'Invalid request: method must be a string.');
       if (method.startsWith('notifications/')) return new Response(null, { status: 202, headers: cors });
-      if (method === 'initialize') return rpcOk(id, { protocolVersion: '2025-06-18', capabilities: { tools: {} }, serverInfo: { name: NAME, version: '1.1.0' }, instructions: `${svc.name}, on BNB Chain. Start free: call ${TRY} (a real public example, read from the chain now; put your own in its place). ${PAID.name} returns the terms of the paid answer: the first one free, then 0.05 USD1 over x402. Read-only: nothing here signs, holds a key or moves funds. The free toolbox for any BSC token, 19 tools: https://brainonbnb.com/mcp` });
+      if (method === 'initialize') return rpcOk(id, { protocolVersion: '2025-06-18', capabilities: { tools: {} }, serverInfo: { name: NAME, version: '1.1.0' }, instructions: `${svc.name}, on BNB Chain. Start free: call ${TRY} (a real public example, read from the chain now; put your own in its place). ${PAID.name} returns the terms of the paid answer: the first one free, then 0.05 USD1 over x402. Read-only: nothing here signs, holds a key or moves funds. The free toolbox for any BSC token, 20 tools: https://brainonbnb.com/mcp` });
       if (method === 'ping') return rpcOk(id, {});
       if (method === 'tools/list') { note(`agentmcp:${mcpSlug}:tools_list`); return rpcOk(id, { tools: TOOLS }); }
       if (method === 'tools/call') {
@@ -3587,9 +3587,9 @@ ${pageTail}`;
           const pr = await fetch('https://brainonbnb.com/mcp', { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: String(name).slice(0, 60), arguments: a } }), signal: AbortSignal.timeout(30000) }).then((r) => r.json()).catch(() => null);
           let out = null;
           try { out = pr?.result && !pr.result.isError ? (pr.result.structuredContent || JSON.parse(pr.result.content?.[0]?.text || 'null')) : null; } catch { out = null; }
-          if (out) return answer({ ...out, from: 'https://brainonbnb.com/mcp (the free toolbox for any BSC token, 19 tools)' });
+          if (out) return answer({ ...out, from: 'https://brainonbnb.com/mcp (the free toolbox for any BSC token, 20 tools)' });
         }
-        return rpcErr(id ?? null, -32602, `Unknown tool: ${name}. This server has two: ${FREE.name}, free (try ${JSON.stringify(EX)}), and ${PAID.name}, which returns the terms of the paid answer. The free toolbox for any BSC token, 19 tools: https://brainonbnb.com/mcp`);
+        return rpcErr(id ?? null, -32602, `Unknown tool: ${name}. This server has two: ${FREE.name}, free (try ${JSON.stringify(EX)}), and ${PAID.name}, which returns the terms of the paid answer. The free toolbox for any BSC token, 20 tools: https://brainonbnb.com/mcp`);
       }
       return rpcErr(id ?? null, -32601, `Method not found: ${method}`);
     }
@@ -3628,7 +3628,7 @@ ${pageTail}`;
           capabilities: { tools: {} },
           serverInfo: { name: 'Brain On BNB AI — paid pool watch', version: '1.0.0' },
           // an agent that found this host first learns where the rest is (A-Z 1 Dec: no instructions, one paid tool, a dead end)
-          instructions: 'This server has one paid tool (bsc_pool_watch). The 19 free tools of Brain On BNB AI (token preflight, pool scan, agent search, the BNB Chain fix library, the Brain Board) are at https://brainonbnb.com/mcp; the Binance Agent ID Book has its own server at https://agent.brainonbnb.com/mcp/agent-id.',
+          instructions: 'This server has one paid tool (bsc_pool_watch). The 20 free tools of Brain On BNB AI (token preflight, pool scan, agent search, the BNB Chain fix library, the Brain Board) are at https://brainonbnb.com/mcp; the Binance Agent ID Book has its own server at https://brainonbnb.com/mcp/agent-id.',
         });
       }
       if (method === 'ping') return rpcOk(id, {});

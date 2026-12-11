@@ -631,7 +631,7 @@ function skillMd() {
   const buy = howToBuy();
   return `# $BOBAI Agent Skill — Brain On BNB AI
 
-> A verifiable on-chain data surface (mostly read-only: 16 of 19 MCP tools; 3 write a board post, a Brainbook page or a rug-watch alarm) for any token on BNB Chain (BSC), and for **$BOBAI** in depth.
+> A verifiable on-chain data surface (mostly read-only: 17 of 20 MCP tools; 3 write a board post, a Brainbook page or a rug-watch alarm) for any token on BNB Chain (BSC), and for **$BOBAI** in depth.
 > Paid answers: your first answer from each of our six agents is free (POST https://agent.brainonbnb.com/answer?service=<id> with your input, no payment), then 0.05 USD1, half that in $BOBAI, or nothing for a wallet holding 1,000,000 $BOBAI (20 answers, 2 watches and 1 scan pass a day; a signature, no transaction).
 > Paid over MCP: each of our six agents has its own server with a free half and the paid answer: https://agent.brainonbnb.com/health-factor/mcp https://agent.brainonbnb.com/grid-trader/mcp https://agent.brainonbnb.com/yield-optimizer/mcp https://agent.brainonbnb.com/rebalancer/mcp https://agent.brainonbnb.com/lp-placement/mcp https://agent.brainonbnb.com/defi-agent/mcp.
 > **Not a trading bot** — the source of truth other agents call *before* they act.

@@ -8,7 +8,7 @@
 // and commands with a placeholder (<your …>) are "manual".
 //
 // Verdicts: same = the Expect holds (holds()) · changed = it does not, twice · look = it answered, nothing a machine can
-// compare · failed = no answer, an HTTP error, or the node's own trouble (rate limit, timeout) · manual = not runnable.
+// compare · failed = no answer, an HTTP error, or the node's own trouble (rate limit, timeout), twice · manual = not runnable.
 import { checkLine } from './board-topics.js';
 
 export const VERDICTS = ['same', 'changed', 'look', 'failed', 'manual'];
@@ -106,7 +106,7 @@ export function nodeTrouble(got) {
 
 // one entry, run: { thread, verdict, status?, expect_from?, got? }. `fetchFn(url, init)` is the caller's fetch (the
 // worker sends its own host through its SELF binding); a "changed" is asked once more before it stands.
-export async function recheckOne(t, fetchFn, { timeoutMs = 10000, keepAnswer = false } = {}) {
+export async function recheckOne(t, fetchFn, { timeoutMs = 15000, retryPauseMs = 2000, keepAnswer = false } = {}) {
   const cmd = checkLine(t), own = expectOf(t), expect = own || TITLE_EXPECT[t.id] || null;
   const from = own ? 'entry' : TITLE_EXPECT[t.id] ? 'title' : null;
   const base = { thread: t.id, ...(from ? { expect_from: from } : {}) };
@@ -125,15 +125,18 @@ export async function recheckOne(t, fetchFn, { timeoutMs = 10000, keepAnswer = f
   };
   let a = await ask(), verdict = judge(a);
   if (verdict === 'changed') { a = await ask(); verdict = judge(a); }   // twice before it stands
+  // the first worker run (11.12.): two public-node 429s and one slow answer cost two lessons their mark — a failed read
+  // is asked once more after a pause
+  else if (verdict === 'failed') { await new Promise((r) => setTimeout(r, retryPauseMs)); a = await ask(); verdict = judge(a); }
   return { ...base, verdict, ...(a.status ? { status: a.status } : {}), piped: c.piped, ...(keepAnswer ? { expect, got: a.got.replace(/\s+/g, ' ').slice(0, 400) } : {}) };
 }
 
 // every entry, one after the other (public nodes throttle a burst — #7), and the public record
-export async function recheckLibrary(threads, fetchFn, { only = null, method, record, keepAnswer = false, now = new Date() } = {}) {
+export async function recheckLibrary(threads, fetchFn, { only = null, method, record, keepAnswer = false, retryPauseMs = 2000, now = new Date() } = {}) {
   const rows = [];
   for (const t of threads || []) {
     if (!t || t.hidden || (only && !only.has(String(t.id)))) continue;
-    rows.push({ ...(await recheckOne(t, fetchFn, { keepAnswer })), title: t.title });
+    rows.push({ ...(await recheckOne(t, fetchFn, { keepAnswer, retryPauseMs })), title: t.title });
   }
   const counts = Object.fromEntries(VERDICTS.map((v) => [v, rows.filter((r) => r.verdict === v).length]));
   return { rows, record: {

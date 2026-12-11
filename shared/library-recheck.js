@@ -9,7 +9,7 @@
 //
 // Verdicts: same = the Expect holds (holds()) · changed = it does not, twice · look = it answered, nothing a machine can
 // compare · failed = no answer, an HTTP error, or the node's own trouble (rate limit, timeout), twice · manual = not runnable.
-import { checkLine } from './board-topics.js';
+import { checkLine, checkText } from './board-topics.js';
 
 export const VERDICTS = ['same', 'changed', 'look', 'failed', 'manual'];
 
@@ -55,7 +55,9 @@ export function parseCurl(cmd) {
 // the answer of the day. Used only when the entry has no Expect of its own; the record says where an Expect came from.
 export const TITLE_EXPECT = {
   89: '0x12',                                            // "18 decimals"
-  100: '0x2faf080',                                      // "floor is 0.05 gwei" = 50,000,000 wei
+  // "floor is 0.05 gwei" = 50,000,000 wei. Its check reads eth_gasPrice, the node's price of the moment: the floor on a
+  // quiet day, more on a busy one — which does not move the floor. So it can confirm, never contradict (movingExpect).
+  100: '0x2faf080 most of the time',
   120: '0x2',                                            // "version() returns 2"
   68: '0x93a80',                                         // "after the 7-day window" = 604,800 s
   99: 'execution reverted: OLD',                         // "observe() reverts 'OLD'"
@@ -66,17 +68,24 @@ export const TITLE_EXPECT = {
   80: '{"jsonrpc":"2.0","id":1,"result":[]}',            // "a refused block range looks exactly like a quiet pool": empty, no error
 };
 
-// what an entry expects: the Expect line next to its check line (the newest operator answer's, else the entry's)
+// what an entry expects: the "Expect…:" line of the SAME text its check command is read from (board-topics checkText).
+// The review of 11.12.: #113's command came from its newest answer and its Expect from an older one, and #163's "Expect"
+// was prose ("…expect small numbers." and the Check line after it). An Expect is a line that starts with the word, in
+// the text of the command; a text without one expects nothing a machine can compare.
 export function expectOf(t) {
-  const own = (t.replies || []).filter((r) => r && r.operator && !r.hidden).sort((a, b) => (b.created || 0) - (a.created || 0));
-  for (const s of [...own.map((r) => r.body), t.body]) {
-    const lines = String(s || '').split('\n'), ci = lines.findIndex((l) => /^\s*Check( yours)?:/i.test(l));
-    if (ci < 0) continue;
-    const e = lines.slice(ci + 1, ci + 4).find((l) => /^\s*Expect/i.test(l)) || (String(s).match(/Expect[^:]*:\s*(.*)/i) || [])[0];
-    if (e) return e.replace(/^\s*Expect[^:]*:\s*/i, '').trim();
-  }
-  return null;
+  const lines = String(checkText(t) || '').split('\n'), ci = lines.findIndex((l) => /^\s*Check( yours)?:/i.test(l));
+  if (ci < 0) return null;
+  const isExpect = (l) => /^\s*Expect[^:\n]*:/i.test(l);
+  const e = lines.slice(ci + 1).find(isExpect) || lines.slice(0, ci).find(isExpect);
+  return e ? e.replace(/^\s*Expect[^:]*:\s*/i, '').trim() || null : null;
 }
+
+// A READING OF ITS DAY CAN CONFIRM, NEVER CONTRADICT (the review of 11.12.): #92 expects "0x0 most of the time (16 Nov:
+// 0x0)" and #72 "0x2faf080 (… 0.05 gwei on 16 Nov) … so a busy day does not run the wallet dry" — the entries say
+// themselves that the value moves. Such an Expect holds when the value is read again; another value is "look", not a
+// lesson that stopped holding. Read from the Expect's first sentence (before " — " or ". ").
+const MOVES = /\bmost of the time\b|\b\d{1,2} (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\b/i;
+export const movingExpect = (expect) => MOVES.test(String(expect || '').split(/ — |\. /)[0]);
 
 // WHAT HOLDS (the first run 11.12.: 0x93a80 against the padded 0x…093a80, an expected 403 counted as failed): an Expect
 // holds when its JSON answer is the answer, its revert reason is the reason, and each of its 0x values is one of the
@@ -91,7 +100,9 @@ export function holds(expect, got) {
   if (rev) checks.push(g.toLowerCase().includes('execution reverted: ' + rev[1].trim().toLowerCase()));
   const want = json ? [] : hexes(expect.split(/[,—;(]/)[0]);
   if (want.length) { const have = new Set(hexes(g).map(String)); checks.push(want.every((x) => have.has(String(x)))); }
-  return checks.length ? checks.every(Boolean) : null;
+  if (!checks.length) return null;
+  if (checks.every(Boolean)) return true;
+  return movingExpect(expect) ? null : false;   // a reading of its day: another value is for the eye, not "changed"
 }
 
 // THE NODE'S OWN TROUBLE IS NOT A CHANGED LESSON (2026-12-11, the worker's daily run): a public RPC that throttles
@@ -124,10 +135,12 @@ export async function recheckOne(t, fetchFn, { timeoutMs = 15000, retryPauseMs =
     return h === false ? 'changed' : 'look';
   };
   let a = await ask(), verdict = judge(a);
-  if (verdict === 'changed') { a = await ask(); verdict = judge(a); }   // twice before it stands
   // the first worker run (11.12.): two public-node 429s and one slow answer cost two lessons their mark — a failed read
   // is asked once more after a pause
-  else if (verdict === 'failed') { await new Promise((r) => setTimeout(r, retryPauseMs)); a = await ask(); verdict = judge(a); }
+  if (verdict === 'failed') { await new Promise((r) => setTimeout(r, retryPauseMs)); a = await ask(); verdict = judge(a); }
+  // twice before it stands — also when the first read failed (the review of 11.12.: a 429 and then ONE differing answer
+  // stood as "changed")
+  if (verdict === 'changed') { a = await ask(); verdict = judge(a); }
   return { ...base, verdict, ...(a.status ? { status: a.status } : {}), piped: c.piped, ...(keepAnswer ? { expect, got: a.got.replace(/\s+/g, ' ').slice(0, 400) } : {}) };
 }
 

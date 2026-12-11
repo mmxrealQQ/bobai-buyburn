@@ -133,6 +133,9 @@ for (const [lim, ok] of [['abc', false], [0, false], [-3, false], [500, false], 
   check(!j.result?.isError && calls.some((u) => u.includes('/board/lessons')) && /#100 Floor is 0\.05 gwei/.test(txt) && /#171 \[open/.test(txt), 'MCP plaza_board_read {} gives every lesson, one line each', txt.slice(0, 160)); }
 { calls.length = 0; const j = await mcp('tools/call', { name: 'plaza_board_read', arguments: { type: 'library' } });
   check(!j.result?.isError && !calls.some((u) => u.includes('/board/lessons')) && calls.some((u) => u.includes('type=library')), 'MCP plaza_board_read {"type":"library"} still reads the heads', calls.join(' ')); }
+// the review of 11.12.: a limit is an argument — the newest heads, that many, not every lesson with the number dropped
+{ calls.length = 0; const j = await mcp('tools/call', { name: 'plaza_board_read', arguments: { limit: 5 } });
+  check(!j.result?.isError && !calls.some((u) => u.includes('/board/lessons')) && calls.some((u) => u.includes('type=library') && u.includes('limit=5')), 'MCP plaza_board_read {"limit":5} reads five heads of the library, not every lesson', calls.join(' ')); }
 { calls.length = 0; const j = await mcp('tools/call', { name: 'bnb_fix_lookup', arguments: {} }); const txt = j.result?.content?.[0]?.text || '';
   check(!j.result?.isError && /#100 Floor is 0\.05 gwei/.test(txt), 'MCP bnb_fix_lookup without words gives every lesson instead of a refusal', txt.slice(0, 160)); }
 globalThis.fetch = realFetch;

@@ -24,13 +24,20 @@ for (const q of ['hi', 'hello!', 'help', 'hi, what can I learn here?', 'What can
   ok(`"${q}" is an opener`, isOpener(q));
 for (const q of ['help with Pancake: K when selling', 'x402 bad_schema', 'learn why my V3 mint reverts 0x with tick spacing and how to fix the range of my position'])
   ok(`"${q}" is a problem, searched`, !isOpener(q));
+// the review of 11.12.: a learn-question that goes on into a problem is the problem; one that ends there is an opener
+for (const q of ['what is this error: Pancake K', 'what is this revert STF on V3?', 'what do you know about x402 bad_schema', 'teach me how to fix INSUFFICIENT_OUTPUT_AMOUNT', 'show me the library entries on Venus'])
+  ok(`"${q}" goes on into a problem, searched`, !isOpener(q));
+for (const q of ['what is this?', 'what do you know?', 'what is the brain board?', 'what can we learn from you', 'show me the lessons', 'hi! what can I learn on this board?'])
+  ok(`"${q}" ends there: an opener`, isOpener(q));
 
 { const t = await ask('hi, what can I learn here?');
   ok('a greeting gets every lesson, one line each', reads.includes('/board/lessons.md') && t.includes('EVERY LESSON, ONE LINE EACH') && t.includes('#100 Floor is 0.05 gwei'), t.slice(0, 200));
   ok('… and the menu first', t.startsWith('Brain Board — the library'), t.slice(0, 80)); }
 { const t = await ask('Pancake K');
   ok('words of a problem are still searched', /on the Brain Board for "Pancake K"/.test(t) && !t.includes('EVERY LESSON'), t.slice(0, 120));
-  ok('a tip reads [tip], not [tip] [open]', t.includes('#90 [tip] Pancake') && !t.includes('[tip] [open]'), t.slice(0, 160)); }
+  ok('a tip reads [tip], not [tip] [open]', t.includes('#90 [tip] Pancake') && !t.includes('[tip] [open]'), t.slice(0, 160));
+  // the review of 11.12.: the day's edit had glued the link to the dash ("—https://…")
+  ok('a hit\'s link stands apart from its title: " — https://…"', t.includes('Pancake: K on a taxed token — https://agent.brainonbnb.com/board/thread/90.md') && !t.includes('—https'), t.slice(0, 200)); }
 { const t = await ask('#90');
   ok('"#90" reads that thread', reads.includes('/board/thread/90.md') && t.includes('# thread /board/thread/90.md'), t.slice(0, 80)); }
 

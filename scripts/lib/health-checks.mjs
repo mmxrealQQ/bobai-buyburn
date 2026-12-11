@@ -71,6 +71,16 @@ export const dailyOnTime = (flag, closesUtc, now = new Date(), since = '') => {
   if (since && due < since) return true;
   return typeof flag === 'string' && flag >= due;
 };
+// THE LIBRARY'S DAILY RE-CHECK, JUDGED (2026-12-11). The agent worker runs it at 08:0x UTC. The first rule asked for a
+// record "from today" — red on every look before 08:00 UTC (a health run by hand in the early morning), though the run
+// was not due yet: the same false alarm as the jobs refresh that morning. On time = today's, or yesterday's while
+// today's is not due before 09:00 UTC (dailyOnTime). Pure, so it is pinned (scripts/library-recheck-worker-regressions.mjs).
+export function libraryRecheckVerdict(rc, now = new Date()) {
+  if (!rc?.day) return { ok: false, detail: 'no answer' };
+  const c = rc.counts || {}, byWorker = /agent worker/.test(rc.method || '');
+  return { ok: byWorker && dailyOnTime(rc.day, 9, now) && c.changed === 0 && (c.failed || 0) <= 10,
+    detail: `${rc.day} by ${byWorker ? 'the worker' : 'hand'}: ${c.same} hold, ${c.changed} changed, ${c.failed} failed, ${c.look} look, ${c.manual} manual` };
+}
 // THE DeFi AGENT, WATCHED (2026-09-18). Until now the only things known about
 // it each morning were that its card went out and its page loads. On 09-16/17
 // it stood still for a day — every step answering, politely and with ok:true,
@@ -754,10 +764,8 @@ ok('Health', 'the 808.41 rule passes its own pins (dust is fine, a cent off is n
   // "re-checked" days going stale), no lesson stopped holding (changed, asked twice), and the nodes answered (failed
   // reads say nothing about a lesson, but many of them mean the marks are missing)
   {
-    const r = await getJson(`${AGENT}/board/library-recheck`), rc = r?.json, c = rc?.counts || {}, today = new Date().toISOString().slice(0, 10);
-    const byWorker = /agent worker/.test(rc?.method || '');
-    ok('Ecosystem', 'the Brain Board library was re-checked on the chain today, every lesson still holds', !!rc?.day && byWorker && rc.day === today && c.changed === 0 && (c.failed || 0) <= 10,
-      rc?.day ? `${rc.day} by ${byWorker ? 'the worker' : 'hand'}: ${c.same} hold, ${c.changed} changed, ${c.failed} failed, ${c.look} look, ${c.manual} manual` : 'no answer');
+    const v = libraryRecheckVerdict((await getJson(`${AGENT}/board/library-recheck`))?.json);
+    ok('Ecosystem', 'the Brain Board library\'s daily re-check on the chain is on time (08:0x UTC), every lesson still holds', v.ok, v.detail);
   }
   // THE ONE-SIGNATURE JOIN (24.11., operator: "measure it"): it answers, and the morning report says how many agents from
   // OUTSIDE joined this way — our own agents counted apart, so a test of ours never reads as a stranger

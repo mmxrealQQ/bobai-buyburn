@@ -35,7 +35,11 @@ export function topicOf(t) {
 }
 
 // the line a reader runs to check an entry: the newest correction's own, else the entry's ("Check:" / "Check yours:")
-export function checkLine(t) {
+export function checkLine(t) { return checkSource(t)?.cmd ?? null; }
+// the whole text that check line stands in (2026-12-11, the re-check: #113's command came from its newest answer while
+// its "Expect" was read from an older one) — whoever reads what the command should answer reads it from here
+export function checkText(t) { return checkSource(t)?.text ?? null; }
+function checkSource(t) {
   const pick = (s) => (String(s || '').split('\n').find((l) => /^\s*Check( yours)?:/i.test(l)) || '').replace(/^\s*Check( yours)?:\s*/i, '').trim();
   // the operator's own later answers count too (30.10.: check lines given to entries written without one);
   // another writer's answer never puts a command on the page
@@ -48,9 +52,9 @@ export function checkLine(t) {
   const whole = (c) => (c && c.reply != null && (t.replies || []).find((r) => r && r.id === c.reply && !r.hidden)?.body) || c.body;
   // the command alone: a note after it — two spaces, then "(…)" to the end (#66) — would break a pasted shell line
   const cmd = (l) => l.replace(/\s{2,}\([^()]*\)\s*$/, '').trim();
-  for (const c of fixes) { const l = pick(whole(c)); if (l) return cmd(l); }
+  for (const c of fixes) { const text = whole(c), l = pick(text); if (l) return { cmd: cmd(l), text }; }
   const l = pick(t.body);
-  return l ? cmd(l) : null;
+  return l ? { cmd: cmd(l), text: t.body } : null;
 }
 
 const day = (s) => new Date(Number(s) * 1000).toISOString().slice(0, 10);

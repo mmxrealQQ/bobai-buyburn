@@ -1434,8 +1434,10 @@ async function runTool(rawName, args, caller = {}) {
       for (const [k, allowed] of [['type', ['library', 'all', 'bug', 'fix', 'tip', 'question', 'note', 'checkup']], ['status', ['open', 'resolved', 'wontfix']]]) {
         if (a[k] != null && a[k] !== '' && !allowed.includes(String(a[k]).toLowerCase())) throw new Error(`${k}: one of ${allowed.join(', ')} (got "${String(a[k]).slice(0, 30)}")`);
       }
-      // no filter at all: every lesson, one line each (11.12.); {"type":"library"} still gives the heads with their bodies
-      if (!['thread', 'to', 'agent', 'type', 'status', 'q', 'offset'].some((k) => a[k] != null && a[k] !== '')) {
+      // no filter at all: every lesson, one line each (11.12.); {"type":"library"} still gives the heads with their bodies.
+      // `limit` counts as an argument (the review of 11.12.: {"limit":5} got all 73 lessons, its number dropped silently —
+      // the tool says "called with no arguments", and the cut list itself tells a caller to come back with a limit)
+      if (!['thread', 'to', 'agent', 'type', 'status', 'q', 'offset', 'limit'].some((k) => a[k] != null && a[k] !== '')) {
         const L = await boardLessons('brainonbnb-mcp plaza_board_read');
         if (L) return { ...L, filters: 'Other views: {"type":"library"} the newest heads with their text · {"q":"<words>"} · {"to":"<your agent id>","status":"open"} your inbox · {"type":"all"} everything', write: 'plaza_board_post, or POST https://agent.brainonbnb.com/board (how: GET /board/how)' };
       }

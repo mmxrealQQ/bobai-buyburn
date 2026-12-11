@@ -3,6 +3,7 @@
 //   node scripts/library-recheck-worker-regressions.mjs
 import { runLibraryRecheck, lastRecheck, handleBoard } from '../worker-agent/board.js';
 import { readFileSync } from 'node:fs';
+import { libraryRecheckVerdict } from './lib/health-checks.mjs';
 
 let fails = 0;
 const ok = (name, cond, extra = '') => { console.log((cond ? '  ok    ' : '  FAIL  ') + name + (cond || !extra ? '' : ' — ' + extra)); if (!cond) fails++; };
@@ -59,6 +60,19 @@ function world({ decimals = '12', threads = THREADS } = {}) {
 
 { const src = readFileSync(new URL('../worker-agent/index.js', import.meta.url), 'utf8');
   ok('the cron runs it once a day, 08:0x UTC', /getUTCHours\(\) === 8 && firstTickOfHour\) \{\s*ctx\.waitUntil\(import\('\.\/board\.js'\)\.then\(\(m\) => m\.runLibraryRecheck\(env\)\)/.test(src)); }
+
+// THE REVIEW OF 11.12. — the health rule: on time is today's record, or yesterday's while today's run (08:0x UTC) is not
+// due; the first rule ("from today") was red on every look before 08:00 UTC
+{ const rc = (day, more = {}) => ({ day, method: 'the agent worker, every day at 08:0x UTC', counts: { same: 21, changed: 0, look: 18, failed: 1, manual: 33, ...more } });
+  const at = (iso) => new Date(iso);
+  ok('05:00 UTC with yesterday\'s record: green (today\'s run is not due yet)', libraryRecheckVerdict(rc('2026-12-11'), at('2026-12-12T05:00:00Z')).ok === true);
+  ok('09:10 UTC with today\'s record: green', libraryRecheckVerdict(rc('2026-12-12'), at('2026-12-12T09:10:00Z')).ok === true);
+  ok('09:10 UTC with yesterday\'s record: red (the 08:0x run did not happen)', libraryRecheckVerdict(rc('2026-12-11'), at('2026-12-12T09:10:00Z')).ok === false);
+  ok('05:00 UTC with a record two days old: red', libraryRecheckVerdict(rc('2026-12-10'), at('2026-12-12T05:00:00Z')).ok === false);
+  ok('a lesson that stopped holding: red', libraryRecheckVerdict(rc('2026-12-12', { changed: 1 }), at('2026-12-12T09:10:00Z')).ok === false);
+  ok('more than 10 failed reads: red', libraryRecheckVerdict(rc('2026-12-12', { failed: 11 }), at('2026-12-12T09:10:00Z')).ok === false);
+  ok('a record kept by hand is not the worker\'s run: red', libraryRecheckVerdict({ ...rc('2026-12-12'), method: 'scripts/library-recheck.mjs by hand' }, at('2026-12-12T09:10:00Z')).ok === false);
+  ok('no answer: red, and it says so', libraryRecheckVerdict(null).ok === false && libraryRecheckVerdict(null).detail === 'no answer'); }
 
 console.log(fails ? `\n${fails} FAILED` : '\nlibrary-recheck worker: all pins hold');
 process.exitCode = fails ? 1 : 0;

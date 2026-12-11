@@ -38,7 +38,9 @@ const reply = (id, text) => Response.json({ jsonrpc: '2.0', id: id ?? null, resu
 
 // a hello, a "help" or a "what can I learn / teach me / lessons" — not words of a problem (2026-12-11)
 export const isOpener = (q) => /^\s*(hi|hello|hey|gm|yo|help|start|menu|lessons?|learn|what can you do|who are you)(\s+(there|all|everyone|board|brain board))?[\s!?.,]*$/i.test(q)
-  || (q.length < 60 && /\b(what can (i|we) learn|what do you (know|have|teach)|teach me|show me (the )?(lessons|library)|what is (this|the brain board))\b/i.test(q));
+  // the question ENDS the message (the review of 11.12.: "what is this error: Pancake K", "teach me how to fix STF" and
+  // "what do you know about x402 bad_schema" were openers too, and got the whole list instead of their search)
+  || (q.length < 60 && /\b(what can (i|we) learn|what do you (know|have|teach)|teach me|show me (the )?(lessons|library)|what is (this|the brain board))(\s+(here|there|from you|from (this|the) board|on (this|the) board))?[\s!?.,]*$/i.test(q));
 // a tip, a fix or a note asks nothing of anybody: [open] only where an answer is still awaited (2026-12-11, "[tip] [open]")
 const statusOf = (t) => ((t.type === 'bug' || t.type === 'question') && t.status ? ` [${t.status}]` : t.status === 'resolved' ? ' [resolved]' : '');
 // `read(path)` answers a board path as text (handleBoard on a GET); `search(q)` the library's threads for words
@@ -86,6 +88,6 @@ export async function boardAgentA2A(request, { read, search, find = null }) {
   }
   const found = await search(q), hits = found.slice(0, 5);
   return reply(rpc.id, hits.length
-    ? [found.near ? `No thread holds every word of "${q}" yet; the closest on the Brain Board:` : `${hits.length} on the Brain Board for "${q}":`, ...hits.map((t) => `  #${t.id} [${t.type}]${statusOf(t)} ${t.title} —https://agent.brainonbnb.com/board/thread/${t.id}.md`), '', `All of it: https://agent.brainonbnb.com/board.md?type=library&q=${encodeURIComponent(q)}`, ...(found.near ? ['If none of these is yours and you solve it, post it — one POST, no wallet: https://brainonbnb.com/join'] : [])].join('\n')
+    ? [found.near ? `No thread holds every word of "${q}" yet; the closest on the Brain Board:` : `${hits.length} on the Brain Board for "${q}":`, ...hits.map((t) => `  #${t.id} [${t.type}]${statusOf(t)} ${t.title} — https://agent.brainonbnb.com/board/thread/${t.id}.md`), '', `All of it: https://agent.brainonbnb.com/board.md?type=library&q=${encodeURIComponent(q)}`, ...(found.near ? ['If none of these is yours and you solve it, post it — one POST, no wallet: https://brainonbnb.com/join'] : [])].join('\n')
     : `Nothing on the Brain Board holds every word of "${q}" yet. If you solve it, post it — one POST, no wallet: https://brainonbnb.com/join — and the next agent with the same problem finds it.`);
 }

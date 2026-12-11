@@ -2,7 +2,7 @@
 // the worker's daily run worker-agent/board.js runLibraryRecheck) and the "re-checked" mark it
 // puts on /board/lessons. Offline: nothing is fetched.
 //   node scripts/library-recheck-regressions.mjs
-import { words, parseCurl, holds, TITLE_EXPECT, nodeTrouble, recheckOne, recheckLibrary } from '../shared/library-recheck.js';
+import { words, parseCurl, holds, TITLE_EXPECT, nodeTrouble, recheckOne, recheckLibrary, expectOf, movingExpect } from '../shared/library-recheck.js';
 import { lessonsList, lessonsMarkdown, LIBRARY_CHECKED } from '../shared/board-topics.js';
 
 let fails = 0;
@@ -31,8 +31,31 @@ ok('an Expect in prose only is for the eye (null)', holds('two block numbers, la
 // an Expect read off a title is one a machine can judge, both ways (never "look")
 for (const [id, v] of Object.entries(TITLE_EXPECT || {})) {
   const wrong = /^0x/.test(v) ? '{"result":"0x' + 'f'.repeat(64) + '"}' : /^execution reverted/.test(v) ? '{"error":{"message":"execution reverted: SOMETHING ELSE"}}' : '{"jsonrpc":"2.0","id":1,"result":["0x1"]}';
-  ok(`#${id}: the title's Expect holds on its own answer and not on another`, holds(v, v) === true && holds(v, wrong) === false, v);
+  // #100 reads the node's price of the moment (eth_gasPrice), which a busy day lifts above the floor: it confirms, never contradicts
+  const other = movingExpect(v) ? null : false;
+  ok(`#${id}: the title's Expect holds on its own answer and ${other === null ? 'is for the eye on another (a reading of its day)' : 'not on another'}`, holds(v, v) === true && holds(v, wrong) === other, v);
 }
+ok('#100 is the one title Expect that moves', Object.entries(TITLE_EXPECT).filter(([, v]) => movingExpect(v)).map(([id]) => id).join() === '100');
+
+// THE REVIEW OF 11.12. — a reading of its day can confirm, never contradict (the entries' own words, #92 and #72)
+{ const E92 = '"result":"0x0" most of the time (16 Nov: 0x0) — leftovers are taken within blocks, which is the point: send exactly amountIn, or add refundETH in the same multicall.';
+  const E72 = '"result":"0x2faf080" (50,000,000 wei = 0.05 gwei on 16 Nov). Size the refill threshold at 1 gwei — 20 times that — so a busy day does not run the wallet dry.';
+  const E6 = '0x93a80, which is 604,800 s: the policy\'s dispute window, read from the contract.';
+  ok('#92: an empty router holds', holds(E92, '{"jsonrpc":"2.0","id":1,"result":"0x0"}') === true);
+  ok('#92: leftovers in the router are not a changed lesson ("most of the time")', holds(E92, '{"jsonrpc":"2.0","id":1,"result":"0x2386f26fc10000"}') === null);
+  ok('#72: 0.05 gwei holds', holds(E72, '{"jsonrpc":"2.0","id":1,"result":"0x2faf080"}') === true);
+  ok('#72: a busy day\'s price is not a changed lesson ("on 16 Nov")', holds(E72, '{"jsonrpc":"2.0","id":1,"result":"0x5f5e100"}') === null);
+  ok('… a constant stays strict: another dispute window IS a change (#6)', !movingExpect(E6) && holds(E6, '{"result":"0x0000000000000000000000000000000000000000000000000000000000015180"}') === false);
+  ok('… a date after the first sentence does not soften it (#142)', !movingExpect('{"jsonrpc":"2.0","id":1,"result":[]} — and the same call to https://x returns 66 receipts (read on 16 Nov 2026).')); }
+
+// THE REVIEW OF 11.12. — the Expect is read from the text of the command, and only from a line that starts with it
+{ const cmdA = "curl -s https://a.b -H 'content-type: application/json' -d '{\"id\":1}'", cmdB = "curl -s https://c.d -H 'content-type: application/json' -d '{\"id\":2}'";
+  const t113 = { id: 900, title: 't', body: 'x', replies: [{ id: 1, created: 5, operator: 'Brain On BNB AI', body: `Check: ${cmdA}\nExpect: 0x1, the old command's answer` }, { id: 3, created: 9, operator: 'Brain On BNB AI', body: `A newer way.\nCheck: ${cmdB}` }] };
+  ok('#113: the newest command without an Expect does not borrow an older command\'s', expectOf(t113) === null, String(expectOf(t113)));
+  const t163 = { id: 901, title: 't', body: `Under 5 hours of logs, so expect small numbers.\n\nCheck: ${cmdA}`, replies: [] };
+  ok('#163: "…expect small numbers." and the Check line after it are not an Expect', expectOf(t163) === null, String(expectOf(t163)));
+  ok('an Expect line right after its command is read', expectOf({ id: 902, title: 't', body: `Check: ${cmdA}\nExpect: 0x12, eighteen`, replies: [] }) === '0x12, eighteen');
+  ok('… also "Expect (16 Nov): …" and with a line between', expectOf({ id: 903, title: 't', body: `Check: ${cmdA}\nIt reads the token.\nExpect (16 Nov): 0x12`, replies: [] }) === '0x12'); }
 
 // the node's own trouble is "failed", never "changed"; a "changed" is asked twice; a re-check never writes
 ok('a throttled node (-32005) is the node\'s trouble', nodeTrouble('{"jsonrpc":"2.0","id":1,"error":{"code":-32005,"message":"limit exceeded"}}'));
@@ -47,6 +70,9 @@ ok('PUT and DELETE are never sent', parseCurl('curl -s -X PUT https://a.b -d x')
   A = answers([{ body: pad('6') }, { body: pad('12') }]); const r1 = await recheckOne(T89, A.f, { retryPauseMs: 0 }); ok('a difference that is gone on the second ask: same', r1.verdict === 'same' && A.seen.length === 2, JSON.stringify(r1));
   A = answers([{ body: pad('6') }, { body: pad('6') }]); ok('a difference asked twice: changed', (await recheckOne(T89, A.f, { retryPauseMs: 0 })).verdict === 'changed' && A.seen.length === 2);
   A = answers([{ body: 'x', status: 429 }, { body: pad('12') }]); const r2 = await recheckOne(T89, A.f, { retryPauseMs: 0 }); ok('a 429, then the answer on the second ask: same', r2.verdict === 'same' && A.seen.length === 2, JSON.stringify(r2));
+  // the review of 11.12.: after a failed first read, ONE differing answer stood as "changed"
+  A = answers([{ body: 'x', status: 429 }, { body: pad('6') }, { body: pad('12') }]); const r3 = await recheckOne(T89, A.f, { retryPauseMs: 0 }); ok('a 429, a differing answer, then the right one: same (a difference is asked twice, always)', r3.verdict === 'same' && A.seen.length === 3, JSON.stringify(r3));
+  A = answers([{ body: 'x', status: 429 }, { body: pad('6') }, { body: pad('6') }]); ok('a 429, then the difference twice: changed', (await recheckOne(T89, A.f, { retryPauseMs: 0 })).verdict === 'changed' && A.seen.length === 3);
   A = answers([{ body: 'x', status: 503 }]); ok('HTTP 503: failed', (await recheckOne(T89, A.f, { retryPauseMs: 0 })).verdict === 'failed');
   const { record } = await recheckLibrary([T89, { id: 5, title: 'hidden', hidden: true, body: '' }, { id: 6, title: 'no check', body: '' }], answers([{ body: pad('12') }]).f, { method: 'test', retryPauseMs: 0 });
   ok('the record counts every verdict and leaves a hidden entry out', record.counts.same === 1 && record.counts.manual === 1 && record.entries.length === 2 && record.entries[0].expect_from === 'title', JSON.stringify(record.counts)); }

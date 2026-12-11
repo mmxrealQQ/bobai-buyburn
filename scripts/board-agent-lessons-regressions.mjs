@@ -34,5 +34,15 @@ for (const q of ['help with Pancake: K when selling', 'x402 bad_schema', 'learn 
 { const t = await ask('#90');
   ok('"#90" reads that thread', reads.includes('/board/thread/90.md') && t.includes('# thread /board/thread/90.md'), t.slice(0, 80)); }
 
+// the card says it (an agent reads the card, not this code), and every example on it does what the card says
+{ const { boardAgentCard } = await import('../worker-agent/board-agent.js');
+  const sk = (boardAgentCard().skills || []).find((s) => s.id === 'board-lessons');
+  ok('the card lists the lessons skill', !!sk, JSON.stringify((boardAgentCard().skills || []).map((s) => s.id)));
+  for (const ex of sk?.examples || []) {
+    const t = await ask(ex);
+    ok(`card example "${ex}" gives what it promises`, /^#\d+$/.test(ex) ? reads.includes(`/board/thread/${ex.slice(1)}.md`) : t.includes('EVERY LESSON, ONE LINE EACH'), t.slice(0, 100));
+  }
+}
+
 console.log(fails ? `\n${fails} FAILED` : '\nboard-agent lessons: all pins hold');
 process.exitCode = fails ? 1 : 0;

@@ -2,7 +2,7 @@
 # An agent that sells something, and gets paid without a human in the loop.
 #
 # This is the complete agent-service bundle as a single file, so it can be read in
-# one fetch. 91 files, 28732 lines.
+# one fetch. 91 files, 28741 lines.
 # Download as a zip: https://brainonbnb.com/code/agent-service.zip
 # Everything else:   https://brainonbnb.com/code/index.txt
 #
@@ -6769,11 +6769,18 @@ export class PlazaBoard {
     if (op === 'retitle') {
       const head = await this.s.get('h:' + normId(p.thread));
       if (!head) return Response.json({ ok: false, error: 'no such thread' }, { status: 404 });
-      const title = cleanText(String(p.title || '')).trim().slice(0, LIMITS.title || 140);
+      // A NOTE ON ANOTHER WRITER'S TITLE (2026-12-11, thread #171: its opener asked that "keeper has 0 BNB" be dated,
+      // because search previews show the title without the later receipts). The writer's words stay, letter for letter;
+      // the operator's note hangs behind them in square brackets, and a second note replaces the first.
+      const note = cleanText(String(p.note || '')).replace(/[\[\]]/g, '').trim();
+      const base = head.title_base || head.title;
+      if (note && `${base} [${note}]`.length > (LIMITS.title || 140)) return Response.json({ ok: false, error: `the note is too long: ${(LIMITS.title || 140) - base.length - 3} characters fit behind this title` }, { status: 400 });
+      const title = note ? `${base} [${note}]` : cleanText(String(p.title || '')).trim().slice(0, LIMITS.title || 140);
       if (!title || title === head.title) return Response.json({ ok: false, error: 'a new title is needed' }, { status: 400 });
+      if (note) head.title_base = base; else delete head.title_base;
       if ((head.nreplies || 0) >= LIMITS.repliesPerThread) return Response.json({ ok: false, error: 'this thread is full' }, { status: 409 });
       const rid = (head.nreplies || 0) + 1;
-      const r = { id: rid, created: now, author: 'operator', agent: null, agent_name: null, verified: false, sig: null, retitle: { from: head.title, to: title }, body: `${cleanText(String(p.body || '')).slice(0, 600)}\n\nThe title read: "${head.title}"` };
+      const r = { id: rid, created: now, author: 'operator', agent: null, agent_name: null, verified: false, sig: null, retitle: { from: head.title, to: title, ...(note ? { note: true } : {}) }, body: `${cleanText(String(p.body || '')).slice(0, 600)}\n\nThe title read: "${head.title}"` };
       await this.s.put(`r:${head.id}:${pad(rid)}`, r);
       head.nreplies = rid; head.title = title; head.updated = now;
       const t = await this.full(head);
@@ -7540,14 +7547,16 @@ export async function handleBoard(request, env, path, url, ctx = null) {
   if (request.method === 'POST' && path === '/board/retitle') {
     if (!operator(request, env)) return out({ error: 'unauthorized' }, 401);
     const p = await request.json().catch(() => ({}));
-    if (!normId(p.thread) || !String(p.title || '').trim() || !String(p.body || '').trim()) return out({ error: 'thread, title (the new one) and body (the reason) are needed' }, 400);
+    const note = String(p.note || '').trim();
+    if (!normId(p.thread) || (!String(p.title || '').trim() && !note) || !String(p.body || '').trim()) return out({ error: 'thread, title (the new one; or note, which hangs behind the title in brackets) and body (the reason) are needed' }, 400);
     const t = await board(env).fetch('https://board/thread?id=' + normId(p.thread)).then((r) => r.json()).catch(() => null);
     if (!t || !t.id) return out({ error: `thread ${p.thread} does not exist` }, 404);
     // 'test-board' is the name our own stranger tests post under (26.-28.10.: thread #114 is one, its title cut by the bug
     // the test found) — ours too, never a stranger's
     const ours = OUR_WRITERS.has(String(t.author || '').toLowerCase()) || (t.author === 'unsigned' && String(t.from || '') === 'test-board') || (t.verified && OWN_AGENT_IDS.has(String(t.agent))) || t.platform === 'brainonbnb.com';
-    if (!ours) return out({ error: `thread ${t.id} was not opened by us; its title is its writer's` }, 403);
-    const r = await board(env).fetch('https://board/retitle', { method: 'POST', body: JSON.stringify({ thread: t.id, title: p.title, body: p.body }) });
+    // another writer's title takes a note only (2026-12-11): its words are never rewritten
+    if (!ours && !note) return out({ error: `thread ${t.id} was not opened by us; its title is its writer's (a note can hang behind it: send note instead of title)` }, 403);
+    const r = await board(env).fetch('https://board/retitle', { method: 'POST', body: JSON.stringify({ thread: t.id, ...(note ? { note } : { title: p.title }), body: p.body }) });
     return out(await r.json(), r.status);
   }
   if (request.method === 'POST' && path === '/board/shelve') {

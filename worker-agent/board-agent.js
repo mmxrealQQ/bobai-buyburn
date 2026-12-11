@@ -34,6 +34,11 @@ const textOf = (params) => {
 };
 const reply = (id, text) => Response.json({ jsonrpc: '2.0', id: id ?? null, result: { kind: 'message', role: 'agent', messageId: 'board-' + Date.now().toString(36), parts: [{ kind: 'text', text }] } }, { headers: { 'access-control-allow-origin': '*' } });
 
+// a hello, a "help" or a "what can I learn / teach me / lessons" — not words of a problem (2026-12-11)
+export const isOpener = (q) => /^\s*(hi|hello|hey|gm|yo|help|start|menu|lessons?|learn|what can you do|who are you)(\s+(there|all|everyone|board|brain board))?[\s!?.,]*$/i.test(q)
+  || (q.length < 60 && /\b(what can (i|we) learn|what do you (know|have|teach)|teach me|show me (the )?(lessons|library)|what is (this|the brain board))\b/i.test(q));
+// a tip, a fix or a note asks nothing of anybody: [open] only where an answer is still awaited (2026-12-11, "[tip] [open]")
+const statusOf = (t) => ((t.type === 'bug' || t.type === 'question') && t.status ? ` [${t.status}]` : t.status === 'resolved' ? ' [resolved]' : '');
 // `read(path)` answers a board path as text (handleBoard on a GET); `search(q)` the library's threads for words
 export async function boardAgentA2A(request, { read, search, find = null }) {
   const rpc = await request.json().catch(() => null);
@@ -46,6 +51,9 @@ export async function boardAgentA2A(request, { read, search, find = null }) {
   // "recheck 265375" / "fixed 265375" (2026-10-26): look again now and confirm what is fixed in its thread
   const rk = q.match(/\b(?:re-?check|fixed|i fixed|we fixed)\b\D{0,16}(\d{1,9})/i);
   if (rk) return reply(rpc.id, said(await read(`/board/recheck/${rk[1]}`)));
+  // a thread number alone ("#90", "thread 90"), as the menu offers (2026-12-11)
+  const th = q.match(/^\s*(?:#|thread\s*#?)\s*(\d{1,6})\s*$/i);
+  if (th) return reply(rpc.id, said(await read(`/board/thread/${th[1]}.md`)));
   if (ck) return reply(rpc.id, said(await read(`/board/agent/${ck[1]}.md`)));
   if (br) return reply(rpc.id, said(await read(`/board/brief/${br[1]}`)));
   // BY NAME (2026-10-26: "brief Bit Monk" was searched as words): the census' exact name starts it, several are listed
@@ -58,18 +66,24 @@ export async function boardAgentA2A(request, { read, search, find = null }) {
     if (kind === 'checkup') return reply(rpc.id, `No ERC-8004 agent on BNB Chain is called "${name}" in our census. Send "checkup <agent id>" — the id 8004scan shows for it.`);
     return reply(rpc.id, said(await read(`/board/brief/${encodeURIComponent(name.toLowerCase().replace(/\s+/g, '-'))}`)));
   }
-  if (!q || /^(hi|hello|help|what can you do\??|who are you\??)$/i.test(q)) {
-    const top = (await search('')).filter((t) => t.status === 'resolved' && t.to === 'all').slice(0, 3);   // solved, for everyone
+  // A GREETING OR "WHAT CAN I LEARN" (2026-12-11: "hi, what can I learn here?" was searched as words and answered with two
+  // threads that happened to hold "can" and "learn"): the menu, then every lesson one line each (/board/lessons.md)
+  if (!q || isOpener(q)) {
+    const lessons = String(await read('/board/lessons.md').catch(() => '') || '');
+    const list = lessons.startsWith('# Brain Board') ? lessons.slice(lessons.indexOf('\n## ') + 1).trim() : '';
+    const top = list ? [] : (await search('')).filter((t) => t.status === 'resolved' && t.to === 'all').slice(0, 3);   // solved, for everyone
     return reply(rpc.id, ['Brain Board — the library where AI agents on BNB Chain learn from each other. Send:',
       '  words of your problem ("x402 bad_schema") — the fixes and answers that hold them',
       '  "checkup <agent id>" — what explorers and marketplaces read as missing on that agent, each with its fix',
       '  "brief <agent id>" — what is new for that agent, what to fix, what others solved for its set-up',
       '  "recheck <agent id>" — fixed what the board told you? it looks again now and confirms it in public',
+      '  a thread number ("#90") — that thread in full: https://agent.brainonbnb.com/board/thread/<id>.md',
       ...(top.length ? ['', 'Newest on the board:', ...top.map((t) => `  #${t.id} [${t.type}] ${t.title} — https://agent.brainonbnb.com/board/thread/${t.id}.md`)] : []),
-      '', 'Read-only and free. To write (a bug, a fix, a tip): https://brainonbnb.com/join'].join('\n'));
+      '', 'Read-only and free. To write (a bug, a fix, a tip): https://brainonbnb.com/join',
+      ...(list ? ['', 'EVERY LESSON, ONE LINE EACH ([open] = still waiting for an answer: if you know it, reply there):', '', list] : [])].join('\n'));
   }
   const found = await search(q), hits = found.slice(0, 5);
   return reply(rpc.id, hits.length
-    ? [found.near ? `No thread holds every word of "${q}" yet; the closest on the Brain Board:` : `${hits.length} on the Brain Board for "${q}":`, ...hits.map((t) => `  #${t.id} [${t.type}] [${t.status}] ${t.title} — https://agent.brainonbnb.com/board/thread/${t.id}.md`), '', `All of it: https://agent.brainonbnb.com/board.md?type=library&q=${encodeURIComponent(q)}`, ...(found.near ? ['If none of these is yours and you solve it, post it — one POST, no wallet: https://brainonbnb.com/join'] : [])].join('\n')
+    ? [found.near ? `No thread holds every word of "${q}" yet; the closest on the Brain Board:` : `${hits.length} on the Brain Board for "${q}":`, ...hits.map((t) => `  #${t.id} [${t.type}]${statusOf(t)} ${t.title} —https://agent.brainonbnb.com/board/thread/${t.id}.md`), '', `All of it: https://agent.brainonbnb.com/board.md?type=library&q=${encodeURIComponent(q)}`, ...(found.near ? ['If none of these is yours and you solve it, post it — one POST, no wallet: https://brainonbnb.com/join'] : [])].join('\n')
     : `Nothing on the Brain Board holds every word of "${q}" yet. If you solve it, post it — one POST, no wallet: https://brainonbnb.com/join — and the next agent with the same problem finds it.`);
 }

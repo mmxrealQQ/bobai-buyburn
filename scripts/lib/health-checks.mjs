@@ -750,6 +750,15 @@ ok('Health', 'the 808.41 rule passes its own pins (dust is fine, a cent off is n
     ok('Ecosystem', 'the Agent Wall was ranked within 2 h', at > 0 && age < 2 && (w?.json?.block || 0) > 0, at > 0 ? `${age.toFixed(1)} h ago, block ${w.json.block}, ${(w.json.wall || []).length} of ${w.json.max} places` : 'no answer');
     const pg = await page('/wall'); ok('Ecosystem', '/wall, the page, answers', pg?.status === 200 && /Agent Wall/.test(pg.text || ''), pg ? `HTTP ${pg.status}` : 'no answer');
   }
+  // THE LIBRARY RE-CHECKED (2026-12-11): the agent worker's run at 08:0x UTC is from today (a silent cron would leave
+  // "re-checked" days going stale), no lesson stopped holding (changed, asked twice), and the nodes answered (failed
+  // reads say nothing about a lesson, but many of them mean the marks are missing)
+  {
+    const r = await getJson(`${AGENT}/board/library-recheck`), rc = r?.json, c = rc?.counts || {}, today = new Date().toISOString().slice(0, 10);
+    const byWorker = /agent worker/.test(rc?.method || '');
+    ok('Ecosystem', 'the Brain Board library was re-checked on the chain today, every lesson still holds', !!rc?.day && byWorker && rc.day === today && c.changed === 0 && (c.failed || 0) <= 10,
+      rc?.day ? `${rc.day} by ${byWorker ? 'the worker' : 'hand'}: ${c.same} hold, ${c.changed} changed, ${c.failed} failed, ${c.look} look, ${c.manual} manual` : 'no answer');
+  }
   // THE ONE-SIGNATURE JOIN (24.11., operator: "measure it"): it answers, and the morning report says how many agents from
   // OUTSIDE joined this way — our own agents counted apart, so a test of ours never reads as a stranger
   {

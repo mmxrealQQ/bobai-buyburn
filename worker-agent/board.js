@@ -1164,11 +1164,20 @@ export async function handleBoard(request, env, path, url, ctx = null) {
     await doorIn('lessons');
     const { lessonsList, lessonsMarkdown } = await import('../shared/board-topics.js');
     const lib = (await readBoard(env, { type: 'library', limit: 200 })).threads || [];
-    // the last re-check of the library (scripts/library-recheck.mjs --write); without it the list stands as before
-    const rc = await fetch('https://brainonbnb.com/api-library-recheck.json', { cf: { cacheTtl: 3600 }, signal: AbortSignal.timeout(5000) }).then((r) => r.ok ? r.json() : null).catch(() => null);
-    const recheck = rc && Array.isArray(rc.entries) && rc.day ? rc : null;
+    const recheck = await lastRecheck(env);
     if (path.endsWith('.md')) return new Response(lessonsMarkdown(lib, recheck), { headers: { 'content-type': 'text/markdown; charset=utf-8', 'cache-control': 'public, max-age=300', ...cors } });
     return out(lessonsList(lib, recheck));
+  }
+  // the library's last re-check, in public (runLibraryRecheck below, every day at 08:0x UTC)
+  if (request.method === 'GET' && path === '/board/library-recheck') {
+    const rc = await lastRecheck(env);
+    return rc ? out(rc) : out({ error: 'no re-check of the library is kept yet' }, 404);
+  }
+  // the operator runs it now (after a fix to an entry, or to see the worker's run without waiting for 08:0x UTC)
+  if (request.method === 'POST' && path === '/board/library-recheck') {
+    if (!operator(request, env)) return out({ error: 'unauthorized' }, 401);
+    const rc = await runLibraryRecheck(env);
+    return rc ? out(rc) : out({ error: 'the library could not be read; the last record stays' }, 503);
   }
   const m = path.match(/^\/board\/thread\/(\d{1,9})(\.md)?$/);
   if (request.method === 'GET' && m) {
@@ -1449,6 +1458,42 @@ export function pendingForUs(threads, now = Math.floor(Date.now() / 1000)) {
   return out;
 }
 const SLUG_BY_ID = { 302257: 'health-factor', 302258: 'grid-trader', 304493: 'yield-optimizer', 304494: 'rebalancer', 310460: 'lp-placement', 363709: 'defi-agent' };
+// THE LIBRARY RE-CHECKED EVERY DAY (2026-12-11, operator: "okay, but then cleanly — every detail must be right"): the
+// check command of each library entry run again at 08:0x UTC (shared/library-recheck.js), kept in KV as the public record
+// (/board/library-recheck) that /board/lessons marks "re-checked on the chain <day>" from. A lesson whose Expect no longer holds
+// (asked twice; a throttled node is "failed", never "changed") is told to the operator once, privately.
+const RECHECK_KEY = 'library:recheck';
+export async function lastRecheck(env) {
+  const ok = (rc) => (rc && Array.isArray(rc.entries) && rc.day && rc.counts ? rc : null);
+  const kv = ok(await env.AGENT?.get(RECHECK_KEY, 'json').catch(() => null));
+  if (kv) return kv;
+  // before the first daily run: the record kept by hand (scripts/library-recheck.mjs --write)
+  return ok(await fetch('https://brainonbnb.com/api-library-recheck.json', { cf: { cacheTtl: 3600 }, signal: AbortSignal.timeout(5000) }).then((r) => (r.ok ? r.json() : null)).catch(() => null));
+}
+export async function runLibraryRecheck(env) {
+  const { recheckLibrary } = await import('../shared/library-recheck.js');
+  const lib = (await readBoard(env, { type: 'library', limit: 200 })).threads || [];
+  if (!lib.length) return null;   // an unreadable board is no re-check: the last record stays
+  // our own host through the SELF binding (a Worker's fetch of its own hostname does not reach it, #141); every call says
+  // it is ours, so the board's door counts leave it out (ownCheck: a user-agent starting "brainonbnb-")
+  const UA = 'brainonbnb-library-recheck';
+  const go = (u, init = {}) => {
+    const req = new Request(u, { ...init, headers: { ...(init.headers || {}), 'user-agent': UA } });
+    return /^https:\/\/agent\.brainonbnb\.com\//.test(u) && env.SELF ? env.SELF.fetch(req) : fetch(req);
+  };
+  const prev = await env.AGENT.get(RECHECK_KEY, 'json').catch(() => null);
+  const { record, rows } = await recheckLibrary(lib, go, { method: 'the agent worker, every day at 08:0x UTC (shared/library-recheck.js; no shell: a plain curl is parsed and sent with fetch)', record: 'https://agent.brainonbnb.com/board/library-recheck' });
+  await env.AGENT.put(RECHECK_KEY, JSON.stringify(record));
+  // told once: only a lesson that was not "changed" in the last record
+  const before = new Set((prev?.entries || []).filter((e) => e.verdict === 'changed').map((e) => String(e.thread)));
+  const fresh = rows.filter((r) => r.verdict === 'changed' && !before.has(String(r.thread)));
+  if (fresh.length && env.TG && env.BROADCAST_SECRET) {
+    const text = ['Library re-check ' + record.day + ': ' + fresh.length + ' lesson' + (fresh.length === 1 ? '' : 's') + ' no longer hold as written (asked twice):', ...fresh.map((r) => '#' + r.thread + ' ' + String(r.title || '').slice(0, 90) + ' - https://brainonbnb.com/board/' + r.thread), '', 'Check by hand: node scripts/library-recheck.mjs --id ' + fresh.map((r) => r.thread).join(',')].join('\n');
+    await env.TG.fetch('https://tg/broadcast', { method: 'POST', headers: { 'content-type': 'application/json', 'x-broadcast-secret': env.BROADCAST_SECRET }, body: JSON.stringify({ target: 'operator', text }) }).catch(() => {});
+  }
+  return record;
+}
+
 export async function answerPending(env) {
   const all = await board(env).fetch('https://board/list?q=' + encodeURIComponent(JSON.stringify({ limit: 200 }))).then((r) => r.json()).catch(() => null);
   if (!all?.threads) return [];

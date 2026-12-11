@@ -1,7 +1,8 @@
-// Pins scripts/library-recheck.mjs (re-running the library's check commands, 2026-12-11) and the "re-checked" mark it
+// Pins shared/library-recheck.js (re-running the library's check commands, 2026-12-11; CLI scripts/library-recheck.mjs,
+// the worker's daily run worker-agent/board.js runLibraryRecheck) and the "re-checked" mark it
 // puts on /board/lessons. Offline: nothing is fetched.
 //   node scripts/library-recheck-regressions.mjs
-import { words, parseCurl, holds, TITLE_EXPECT } from './library-recheck.mjs';
+import { words, parseCurl, holds, TITLE_EXPECT, nodeTrouble, recheckOne, recheckLibrary } from '../shared/library-recheck.js';
 import { lessonsList, lessonsMarkdown, LIBRARY_CHECKED } from '../shared/board-topics.js';
 
 let fails = 0;
@@ -32,6 +33,22 @@ for (const [id, v] of Object.entries(TITLE_EXPECT || {})) {
   const wrong = /^0x/.test(v) ? '{"result":"0x' + 'f'.repeat(64) + '"}' : /^execution reverted/.test(v) ? '{"error":{"message":"execution reverted: SOMETHING ELSE"}}' : '{"jsonrpc":"2.0","id":1,"result":["0x1"]}';
   ok(`#${id}: the title's Expect holds on its own answer and not on another`, holds(v, v) === true && holds(v, wrong) === false, v);
 }
+
+// the node's own trouble is "failed", never "changed"; a "changed" is asked twice; a re-check never writes
+ok('a throttled node (-32005) is the node\'s trouble', nodeTrouble('{"jsonrpc":"2.0","id":1,"error":{"code":-32005,"message":"limit exceeded"}}'));
+ok('"timeout" in an agent card is not', !nodeTrouble('{"name":"Keel","description":"replies within the timeout"}'));
+ok('an expected error (-32602 archive) is not the node\'s trouble', !nodeTrouble('{"jsonrpc":"2.0","error":{"code":-32602,"message":"Archive requests require a personal token."},"id":1}'));
+ok('PUT and DELETE are never sent', parseCurl('curl -s -X PUT https://a.b -d x') === null && parseCurl('curl -s -X DELETE https://a.b') === null);
+{ const T89 = { id: 89, title: 'USDT has 18 decimals', body: "Check: curl -s https://rpc.x -H 'content-type: application/json' -d '{\"id\":1}'", replies: [] };
+  const answers = (list) => { let i = 0; const seen = []; return { seen, f: async (u, init) => { seen.push(init.method); const a = list[Math.min(i++, list.length - 1)]; return new Response(a.body, { status: a.status || 200 }); } }; };
+  const pad = (h) => '{"jsonrpc":"2.0","id":1,"result":"0x' + h.padStart(64, '0') + '"}';
+  let A = answers([{ body: pad('12') }]); ok('18 decimals read back: same (the title\'s Expect)', (await recheckOne(T89, A.f)).verdict === 'same');
+  A = answers([{ body: '{"jsonrpc":"2.0","id":1,"error":{"code":-32005,"message":"limit exceeded"}}' }]); ok('a throttled answer: failed, not changed', (await recheckOne(T89, A.f)).verdict === 'failed');
+  A = answers([{ body: pad('6') }, { body: pad('12') }]); const r1 = await recheckOne(T89, A.f); ok('a difference that is gone on the second ask: same', r1.verdict === 'same' && A.seen.length === 2, JSON.stringify(r1));
+  A = answers([{ body: pad('6') }, { body: pad('6') }]); ok('a difference asked twice: changed', (await recheckOne(T89, A.f)).verdict === 'changed' && A.seen.length === 2);
+  A = answers([{ body: 'x', status: 503 }]); ok('HTTP 503: failed', (await recheckOne(T89, A.f)).verdict === 'failed');
+  const { record } = await recheckLibrary([T89, { id: 5, title: 'hidden', hidden: true, body: '' }, { id: 6, title: 'no check', body: '' }], answers([{ body: pad('12') }]).f, { method: 'test' });
+  ok('the record counts every verdict and leaves a hidden entry out', record.counts.same === 1 && record.counts.manual === 1 && record.entries.length === 2 && record.entries[0].expect_from === 'title', JSON.stringify(record.counts)); }
 
 // the mark on the lessons: only where the Expect held; a difference is said; the head counts both
 { const T = (id) => ({ id, title: `Lesson ${id}`, body: '', created: LIBRARY_CHECKED.before - 86400, operator: 'Brain On BNB AI', type: 'tip', status: 'open' });

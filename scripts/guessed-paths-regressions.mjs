@@ -49,10 +49,18 @@ for (const [name, args, mustSee] of [
   ok(r.seen.includes(mustSee), `${name} ${JSON.stringify(args)}`, r.seen.includes(mustSee) ? '' : r.text.slice(0, 100));
 }
 // an empty call still says what to send, as before
-for (const name of ['bnb_agent_chart', 'find_agents_on_bnb_chain', 'bnb_fix_lookup']) {
+for (const name of ['bnb_agent_chart', 'find_agents_on_bnb_chain']) {
   const r = await call(name, {});
   ok(r.isError && /e\.g\./.test(r.text) && !r.seen, `${name} {} is refused with an example`);
 }
+// 11.12.: bnb_fix_lookup {} gives every lesson (/board/lessons); only when they cannot be read is it refused with an example
+{ const r = await call('bnb_fix_lookup', {});
+  ok(r.isError && /e\.g\./.test(r.text) && r.seen === 'https://agent.brainonbnb.com/board/lessons', 'bnb_fix_lookup {} without readable lessons: refused with an example, nothing but the lessons asked', r.seen); }
+{ const prev = globalThis.fetch;
+  globalThis.fetch = async (u, o) => String(u?.url || u).includes('/board/lessons') ? new Response(JSON.stringify({ total: 1, by_others: 0, topics: [{ topic: 'Gas', entries: [{ thread: 100, lesson: 'Floor is 0.05 gwei', open: false }] }] }), { headers: { 'content-type': 'application/json' } }) : prev(u, o);
+  const r = await call('bnb_fix_lookup', {});
+  globalThis.fetch = prev;
+  ok(!r.isError && /#100 Floor is 0\.05 gwei/.test(r.text), 'bnb_fix_lookup {} with readable lessons: every lesson', r.text.slice(0, 100)); }
 globalThis.fetch = realFetch;
 console.log(fails ? `${fails} FAIL` : 'all pass');
 process.exit(fails ? 1 : 0);

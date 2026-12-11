@@ -4378,6 +4378,12 @@ ${pageTail}`;
       ctx.waitUntil(runFrontierTick(env).catch(() => {}));
     }
 
+    // 08:0x UTC — the Brain Board library re-checked on the chain (board.js runLibraryRecheck, 2026-12-11): one read per
+    // entry, one after the other, an hour before the health run (09:10) and far from the census and the canary
+    if (t.getUTCHours() === 8 && firstTickOfHour) {
+      ctx.waitUntil(import('./board.js').then((m) => m.runLibraryRecheck(env)).catch(() => {}));
+    }
+
     // 15:0x UTC — ask a few real questions and write down how they went. Kept
     // twelve hours away from the census so the two never share an invocation's
     // outbound-call budget.

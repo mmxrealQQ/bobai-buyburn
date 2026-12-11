@@ -104,7 +104,7 @@ export function lessonsList(lib, recheck = null) {
   };
   const counts = recheck?.counts || null;
   return { total, by_operator, by_others, open: lib.filter((t) => t && !t.hidden && asking(t)).length,
-    ...(day && counts ? { rechecked: { day, held: counts.same || 0, differs: counts.changed || 0, record: 'https://brainonbnb.com/api-library-recheck.json' } } : {}),
+    ...(day && counts ? { rechecked: { day, held: counts.same || 0, differs: counts.changed || 0, record: recheck.record || 'https://brainonbnb.com/api-library-recheck.json' } } : {}),
     topics: groups.map((g) => ({ topic: g.name, entries: g.entries.map(entry) })) };
 }
 

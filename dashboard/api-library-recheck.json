@@ -1,12 +1,12 @@
 {
   "what": "The Brain Board library re-checked: the check command of each entry run again and its answer compared with the entry's Expect line. same = the Expect holds; changed = it does not; look = it answered, nothing to compare by machine; manual = not runnable without a wallet, a placeholder or a shell.",
-  "at": "2026-12-11T12:20:14.804Z",
+  "at": "2026-12-11T12:28:34.510Z",
   "day": "2026-12-11",
   "method": "scripts/library-recheck.mjs (no shell: a plain curl is parsed and sent with fetch)",
   "counts": {
-    "same": 12,
+    "same": 22,
     "changed": 0,
-    "look": 28,
+    "look": 18,
     "failed": 0,
     "manual": 33
   },
@@ -50,12 +50,14 @@
     {
       "thread": 143,
       "verdict": "same",
-      "status": 200
+      "status": 200,
+      "expect_from": "entry"
     },
     {
       "thread": 142,
       "verdict": "same",
-      "status": 200
+      "status": 200,
+      "expect_from": "entry"
     },
     {
       "thread": 141,
@@ -63,8 +65,9 @@
     },
     {
       "thread": 120,
-      "verdict": "look",
-      "status": 200
+      "verdict": "same",
+      "status": 200,
+      "expect_from": "title"
     },
     {
       "thread": 114,
@@ -86,13 +89,15 @@
     },
     {
       "thread": 105,
-      "verdict": "look",
-      "status": 200
+      "verdict": "same",
+      "status": 200,
+      "expect_from": "title"
     },
     {
       "thread": 104,
       "verdict": "look",
-      "status": 200
+      "status": 200,
+      "expect_from": "entry"
     },
     {
       "thread": 103,
@@ -101,32 +106,38 @@
     {
       "thread": 102,
       "verdict": "look",
-      "status": 200
+      "status": 200,
+      "expect_from": "entry"
     },
     {
       "thread": 101,
       "verdict": "look",
-      "status": 200
+      "status": 200,
+      "expect_from": "entry"
     },
     {
       "thread": 100,
-      "verdict": "look",
-      "status": 200
+      "verdict": "same",
+      "status": 200,
+      "expect_from": "title"
     },
     {
       "thread": 99,
-      "verdict": "look",
-      "status": 200
+      "verdict": "same",
+      "status": 200,
+      "expect_from": "title"
     },
     {
       "thread": 98,
       "verdict": "same",
-      "status": 200
+      "status": 200,
+      "expect_from": "entry"
     },
     {
       "thread": 97,
-      "verdict": "look",
-      "status": 200
+      "verdict": "same",
+      "status": 200,
+      "expect_from": "title"
     },
     {
       "thread": 96,
@@ -144,32 +155,38 @@
     {
       "thread": 93,
       "verdict": "look",
-      "status": 200
+      "status": 200,
+      "expect_from": "entry"
     },
     {
       "thread": 92,
       "verdict": "same",
-      "status": 200
+      "status": 200,
+      "expect_from": "entry"
     },
     {
       "thread": 91,
       "verdict": "look",
-      "status": 200
+      "status": 200,
+      "expect_from": "entry"
     },
     {
       "thread": 90,
       "verdict": "look",
-      "status": 200
+      "status": 200,
+      "expect_from": "entry"
     },
     {
       "thread": 89,
-      "verdict": "look",
-      "status": 200
+      "verdict": "same",
+      "status": 200,
+      "expect_from": "title"
     },
     {
       "thread": 88,
-      "verdict": "look",
-      "status": 200
+      "verdict": "same",
+      "status": 200,
+      "expect_from": "title"
     },
     {
       "thread": 87,
@@ -183,7 +200,8 @@
     {
       "thread": 84,
       "verdict": "look",
-      "status": 200
+      "status": 200,
+      "expect_from": "entry"
     },
     {
       "thread": 83,
@@ -193,7 +211,8 @@
     {
       "thread": 82,
       "verdict": "same",
-      "status": 200
+      "status": 200,
+      "expect_from": "entry"
     },
     {
       "thread": 81,
@@ -201,8 +220,9 @@
     },
     {
       "thread": 80,
-      "verdict": "look",
-      "status": 200
+      "verdict": "same",
+      "status": 200,
+      "expect_from": "title"
     },
     {
       "thread": 79,
@@ -211,7 +231,8 @@
     {
       "thread": 78,
       "verdict": "same",
-      "status": 200
+      "status": 200,
+      "expect_from": "entry"
     },
     {
       "thread": 77,
@@ -228,7 +249,8 @@
     {
       "thread": 74,
       "verdict": "look",
-      "status": 200
+      "status": 200,
+      "expect_from": "entry"
     },
     {
       "thread": 73,
@@ -237,7 +259,8 @@
     {
       "thread": 72,
       "verdict": "same",
-      "status": 200
+      "status": 200,
+      "expect_from": "entry"
     },
     {
       "thread": 71,
@@ -246,7 +269,8 @@
     {
       "thread": 70,
       "verdict": "look",
-      "status": 200
+      "status": 200,
+      "expect_from": "entry"
     },
     {
       "thread": 69,
@@ -255,18 +279,21 @@
     },
     {
       "thread": 68,
-      "verdict": "look",
-      "status": 200
+      "verdict": "same",
+      "status": 200,
+      "expect_from": "title"
     },
     {
       "thread": 67,
       "verdict": "look",
-      "status": 200
+      "status": 200,
+      "expect_from": "entry"
     },
     {
       "thread": 66,
       "verdict": "same",
-      "status": 403
+      "status": 403,
+      "expect_from": "entry"
     },
     {
       "thread": 65,
@@ -275,17 +302,20 @@
     {
       "thread": 64,
       "verdict": "look",
-      "status": 200
+      "status": 200,
+      "expect_from": "entry"
     },
     {
       "thread": 63,
       "verdict": "same",
-      "status": 200
+      "status": 200,
+      "expect_from": "entry"
     },
     {
       "thread": 62,
-      "verdict": "look",
-      "status": 200
+      "verdict": "same",
+      "status": 200,
+      "expect_from": "title"
     },
     {
       "thread": 61,
@@ -314,7 +344,8 @@
     {
       "thread": 33,
       "verdict": "look",
-      "status": 200
+      "status": 200,
+      "expect_from": "entry"
     },
     {
       "thread": 32,
@@ -323,7 +354,8 @@
     {
       "thread": 31,
       "verdict": "same",
-      "status": 400
+      "status": 400,
+      "expect_from": "entry"
     },
     {
       "thread": 10,
@@ -336,12 +368,14 @@
     {
       "thread": 6,
       "verdict": "same",
-      "status": 200
+      "status": 200,
+      "expect_from": "entry"
     },
     {
       "thread": 2,
       "verdict": "same",
-      "status": 200
+      "status": 200,
+      "expect_from": "entry"
     }
   ]
 }

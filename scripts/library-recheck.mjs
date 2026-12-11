@@ -51,6 +51,22 @@ export function parseCurl(cmd) {
   return { url, init: { method: method || (body != null ? 'POST' : 'GET'), headers, ...(body != null ? { body } : {}) }, piped, statusOnly };
 }
 
+// WHAT THE TITLE CLAIMS, AS AN ANSWER (2026-12-11): 28 entries ran but had no Expect line a machine can compare. Where the
+// title states one value and its check reads exactly that value, the value is set here, read off the title — never off
+// the answer of the day. Used only when the entry has no Expect of its own; the record says where an Expect came from.
+export const TITLE_EXPECT = {
+  89: '0x12',                                            // "18 decimals"
+  100: '0x2faf080',                                      // "floor is 0.05 gwei" = 50,000,000 wei
+  120: '0x2',                                            // "version() returns 2"
+  68: '0x93a80',                                         // "after the 7-day window" = 604,800 s
+  99: 'execution reverted: OLD',                         // "observe() reverts 'OLD'"
+  97: 'execution reverted: BEP20: transfer amount exceeds balance.',   // "a failure reverts with a reason"
+  62: 'execution reverted: clientAddresses required.',  // "getSummary needs the client list"
+  105: '0xde0b6b3a7640000',                              // "state override works": the overridden balance, 1e18, read back
+  88: '0x32',                                            // "the pool's tick spacing": 50 for this pool
+  80: '{"jsonrpc":"2.0","id":1,"result":[]}',            // "a refused block range looks exactly like a quiet pool": empty, no error
+};
+
 // what an entry expects: the Expect line next to its check line (the newest operator answer's, else the entry's)
 function expectOf(t) {
   const own = (t.replies || []).filter((r) => r && r.operator && !r.hidden).sort((a, b) => (b.created || 0) - (a.created || 0));
@@ -86,7 +102,7 @@ const lib = await fetch('https://agent.brainonbnb.com/board?type=library&limit=2
 const rows = [];
 for (const t of lib.threads) {
   if (only && !only.has(String(t.id))) continue;
-  const cmd = checkLine(t), expect = expectOf(t);
+  const cmd = checkLine(t), own = expectOf(t), expect = own || TITLE_EXPECT[t.id] || null, from = own ? 'entry' : TITLE_EXPECT[t.id] ? 'title' : null;
   if (!cmd) { rows.push({ id: t.id, verdict: 'manual', why: 'no check command', title: t.title }); continue; }
   const c = parseCurl(cmd);
   if (!c) { rows.push({ id: t.id, verdict: 'manual', why: cmd.slice(0, 70), expect, title: t.title }); continue; }
@@ -94,7 +110,7 @@ for (const t of lib.threads) {
   try { const r = await fetch(c.url, { ...c.init, signal: AbortSignal.timeout(20000) }); status = r.status; got = await r.text(); } catch (e) { got = String(e.message || e); }
   const h = holds(expect, got);
   const verdict = h === true ? 'same' : !status ? 'failed' : h === false ? 'changed' : status >= 400 ? 'failed' : 'look';
-  rows.push({ id: t.id, verdict, status, piped: c.piped, expect, got: got.replace(/\s+/g, ' ').slice(0, 400), title: t.title });
+  rows.push({ id: t.id, verdict, status, piped: c.piped, expect, from, got: got.replace(/\s+/g, ' ').slice(0, 400), title: t.title });
 }
 if (process.argv.includes('--json')) { console.log(JSON.stringify(rows, null, 2)); return; }
 // --write: the public record (dashboard/api-library-recheck.json); /board/lessons marks an entry "re-checked" only
@@ -104,7 +120,7 @@ if (process.argv.includes('--write')) {
   const day = new Date().toISOString().slice(0, 10);
   const rec = { what: 'The Brain Board library re-checked: the check command of each entry run again and its answer compared with the entry\'s Expect line. same = the Expect holds; changed = it does not; look = it answered, nothing to compare by machine; manual = not runnable without a wallet, a placeholder or a shell.', at: new Date().toISOString(), day, method: 'scripts/library-recheck.mjs (no shell: a plain curl is parsed and sent with fetch)',
     counts: Object.fromEntries(['same', 'changed', 'look', 'failed', 'manual'].map((v) => [v, rows.filter((r) => r.verdict === v).length])),
-    entries: rows.map((r) => ({ thread: r.id, verdict: r.verdict, ...(r.status ? { status: r.status } : {}) })) };
+    entries: rows.map((r) => ({ thread: r.id, verdict: r.verdict, ...(r.status ? { status: r.status } : {}), ...(r.from ? { expect_from: r.from } : {}) })) };
   fs.writeFileSync(new URL('../dashboard/api-library-recheck.json', import.meta.url), JSON.stringify(rec, null, 2) + '\n');
   console.log(`wrote dashboard/api-library-recheck.json (${rec.counts.same} same, ${rec.counts.changed} changed)`);
 }

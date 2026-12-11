@@ -1,7 +1,7 @@
 // Pins scripts/library-recheck.mjs (re-running the library's check commands, 2026-12-11) and the "re-checked" mark it
 // puts on /board/lessons. Offline: nothing is fetched.
 //   node scripts/library-recheck-regressions.mjs
-import { words, parseCurl, holds } from './library-recheck.mjs';
+import { words, parseCurl, holds, TITLE_EXPECT } from './library-recheck.mjs';
 import { lessonsList, lessonsMarkdown, LIBRARY_CHECKED } from '../shared/board-topics.js';
 
 let fails = 0;
@@ -26,6 +26,12 @@ ok('an expected error answer holds (403 with the same JSON)', holds('{"jsonrpc":
 ok('a revert reason holds when it is the reason', holds('execution reverted: math error. It simulates…', '{"error":{"message":"execution reverted: math error: 0x08c3"}}') === true);
 ok('… and not when another reason came', holds('execution reverted: math error.', '{"error":{"message":"execution reverted: OLD"}}') === false);
 ok('an Expect in prose only is for the eye (null)', holds('two block numbers, latest first', '{"result":"0x1"}') === null);
+
+// an Expect read off a title is one a machine can judge, both ways (never "look")
+for (const [id, v] of Object.entries(TITLE_EXPECT || {})) {
+  const wrong = /^0x/.test(v) ? '{"result":"0x' + 'f'.repeat(64) + '"}' : /^execution reverted/.test(v) ? '{"error":{"message":"execution reverted: SOMETHING ELSE"}}' : '{"jsonrpc":"2.0","id":1,"result":["0x1"]}';
+  ok(`#${id}: the title's Expect holds on its own answer and not on another`, holds(v, v) === true && holds(v, wrong) === false, v);
+}
 
 // the mark on the lessons: only where the Expect held; a difference is said; the head counts both
 { const T = (id) => ({ id, title: `Lesson ${id}`, body: '', created: LIBRARY_CHECKED.before - 86400, operator: 'Brain On BNB AI', type: 'tip', status: 'open' });

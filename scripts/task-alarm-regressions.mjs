@@ -27,6 +27,19 @@ ok('log: running 20 min -> green, 4 h -> red', taskLogVerdict('[2026-11-28 07:40
   && taskLogVerdict('[2026-11-28 03:40:00] Plaza refresh started\n[2026-11-28 03:41:00] ok   scan (5 s)\n', now).good === false);
 ok('log: empty or missing -> red', taskLogVerdict('', now).good === false && taskLogVerdict(null, now).good === false);
 ok('log: CRLF lines read', taskLogVerdict(done.replace(/\n/g, '\r\n'), now).good === true);
+// 11.12.: the jobs refresh waited three days for the Plaza refresh, which ran the same job scan each day -> green
+{
+  const old = '[2026-12-08 06:30:02] jobs refresh started\n[2026-12-08 06:31:43] done · live x\n';
+  const wait = (d) => `[2026-12-${d} 06:30:02] jobs refresh started\n[2026-12-${d} 06:30:02] waited before "job scan": the Plaza refresh is still running (data/plaza-refresh.log) — it publishes and deploys these files itself; the next run tries again\n`;
+  const jobs = old + wait('09') + wait('10') + wait('11');
+  const plaza = '[2026-12-11 04:56:00] Plaza refresh started\n[2026-12-11 05:30:13] ok   job scan (7 s)\n[2026-12-11 05:45:00] done · x\n';
+  const at = Date.parse('2026-12-11T06:10:00Z');
+  const v = taskLogVerdict(jobs, at, plaza);
+  ok('log: waited for the Plaza refresh that ran the job scan -> green, says so', v.good === true && /Plaza refresh ran the job scan/.test(v.detail));
+  ok('log: waited for the Plaza refresh, but its job scan is 2 days old -> red', taskLogVerdict(jobs, at, plaza.replace(/2026-12-11/g, '2026-12-09')).good === false);
+  ok('log: waited for the Plaza refresh, no Plaza log -> red as before', taskLogVerdict(jobs, at).good === false);
+  ok('log: waited for a busy tree (not the Plaza) -> the Plaza scan does not count', taskLogVerdict(old + wait('11').replace(/the Plaza refresh is still running \(data\/plaza-refresh.log\)/, 'dashboard/ holds work this chain did not write (x)'), Date.parse('2026-12-11T06:10:00Z') + 40 * 3600e3, plaza).good === false);
+}
 
 // the alarm
 {

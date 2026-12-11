@@ -284,12 +284,21 @@ export const PAYER_SIDE = /exceeds balance|insufficient|malformed|not a scan pas
 // A LOCAL TASK'S LAST RUN (2026-11-28): "BOBAI jobs refresh" stopped every day from 21.11. to 28.11. unseen. Reads the
 // task's own log (lines "[YYYY-MM-DD HH:MM:SS] ..."): red when the last run did not end in "done", when its last "done" is
 // over 26 hours old, or when there is no log. Pure; pinned in scripts/agent-id-projects-regressions.mjs.
-export function taskLogVerdict(text, now = Date.now()) {
+// 11.12.: the jobs refresh (06:30) waited three days for the Plaza refresh, which runs the same job scan and deploy
+// itself — red for work that was done. `coverText` = the Plaza refresh's log: when the last run waited for the Plaza,
+// an "ok   job scan" there in the last 26 h counts as this task's run.
+export function taskLogVerdict(text, now = Date.now(), coverText = null) {
   if (typeof text !== 'string' || !text.trim()) return { good: false, detail: 'no log' };
   const lines = text.split(/\r?\n/).filter((l) => /^\[\d{4}-\d\d-\d\d \d\d:\d\d:\d\d\]/.test(l));
   const at = (l) => Date.parse(l.slice(1, 20).replace(' ', 'T') + 'Z');
   const starts = []; lines.forEach((l, i) => { if (/\] .*refresh started/.test(l)) starts.push(i); });
   if (!starts.length) return { good: false, detail: 'no run in the log' };
+  const lastRun = lines.slice(starts[starts.length - 1]);
+  if (typeof coverText === 'string' && lastRun.some((l) => /\] waited before .*the Plaza refresh is still running/.test(l))) {
+    const scans = coverText.split(/\r?\n/).filter((l) => /^\[\d{4}-\d\d-\d\d \d\d:\d\d:\d\d\] ok +job scan/.test(l));
+    const scan = scans[scans.length - 1];
+    if (scan && (now - at(scan)) / 3600e3 <= 26) return { good: true, detail: `the Plaza refresh ran the job scan ${((now - at(scan)) / 3600e3).toFixed(1)} h ago (this task waited for it)` };
+  }
   // a run that only waited for a busy working tree (2.12.) is no failure: the verdict reads the run before it, and allows
   // two days since that one was done (a tree busy longer turns red)
   let k = starts.length - 1, waited = 0;
@@ -1213,7 +1222,7 @@ ok('Health', 'the 808.41 rule passes its own pins (dust is fine, a cent off is n
   ok('Agent ID', 'the Agent ID gas gift wallet holds $3 or less', ggUsd != null && ggUsd <= 3,
     ggUsd == null ? 'unread' : `${gg.json.wallet_bnb} BNB = $${ggUsd.toFixed(2)} at $${gp.json.bnb_usd}/BNB · ${gg.json.given} of ${gg.json.cap} given${ggUsd > 3 ? ' · OVER $3: tell the operator (the wallet 0x5Bcb… is not imported in Binance yet)' : ''}`);
   // the two local Windows tasks (2026-11-28): only scripts/health.mjs on this machine hands their logs in; the worker cannot
-  if (taskLogs) for (const [name, text] of Object.entries(taskLogs)) { const tv = taskLogVerdict(text); ok('Tasks', `the local task "${name}" finished its last run`, tv.good, tv.detail); }
+  if (taskLogs) for (const [name, text] of Object.entries(taskLogs)) { const tv = taskLogVerdict(text, Date.now(), name === 'BOBAI jobs refresh' ? taskLogs['BOBAI Plaza refresh'] : null); ok('Tasks', `the local task "${name}" finished its last run`, tv.good, tv.detail); }
 
   const guard = await fetch(`${AGENT}/run-checks`, { method: 'POST' }).catch(() => null);
   ok('Paid', 'admin trigger needs the secret', guard?.status === 403, guard ? `got ${guard.status}` : '');

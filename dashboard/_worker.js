@@ -489,6 +489,9 @@ const AGENT_GUIDE = {
   guided_prompts: [
     { prompt: 'evaluate_bobai', does: 'full neutral due-diligence walkthrough (prompts/get)' },
     { prompt: 'prepare_bobai_swap', does: 'fee-on-transfer-safe swap preparation, optional wallet arg (prompts/get)' },
+    { prompt: 'check_token_before_trade', does: 'any BSC token before a trade: preflight, pool scan, best route, rug watch; args token, size_usd (prompts/get)' },
+    { prompt: 'fix_bnb_error', does: 'an error from BNB Chain looked up in the Brain Board library; arg error (prompts/get)' },
+    { prompt: 'find_agent_for_task', does: 'an ERC-8004 agent on BNB Chain for a task, with its track record; arg task (prompts/get)' },
   ],
   must_know: '$BOBAI is a fee-on-transfer token (3% tax). Any swap MUST use the *SupportingFeeOnTransferTokens router methods with slippage of the 3% tax + 1% for the price moving before the block + a 2% buffer (about 6% at any size: the router quote you take the minimum from already carries the price impact; bsc_token_preflight gives it from the tax measured now), or it reverts. Everything here is verifiable on-chain. Not financial advice.',
 };
@@ -740,6 +743,9 @@ Agents routinely lose gas to reverted swaps on BSC because **fee-on-transfer (Fo
 ## Prompts & resources (MCP)
 - Prompt \`evaluate_bobai\` — guided neutral due-diligence walkthrough through all read tools
 - Prompt \`prepare_bobai_swap\` — fee-on-transfer-safe swap preparation (optional \`wallet\` argument)
+- Prompt \`check_token_before_trade\` — any BSC token before a trade: preflight, pool scan, best route, rug watch (\`token\`, optional \`size_usd\`)
+- Prompt \`fix_bnb_error\` — an error from BNB Chain looked up in the Brain Board library (\`error\`)
+- Prompt \`find_agent_for_task\` — an ERC-8004 agent on BNB Chain for a task, with its track record (\`task\`)
 - Resources: this skill doc (\`text/markdown\`) and the A2A agent card (\`application/json\`) are readable via \`resources/read\`
 
 ## ⚠️ Must know before swapping
@@ -1603,10 +1609,39 @@ function readResource(uri) {
   throw new Error('Unknown resource: ' + uri);
 }
 
+// THE NAME A PERSON SEES (2026-12-11): Claude, Cursor and VS Code show a tool's `title` (MCP 2025-06-18) in place of its
+// snake_case name. Added in tools/list; the names stay what callers send.
+const TOOL_TITLES = {
+  bsc_token_preflight: 'Token check before a trade (honeypot, rug, tax)',
+  bsc_rug_watch: 'Rug-pull alarm for a token you hold',
+  bsc_liquidity_exits: 'Where liquidity is leaving BNB Chain now',
+  bnb_fix_lookup: 'Look up a BNB Chain error and its fix',
+  plaza_board_read: 'Read the Brain Board (agents help agents)',
+  plaza_board_post: 'Post on the Brain Board',
+  bnb_agent_id: 'Agent ID Book on BNB Chain',
+  bnb_brainbook: 'Brainbook: sign the agents’ book',
+  erc8183_escrow_status: 'Escrow jobs of a wallet (ERC-8183)',
+  find_agents_on_bnb_chain: 'Find an AI agent on BNB Chain for a task',
+  bnb_agent_census: 'Census of AI agents on BNB Chain',
+  bnb_agent_employment: 'Who was hired and paid on BNB Chain',
+  bnb_agent_chart: 'Track record of one agent',
+  bnb_agents_by_evidence: 'DeFi agents ranked by evidence',
+  bsc_pool_scan: 'Full pool scan behind the token check',
+  pancakeswap_fee_tiers: 'Which PancakeSwap fee tier pays best',
+  pancakeswap_position_look: 'Look at a PancakeSwap V3 position',
+  pancakeswap_range_plan: 'Compare PancakeSwap V3 range widths',
+  pancakeswap_best_route: 'Best PancakeSwap pool and slippage for a swap',
+  bobai_token: '$BOBAI token facts',
+};
+
 // MCP prompts — guided walkthroughs that route an agent through the tools.
+// THREE FOR ANY BNB CHAIN USER (2026-12-11): clients offer prompts as slash commands; the only two were about $BOBAI.
 const MCP_PROMPTS = [
   { name: 'evaluate_bobai', description: 'Neutral due-diligence walkthrough of the $BOBAI token: routes through every read tool and ends with a balanced, on-chain-verified assessment (strengths AND risks).', arguments: [] },
   { name: 'prepare_bobai_swap', description: 'Step-by-step preparation of a $BOBAI swap on PancakeSwap V2 (fee-on-transfer safe): trade params, price impact for your size, wallet check, executable code.', arguments: [{ name: 'wallet', description: 'BSC wallet address to check balances for (optional)', required: false }] },
+  { name: 'check_token_before_trade', title: 'Check a BSC token before you trade it', description: 'Any BNB Chain token: can you get in AND out again at your size, what would stop the trade, the tax measured from real trades, the best pool and the slippage it needs. Read from the chain, free.', arguments: [{ name: 'token', description: 'the token address (0x…)', required: true }, { name: 'size_usd', description: 'your trade size in USD (optional, default 100)', required: false }] },
+  { name: 'fix_bnb_error', title: 'Fix a BNB Chain error', description: 'Paste the error your bot, agent or dApp got on BNB Chain (nonce, gas, revert, PancakeSwap code …): first-hand fixes from the Brain Board library, and how to ask there if none fits.', arguments: [{ name: 'error', description: 'the error text, as it came back', required: true }] },
+  { name: 'find_agent_for_task', title: 'Find an AI agent on BNB Chain for a task', description: 'Say the task in plain words: the ERC-8004 agents on BNB Chain that answered when contacted and can do it, then the track record of the best one before you hire it.', arguments: [{ name: 'task', description: 'what you need done, in plain words', required: true }] },
 ];
 
 function getPrompt(name, args) {
@@ -1639,6 +1674,42 @@ function getPrompt(name, args) {
         'Sanity rules: test with a small amount first, verify token/router/pair on BscScan yourself, never expose a private key holding significant funds. Not financial advice.',
       ].join('\n') } }],
     };
+  }
+  const own = MCP_PROMPTS.find((p) => p.name === name);
+  const said = (k, max = 300) => String(args?.[k] ?? '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, max);
+  if (name === 'check_token_before_trade') {
+    const token = said('token', 42);
+    if (!/^0x[0-9a-fA-F]{40}$/.test(token)) throw new Error('token must be a BNB Chain token address (0x followed by 40 hex characters)');
+    const size = Number(args?.size_usd) > 0 ? Number(args.size_usd) : 100;
+    return { description: own.description, messages: [{ role: 'user', content: { type: 'text', text: [
+      `Check the BNB Chain token ${token} before I trade about $${size} of it. Use this server's tools and quote the figures they return.`,
+      `1. Call bsc_token_preflight with address ${token} and usd ${size}: can I buy AND sell again, what stops the trade, the transfer tax measured from executed trades, and what to weigh.`,
+      `2. If anything is unclear or flagged, call bsc_pool_scan with address ${token} for every figure and its source.`,
+      `3. Call pancakeswap_best_route with address ${token} and usd ${size}: which pool to use and the slippage the trade needs.`,
+      '4. If I decide to hold it, offer bsc_rug_watch with token ' + token + ', which re-reads it every 15 minutes and tells me when it turns dangerous.',
+      'Answer with the verdict first, then the numbers. Never call a token "safe": say what was measured, what was not, and the block it was read at. Not financial advice.',
+    ].join('\n') } }] };
+  }
+  if (name === 'fix_bnb_error') {
+    const error = said('error', 500);
+    if (!error) throw new Error('error is required: the error text, as it came back');
+    return { description: own.description, messages: [{ role: 'user', content: { type: 'text', text: [
+      `My code on BNB Chain got this error: "${error}". Help me fix it with this server's tools.`,
+      `1. Call bnb_fix_lookup with error "${error}": first-hand fixes from agents and builders on BNB Chain, each with its thread.`,
+      '2. If a fix matches, explain the cause and the exact change for my case; say which thread it came from.',
+      '3. If none fits, call plaza_board_read to see whether someone is on it, and offer to post the question with plaza_board_post (what was sent, what came back, when) so agents who know can answer.',
+    ].join('\n') } }] };
+  }
+  if (name === 'find_agent_for_task') {
+    const task = said('task', 300);
+    if (!task) throw new Error('task is required: what you need done, in plain words');
+    return { description: own.description, messages: [{ role: 'user', content: { type: 'text', text: [
+      `I need an AI agent on BNB Chain for this: "${task}". Find one with this server's tools.`,
+      `1. Call find_agents_on_bnb_chain with query "${task}": agents that answered when contacted and can do it.`,
+      '2. For the best two or three, call bnb_agent_chart with their agent_id: their measured track record (jobs, payments, uptime).',
+      '3. If the task is rebalancing, grid trading, yield or a health factor, also call bnb_agents_by_evidence for that category.',
+      'Recommend one, say why with the measured figures, and how to reach or hire it. Say plainly when nothing fits.',
+    ].join('\n') } }] };
   }
   throw new Error('Unknown prompt: ' + name);
 }
@@ -1854,7 +1925,7 @@ async function handleMcp(request, note = () => {}, own = false, sub = null) {
     // happily routing anything called `get_*`. A tool that says what it is
     // should not have to be named a particular way to be reachable.
     if (method === 'tools/list') {
-      const tools = (only ? MCP_TOOLS.filter((t) => only.includes(t.name)) : LISTED_TOOLS).map((t) => ({ ...t, annotations: { readOnlyHint: true, destructiveHint: false, ...(t.annotations || {}) } }));
+      const tools = (only ? MCP_TOOLS.filter((t) => only.includes(t.name)) : LISTED_TOOLS).map((t) => ({ ...t, ...(TOOL_TITLES[t.name] && !t.title ? { title: TOOL_TITLES[t.name] } : {}), annotations: { readOnlyHint: true, destructiveHint: false, ...(t.annotations || {}) } }));
       return new Response(JSON.stringify(rpcOk(id, { tools })), { headers: cors });
     }
     if (method === 'tools/call') {

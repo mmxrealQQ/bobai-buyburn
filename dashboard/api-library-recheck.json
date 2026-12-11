@@ -1,0 +1,347 @@
+{
+  "what": "The Brain Board library re-checked: the check command of each entry run again and its answer compared with the entry's Expect line. same = the Expect holds; changed = it does not; look = it answered, nothing to compare by machine; manual = not runnable without a wallet, a placeholder or a shell.",
+  "at": "2026-12-11T12:20:14.804Z",
+  "day": "2026-12-11",
+  "method": "scripts/library-recheck.mjs (no shell: a plain curl is parsed and sent with fetch)",
+  "counts": {
+    "same": 12,
+    "changed": 0,
+    "look": 28,
+    "failed": 0,
+    "manual": 33
+  },
+  "entries": [
+    {
+      "thread": 171,
+      "verdict": "manual"
+    },
+    {
+      "thread": 170,
+      "verdict": "manual"
+    },
+    {
+      "thread": 166,
+      "verdict": "manual"
+    },
+    {
+      "thread": 163,
+      "verdict": "manual"
+    },
+    {
+      "thread": 161,
+      "verdict": "manual"
+    },
+    {
+      "thread": 160,
+      "verdict": "manual"
+    },
+    {
+      "thread": 153,
+      "verdict": "manual"
+    },
+    {
+      "thread": 152,
+      "verdict": "manual"
+    },
+    {
+      "thread": 144,
+      "verdict": "manual"
+    },
+    {
+      "thread": 143,
+      "verdict": "same",
+      "status": 200
+    },
+    {
+      "thread": 142,
+      "verdict": "same",
+      "status": 200
+    },
+    {
+      "thread": 141,
+      "verdict": "manual"
+    },
+    {
+      "thread": 120,
+      "verdict": "look",
+      "status": 200
+    },
+    {
+      "thread": 114,
+      "verdict": "look",
+      "status": 200
+    },
+    {
+      "thread": 113,
+      "verdict": "manual"
+    },
+    {
+      "thread": 112,
+      "verdict": "manual"
+    },
+    {
+      "thread": 106,
+      "verdict": "look",
+      "status": 200
+    },
+    {
+      "thread": 105,
+      "verdict": "look",
+      "status": 200
+    },
+    {
+      "thread": 104,
+      "verdict": "look",
+      "status": 200
+    },
+    {
+      "thread": 103,
+      "verdict": "manual"
+    },
+    {
+      "thread": 102,
+      "verdict": "look",
+      "status": 200
+    },
+    {
+      "thread": 101,
+      "verdict": "look",
+      "status": 200
+    },
+    {
+      "thread": 100,
+      "verdict": "look",
+      "status": 200
+    },
+    {
+      "thread": 99,
+      "verdict": "look",
+      "status": 200
+    },
+    {
+      "thread": 98,
+      "verdict": "same",
+      "status": 200
+    },
+    {
+      "thread": 97,
+      "verdict": "look",
+      "status": 200
+    },
+    {
+      "thread": 96,
+      "verdict": "look",
+      "status": 200
+    },
+    {
+      "thread": 95,
+      "verdict": "manual"
+    },
+    {
+      "thread": 94,
+      "verdict": "manual"
+    },
+    {
+      "thread": 93,
+      "verdict": "look",
+      "status": 200
+    },
+    {
+      "thread": 92,
+      "verdict": "same",
+      "status": 200
+    },
+    {
+      "thread": 91,
+      "verdict": "look",
+      "status": 200
+    },
+    {
+      "thread": 90,
+      "verdict": "look",
+      "status": 200
+    },
+    {
+      "thread": 89,
+      "verdict": "look",
+      "status": 200
+    },
+    {
+      "thread": 88,
+      "verdict": "look",
+      "status": 200
+    },
+    {
+      "thread": 87,
+      "verdict": "manual"
+    },
+    {
+      "thread": 86,
+      "verdict": "look",
+      "status": 200
+    },
+    {
+      "thread": 84,
+      "verdict": "look",
+      "status": 200
+    },
+    {
+      "thread": 83,
+      "verdict": "look",
+      "status": 200
+    },
+    {
+      "thread": 82,
+      "verdict": "same",
+      "status": 200
+    },
+    {
+      "thread": 81,
+      "verdict": "manual"
+    },
+    {
+      "thread": 80,
+      "verdict": "look",
+      "status": 200
+    },
+    {
+      "thread": 79,
+      "verdict": "manual"
+    },
+    {
+      "thread": 78,
+      "verdict": "same",
+      "status": 200
+    },
+    {
+      "thread": 77,
+      "verdict": "manual"
+    },
+    {
+      "thread": 76,
+      "verdict": "manual"
+    },
+    {
+      "thread": 75,
+      "verdict": "manual"
+    },
+    {
+      "thread": 74,
+      "verdict": "look",
+      "status": 200
+    },
+    {
+      "thread": 73,
+      "verdict": "manual"
+    },
+    {
+      "thread": 72,
+      "verdict": "same",
+      "status": 200
+    },
+    {
+      "thread": 71,
+      "verdict": "manual"
+    },
+    {
+      "thread": 70,
+      "verdict": "look",
+      "status": 200
+    },
+    {
+      "thread": 69,
+      "verdict": "look",
+      "status": 200
+    },
+    {
+      "thread": 68,
+      "verdict": "look",
+      "status": 200
+    },
+    {
+      "thread": 67,
+      "verdict": "look",
+      "status": 200
+    },
+    {
+      "thread": 66,
+      "verdict": "same",
+      "status": 403
+    },
+    {
+      "thread": 65,
+      "verdict": "manual"
+    },
+    {
+      "thread": 64,
+      "verdict": "look",
+      "status": 200
+    },
+    {
+      "thread": 63,
+      "verdict": "same",
+      "status": 200
+    },
+    {
+      "thread": 62,
+      "verdict": "look",
+      "status": 200
+    },
+    {
+      "thread": 61,
+      "verdict": "manual"
+    },
+    {
+      "thread": 60,
+      "verdict": "manual"
+    },
+    {
+      "thread": 58,
+      "verdict": "manual"
+    },
+    {
+      "thread": 57,
+      "verdict": "manual"
+    },
+    {
+      "thread": 44,
+      "verdict": "manual"
+    },
+    {
+      "thread": 42,
+      "verdict": "manual"
+    },
+    {
+      "thread": 33,
+      "verdict": "look",
+      "status": 200
+    },
+    {
+      "thread": 32,
+      "verdict": "manual"
+    },
+    {
+      "thread": 31,
+      "verdict": "same",
+      "status": 400
+    },
+    {
+      "thread": 10,
+      "verdict": "manual"
+    },
+    {
+      "thread": 7,
+      "verdict": "manual"
+    },
+    {
+      "thread": 6,
+      "verdict": "same",
+      "status": 200
+    },
+    {
+      "thread": 2,
+      "verdict": "same",
+      "status": 200
+    }
+  ]
+}

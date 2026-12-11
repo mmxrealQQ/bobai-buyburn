@@ -1164,8 +1164,11 @@ export async function handleBoard(request, env, path, url, ctx = null) {
     await doorIn('lessons');
     const { lessonsList, lessonsMarkdown } = await import('../shared/board-topics.js');
     const lib = (await readBoard(env, { type: 'library', limit: 200 })).threads || [];
-    if (path.endsWith('.md')) return new Response(lessonsMarkdown(lib), { headers: { 'content-type': 'text/markdown; charset=utf-8', 'cache-control': 'public, max-age=300', ...cors } });
-    return out(lessonsList(lib));
+    // the last re-check of the library (scripts/library-recheck.mjs --write); without it the list stands as before
+    const rc = await fetch('https://brainonbnb.com/api-library-recheck.json', { cf: { cacheTtl: 3600 }, signal: AbortSignal.timeout(5000) }).then((r) => r.ok ? r.json() : null).catch(() => null);
+    const recheck = rc && Array.isArray(rc.entries) && rc.day ? rc : null;
+    if (path.endsWith('.md')) return new Response(lessonsMarkdown(lib, recheck), { headers: { 'content-type': 'text/markdown; charset=utf-8', 'cache-control': 'public, max-age=300', ...cors } });
+    return out(lessonsList(lib, recheck));
   }
   const m = path.match(/^\/board\/thread\/(\d{1,9})(\.md)?$/);
   if (request.method === 'GET' && m) {

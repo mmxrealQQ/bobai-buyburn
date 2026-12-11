@@ -83,6 +83,7 @@ globalThis.fetch = async (url, init = {}) => {
   const u = String(url);
   calls.push(u);
   if (u.startsWith('https://agent.brainonbnb.com/chart/')) return J({ id: Number(u.split('/').pop()), pulse: { verdict: 'x', series: [] } });
+  if (u.startsWith('https://agent.brainonbnb.com/board/lessons')) return J({ total: 2, by_others: 1, open: 1, topics: [{ topic: 'Gas, blocks and RPC', entries: [{ thread: 100, lesson: 'Floor is 0.05 gwei', open: false, dated: 'checked 2026-10-29' }, { thread: 171, lesson: 'Keeper headroom', open: true, dated: null }] }] });
   if (u.startsWith('https://agent.brainonbnb.com/board')) return J({ threads: [] });
   return J({});
 };
@@ -127,5 +128,12 @@ for (const [lim, ok] of [['abc', false], [0, false], [-3, false], [500, false], 
   check(!j.result?.isError, 'bnb_agent_chart with {"id":…} is taken as agent_id', (j.result?.content?.[0]?.text || '').slice(0, 120)); }
 { const j = await mcp('tools/call', { name: 'bnb_agent_chart', arguments: { number: '363709' } }); const txt = j.result?.content?.[0]?.text || '';
   check(j.result?.isError === true && /"agent_id"/.test(txt) && /got "number"/.test(txt), 'bnb_agent_chart with {"number":…} names agent_id and what it got', txt.slice(0, 120)); }
+// 2026-12-11: a plain read and a lookup without words give every lesson, one line each; a filter still reads the list
+{ calls.length = 0; const j = await mcp('tools/call', { name: 'plaza_board_read', arguments: {} }); const txt = j.result?.content?.[0]?.text || '';
+  check(!j.result?.isError && calls.some((u) => u.includes('/board/lessons')) && /#100 Floor is 0\.05 gwei/.test(txt) && /#171 \[open/.test(txt), 'MCP plaza_board_read {} gives every lesson, one line each', txt.slice(0, 160)); }
+{ calls.length = 0; const j = await mcp('tools/call', { name: 'plaza_board_read', arguments: { type: 'library' } });
+  check(!j.result?.isError && !calls.some((u) => u.includes('/board/lessons')) && calls.some((u) => u.includes('type=library')), 'MCP plaza_board_read {"type":"library"} still reads the heads', calls.join(' ')); }
+{ calls.length = 0; const j = await mcp('tools/call', { name: 'bnb_fix_lookup', arguments: {} }); const txt = j.result?.content?.[0]?.text || '';
+  check(!j.result?.isError && /#100 Floor is 0\.05 gwei/.test(txt), 'MCP bnb_fix_lookup without words gives every lesson instead of a refusal', txt.slice(0, 160)); }
 globalThis.fetch = realFetch;
 console.log(`\n${pass} pass, ${fail} fail`); process.exit(fail ? 1 : 0);

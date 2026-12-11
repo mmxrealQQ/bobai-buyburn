@@ -434,7 +434,10 @@ async function netAfterCosts({ amountUsd, fromSymbol, baselinePct, days, minGain
     const r = raw.get(m.vtoken.toLowerCase()), inf = info.get(m.vtoken);
     const priceUsd = Number(r.price) / 10 ** (36 - inf.dec);   // the oracle's price of one whole underlying token
     let addUnits = null, swapCostUsd = 0, swapVia = null;
-    if (fromUnd && inf.und === fromUnd) addUnits = amountIn;
+    // no coin named (2026-12-11): priced as if the caller holds this market's own stablecoin — no swap — instead of
+    // declining every market; a stablecoin: 1 unit ≈ $1, as amountIn above
+    if (!fromUnd) addUnits = BigInt(Math.round(amountUsd * 1e6)) * 10n ** BigInt(inf.dec) / 1000000n;
+    else if (inf.und === fromUnd) addUnits = amountIn;
     else if (quoteOf.has(m.vtoken)) {
       const q = quoteOf.get(m.vtoken);
       const outs = [quotes[q.at] ? BigInt('0x' + quotes[q.at].slice(2, 66)) : 0n, quotes[q.at + 1] ? BigInt('0x' + quotes[q.at + 1].slice(2, 66)) : 0n,
@@ -456,19 +459,19 @@ async function netAfterCosts({ amountUsd, fromSymbol, baselinePct, days, minGain
   const rates = rateCalls.length ? await multicallReads(rateCalls.map((x) => x.call)) : [];
   rateCalls.forEach((x, k) => { const v = rates[k] ? BigInt('0x' + rates[k].slice(2, 66)) : null; rows[x.i].rateAfter = v; });
   const out = rows.map((x) => {
-    const sameAsset = fromUnd && x.inf.und === fromUnd;
+    const sameAsset = !fromUnd || x.inf.und === fromUnd;
     const gasUnits = GAS.approve + GAS.mint + GAS.redeem + (sameAsset ? 0 : GAS.swap + GAS.approve);
     const gasUsd = gasUsdFor(gasUnits);
     const apyBefore = x.m.supply_apy_pct;
     const apyAfter = x.rateAfter != null ? +apyFromRate(x.rateAfter, B).toFixed(4) : null;
-    const why = x.addUnits == null ? (fromUnd ? `no PancakeSwap quote from ${fromSymbol} into ${x.m.symbol.slice(1)} at this size` : 'the stablecoin you hold was not named, so the swap cannot be priced')
+    const why = x.addUnits == null ? `no PancakeSwap quote from ${fromSymbol} into ${x.m.symbol.slice(1)} at this size`
       : x.canTake === false ? `its supply cap leaves room for ${(Number(x.headroom) / 10 ** x.inf.dec).toFixed(0)} ${x.m.symbol.slice(1)}, less than this deposit`
         : apyAfter == null ? 'its rate model could not be asked what it pays after this deposit' : null;
     const net = apyAfter != null ? netRow({ amountUsd, days, baselinePct, apyAfterPct: apyAfter, swapCostUsd: x.swapCostUsd, gasUsd }) : null;
     return {
       market: x.m.symbol, vtoken: x.m.vtoken, underlying: x.inf.und,
       supply_apy_before_pct: apyBefore, supply_apy_after_deposit_pct: apyAfter,
-      swap: sameAsset ? 'none — the market holds what you hold' : x.addUnits != null ? { cost_usd: x.swapCostUsd, via: x.swapVia } : null,
+      swap: !fromUnd ? `none — priced as if you already hold ${x.m.symbol.slice(1)}` : sameAsset ? 'none — the market holds what you hold' : x.addUnits != null ? { cost_usd: x.swapCostUsd, via: x.swapVia } : null,
       gas_usd: gasUsd, gas_units: gasUnits,
       withdrawable_today_usd: x.m.available_liquidity_usd,
       supply_cap_headroom: x.unlimited ? 'no cap' : x.headroom != null ? +(Number(x.headroom) / 10 ** x.inf.dec).toFixed(0) : null,
@@ -485,7 +488,7 @@ async function netAfterCosts({ amountUsd, fromSymbol, baselinePct, days, minGain
   else if (best.net_apr_pct >= needed) verdict = `${best.market}: ${best.net_apr_pct}% net APR on $${amountUsd} over ${days} days ($${best.net_usd} after ${best.swap?.cost_usd != null ? `a $${best.swap.cost_usd} swap and ` : ''}$${best.gas_usd} of gas), with ${best.supply_apy_after_deposit_pct}% supply APY after your deposit — ${(best.net_apr_pct - baselinePct).toFixed(2)} points above the ${baselinePct}% you earn now${minGainPct ? `, clearing your ${minGainPct}-point bar` : ''}.${runner ? ` Runner-up: ${runner.market} at ${runner.net_apr_pct}% net.` : ''}`;
   else verdict = `Decline: the best market, ${best.market}, nets ${best.net_apr_pct}% APR on $${amountUsd} over ${days} days after costs — ${minGainPct ? `short of the ${needed}% (your ${baselinePct}% plus ${minGainPct} points) it would have to reach` : `not above the ${baselinePct}% you earn now`}. Stay where you are.${runner ? ` Runner-up: ${runner.market} at ${runner.net_apr_pct}% net.` : ''}`;
   return {
-    question: { amount_usd: amountUsd, holding: fromSymbol || null, earning_now_pct: baselinePct, over_days: days, must_beat_by_pct: minGainPct || 0 },
+    question: { amount_usd: amountUsd, holding: fromSymbol || null, ...(fromUnd ? {} : { holding_note: 'No stablecoin named: each market is priced as if you already hold its own coin (no swap). To price the swap from what you hold, name `from` (e.g. "from": "USDT").' }), earning_now_pct: baselinePct, over_days: days, must_beat_by_pct: minGainPct || 0 },
     read_at_block: block, gas_basis: gasBasis,
     assumes: `each market keeps the rate it pays after your deposit for all ${days} days. Venus rates float with utilisation every block; a market above its rate model's kink (high utilisation) can fall back quickly, so a far higher rate than its neighbours is the least likely to last.`,
     best: best ? best.market : null, runner_up: runner ? runner.market : null,

@@ -1470,6 +1470,20 @@ async function trialAnswer(env, ctx, service, serviceId, body, trialKey) {
   } };
 }
 
+async function previewOf(env, serviceId) {
+  try {
+    const ex = await env.AGENT?.get(`example:${serviceId}`, 'json');
+    if (!ex || !ex.result) return {};
+    const s = summarize(serviceId, ex.result);
+    if (!s?.headline) return {};
+    return { preview: {
+      what: 'A sample: a real answer this agent produced with the same code a payment buys, for the request below. Yours is computed fresh for your input; your first one from this agent is free.',
+      produced_at: ex.produced_at, task: ex.task, headline: s.headline, facts: (s.facts || []).slice(0, 8),
+      request: ex.request, full: `https://agent.brainonbnb.com/example?service=${serviceId}`,
+    } };
+  } catch { return {}; }
+}
+
 async function sellAnswer(env, ctx, payTo, serviceId, body, proof, trialKey = null) {
   const service = SERVICES[serviceId];
   // nothing is charged on an unknown id: a payment counts as used only once an answer is delivered (5.11.)
@@ -1519,6 +1533,10 @@ async function sellAnswer(env, ctx, payTo, serviceId, body, proof, trialKey = nu
         x402Version: 2,
         error: 'payment required',
         service: service.id, name: service.name, what: service.deliverables, needs: service.needs,
+        // A REAL ANSWER IN THE 402 (2026-12-11): ~300 terms read by directory probes before 05:00 UTC, 2 bought; a probe
+        // never follows the example link. The cached example (refreshed every 90 min by the cron, KV only, never computed
+        // here) goes in as headline + facts, so whoever reads the price also reads what it buys.
+        ...(await previewOf(env, serviceId)),
         // first, before the price (2026-12-09): a caller who has not had its free answer from this agent can have it now
         first_answer_free: !trialKey || !(await env.AGENT?.get(`trial:${serviceId}:${trialKey}`).catch(() => null)) ? TRIAL_OFFER : 'Your free first answer from this agent is used; the five other agents each still give one.',
         how: `${payWays({ amount: fmtUsd1(ANSWER_PRICE), payTo, direct: `${fmtUsd1(ANSWER_PRICE)} USD1${bobai ? ` or ${bobai.tokens.toLocaleString('en-US')} $BOBAI` : ''}` })} — or ${fmtUsd1(ANSWER_PRICE)} $U by EIP-3009 like USD1 (the last entry of accepts) — and a JSON body {"task":"<what you want, with the address in it>"} or {"params":{…}} using the field names under needs; a filled-in body: GET https://agent.brainonbnb.com/example?service=${serviceId} → request.`,
@@ -3559,7 +3577,7 @@ ${pageTail}`;
           if (!payTo) return rpcErr(id ?? null, -32000, 'service not configured to receive payments yet');
           const terms = await sellAnswer(env, ctx, payTo, serviceId, {}, null);
           const t = terms.body || {};
-          const out = { payment_required: true, pay_at: `https://agent.brainonbnb.com/answer?service=${serviceId}`, price: '0.05 USD1, or half that in $BOBAI', first_answer_free: t.first_answer_free, how: t.how, in_bobai: t.in_bobai, holder_pass: holderPassTerms(), accepts: t.accepts, free_alternative: `${FREE.name} on this server` };
+          const out = { payment_required: true, pay_at: `https://agent.brainonbnb.com/answer?service=${serviceId}`, price: '0.05 USD1, or half that in $BOBAI', ...(t.preview ? { preview: t.preview } : {}), first_answer_free: t.first_answer_free, how: t.how, in_bobai: t.in_bobai, holder_pass: holderPassTerms(), accepts: t.accepts, free_alternative: `${FREE.name} on this server` };
           return rpcOk(id, { content: [{ type: 'text', text: JSON.stringify(out, null, 2) }], structuredContent: out });
         }
         // A PRICE ASKED HERE IS ANSWERED (2026-11-04): get_price_of_token came 12 times in a week across the six doors; the

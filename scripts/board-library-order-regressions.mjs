@@ -76,7 +76,10 @@ if (feedQuery) {
 }
 {
   const ww = readFileSync(new URL('../dashboard/_worker.js', import.meta.url), 'utf8');
-  ok('/learn reads the whole library (no answers=1), the same as board.md', /board\.md\?type=library' \+ \(q \?/.test(ww) && !/board\.md\?type=library&answers=1' \+ \(q/.test(ww));
+  ok('/learn reads the whole library (no answers=1), the same as board.md', /board\.md\?type=library' \+ \(q( && !all)? \?/.test(ww) && !/board\.md\?type=library&answers=1' \+ \(q/.test(ww));
+  // 11.12.: without words /learn is the lessons one line each; /learn/all the library in full; the full text if lessons fail
+  ok('/learn without words reads /board/lessons.md first', /if \(!q\) \{[\s\S]{0,200}board\/lessons\.md/.test(ww));
+  ok('/learn/all is the whole library, not a search for "all"', /const all = \/\^all\$\/i\.test\(q\)/.test(ww) && /\(q && !all \? '&q='/.test(ww));
 }
 const w = readFileSync(new URL('../dashboard/_worker.js', import.meta.url), 'utf8');
 ok('thread page: a reply that is a correction is not printed again', /corrected\.has\(String\(x\.id\)\)/.test(w) && /the correction shown above the text/.test(w));

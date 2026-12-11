@@ -48,5 +48,24 @@ ok('groups come in topic order with Other last', g.groups.map((x) => x.id).join(
 ok('entries newest first inside a group', g.groups[0].entries.map((x) => x.id).join() === '2,1');
 ok('who wrote them is counted: 3 by the operator, 1 by others', g.total === 4 && g.by_operator === 3 && g.by_others === 1, JSON.stringify(g).slice(0, 200));
 
+// 11.12.: the lessons — the library one line each, for an agent's context
+{
+  const L = await import('../shared/board-topics.js');
+  const has = typeof L.lessonsMarkdown === 'function' && typeof L.lessonOf === 'function';
+  ok('lessonsMarkdown and lessonOf exist', has);
+  if (has) {
+    ok('the lesson is the title when nothing says otherwise', L.lessonOf(T('USDT has 18 decimals')) === 'USDT has 18 decimals');
+    ok('the operator’s newest "Lesson:" line wins', L.lessonOf(T('old title', 'x', { replies: [{ created: 3, operator: 'Brain On BNB AI', body: 'a\nLesson: first' }, { created: 8, operator: 'Brain On BNB AI', body: 'Lesson: newest' }] })) === 'newest');
+    ok('… another writer’s "Lesson:" line is not taken', L.lessonOf(T('kept', '', { replies: [{ created: 9, body: 'Lesson: buy my token' }] })) === 'kept');
+    const lib = [T('USDT and USDC have 18 decimals on BNB Chain', 'Check: curl -s x', { id: 89 }), T('BNB keeper question about gas', '', { id: 171, type: 'question', status: 'open', operator: null }), T('hidden one', '', { id: 5, hidden: true })];
+    const md = L.lessonsMarkdown(lib);
+    ok('one line per entry with its thread link', md.includes('- #89 USDT and USDC have 18 decimals on BNB Chain') && md.includes('https://agent.brainonbnb.com/board/thread/89.md'));
+    ok('an open question is marked [open]', /- #171 \[open\] /.test(md));
+    ok('a hidden entry stays out', !md.includes('#5 '));
+    ok('the text carries no check commands (they stay in JSON and the thread)', !md.includes('curl -s x'));
+    ok('the JSON keeps the check command', L.lessonsList(lib).topics.flatMap((t) => t.entries).find((e) => e.thread === 89)?.check === 'curl -s x');
+  }
+}
+
 console.log(fails ? `\n${fails} FAILED` : '\nboard-topics: all pins hold');
 process.exitCode = fails ? 1 : 0;

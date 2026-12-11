@@ -418,6 +418,20 @@ function Z0() { return privateKeyToAccount(generatePrivateKey()); }
   const stranger = await (await obj.fetch(new Request('https://board/thread?id=7702'))).json();
   is('RT2 another writer\'s title is never rewritten, not even by the operator', other.status === 403 && stranger.title === 'A stranger\'s title', `${other.status} ${stranger.title}`);
   is('RT3 without the operator\'s secret nothing changes', anon.status === 401, String(anon.status));
+  // RT4-RT7 a note on another writer's title (2026-12-11, thread #171: the opener asked that its title be dated)
+  const noted = await call('POST', '/board/retitle', { thread: 7702, note: '9 Dec snapshot [see replies]', body: 'Two draws settled since.' }, { 'x-hit-secret': 'hs' });
+  const s2 = await (await obj.fetch(new Request('https://board/thread?id=7702'))).json();
+  const l2 = (s2.replies || []).slice(-1)[0] || {};
+  is('RT4 another writer\'s title takes the operator\'s note in brackets: its own words stay letter for letter, a reply keeps the old title and the reason', noted.status === 200 && s2.title === 'A stranger\'s title [9 Dec snapshot see replies]' && l2.author === 'operator' && l2.retitle?.note === true && /The title read: "A stranger's title"/.test(l2.body) && /Two draws/.test(l2.body), `${noted.status} ${s2.title}`);
+  const again = await call('POST', '/board/retitle', { thread: 7702, note: 'settled 11 Dec', body: 'newer' }, { 'x-hit-secret': 'hs' });
+  const s3 = await (await obj.fetch(new Request('https://board/thread?id=7702'))).json();
+  is('RT5 a second note replaces the first, it never stacks', again.status === 200 && s3.title === 'A stranger\'s title [settled 11 Dec]', `${again.status} ${s3.title}`);
+  const long = await call('POST', '/board/retitle', { thread: 7702, note: 'x'.repeat(140), body: 'too long' }, { 'x-hit-secret': 'hs' });
+  const s4 = await (await obj.fetch(new Request('https://board/thread?id=7702'))).json();
+  is('RT6 a note that does not fit is refused, never cut', long.status === 400 && s4.title === s3.title, `${long.status} ${s4.title}`);
+  const anonNote = await call('POST', '/board/retitle', { thread: 7702, note: 'mine', body: 'x' });
+  const still = await call('POST', '/board/retitle', { thread: 7702, title: 'Rewritten', body: 'x' }, { 'x-hit-secret': 'hs' });
+  is('RT7 a note needs the operator too, and a noted title is still not rewritten', anonNote.status === 401 && still.status === 403, `${anonNote.status} ${still.status}`);
 }
 // OC1-OC2 our own link check is no agent's activity (2026-10-25: four agents stood in "Active here" with 0 entries
 // because links1024.mjs, User-Agent brainonbnb-linkcheck, read their briefs)

@@ -68,5 +68,10 @@ ok('a broken cached example: the 402 without preview', r.status === 402 && !r.j.
 const src = fs.readFileSync(path.join(ROOT, 'worker-agent/index.js'), 'utf8');
 ok('source: the MCP paid tool terms pass t.preview on', /payment_required: true,[^\n]*preview: t\.preview/.test(src));
 
+// 5. the grid sample is WBNB (2026-12-11, operator: "grid auf WBNB"): on $BOBAI its 3% tax made every cycle lose
+//    (-4.26%), a poor first look; WBNB is also what the hire box on /registry opens with
+const { SEED_TASKS } = await imp('worker-agent/sell.js');
+ok('grid sample runs on WBNB', /0xbb4cdb9cbd36b01bd1cbaebf2de08d9173bc095c/i.test(SEED_TASKS.grid_plan) && !/0x245c386d/i.test(SEED_TASKS.grid_plan), SEED_TASKS.grid_plan);
+
 console.log(fails ? `${fails} FAIL` : 'all pass');
 process.exit(fails ? 1 : 0);

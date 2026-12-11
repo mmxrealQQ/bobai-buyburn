@@ -603,9 +603,11 @@ const dataParts = (message) => {
 const SEED_ACCOUNT = '0xd319e1F8e987cf78333cEA853F455366640929cF'; // a real Venus position, the one job 56657 was paid for
 const SEED_TOKEN = '0x245c386dcfed896f5c346107596141e5edcbffff';
 const SEED_CAKE = '0x0e09fabb73bd3ade0a17ecc321fd13a19e81ce82';
+const SEED_WBNB = '0xbb4cdb9cbd36b01bd1cbaebf2de08d9173bc095c';
 export const SEED_TASKS = {
   health_factor: `health factor and liquidation distance for the Venus position at ${SEED_ACCOUNT}`,
-  grid_plan: `grid plan for ${SEED_TOKEN}, 10 levels across a 15% band, $1000 capital`,
+  // WBNB (2026-12-11, operator): on $BOBAI the 3% tax made every cycle lose — a poor first look; same as the hire box
+  grid_plan: `grid plan for WBNB ${SEED_WBNB}, 10 levels across a 15% band, $1000 capital`,
   yield_plan: 'where is the best stablecoin yield on BNB Chain right now',
   // Two holdings, so the example has a trade to price; and a pair that lives
   // in several fee tiers, so the tier comparison has something to compare.

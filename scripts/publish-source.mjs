@@ -175,7 +175,11 @@ function buildBare (srcTree, dest, message) {
   git(['add', '-A', '-f'], work);
   git(['commit', '--quiet', '-m', message], work);
 
-  fs.rmSync(dest, { recursive: true, force: true });
+  // Built beside the work tree and moved into place only when whole (2026-12-12, the mirror became a step of the
+  // daily Plaza chain): a build that dies halfway must leave the repository that was there, not half of a new one
+  // for the next deploy to ship.
+  const finalDest = dest;
+  dest = path.join(tmp, 'bare.git');
   git(['clone', '--quiet', '--bare', work, dest]);
   // One pack, no loose objects: fewer files to serve, and fewer ways for a
   // missing one to come back as a web page with a 200.
@@ -189,6 +193,11 @@ function buildBare (srcTree, dest, message) {
   // `url = D:\temp\srcbuild-o3cHpK\w`. Not a secret, but it describes somebody's
   // filesystem and means nothing to a reader, so it goes.
   git(['config', '--remove-section', 'remote.origin'], dest);
+  for (const f of REQUIRED) {
+    if (!fs.existsSync(path.join(dest, f))) throw new Error(`${f} was not produced — the repository in place stays as it was`);
+  }
+  fs.rmSync(finalDest, { recursive: true, force: true });
+  fs.cpSync(dest, finalDest, { recursive: true });
   fs.rmSync(tmp, { recursive: true, force: true });
 }
 

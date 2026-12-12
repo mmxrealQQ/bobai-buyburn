@@ -29,6 +29,12 @@ const STEPS = [
   // failed read keeps the last full file (the scan refuses a narrow run itself) and the chain goes on
   ['reputation', 'node', ['scripts/erc8004-reputation-scan.mjs', '--all'], { optional: true }],
   ['publish', 'node', ['scripts/erc8004-publish.mjs', '--dir', 'erc8004-v2']],
+  // the source mirror too (2026-12-12, operator: "ja"): git clone https://brainonbnb.com/source.git stood at 6 Dec on
+  // 11 Dec — it only ever ran by hand. Built and packed before the deploy that ships it. Optional: a refused build
+  // (its two gates) keeps the mirror that was there, publish-source then refuses the stale tree itself, and the
+  // operator is told, because the live clone check below compares the clone with this same local mirror and would pass
+  ['source mirror', 'node', ['scripts/build-mirror.mjs'], { optional: true, tell: true }],
+  ['source publish', 'node', ['scripts/publish-source.mjs'], { optional: true }],
   ['deploy site', 'node', ['scripts/deploy-dashboard.mjs']],
   ['deploy worker', 'npx', ['wrangler', 'deploy', '--config', 'worker-agent/wrangler.toml']],
   ['hire-confirm', 'node', ['scripts/erc8004-hire-confirm.mjs', '--dir', 'erc8004-v2']],
@@ -36,6 +42,8 @@ const STEPS = [
   ['deploy site again', 'node', ['scripts/deploy-dashboard.mjs']],
   ['census-sync', 'node', ['scripts/census-sync.mjs', '--dir', 'erc8004-v2']],
   ['plaza page check (live)', 'node', ['temp/newpage/qa/reg1024.mjs', 'https://brainonbnb.com']],
+  // last, minutes after the deploy: right after one the edge can still serve the old refs to the new pack
+  ['source clone check (live)', 'node', ['scripts/publish-source.mjs', '--verify', 'https://brainonbnb.com/source.git'], { optional: true, tell: true }],
 ];
 // NEVER SHIP UNFINISHED WORK (2026-11-19, the run became daily): before it starts and before every deploy, the working
 // tree may hold changes only in what this chain writes itself — dashboard/api-*.json, registry.html, advantage.html
@@ -65,7 +73,11 @@ for (const [name, cmd, args, opt = {}] of STEPS) {
   // the page check reads its own verdict: Node on Windows can abort on exit after the browser closed (UV_HANDLE_CLOSING)
   const ok = name.startsWith('plaza page check') ? /all PASS/.test(out.join('\n')) : r.status === 0;
   say(`${ok ? 'ok  ' : 'FAIL'} ${name} (${Math.round((Date.now() - t0) / 1000)} s)\n${tail}`);
-  if (!ok && opt.optional) { say(`"${name}" failed and is optional — its last good output stays, the chain goes on`); continue; }
+  if (!ok && opt.optional) {
+    say(`"${name}" failed and is optional — its last good output stays, the chain goes on`);
+    if (opt.tell) await tellOperator(`⚠️ Plaza refresh (local task): "${name}" failed, the chain went on · ${out.slice(-1)[0]?.slice(0, 160) || ''} · log data/plaza-refresh.log`);
+    continue;
+  }
   if (!ok) { await stop(`stopped at "${name}" — nothing after it ran`); }
 }
 const page = await fetch('https://brainonbnb.com/registry?r=' + Date.now()).then((r) => r.text()).catch(() => '');

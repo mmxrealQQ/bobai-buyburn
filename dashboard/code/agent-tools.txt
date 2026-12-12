@@ -2,7 +2,7 @@
 # What an AI agent sees when it asks this project a question.
 #
 # This is the complete agent-tools bundle as a single file, so it can be read in
-# one fetch. 5 files, 5013 lines.
+# one fetch. 5 files, 5018 lines.
 # Download as a zip: https://brainonbnb.com/code/agent-tools.zip
 # Everything else:   https://brainonbnb.com/code/index.txt
 #
@@ -27,6 +27,7 @@ import { preflight } from './preflight.js';
 import { registrations, TRUST_REGISTRIES } from '../shared/agent-registrations.js';
 import { withThanks, THANKS_LINE, firstCall } from '../shared/thanks.js';
 import { titleAndBody } from '../shared/plaza-board.js';
+import { buyCounter, personStarted } from '../shared/buy-click.js';
 import { groupLibrary, dateLine, checkLine, topicOf } from '../shared/board-topics.js';
 import { translate, decodeHtml, escapeHtml, toAr, AR_PAGES, NOAR } from './i18n/core.js';
 import { isOwnWallet } from '../worker-agent/own-wallets.js';
@@ -2495,7 +2496,8 @@ const SITE = {
     // detail.
     const isOwn = request.headers.get('cf-connecting-ip') === '2a06:98c0:3600::103' && !request.headers.get('cf-worker');
     // A click on Buy, by the page it came from (2026-11-02). One daily counter per source in /stats/detail: buy:<source>
-    // for a browser, buybot:<source> for everything else. No address, no IP, no visitor. A browser's prefetch is no click.
+    // for a person in a browser, buyauto:<source> for a browser's name without a person's mark, buybot:<source> for
+    // everything else. No address, no IP, no visitor. A browser's prefetch is no click.
     if (url.pathname === '/buy') {
       const from = url.searchParams.get('from') || '';
       const source = BUY_SOURCES.has(from) ? from : (from ? 'other' : 'direct');
@@ -2505,7 +2507,10 @@ const SITE = {
       // on the 3% tax (measured: buy 600 bps needed), and the 6% hint lived in a tooltip no phone shows. A browser gets one
       // short page first — slippage 6%, the contract to compare, a straight word — and a button on to PancakeSwap; who
       // knows it skips it next time. go=1 is that button: counted as buygo:<source>, so buy -> buygo is who went on.
-      if (!isOwn && !prefetch && request.method === 'GET') count(null, go ? `buygo:${source}` : `${browser ? 'buy' : 'buybot'}:${source}`);
+      // HONEST SINCE 2026-12-12 (shared/buy-click.js): buy:/buygo: count only a navigation a person started in a browser
+      // (Sec-Fetch-User); a browser's name without that mark is buyauto:/buygoauto: — 30 days had read the same 40-odd
+      // "clicks" from every page alike, crawlers wearing a browser's User-Agent
+      if (!isOwn && !prefetch && request.method === 'GET') count(null, `${buyCounter({ browser, go, person: personStarted(request.headers) })}:${source}`);
       if (!browser || go) return new Response(null, { status: 302, headers: { Location: BUY_TARGET, 'Cache-Control': 'no-store' } });
       const next = '/buy?go=1&from=' + encodeURIComponent(source);
       const html = '<!doctype html><html lang="en" style="background:#0c0b0c"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Buy $BOBAI on PancakeSwap</title><meta name="robots" content="noindex">'

@@ -74,7 +74,7 @@ const MORE = `<div class="bw-more"><div class="mo-g">${[
   ['whitepaper', 'Whitepaper', 'What $BOBAI is and how its 3% works'],
   ['/source', 'Source', 'The public mirror of the repository'],
 ].map(([u, t, d]) => `<a class="mo-a" href="${u}"><b>${t}</b><span>${d}</span></a>`).join('')}</div>
-<p class="mo-f">Contact <a href="mailto:bobai@brainonbnb.ai">bobai@brainonbnb.ai</a></p>
+<p class="mo-f">Contact <!--email_off--><a href="mailto:bobai@brainonbnb.ai">bobai@brainonbnb.ai</a><!--/email_off--></p>
 <p class="mo-f">brainonbnb.com is the official home of Brain On BNB AI ($BOBAI).</p></div>`;
 const W = [
   { n: '01', k: 'THE TOKEN', t: 'What $BOBAI is', html: byBlock(1) + socials, mirror: null, lab: 'of the supply burned for good' },

@@ -101,8 +101,9 @@ line(!det.truncated, 'the day is counted whole', `${det.isolates} isolates, ${de
 console.log(`      tool calls by others: ${use}  (${uses.join(', ') || 'none'})`);
 console.log(`      supply reads by listing sites: ${feeds}`);
 const buys = Object.entries(det.names).filter(([k]) => k.startsWith('buy:')).sort((a, b) => b[1] - a[1]);
-const buyBots = Object.entries(det.names).filter(([k]) => k.startsWith('buybot:')).reduce((s, [, v]) => s + v, 0);
-console.log(`      buy clicks by browsers: ${buys.reduce((s, [, v]) => s + v, 0)}  (${buys.map(([k, v]) => `${k.slice(4)} ${v}`).join(', ') || 'none'}) · by bots: ${buyBots}`);
+const sumOf = (p) => Object.entries(det.names).filter(([k]) => k.startsWith(p)).reduce((s, [, v]) => s + v, 0);
+// since 2026-12-12 buy:/buygo: are navigations a person started (shared/buy-click.js); a browser's name without that mark is buyauto:
+console.log(`      buy clicks by people: ${buys.reduce((s, [, v]) => s + v, 0)}  (${buys.map(([k, v]) => `${k.slice(4)} ${v}`).join(', ') || 'none'}) · went on to PancakeSwap: ${sumOf('buygo:')} · browser name without a person's mark: ${sumOf('buyauto:') + sumOf('buygoauto:')} · bots: ${sumOf('buybot:')}`);
 console.log(`      menu checks by registries: ${menu} · crawler hits on unknown paths: ${det.names['rest:unknown'] || 0}`);
 console.log(`      paid path: ${Object.entries(det.names).filter(([k]) => k.startsWith('sell:') || k.startsWith('paidmcp:')).map(([k, v]) => `${k} ${v}`).join(', ') || 'nothing'}`);
 

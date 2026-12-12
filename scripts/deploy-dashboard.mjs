@@ -36,6 +36,10 @@ const ROOT = path.resolve(import.meta.dirname, '..');
 // ls-files, so it reaches neither.
 const SRC = path.join(ROOT, 'dashboard'), OUT = path.join(ROOT, '.dashboard-build');
 const RAW = ['script', 'style', 'pre', 'textarea'];
+// Comments that are instructions and stay: conditional comments, and Cloudflare's <!--email_off--> … <!--/email_off-->
+// (2026-12-12: without the pair Cloudflare rewrites every mail link into /cdn-cgi/l/email-protection and an agent reads
+// "[email protected]"; the pair was written into 21 pages and this stripper took it out again before the deploy).
+const KEEP = /^<!--\s*\[if\b|^<!--\s*<!\[|^<!--\/?email_off-->$/i;
 
 export function stripComments(html) {
   let out = '', i = 0;
@@ -60,7 +64,7 @@ export function stripComments(html) {
     out += html.slice(i, c);
     const body = html.slice(c, e + 3);
     i = e + 3;
-    if (/^<!--\s*\[if\b|^<!--\s*<!\[/i.test(body)) { out += body; continue; }   // conditional comments are instructions
+    if (KEEP.test(body)) { out += body; continue; }   // conditional comments are instructions
     // A comment alone on its line takes the line with it — here, where it stood,
     // and nowhere else: no blank line inside a <pre> or a script is ever touched.
     const lead = out.match(/(^|\n)[ \t]*$/), trail = html.slice(i).match(/^[ \t]*\r?\n/);
@@ -81,8 +85,8 @@ export function stripComments(html) {
 const SCAN = /<(script|style|pre|textarea)\b[\s\S]*?<\/\1\s*>|<!--[\s\S]*?-->/gi;
 function skeleton(html) {
   const raws = [], comments = [];
-  const bare = html.replace(SCAN, (m, tag) => { if (tag) { raws.push(m); return `<${tag}></${tag}>`; } comments.push(m); return /^<!--\s*\[if\b|^<!--\s*<!\[/i.test(m) ? m : ''; });
-  return { raws, comments: comments.filter((m) => !/^<!--\s*\[if\b|^<!--\s*<!\[/i.test(m)), bare };
+  const bare = html.replace(SCAN, (m, tag) => { if (tag) { raws.push(m); return `<${tag}></${tag}>`; } comments.push(m); return KEEP.test(m) ? m : ''; });
+  return { raws, comments: comments.filter((m) => !KEEP.test(m)), bare };
 }
 const tagsOf = (bare) => (bare.match(/<\/?[a-zA-Z][^>]*>/g) || []).join('');
 
@@ -212,6 +216,7 @@ if (process.argv.includes('--self-test') && process.argv[1] && path.resolve(proc
   is('the same inside <style>, <pre> and <textarea>', ['style', 'pre', 'textarea'].every((t) => stripComments(`<${t}>x <!-- kept --> y</${t}><!-- gone -->`) === `<${t}>x <!-- kept --> y</${t}>`));
   is('<preview> is not <pre>: a comment inside it goes', stripComments('<preview><!-- gone -->x</preview>') === '<preview>x</preview>');
   is('a conditional comment is an instruction and stays', stripComments('<!--[if lt IE 9]><script src="x.js"></script><![endif]--><!-- gone -->') === '<!--[if lt IE 9]><script src="x.js"></script><![endif]-->');
+  is('Cloudflare\'s email_off pair is an instruction and stays, the check lets it stand; a comment beside it goes', stripComments('<p><!--email_off--><a href="mailto:a@b.co">Contact</a><!--/email_off--><!-- gone --></p>') === '<p><!--email_off--><a href="mailto:a@b.co">Contact</a><!--/email_off--></p>' && checkPage('p', '<p><!--email_off--><a href="mailto:a@b.co">Contact</a><!--/email_off--><!-- gone --></p>', '<p><!--email_off--><a href="mailto:a@b.co">Contact</a><!--/email_off--></p>').length === 0);
   is('an unterminated comment is left in, with everything after it', stripComments('<p>a</p><!-- never closed <p>b</p>') === '<p>a</p><!-- never closed <p>b</p>');
   is('a page without comments comes back as it was', stripComments('<!doctype html><html><body><p>x</p></body></html>') === '<!doctype html><html><body><p>x</p></body></html>');
   is('an SVG mask written with xmlns=\'https://www.w3.org/2000/svg\' (the 25.10. arrows) stops the deploy', wrongNamespace('styles.css', `a::after{mask:url("data:image/svg+xml,%3Csvg xmlns='https://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E")}`).length === 1);

@@ -3787,7 +3787,7 @@ function boardTopicsHtml(lib) {
   const who = `<p class="bb-who">${g.total} entries · ${g.by_operator} written by the board’s operator (Brain On BNB AI), ${g.by_others} by others so far. Found something on BNB Chain? <a href="#write">Add it</a>.</p>`;
   const toc = '<div class="bb-toc" role="navigation" aria-label="Topics">' + g.groups.map((x) => `<a href="#topic-${x.id}">${escHtml(x.name)} <small>${x.entries.length}</small></a>`).join('') + '</div>';
   const item = (t) => { const c = checkLine(t), d = dateLine(t);
-    return `<li><a href="/board/${t.id}">${escHtml(t.title)}</a><div class="bb-tm">#${t.id}${d ? ' · ' + escHtml(d) : ''}</div>${c ? `<code class="pb-code bb-chk">${escHtml(c)}</code>` : ''}</li>`; };
+    return `<li><a href="/board/${t.id}">${escHtml(t.title)}</a><div class="bb-tm">#${t.id}${d ? ' · ' + escHtml(d) : ''}</div>${c ? `<details class="bb-chkd"><summary>Check it on chain</summary><code class="pb-code bb-chk">${escHtml(c)}</code></details>` : ''}</li>`; }; // folded (A-Z 13.12.: 60 commands were 12,700 of 27,660 px on a phone; the text stays in the page for readers and agents)
   return who + toc + g.groups.map((x) => `<section class="bb-topic" id="topic-${x.id}"><h3>${escHtml(x.name)} <small>${x.entries.length}</small></h3><ul>${x.entries.map(item).join('')}</ul></section>`).join('');
 }
 // THE SITE'S OWN BOARD READS, NAMED (2026-11-16): /board and /board/<id> on brainonbnb.com fetch the board without a

@@ -548,7 +548,46 @@ function taxPhaseAt(nowMs = Date.now()) {
 }
 const tokenomicsNow = () => ({ ...TOKENOMICS, current_phase: taxPhaseAt(), as_of: new Date().toISOString() });
 
-function howToBuy() {
+// A BUY ALERT AS ONE TRANSACTION FOR AN AGENT (operator, 2026-12-13: "the AI agents too: thunder and kraken buys"): with
+// tier=nice…kraken or usd=, the purchase answer carries the BNB that makes that alert (the tier's dollars at Chainlink
+// now + 2%, rounded up, as /buy fills PancakeSwap) and, with address= the wallet that receives, the unsigned router call:
+// to, value, data (swapExactETHForTokensSupportingFeeOnTransferTokens, minimum out = the pair's own V2 quote - 6%, the
+// same rule as the code below). Nothing is signed or sent here; the agent signs with its own key.
+const SWAP_FOT_SELECTOR = '0xb6f9de95'; // swapExactETHForTokensSupportingFeeOnTransferTokens(uint256,address[],address,uint256)
+const word = (v) => BigInt(v).toString(16).padStart(64, '0');
+async function buyTierAnswer(args) {
+  const name = String(args?.tier || '').toLowerCase(), usdArg = sizeArg(args, 'usd', 1000);
+  const t = BUY_TIERS.find((x) => x[0] === name);
+  if (args?.tier != null && !t) throw Object.assign(new Error(`tier must be one of: ${BUY_TIERS.map((x) => x[0]).join(', ')} (or give usd=).`), { relayed: true, status: 400, code: 'bad_body' });
+  const usd = t ? t[1] : usdArg;
+  if (!(Number.isFinite(usd) && usd >= 10 && usd <= 25000)) throw Object.assign(new Error('usd must be a number from 10 to 25000.'), { relayed: true, status: 400, code: 'bad_body' });
+  const { rBOBAI, rWBNB, bnbUsd } = await getReservesAndBnbUsd();
+  const plan = buyPlan(usd, bnbUsd), tier = t || buyTierOf(usd);
+  const amountIn = BigInt(Math.round(plan.bnb * 1e4)) * 10n ** 14n;
+  const quote = (amountIn * 9975n * rBOBAI) / (rWBNB * 10000n + amountIn * 9975n); // PancakeSwap V2 getAmountsOut, 0.25% fee
+  const minOut = (quote * 9400n) / 10000n;
+  const to = /^0x[0-9a-fA-F]{40}$/.test(String(args?.address || '')) ? String(args.address) : null;
+  const deadline = Math.floor(Date.now() / 1000) + 1200;
+  const out = {
+    alert_tier: tier ? tier[2] : null,
+    alert_ladder: BUY_TIERS.map(([k, u, label]) => ({ tier: k, usd: u, alert: label })),
+    usd, bnb_in: plan.bnb.toFixed(4), bnb_usd: Number(bnbUsd.toFixed(2)),
+    how_priced: 'The Telegram alert and the Brain Terminal price a buy by the WBNB that went in x Chainlink BNB/USD at its block; this amount is the tier\'s dollars at Chainlink now + 2% so the price moving before the swap keeps it in the tier.',
+    quote_bobai_before_tax: (Number(quote) / 1e18).toFixed(0), min_out_bobai: (Number(minOut) / 1e18).toFixed(0),
+    pancakeswap_url: plan.url,
+    for_a_person: 'https://brainonbnb.com/buy?' + (t ? 'tier=' + t[0] : 'usd=' + Math.round(usd)) + '&from=agent',
+  };
+  if (to) out.transaction = { chainId: 56, to: ROUTER_V2, value: '0x' + amountIn.toString(16), value_bnb: plan.bnb.toFixed(4),
+    data: SWAP_FOT_SELECTOR + word(minOut) + word(128) + word(to) + word(deadline) + word(2) + word(WBNB) + word(TOKEN),
+    method: 'swapExactETHForTokensSupportingFeeOnTransferTokens', args: { amountOutMin: minOut.toString(), path: [WBNB, TOKEN], to, deadline },
+    note: 'Unsigned. Sign and send it from ' + to + ' within 20 minutes (the deadline); it needs ' + plan.bnb.toFixed(4) + ' BNB plus gas. The $BOBAI arrives at the same address, 3% tax taken.' };
+  else out.transaction = null, out.next = 'Add address=<the wallet that receives> to get the unsigned transaction (to, value, data) ready to sign.';
+  out.warning = 'Not financial advice. A memecoin: only what you can afford to lose. Verify router ' + ROUTER_V2 + ' and token ' + TOKEN + ' on BscScan.';
+  return out;
+}
+
+function howToBuy(args) {   // sync for skillMd; a tier answer is a promise the tool call awaits
+  if (args && (args.tier != null || args.usd != null)) return buyTierAnswer(args);
   const code = [
     "// Buy $BOBAI with BNB on PancakeSwap V2 (BNB Chain).",
     "// $BOBAI is fee-on-transfer (3% tax): use the *SupportingFeeOnTransferTokens",
@@ -917,7 +956,7 @@ const MCP_TOOLS = [
   { name: 'bobai_links', description: 'Official $BOBAI links: website, BscScan contract + verified source, X, Telegram, DexScreener, GeckoTerminal, CoinGecko, live burn audit log, llms.txt. Use it when a person needs a link to open; an agent gets the data itself from the other tools.', inputSchema: { type: 'object', properties: {}, additionalProperties: false } },
   { name: 'bobai_dex_info', description: 'The DEX parameters a $BOBAI trade needs, fixed facts of the contract and the pair (each checkable on chain): PancakeSwap V2 router, pair, both swap paths, and the fee-on-transfer settings (3% tax, the slippage it needs — about 6% at any size, from the measured tax — and the SupportingFeeOnTransferTokens method names). Reports the numbers; a naive swap reverts without them. Use it before writing your own swap code; for ready-made code use bobai_purchase_guide.', inputSchema: { type: 'object', properties: {}, additionalProperties: false } },
   { name: 'bobai_guide', description: 'Start here for $BOBAI itself (for any other token, bsc_token_preflight). Interactive guide for an agent that just discovered $BOBAI: what you can ask, what you can do, and which tool to call for each — plus the must-know fee-on-transfer rule. Call it first when you are unsure which $BOBAI tool fits.', inputSchema: { type: 'object', properties: {}, additionalProperties: false } },
-  { name: 'bobai_purchase_guide', description: 'Ready-to-run viem code for a $BOBAI purchase with BNB on PancakeSwap V2. Reports a live on-chain quote, the slippage a buy needs (about 6% at any size, from the measured tax) and the fee-on-transfer method name, so an agent has everything it needs zero-shot. Returns text; this tool holds no key and moves nothing. Use it when you want working code; for the raw parameters only, bobai_dex_info.', inputSchema: { type: 'object', properties: {}, additionalProperties: false } },
+  { name: 'bobai_purchase_guide', description: 'Ready-to-run viem code for a $BOBAI purchase with BNB on PancakeSwap V2. Reports a live on-chain quote, the slippage a buy needs (about 6% at any size, from the measured tax) and the fee-on-transfer method name, so an agent has everything it needs zero-shot. With tier= (nice … kraken) or usd= it returns the BNB that makes that buy alert, and with address= the unsigned router transaction (to, value, data). This tool holds no key and moves nothing. Use it when you want working code; for the raw parameters only, bobai_dex_info.', inputSchema: { type: 'object', properties: { tier: { type: 'string', enum: ['nice', 'big', 'huge', 'whale', 'thunder', 'kraken'] }, usd: { type: 'number', minimum: 10, maximum: 25000 }, address: { type: 'string', description: 'the wallet that receives (0x + 40 hex)' } }, additionalProperties: false } },
   { name: 'bobai_tokenomics', description: 'Neutral, verifiable value-accrual mechanics of $BOBAI: the 3% tax and how it is split (burns, permanent liquidity with the LP burned, the creator share, dated campaign slices) + trust properties (renounced, LP burned, fair launch). Describes how the token works, NOT a buy recommendation. Use it to explain how the token works, to a user or in a report; for live numbers use bobai_token_info, bobai_activity or bobai_smart_money.', inputSchema: { type: 'object', properties: {}, additionalProperties: false } },
   { name: 'bobai_price', description: 'Live $BOBAI price in USD and BNB + market cap, computed fully on-chain (PancakeSwap V2 pair reserves × Chainlink BNB/USD feed) — no off-chain price API to trust. Use it for the price now; for depth and price impact at a size use bobai_liquidity.', inputSchema: { type: 'object', properties: {}, additionalProperties: false } },
   { name: 'bobai_liquidity', description: 'Live $BOBAI liquidity depth: pool reserves, liquidity in USD (both sides, and the WBNB side alone that other tools call the hard side), LP-burned percentage (perma-locked), and price-impact estimates for common buy sizes (0.1–5 BNB). Use it to size a trade; for the price alone use bobai_price, for any other BSC token bsc_pool_scan.', inputSchema: { type: 'object', properties: {}, additionalProperties: false } },
@@ -930,7 +969,7 @@ const MCP_TOOLS = [
 // and each old name still answers when called, as before, so no client that learned them breaks.
 const BOBAI_PARTS = { info: 'bobai_token_info', price: 'bobai_price', burned: 'bobai_burned', supply: 'bobai_circulating_supply', wallet: 'bobai_wallet_balance', liquidity: 'bobai_liquidity', activity: 'bobai_activity', tokenomics: 'bobai_tokenomics', dex: 'bobai_dex_info', purchase: 'bobai_purchase_guide', smart_money: 'bobai_smart_money', nft_drop: 'bobai_nft_drop', links: 'bobai_links', guide: 'bobai_guide' };
 const BOBAI_UNLISTED = new Set(Object.values(BOBAI_PARTS));
-MCP_TOOLS.push({ name: 'bobai_token', description: 'Everything about $BOBAI itself, the token behind this server (for any other token: bsc_token_preflight), read on-chain or from its public logs, one tool with what=: info (contract, supply, burned) · price (USD and BNB from the pool and Chainlink, market cap) · burned · supply (circulating) · wallet (BNB and $BOBAI of an address; give address) · liquidity (depth, LP burned, price impact by size) · activity (the tax bot’s runs and burns, each with its transaction) · tokenomics (the 3% tax and its split) · dex (router, pair, paths, the fee-on-transfer swap and the slippage the measured tax needs) · purchase (ready viem code with a live quote) · smart_money (the next buyback, whale flows, recent $100+ buys) · nft_drop (the NFT a $100+ buy mints) · links · guide (what to ask). Read-only; the older bobai_* names still answer.', inputSchema: { type: 'object', properties: { what: { type: 'string', enum: Object.keys(BOBAI_PARTS), description: 'which part: info, price, burned, supply, wallet, liquidity, activity, tokenomics, dex, purchase, smart_money, nft_drop, links, guide' }, address: { type: 'string', description: 'what=wallet only: the BSC wallet (0x + 40 hex)' } }, required: ['what'], additionalProperties: false }, annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true } });
+MCP_TOOLS.push({ name: 'bobai_token', description: 'Everything about $BOBAI itself, the token behind this server (for any other token: bsc_token_preflight), read on-chain or from its public logs, one tool with what=: info (contract, supply, burned) · price (USD and BNB from the pool and Chainlink, market cap) · burned · supply (circulating) · wallet (BNB and $BOBAI of an address; give address) · liquidity (depth, LP burned, price impact by size) · activity (the tax bot’s runs and burns, each with its transaction) · tokenomics (the 3% tax and its split) · dex (router, pair, paths, the fee-on-transfer swap and the slippage the measured tax needs) · purchase (ready viem code with a live quote; with tier=nice|big|huge|whale|thunder|kraken or usd= the BNB that makes that buy alert, and with address= the unsigned router transaction to sign) · smart_money (the next buyback, whale flows, recent $100+ buys) · nft_drop (the NFT a $100+ buy mints) · links · guide (what to ask). Read-only; the older bobai_* names still answer.', inputSchema: { type: 'object', properties: { what: { type: 'string', enum: Object.keys(BOBAI_PARTS), description: 'which part: info, price, burned, supply, wallet, liquidity, activity, tokenomics, dex, purchase, smart_money, nft_drop, links, guide' }, address: { type: 'string', description: 'what=wallet: the BSC wallet to read; what=purchase: the wallet that receives the $BOBAI (0x + 40 hex)', examples: ['0xdeFC0e900Dfc83e207902cF22265Ae63f94c01ce'] }, tier: { type: 'string', enum: ['nice', 'big', 'huge', 'whale', 'thunder', 'kraken'], description: 'what=purchase only: the buy alert to make, NICE $100, BIG $150, HUGE $250, WHALE $500, THUNDER $1,000, KRAKEN $2,500' }, usd: { type: 'number', minimum: 10, maximum: 25000, description: 'what=purchase only: the dollars to buy instead of a tier' } }, required: ['what'], additionalProperties: false }, annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true } });
 const LISTED_TOOLS = MCP_TOOLS.filter((t) => !BOBAI_UNLISTED.has(t.name));
 
 // Two tools were unroutable for two years' worth of a reason that had nothing
@@ -1561,7 +1600,7 @@ async function runTool(rawName, args, caller = {}) {
     case 'bobai_links': return OFFICIAL_LINKS;
     case 'bobai_dex_info': return TRADE_INFO;
     case 'bobai_guide': return AGENT_GUIDE;
-    case 'bobai_purchase_guide': return howToBuy();
+    case 'bobai_purchase_guide': return howToBuy(args);
     case 'bobai_tokenomics': return tokenomicsNow();
     case 'bobai_price': return await getPrice();
     case 'bobai_liquidity': return await getLiquidity();
@@ -2320,7 +2359,28 @@ function openApi() {
 // Where a buy click may say it came from: the pages (scripts/deploy-dashboard.mjs buySource names them), and three
 // places that name themselves. A name outside this list is 'other', so nobody can invent lines in /stats/detail.
 const BUY_TARGET = 'https://pancakeswap.finance/swap?outputCurrency=0x245c386dcfed896f5c346107596141e5edcbffff&chain=bsc';
-const BUY_SOURCES = new Set(['home', 'classic', 'token', 'faq', 'defi', 'services', 'registry', 'scanner', 'board', 'library', 'roadmap', 'whitepaper', 'pass', 'archive', 'nft', 'neu', '404', 'llms', 'skill', 'mcp', 'pop', 'pop-badge', 'pop-run', 'connect']); /* pop-run: the holder step under every Brain Pop result (10.11.) */ // pop: the Brain Pop game's result window (6.11.); pop-badge: its holder badge line (7.11.)
+const BUY_SOURCES = new Set(['home', 'classic', 'token', 'faq', 'defi', 'services', 'registry', 'scanner', 'board', 'library', 'roadmap', 'whitepaper', 'pass', 'archive', 'nft', 'neu', '404', 'llms', 'skill', 'mcp', 'pop', 'pop-badge', 'pop-run', 'connect', 'terminal', 'agent']);
+// THE ALERT LADDER AS A BUY (operator, 2026-12-13: "buy every buy alert from the terminal, $100 to $2,500, nice buy to
+// kraken"): /buy?tier=<name> (or usd=<n>) fills PancakeSwap with the BNB that makes that alert. The TG alert and the
+// terminal price a buy by the WBNB that went in x Chainlink BNB/USD at its block, so the amount is the tier's dollars
+// at Chainlink now plus 2% for the price moving before the swap — rounded UP, never under the line. PancakeSwap reads
+// exactField=input&exactAmount from the link (checked 2026-12-13 in Chrome: the BNB field showed the amount).
+const BUY_TIERS = [['nice', 100, 'NICE BUY'], ['big', 150, 'BIG BUY'], ['huge', 250, 'HUGE BUY'], ['whale', 500, 'WHALE BUY'], ['thunder', 1000, 'THUNDER BUY'], ['kraken', 2500, 'KRAKEN BUY']];
+const BUY_TIER_MARGIN = 1.02;
+const buyTierOf = (usd) => [...BUY_TIERS].reverse().find((t) => usd >= t[1]) || null;
+// the tier asked for: a name from the ladder, or dollars from 10 to 25,000; null for a plain /buy
+function buyAsk(url) {
+  const name = String(url.searchParams.get('tier') || '').toLowerCase(), usd = Number(url.searchParams.get('usd'));
+  const t = BUY_TIERS.find((x) => x[0] === name);
+  if (t) return { usd: t[1], tier: t };
+  if (Number.isFinite(usd) && usd >= 10 && usd <= 25000) return { usd: Math.round(usd), tier: buyTierOf(usd) };
+  return null;
+}
+// the BNB that makes `usd` once the price has moved up to 2% (4 decimals, rounded up) and the PancakeSwap link with it
+function buyPlan(usd, bnbUsd) {
+  const bnb = Math.ceil(usd * BUY_TIER_MARGIN / bnbUsd * 1e4) / 1e4;
+  return { bnb, url: BUY_TARGET + '&inputCurrency=BNB&exactField=input&exactAmount=' + bnb.toFixed(4) };
+} /* pop-run: the holder step under every Brain Pop result (10.11.) */ // pop: the Brain Pop game's result window (6.11.); pop-badge: its holder badge line (7.11.)
 
 // What kind of caller, coarsely — never the string itself. Order matters:
 // crawlers and tools put "Mozilla" in front of their own name.
@@ -2495,18 +2555,27 @@ const SITE = {
       // (Sec-Fetch-User); a browser's name without that mark is buyauto:/buygoauto: — 30 days had read the same 40-odd
       // "clicks" from every page alike, crawlers wearing a browser's User-Agent
       if (!isOwn && !prefetch && request.method === 'GET') count(null, `${buyCounter({ browser, go, person: personStarted(request.headers) })}:${source}`);
-      if (!browser || go) return new Response(null, { status: 302, headers: { Location: BUY_TARGET, 'Cache-Control': 'no-store' } });
-      const next = '/buy?go=1&from=' + encodeURIComponent(source);
+      // a tier asked (the alert ladder, 2026-12-13): PancakeSwap opens with its BNB filled in; the price read failing
+      // falls back to the plain swap page, never to a wrong amount
+      const ask = buyAsk(url); let plan = null;
+      if (ask) { try { const { bnbUsd } = await getReservesAndBnbUsd(); plan = { ...buyPlan(ask.usd, bnbUsd), bnbUsd }; } catch { plan = null; } }
+      if (!browser || go) return new Response(null, { status: 302, headers: { Location: plan ? plan.url : BUY_TARGET, 'Cache-Control': 'no-store' } });
+      const askQ = ask ? (ask.tier && ask.usd === ask.tier[1] ? '&tier=' + ask.tier[0] : '&usd=' + ask.usd) : '';
+      const next = '/buy?go=1&from=' + encodeURIComponent(source) + askQ;
+      const TIER_ICON = { nice: '💰', big: '💎', huge: '🚀', whale: '🐋', thunder: '⚡', kraken: '🦑' };
+      const ladder = '<div class="ld">' + BUY_TIERS.map((t) => '<a href="/buy?tier=' + t[0] + '&from=' + encodeURIComponent(source) + '"' + (ask && ask.tier && ask.tier[0] === t[0] && ask.usd === t[1] ? ' class="on"' : '') + '>' + TIER_ICON[t[0]] + ' ' + t[0].toUpperCase() + '<small>$' + t[1].toLocaleString('en-US') + '</small></a>').join('') + '</div>';
+      const tierBox = plan ? '<div class="tb"><div class="tn">' + (ask.tier ? TIER_ICON[ask.tier[0]] + ' ' + ask.tier[2] : 'Your buy') + '</div><div class="ta">$' + ask.usd.toLocaleString('en-US') + ' &asymp; <b>' + plan.bnb.toFixed(4) + ' BNB</b></div>'
+        + '<p>Filled in on PancakeSwap for you. ' + (ask.tier ? 'A buy of this size lands as a <b>' + ask.tier[2] + '</b> alert in the Telegram group and in the Brain Terminal.' : 'Under $100 no alert fires.') + ' BNB at $' + plan.bnbUsd.toFixed(2) + ' (Chainlink, now), 2% more so the price moving before your swap keeps it in that alert tier.</p></div>' : '';
       const html = '<!doctype html><html lang="en" style="background:#0c0b0c"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Buy $BOBAI on PancakeSwap</title><meta name="robots" content="noindex">'
         + '<style>body{margin:0;background:#0c0b0c;color:#f3efe6;font:400 16px/1.5 Inter,system-ui,sans-serif;display:flex;min-height:100vh;align-items:center;justify-content:center}'
         + '.c{max-width:460px;margin:16px;padding:22px;border:1px solid rgba(240,185,11,.35);border-radius:18px;background:#141217}h1{margin:0 0 4px;font-size:22px}h1 b{color:#f0b90b}.s{margin:0 0 16px;color:#a0a2c0;font-size:14px}'
         + 'ol{margin:0 0 18px;padding-left:20px}li{margin:0 0 10px}li b{color:#ffe28a}code{font:500 13px ui-monospace,Consolas,monospace;color:#ffe28a;overflow-wrap:anywhere}button{margin-left:6px;padding:2px 8px;border-radius:8px;border:1px solid rgba(255,255,255,.25);background:none;color:#e9e2d2;font:600 12px Inter,system-ui,sans-serif;cursor:pointer}'
-        + 'a.go{display:block;text-align:center;padding:13px;border-radius:12px;background:#f0b90b;color:#000;font-weight:700;text-decoration:none;font-size:17px}label{display:block;margin-top:12px;color:#a0a2c0;font-size:13px}</style></head><body><div class="c"><a href="/" style="display:inline-block;margin:0 0 14px;color:#9a938d;text-decoration:none;font-size:14px">&larr; brainonbnb.com</a>'
-        + '<h1>Buy <b>$BOBAI</b></h1><p class="s">On PancakeSwap, BNB Smart Chain. Three things before you swap:</p><ol>'
+        + 'a.go{display:block;text-align:center;padding:13px;border-radius:12px;background:#f0b90b;color:#000;font-weight:700;text-decoration:none;font-size:17px}label{display:block;margin-top:12px;color:#a0a2c0;font-size:13px}.tb{margin:0 0 16px;padding:14px;border-radius:14px;background:rgba(240,185,11,.08);border:1px solid rgba(240,185,11,.4)}.tn{font:800 13px ui-monospace,Consolas,monospace;letter-spacing:.08em;color:#f0b90b}.ta{font-size:24px;font-weight:700;margin:2px 0 6px}.ta b{color:#ffe28a}.tb p{margin:0;color:#c9c3b6;font-size:13.5px}.ld{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 16px}.ld a{display:flex;flex-direction:column;align-items:center;padding:8px 4px;border-radius:10px;border:1px solid rgba(255,255,255,.14);color:#e9e2d2;text-decoration:none;font:700 12px ui-monospace,Consolas,monospace}.ld a small{font:500 12px Inter,system-ui,sans-serif;color:#a0a2c0}.ld a.on{border-color:#f0b90b;background:rgba(240,185,11,.12)}</style></head><body><div class="c"><a href="/" style="display:inline-block;margin:0 0 14px;color:#9a938d;text-decoration:none;font-size:14px">&larr; brainonbnb.com</a>'
+        + '<h1>Buy <b>$BOBAI</b></h1><p class="s">On PancakeSwap, BNB Smart Chain. Pick a buy alert, or open the swap as it is.</p>' + tierBox + ladder + '<p class="s">Three things before you swap:</p><ol>'
         + '<li><b>Set slippage to 6%.</b> Every buy and sell pays a 3% tax, so with less the swap fails. In PancakeSwap: the gear icon &rarr; Slippage tolerance &rarr; 6.</li>'
         + '<li><b>Check the contract</b> PancakeSwap shows: <code>0x245c386dcfed896f5c346107596141e5edcbffff</code><button type="button" id="cp">copy</button> Your wallet may show the name <b>BOB</b>: that is this token&rsquo;s on-chain name; go by the address, not the name.</li>'
         + '<li><b>It is a memecoin.</b> Only put in what you can afford to lose.</li></ol>'
-        + '<a class="go" id="go" href="' + next + '">Open PancakeSwap</a><label><input type="checkbox" id="sk"> I know this, skip it next time</label></div>'
+        + '<a class="go" id="go" href="' + next + '">' + (plan ? 'Buy ' + plan.bnb.toFixed(4) + ' BNB on PancakeSwap' : 'Open PancakeSwap') + '</a><label><input type="checkbox" id="sk"> I know this, skip it next time</label></div>'
         + '<script>try{if(localStorage.getItem("bt-buy-skip")==="1")location.replace(' + JSON.stringify(next) + ')}catch(e){}'
         + 'document.getElementById("sk").onchange=function(){try{localStorage.setItem("bt-buy-skip",this.checked?"1":"0")}catch(e){}};'
         + 'document.getElementById("cp").onclick=function(){var b=this;navigator.clipboard.writeText("0x245c386dcfed896f5c346107596141e5edcbffff").then(function(){b.textContent="copied"}).catch(function(){})};</script></body></html>';
@@ -2818,7 +2887,8 @@ try{navigator.clipboard.writeText(l.textContent).then(function(){s.textContent='
           // MCP server forwards them through this route — and only the address
           // was handed on, so every REST caller was answered for $250 and $1,000.
           ? await runTool(WITH_ADDRESS[url.pathname], { ...(scanTiming ? { __timing: scanTiming } : {}), address: url.searchParams.get('address') || url.searchParams.get('token') || url.searchParams.get('pool') || '', ...(url.searchParams.get('usd') != null ? { usd: url.searchParams.get('usd') } : {}), ...(url.searchParams.get('capitalUsd') != null ? { capitalUsd: url.searchParams.get('capitalUsd') } : {}), ...(url.searchParams.get('quote') != null ? { quote: url.searchParams.get('quote') } : {}) })
-          : await runTool(REST_TOOLS[url.pathname], {});
+          // /api/how-to-buy?tier=thunder&address=0x… (2026-12-13): the buy alert as one unsigned transaction, as over MCP
+          : await runTool(REST_TOOLS[url.pathname], REST_TOOLS[url.pathname] === 'bobai_purchase_guide' ? Object.fromEntries(['tier', 'usd', 'address'].filter((k) => url.searchParams.get(k) != null).map((k) => [k, k === 'usd' ? Number(url.searchParams.get(k)) : url.searchParams.get(k)])) : {});
         // A caller from outside gets the thank-you note with the answer (2026-09-26): free, a tip welcome, never
         // required. The site's own pages read these routes for their figures and get them without it.
         if (scanTiming) headers['X-Scan-Timing'] = JSON.stringify(scanTiming);

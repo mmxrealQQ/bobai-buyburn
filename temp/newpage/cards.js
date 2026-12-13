@@ -176,10 +176,12 @@
       if (!hero && shape02.tries++ < 20) { setTimeout(shape02, 300); return; }   // the ring is drawn on the same open
       if (!boost || !sec || !hero) return;   // the pot (#giggle) is in the archive since its donation (2026-11-20)
       body.dataset.shaped = '1';
+      // the short card for Boost III became "Liquidity for good" on Nov 20; that block itself stands under Details, so the
+      // short card on top said it twice (operator, 2026-12-13): it is drawn only while Boost III runs
       const k = document.createElement('div'); k.className = 'cx2k'; k.dataset.nousd = '1';
-      k.innerHTML = `<div class="cx2c" data-k="boost"><b>Liq Boost III</b><p>0.5% of every trade into the BOBAI/BNB pool, its LP burned.</p><span class="ec-live" data-v>Running until Nov 20</span><small data-d></small></div>`
+      k.innerHTML = (now() < Date.parse('2026-11-20T00:01:00Z') ? `<div class="cx2c" data-k="boost"><b>Liq Boost III</b><p>0.5% of every trade into the BOBAI/BNB pool, its LP burned.</p><span class="ec-live" data-v>Running until Nov 20</span><small data-d></small></div>` : '')
         + (pot ? `<div class="cx2c" data-k="pot"><b>Giggle Academy pot</b><p>0.3% of every trade, given to the kids on Nov 20.</p><span class="ec-live" data-v>Collecting until Nov 20</span><small data-d></small></div>` : '');
-      hero.insertAdjacentElement('afterend', k);
+      if (k.innerHTML) hero.insertAdjacentElement('afterend', k);
       const more = document.createElement('details'); more.className = 'cx2-more';
       more.innerHTML = '<summary>Details · every liquidity add' + (pot ? ', the pot’s payments' : '') + ', how deep the pool is</summary>';
       sec.insertAdjacentElement('afterend', more);

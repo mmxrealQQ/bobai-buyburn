@@ -732,7 +732,7 @@ function info(k) {
     case 'liq': return { t: 'BOBAI adds liquidity', c: D.liq.c, rows: [
       ...(boost.key === 'lfg' && !boost.n && pageNow() < LFG_START && !XM_SANDBOX_DEC ? [[boost.name, 'starts Dec 1, 00:01 UTC']]
         : [[boost.name + (boost.n === 1 ? ' add' : ' adds'), nf(boost.n)], ['BNB added', bnb4(boost.bnb)], ['LP burned (' + boost.name + ')', nf(boost.lp, 2)]]),
-      ['All bot adds', nf(S.liq.length)], ['Dev wallet adds (by hand)', nf((S.man || []).length)], ['Pool LP burned', lpText()]],
+      ['All bot adds', nf(S.liq.length)], ['Dev wallet adds (by hand)', nf((S.man || []).length + (S.manOld || 0))], ['Launch mint', '1'], ['Pool LP burned', lpText()]],
       note: pctOf('liq') + ' of every trade is added to the BOBAI/BNB pool and the LP tokens are burned. Nobody can pull it.',
       links: [['last add tx', S.liq.length && TX + S.liq[S.liq.length - 1].addLiqTx], ['pool', bsc(P)]] };
     case 'defi': case 'lp': return { t: "BOBAI's DeFi agent", c: D.defi.c, rows: [
@@ -3252,8 +3252,32 @@ CMDS.nft = () => { const n = S.nft; if (!n) return say(['Still reading the NFT d
 CMDS.team = () => { const add = S.man.at?.(-1);
   say([vary('ask-team', ['One dev and his AI agent, building in the open. ', 'A solo builder and an AI agent. ', 'No big team: one dev, one AI agent, all on-chain. ', 'Built by one dev with an AI agent. ', 'The team is small: a dev and his agent. ']),
     `The dev wallet adds liquidity from its own pocket${add ? ` — last time ${ago(Date.parse(add.time))}` : ''}, and every bot is public. No roadmap promises: what is built is live, and what is live is on-chain.`]); };
-CMDS.buy = () => { say([vary('ask-buy', ['Where: ', 'How to get BOBAI: ', 'The pool: ', 'Trading BOBAI: ', 'Simple: ']),
-  ['PancakeSwap, BOBAI/WBNB'], ', contract ', [short(BOBAI)], ' (type ', ['ca'], ' for the full one). 3% tax on every buy and sell, so allow about 6% slippage, at any size. Not advice — type ', ['safe'], ' for the facts first.']); passLine(); };
+// BUY A BUY ALERT (operator, 2026-12-13: "buy every buy alert from the terminal, $100 to $2,500, nice buy to kraken"):
+// 'buy kraken' / 'buy 1000' names the tier, its BNB at the price now (+2%, what /buy fills in) and one button that opens
+// PancakeSwap with that amount; 'buy' alone adds the ladder. Every button goes through /buy, which counts it as from=terminal.
+const LADDER = [['nice', 100, 'NICE BUY', '💰'], ['big', 150, 'BIG BUY', '💎'], ['huge', 250, 'HUGE BUY', '🚀'], ['whale', 500, 'WHALE BUY', '🐋'], ['thunder', 1000, 'THUNDER BUY', '⚡'], ['kraken', 2500, 'KRAKEN BUY', '🦑']];
+const ladderBnb = usd => S.bnbP > 0 ? Math.ceil(usd * 1.02 / S.bnbP * 1e4) / 1e4 : null;
+const buyHref = t => SITE_URL + '/buy?tier=' + t[0] + '&from=terminal';
+function ladderLinks(line, only) {
+  const m = line.querySelector('.m') || line;
+  for (const t of LADDER) { if (only && t !== only) continue;
+    const a = document.createElement('a'); a.href = buyHref(t); a.target = '_blank'; a.rel = 'noopener'; a.className = 'bt-buy';
+    const b = ladderBnb(t[1]); a.textContent = only ? 'BUY ' + (b ? b.toFixed(4) + ' BNB' : '$' + nf(t[1])) + ' ON PANCAKESWAP ↗' : t[3] + ' ' + t[0].toUpperCase() + ' $' + nf(t[1]);
+    m.append(a); }
+  return line;
+}
+CMDS.buy = (q) => {
+  const t0 = String(q || '').toLowerCase(), nm = t0.match(/\b(nice|big|huge|whale|thunder|kraken)\b/), num = t0.match(/\$?\s*(\d[\d,]{1,6})/);
+  const usd = nm ? 0 : num ? +num[1].replace(/,/g, '') : 0;
+  const tier = nm ? LADDER.find(t => t[0] === nm[1]) : usd >= 100 ? [...LADDER].reverse().find(t => usd >= t[1]) : null;
+  if (tier && /\bbuy\b|^(thunder|kraken)$|\bbuys?\b/.test(t0)) {
+    const b = ladderBnb(tier[1]);
+    return void ladderLinks(say([tier[3] + ' ', [tier[2]], ': ', ['$' + nf(tier[1])], b ? ' ≈ ' + b.toFixed(4) + ' BNB' : '', ' in one swap and it lands as a ' + tier[2] + ' alert, here and in the Telegram group. 2% on top so the price moving before your swap keeps it in the tier. 3% tax, slippage 6%. Not advice. ']), tier);
+  }
+  ladderLinks(say([vary('ask-buy', ['Where: ', 'How to get BOBAI: ', 'The pool: ', 'Trading BOBAI: ', 'Simple: ']),
+    ['PancakeSwap, BOBAI/WBNB'], ', contract ', [short(BOBAI)], ' (type ', ['ca'], ' for the full one). 3% tax on every buy and sell, so allow about 6% slippage, at any size. Not advice — type ', ['safe'], ' for the facts first. Or pick a buy alert, filled in for you: ']));
+  passLine();
+};
 CMDS.help = (h => () => { h(); say(['or just ask: ', ['is it safe?'], ' · ', ['what did I miss?'], ' · ', ['why down?'], ' · ', ['whales'], ' · ', ['tax'], ' · ', ['who are you?'], ' · ', ['agents'], ' · ', ['the flip'], ' · or tell me to ', ['dance']]); })(CMDS.help);
 // THE SMALL TALK PEOPLE REALLY TYPE (2026-10-10 review): each fell to the fallback before; five ways each, no claims
 // beyond what the chain or our own logs show
@@ -3294,6 +3318,8 @@ const ASK = { hit: 0, miss: [] };
 // "gn", "dance" and "another one" each fell to the fallback or to the wrong answer; their own entries come first now
 const INTENTS = [ // English only (operator, 2026-10-09: "it is English, focus on that")
   // A-Z 1 Dec: single words that have an answer fell through ("pot", "pass", "pop", "sites"); $BOB and Xmas had none
+  // THE ALERT LADDER AS A BUY (operator, 2026-12-13): 'buy kraken', 'thunder buy', 'buy 1000' before 'whales' takes 'whale'
+  [/\bbuy\b.*\b(nice|big|huge|whales?|thunder|kraken)\b|\b(nice|big|huge|whale|thunder|kraken) buys?\b|^(thunder|kraken)$|\bbuy \d/, 'buy'],
   [/^(the )?pot$/, 'giggle'], [/^pass$/, 'pass'], [/^pop$/, 'pop'], [/^sites?$/, 'sites'],
   [/^\$?bob$|\bbob (burn\w*|token)\b|\bbuild on bnb\b|\bhall of honou?r\b/, 'bob'],
   [/\b(xmas|x mas|christmas|santa|snow\w*|gifts?|presents?|snowflake)\b/, 'xmas'],
@@ -3842,6 +3868,27 @@ $('shr').onclick = () => shareCard();
 window.__btShare = shareCard; window.__btMotif = (k) => motifOf(k, Date.now()); /* for the checks: a share card's data without drawing it (A-Z 1 Dec) */
 
 const cmdForm = $('cmd'), cmdIn = $('cmdIn');
+// THE BUY LADDER UNDER THE PROMPT (operator, 2026-12-13: "it must be visible, so the buy alerts pop again"): one slim row,
+// the six alert tiers; a tap asks BOBAI 'buy <tier>' in the log, which answers with the amount and the PancakeSwap button
+{ const row = document.createElement('div'); row.className = 'bt-ladder'; row.setAttribute('aria-label', 'Buy a buy alert');
+  const lab = document.createElement('span'); lab.textContent = 'BUY ALERT'; row.append(lab);
+  // each tier is the link itself (a phone shows the log only behind its tab): /buy opens with the tier and its BNB, and
+  // BOBAI writes the same answer into the log
+  for (const t of LADDER) { const b = document.createElement('a'); b.href = buyHref(t); b.target = '_blank'; b.rel = 'noopener'; b.dataset.tier = t[0]; b.innerHTML = t[3] + ' <b>' + t[0].toUpperCase() + '</b> <i>$' + nf(t[1]) + '</i><i class="k">$' + (t[1] >= 1000 ? (t[1] / 1000) + 'K' : t[1]) + '</i>'; b.setAttribute('aria-label', t[2] + ' $' + nf(t[1])); b.title = t[2] + ': $' + nf(t[1]) + ' in one swap, filled in on PancakeSwap';
+    b.addEventListener('click', () => { try { logLine('YOU', '#eceaf5', ['buy ' + t[0]]).classList.add('wrap'); CMDS.buy('buy ' + t[0]); } catch {} }); row.append(b); }
+  // ON THE STAGE, NOT IN THE LOG (first look 2026-12-13: inside the log it showed only behind the LOG tab): the row sits
+  // just above whatever bar is lowest on screen now (the tabs on a phone and on the Brain page, the timeline on Classic)
+  const tl = document.querySelector('#bt .tl'), host = tl ? tl.parentElement : null;
+  if (!host) { cmdForm.insertAdjacentElement('afterend', row); }
+  else { row.classList.add('stage'); host.append(row);
+    const place = () => { const hb = host.getBoundingClientRect(); if (!hb.height) return;
+      const tops = [...host.querySelectorAll(':scope > .mtabs, :scope > .tl, .chart-open')].filter(e => e.offsetParent && getComputedStyle(e).display !== 'none').map(e => e.getBoundingClientRect().top);
+      if (tops.length) row.style.bottom = Math.max(0, Math.round(hb.bottom - Math.min(...tops))) + 'px';
+      // the log box at the bottom left (Classic's pop-up, a wide screen): the row starts right of it, never over its prompt
+      row.style.left = ''; const tm = host.querySelector(':scope > .term'), rb = row.getBoundingClientRect();
+      if (tm && tm.offsetParent && getComputedStyle(tm).position === 'absolute') { const r = tm.getBoundingClientRect();
+        if (r.width && r.right < hb.left + hb.width * 0.6 && r.bottom > rb.top && r.top < rb.bottom) row.style.left = Math.round(r.right - hb.left + 8) + 'px'; } };
+    place(); addEventListener('resize', place); if (window.ResizeObserver) new ResizeObserver(place).observe(host); setInterval(place, 2000); } }
 // opening the log lands on the newest lines
 logEl.closest('.term').addEventListener('pointerenter', () => setTimeout(() => { logEl.scrollTop = logEl.scrollHeight; }, 380));
 // BACK TO THE LIVE END (operator, 2026-10-02: "open the log and close it again, it sits in the middle and no longer goes
@@ -4016,6 +4063,9 @@ async function logs() {
   // THE DEV WALLET'S OWN ADDS (2026-09-30, operator: "show them"): the manual runs from d38 (liq-runs.json, the same file
   // the Classic liquidity block reads) — the biggest liquidity of most weeks, and the film showed only the bot's small ones.
   // Kept apart from S.liq, which stays the bot's (its counts, Liq Boost III, the share card)
+  // the dev wallet's LP burns before the run log began (liq-runs.json dev.burns) count too: window 02 says
+  // burns + runs (166 on 13 Dec), the terminal said only the 40 logged runs (operator, 2026-12-13)
+  if (Number.isFinite(+man?.dev?.burns)) S.manOld = +man.dev.burns;
   if (Array.isArray(man?.runs)) S.man = man.runs.map(r => ({ time: r.time, bnb: r.bnb, bobai: r.bobai, lpBurned: r.lp, addLiqTx: r.addLiqTx, lpBurnTx: r.lpBurnTx, dev: true }));
   paintLogs();
   return buildEvents();

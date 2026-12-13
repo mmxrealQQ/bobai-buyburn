@@ -28,11 +28,13 @@ for (const name of TOOLS) {
 // THE READ-ONLY TOOLS TOO (11.11., second step): position_look, wallet_balance, agent_chart and find_agents were refused
 // to the same probes every day. Each names an example for the argument it needs, and a call with it answers. Tools that
 // write (plaza_board_post, bsc_rug_watch) name none on purpose: a probe should not create a post or a watch.
-const MORE = { bnb_fix_lookup: 'error', erc8183_escrow_status: 'address', find_agents_on_bnb_chain: 'query', bnb_agent_chart: 'agent_id', bobai_wallet_balance: 'address', pancakeswap_position_look: 'address' };
+const MORE = { bnb_fix_lookup: 'error', erc8183_escrow_status: 'address', find_agents_on_bnb_chain: 'query', bnb_agent_chart: 'agent_id', bobai_token: 'address', pancakeswap_position_look: 'address' };
+// bobai_wallet_balance went into bobai_token (what=wallet) on 24.11. and left tools/list: the wallet read is asked there
+const FIXED = { bobai_token: { what: 'wallet' } };
 for (const [name, prop] of Object.entries(MORE)) {
   const t = tools.find((x) => x.name === name), ex = t?.inputSchema?.properties?.[prop]?.examples?.[0];
   if (ex == null) { ok(`${name}: ${prop} names an example, a call with it answers`, false, 'no example'); continue; }
-  const r = await rpc('/mcp', 'tools/call', { name, arguments: { [prop]: ex } }).catch((e) => ({ isError: true, content: [{ text: String(e) }] }));
+  const r = await rpc('/mcp', 'tools/call', { name, arguments: { ...(FIXED[name] || {}), [prop]: ex } }).catch((e) => ({ isError: true, content: [{ text: String(e) }] }));
   const text = r?.content?.[0]?.text || '';
   ok(`${name}: ${prop} names an example, a call with it answers`, r && !r.isError && !/"found":\s*0\b/.test(text), `${JSON.stringify(ex)} → ${text.slice(0, 70).replace(/\s+/g, ' ')}`);
 }

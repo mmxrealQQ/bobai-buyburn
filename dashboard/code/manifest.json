@@ -242,10 +242,10 @@
    "title": "NFT Auto-Mint Bot",
    "tagline": "Watches the pair and mints to the buyer, unasked.",
    "files": 2,
-   "lines": 788,
-   "zipBytes": 16633,
-   "txtBytes": 40962,
-   "sha256": "3ec6ae1457ad884a",
+   "lines": 791,
+   "zipBytes": 16761,
+   "txtBytes": 41283,
+   "sha256": "b36416dea65a454b",
    "reqs": [
     {
      "what": "A deployed ERC-721 it is allowed to mint from",
@@ -329,10 +329,10 @@
    "title": "Pool Scanner",
    "tagline": "Reads any BNB Chain pool, the measurement in your browser.",
    "files": 6,
-   "lines": 8206,
-   "zipBytes": 190029,
-   "txtBytes": 565641,
-   "sha256": "612d5614da7f1f19",
+   "lines": 8210,
+   "zipBytes": 190178,
+   "txtBytes": 566135,
+   "sha256": "a72258775c74dc84",
    "reqs": [
     {
      "what": "A static host",
@@ -669,10 +669,10 @@
    "title": "Agent Tools — MCP & llms.txt",
    "tagline": "What an AI agent sees when it asks this project a question.",
    "files": 5,
-   "lines": 5099,
-   "zipBytes": 200130,
-   "txtBytes": 596047,
-   "sha256": "da64a5365afcbcc1",
+   "lines": 5146,
+   "zipBytes": 202660,
+   "txtBytes": 603343,
+   "sha256": "6b2f6f81eef7d7fd",
    "reqs": [
     {
      "what": "A machine that can run Node 18+",

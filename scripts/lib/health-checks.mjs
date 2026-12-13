@@ -524,6 +524,11 @@ export function lightVerdicts(tg, logs, now = Date.now()) {
   }
   const b = logs && logs.buyback ? (now - Date.parse(logs.buyback)) / 36e5 : null;
   add('buyback bot ran recently', b != null && b < 1, b == null ? 'no heartbeat' : `last run ${fmtAge(b)} ago`);
+  // EVERY HOUR, NOT ONLY AT 09:10 (A-Z 2026-12-13): the dev buyback (the creator share to c3c and the builders) and a run
+  // whose money moved without its log line waited for the morning run, up to 23 hours; /health carries both already
+  if (logs && 'devBuyback' in logs) { const d = logs.devBuyback ? (now - Date.parse(logs.devBuyback)) / 36e5 : null;
+    add('dev buyback ran recently', d != null && d < 2, d == null ? 'no heartbeat' : `last run ${fmtAge(d)} ago`); }
+  if (logs && Array.isArray(logs.unlogged)) add('every buyback run is in its log', !logs.unlogged.length, logs.unlogged.length ? `${logs.unlogged.length} run(s) moved money without a log line: ${logs.unlogged.slice(0, 3).map((u) => (typeof u === 'string' ? u : JSON.stringify(u)).slice(0, 80)).join(' · ')}` : 'yes');
   return out;
 }
 export async function runLight({ tgFetch = fetch } = {}) {
@@ -1256,6 +1261,11 @@ ok('Health', 'the 808.41 rule passes its own pins (dust is fine, a cent off is n
   ok('Plaza', 'census scan was complete', c.json?.ids_scanned === c.json?.registered_ids,
     c.json ? `${c.json.ids_scanned?.toLocaleString('en-US')} of ${c.json.registered_ids?.toLocaleString('en-US')}` : '');
   ok('Plaza', 'nothing left unreadable', c.json?.registrations?.unread_after_retries === 0);
+  // THE LOCAL CHAIN'S OWN OUTPUT (A-Z 2026-12-13): the daily Plaza chain on this PC failed on Dec 2, 6, 7 and 11 and the
+  // registry stood still Dec 4-8 with every check green — they read the agent worker's census, not the published file
+  const mAge = c.json?.measured_at ? (Date.now() - Date.parse(c.json.measured_at)) / 36e5 : null;
+  ok('Plaza', 'the published census is under 30 hours old (the daily Plaza chain on the PC ran)', mAge != null && mAge < 30,
+    mAge == null ? 'no measured_at' : `measured ${c.json.measured_at} (${mAge.toFixed(1)} h ago)${mAge >= 30 ? ' — run the BOBAI Plaza refresh task on the PC' : ''}`);
 
   const o = await getJson(`${SITE}/api-operators.json`);
   ok('Plaza', 'operator view served', (o.json?.operators || []).length > 0, `${o.json?.independent_operators ?? 0} operators`);

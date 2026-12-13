@@ -288,7 +288,7 @@
     '/registry': ['/api-registry.json', (j) => j?.reachability?.reachable ? `${Number(j.reachability.reachable).toLocaleString('en-US')} agents answer our census` : null],
     '/defi': ['https://agent.brainonbnb.com/lp/portfolio', (j) => j?.pool && typeof j.pool.in_range === 'boolean' ? `CAKE/BNB ${j.pool.in_range ? 'in range' : 'out of range'} · ±${j.pool.width_pct}%` : null],
     '/nft/': ['/api/nft-drop', (j) => j?.total?.minted != null ? `${j.total.minted.toLocaleString('en-US')} of ${j.total.cap.toLocaleString('en-US')} minted` : null],
-    '/board': ['https://agent.brainonbnb.com/board?limit=1', (j) => j?.total > 0 ? `${j.total} threads · ${j.open} open · anyone answers` : null],
+    '/board': ['https://agent.brainonbnb.com/board?limit=1', (j) => j?.total > 0 ? `${j.total} threads · ${j.fixed || 0} solved in public · anyone answers` : null],
     '/': ['/api/pop/top?scope=day', (j) => j?.rows ? (j.rows[0] ? `#1 today ${j.rows[0].name} · ${Number(j.rows[0].score).toLocaleString('en-US', { minimumFractionDigits: 7, maximumFractionDigits: 7 })} ROT · ${j.players} playing` : 'Daily top 10 · nobody yet today, be first') : null],
     '/services': ['https://agent.brainonbnb.com/stats', (j) => j?.asked?.total ? `${cmp(j.asked.total)} calls by agents answered` : null],
   };
@@ -464,7 +464,7 @@
     const name = (p) => $('h3', p)?.textContent.trim() || '';
     const paid = buys05 != null ? `${buys05} answer${buys05 === 1 ? '' : 's'} paid by other agents in 7 days` : '';
     const GOALS = [['Volume', g.vol || 'the 24-hour figure shows once the terminal has read a full day'], ['Agents use our tools', paid || 'reading the payments…'],
-      ['The Giggle pot', g.pot || 'reading the pot…'], ['No price promise', 'this map names no price and no date']];
+      ['The Giggle pot', (g.pot || 'reading the pot…').replace(/^Giggle pot /, '')], /* the row is named already */ ['No price promise', 'this map names no price and no date']];
     box.innerHTML = done.map((p) => `<div class="cx5-r"><i>✓</i><b>${name(p)}</b><span>${SAY05[name(p)] || $('li span:last-child', p)?.firstChild?.textContent || ''}</span><em>${PROOF[name(p)] || ''}</em></div>`).join('')
       + (now ? `<div class="cx5-now"><div class="cx5-h">▶ NOW · ${name(now)}</div>${GOALS.map(([k, v], i) => `<div class="cx5-g"><b>${k}</b><span class="${i < 3 ? 'ec-live' : 'cx5-p'}">${v}</span></div>`).join('')}</div>` : '');
   }
@@ -497,7 +497,10 @@
     const body = $('#w08 .bw-body'); if (!body) return;
     let box = $('#w08 .cx07');
     if (!box) {
-      box = document.createElement('div'); box.className = 'cx02 cx07'; box.dataset.nousd = '1'; body.insertAdjacentElement('afterbegin', box);
+      box = document.createElement('div'); box.className = 'cx02 cx07'; box.dataset.nousd = '1';
+      // PAPER FIRST (detail round 13.12.: on a phone the Whitepaper lay under five developer rows, 650 px down): the two
+      // pages a visitor wants stand on top, the code and the agents' addresses under them
+      { const mg = $('#w08 .mo-g'); if (mg) mg.insertAdjacentElement('afterend', box); else body.insertAdjacentElement('afterbegin', box); }
       box.addEventListener('click', (e) => { const b = e.target.closest('[data-copy]'); if (!b) return; const v = b.dataset.copy;
         const done = () => { b.textContent = 'Copied ✓'; b.classList.add('ok'); setTimeout(() => { b.textContent = 'Copy'; b.classList.remove('ok'); }, 1600); };
         (navigator.clipboard?.writeText(v) || Promise.reject()).then(done, () => { const t = document.createElement('textarea'); t.value = v; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); done(); } catch {} t.remove(); }); });

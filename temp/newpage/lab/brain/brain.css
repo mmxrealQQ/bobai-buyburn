@@ -498,7 +498,9 @@ details.faq-item.faq-hit{box-shadow:0 0 0 1px var(--gold,#f0b90b),0 0 22px rgba(
 .cx07-r code{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:rgba(255,255,255,.05);border-radius:8px;padding:6px 8px}
 .cx07-c{border:1px solid rgba(240,185,11,.4);background:none;color:var(--gold,#f0b90b);border-radius:999px;padding:6px 12px;font:600 12px Inter,sans-serif;cursor:pointer;white-space:nowrap}
 .cx07-c.ok{background:#35e07a;border-color:#35e07a;color:#0b090a}
-@media (max-width:559px){.cx07-r{grid-template-columns:minmax(0,1fr) auto}.cx07-r code{grid-column:1/-1;grid-row:2}}
+@media (max-width:559px){.cx07-r{grid-template-columns:minmax(0,1fr) auto}.cx07-r code{grid-column:1/-1;grid-row:2;white-space:normal;overflow-wrap:anywhere}} /* a phone shows the whole address, on two lines if it must (13.12.: the agent card ended in an ellipsis) */
+/* 07: the paper and the source on top, the code block under them with air between (13.12.) */
+#w08 .mo-g+.cx07{margin-top:14px}
 .faq-copy{margin-left:8px;border:1px solid rgba(240,185,11,.45);background:none;color:var(--gold,#f0b90b);border-radius:999px;padding:3px 10px;font:600 11.5px Inter,sans-serif;cursor:pointer;vertical-align:middle}
 .faq-copy.ok{background:#35e07a;border-color:#35e07a;color:#0b090a}
 /* a SHORT desktop (2026-10-12, 1024x768 + 1280x720: the side cards' last line ran out of 05/06 and 03): each picture

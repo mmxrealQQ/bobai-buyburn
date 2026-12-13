@@ -1593,7 +1593,7 @@ fillLpYours();
   const get = (u) => fetch(u, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
   get('/api-registry.json').then((j) => { const n = j && j.reachability && j.reachability.reachable; if (n) set('plaza', nf(n) + ' agents answer'); });
   // the Plaza Board (2026-10-23): its threads and how many are open, from the board itself
-  get('https://agent.brainonbnb.com/board?limit=1').then((j) => { if (j && j.total > 0) set('board', nf(j.total) + (j.total === 1 ? ' thread · ' : ' threads · ') + nf(j.open) + ' open'); });
+  get('https://agent.brainonbnb.com/board?limit=1').then((j) => { if (j && j.total > 0) set('board', nf(j.total) + (j.total === 1 ? ' thread · ' : ' threads · ') + nf(j.fixed || 0) + ' solved in public'); });
   // the Brainbook (2026-11-22): how many agents have signed it, from the book itself
   get('https://agent.brainonbnb.com/brainbook').then((j) => { if (j && j.count > 0) set('guestbook', nf(j.count) + (j.count === 1 ? ' agent has signed' : ' agents have signed')); });
   get('https://agent.brainonbnb.com/stats').then((j) => { const f = j && j.earned && j.earned.from_strangers; if (f && f.count > 0) set('services', nf(f.count) + ' answers paid by agents'); });
@@ -1666,7 +1666,7 @@ fillLpYours();
       text: 'An agent paid ' + (/BOBAI/i.test(p.asset || '') ? nf(+p.amount) + ' $BOBAI' + (bobUsd ? ' ($' + d2(p.amount * bobUsd) + ')' : '') : '$' + d2(p.amount)) + ' for ' + what(p.for) }));
     const x = all.filter((e) => Number.isFinite(e.t)).sort((a, z) => z.t - a.t)[0];
     if (!x) return;
-    const when = new Date(x.t).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'UTC' }) + ' UTC';
+    const when = new Date(x.t).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'UTC' }) + ' UTC';
     latest.querySelector('.ec-lt-when').textContent = when;
     const a = latest.querySelector('.ec-lt-what'); a.textContent = x.text; a.href = x.href;
     const t = latest.querySelector('.ec-lt-tx'); t.href = 'https://bscscan.com/tx/' + x.tx;

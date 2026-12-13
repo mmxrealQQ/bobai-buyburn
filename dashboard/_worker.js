@@ -1142,7 +1142,7 @@ function errorAnswer(e) {
     capacity: 'Every watch slot is taken right now. Try again later; watches end after 30 days.',
     below_holder_line: 'The holder tier needs 1,000,000 $BOBAI in the signing wallet. Without wallet, issued and signature you get one watch free.',
   };
-  const bad = /Invalid BSC address|Give a BSC token|Give the wallet as the argument|must be a positive number|limit must be a whole number/.test(msg); /* a missing wallet is a bad address, 400 (15.11.: was 422 not_measurable) */
+  const bad = /Invalid BSC address|Give a BSC token|Give the wallet as the argument|must be a positive number|limit must be a whole number|^address: your Agentic Wallet|^tier must be one of|^usd must be a number/.test(msg); /* bnb_agent_id onboard without its wallet (A-Z 13.12.: said not_measurable, 'asking again will not change it') */ /* a missing wallet is a bad address, 400 (15.11.: was 422 not_measurable) */
   // the Workers runtime's own failures are passing, not an answer about the address (2026-11-19: a cross-request
   // promise error went out as not_measurable, "asking again will not change it", while the same call answered a second later)
   const infra = /refused|unavailable|did not answer|every BSC endpoint|too many subrequests|multicall returned|empty aggregate|http \d{3}|failed\.?$|request that has since ended|connection (was )?lost|timed? ?out|aborted|internal error|exceeded/i.test(msg);
@@ -2206,7 +2206,7 @@ const CARD_EXAMPLES = {
   pool_watch: 'Tell me when the CAKE/WBNB pool can no longer absorb a $5,000 trade',
   paid_answers: 'List the paid answers and their prices',
   token_info: '$BOBAI supply, burned and circulating',
-  burns: 'How much $BOBAI was burned in the last 24 hours?',
+  burns: 'How much $BOBAI has been burned in total?', // the answer is the all-time total (A-Z 13.12.: it promised 24 h)
   wallet_balance: '$BOBAI and BNB balance of 0x5c82D2F12EE6AC09297784f94ebF9331277Bdc3C',
   links: 'Official $BOBAI links',
   dex_info: '$BOBAI pool on PancakeSwap: price, liquidity, volume',
@@ -2233,7 +2233,7 @@ const AGENT_REGISTRATION = {
   name: 'Brain On BNB AI ($BOBAI)',
   // the service first (A-Z 23.11.: the document an indexer reads described the token and named no tool - an agent that
   // verified the domain learned it could buy something, not what it could use); the token after, as it is
-  description: 'Free read-only tools for agents on BNB Smart Chain, no key: a pre-trade check for any token (bsc_token_preflight: can you get in and out, the round trip with the measured tax at your size), the pool scanner, the best PancakeSwap route, an ERC-8004 agent directory with the evidence of paid work, the Brain Board library of fixes, an ERC-8183 escrow reader - 18 MCP tools at https://brainonbnb.com/mcp, the same as REST (https://brainonbnb.com/openapi.json). Run by the team behind $BOBAI, an AI-built BEP-20 on BNB Chain whose 3% trade tax a bot splits every 10 minutes into burns, the creator share and liquidity with the LP burned; contract verified, ownership renounced, every run in a public log, the stack open source.',
+  description: 'Free read-only tools for agents on BNB Smart Chain, no key: a pre-trade check for any token (bsc_token_preflight: can you get in and out, the round trip with the measured tax at your size), the pool scanner, the best PancakeSwap route, an ERC-8004 agent directory with the evidence of paid work, the Brain Board library of fixes, an ERC-8183 escrow reader - ' + LISTED_TOOLS.length + ' MCP tools at https://brainonbnb.com/mcp, the same as REST (https://brainonbnb.com/openapi.json). Run by the team behind $BOBAI, an AI-built BEP-20 on BNB Chain whose 3% trade tax a bot splits every 10 minutes into burns, the creator share and liquidity with the LP burned; contract verified, ownership renounced, every run in a public log, the stack open source.',
   image: 'https://brainonbnb.com/logo-200x200.png',
   active: true,
   // Every agent id this domain claims. The ERC-8004 verifier fetches exactly
@@ -3421,7 +3421,9 @@ function langLayer(res, enPath, search, ar, dict, embedded) {
   if (!ar) return rw.transform(res);
   const T = (s) => { const v = translate(dict, s); return typeof v === 'string' ? v : null; };
   let skip = 0, buf = '', ldBuf = '';
-  const deep = { element(e) { skip++; e.onEndTag(() => { skip--; }); } };
+  // an element without an end tag (<input translate="no">, 2026-12-13 A-Z: /ar/agent-id stopped at its name field, the
+  // throw ended the stream) has no text to skip: only an element that can close is counted
+  const deep = { element(e) { if (e.selfClosing || e.canHaveContent === false) return; try { e.onEndTag(() => { skip--; }); skip++; } catch { /* no end tag */ } } };
   const attr = (names) => ({ element(e) { for (const n of names) { const v = e.getAttribute(n); if (!v) continue; const t = T(decodeHtml(v)); if (t) e.setAttribute(n, t); } } });
   const pagePath = (h) => (h === '/whitepaper.pdf' ? '/whitepaper-ar.pdf' : h && h.startsWith('/') && !h.startsWith('/ar/') ? toAr(h) : h); // the whitepaper's PDF in Arabic (temp/i18n/wp-pdf.mjs prints it from /ar/whitepaper)
   const abs = (u) => u.replace(/^https:\/\/brainonbnb\.com(\/[^?#]*)/, (m, p) => { const t = toAr(p); return t === p ? m : 'https://brainonbnb.com' + t; });
@@ -3604,7 +3606,7 @@ const RECORD_PAGES = {
   } },
   // the headline count too (2026-11-16): without a browser /registry said the last full scan's 419,005 while /services
   // said the live 419,423 — the same rule as /services now, the live high-water mark only ever raises the scan's figure
-  '/registry': { get: async (ask) => { const [b, h, op, st, li, own, buys, cs, rg] = await Promise.all([...['/board?limit=1', '/hires', '/second-opinion', '/settle/public', '/listings', '/jobs/own', '/buys', '/census'].map((x) => ask('https://agent.brainonbnb.com' + x)), ask('https://brainonbnb.com/api-registry.json')]); return { b, h, op, st, li, own, buys, cs, rg }; }, say: ({ b, h, op, st, li, own, buys, cs, rg }) => {
+  '/registry': { get: async (ask) => { const [b, h, op, st, li, own, buys, cs, rg, lib] = await Promise.all([...['/board?limit=1', '/hires', '/second-opinion', '/settle/public', '/listings', '/jobs/own', '/buys', '/census'].map((x) => ask('https://agent.brainonbnb.com' + x)), ask('https://brainonbnb.com/api-registry.json'), ask('https://agent.brainonbnb.com/board?type=library&limit=1')]); return { b, h, op, st, li, own, buys, cs, rg, lib }; }, say: ({ b, h, op, st, li, own, buys, cs, rg, lib }) => {
     const floor = Number(rg?.registered_ids) || 0, live = Number(cs?.highest_id) || 0, ids = floor && live > floor ? nfmt(live) : null;
     const hired = ((h?.log) || []).filter((x) => x.job).length + ((op?.opinions) || []).filter((x) => x.job).length;
     const others = li?.listings ? li.listings.filter((l) => !l.house).length : null;
@@ -3612,7 +3614,7 @@ const RECORD_PAGES = {
     // the page's script — paid escrow jobs of our agents by wallets not ours, and x402 answers paid by strangers
     const paidUs = own?.jobs && buys ? Object.values(own.jobs).filter((j) => j.client && !isOwnWallet(j.client) && /^(FUNDED|SUBMITTED|COMPLETED)$/.test(((j.history || []).slice(-1)[0] || {}).status || '')).length
       + ((buys.payments) || []).filter((x) => !x.self_test && !isOwnWallet(x.from)).length : null;
-    return { '#rg-live-total': ids, '#rg-tile-total': ids, '#rg-tile-total-sub': ids ? 'live · the counts below are from the last full scan' : null, '#pb-n-all': b ? nfmt(b.total) : null, '#pb-n-open': b ? nfmt(b.open) : null, '#pb-n-done': b ? nfmt(b.resolved || 0) : null,
+    return { '#rg-live-total': ids, '#rg-tile-total': ids, '#rg-tile-total-sub': ids ? 'live · the counts below are from the last full scan' : null, '#pb-n-all': b ? nfmt(b.total) : null, '#pb-n-open': lib?.matched != null ? nfmt(lib.matched) : null, '#pb-n-done': b ? nfmt(b.fixed || 0) : null, /* the Board's own figures, as /board (13.12.) */
       '#aw-n-hired': h || op ? nfmt(hired) : null, '#aw-n-settled': st?.totals ? nfmt(st.totals.jobs || 0) : null, '#aw-n-listed': others != null ? nfmt(others) : null, '#aw-n-us': paidUs != null ? nfmt(paidUs) : null };
   } },
   '/screener': { src: 'https://agent.brainonbnb.com/screener', say: (j) => {

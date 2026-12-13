@@ -86,7 +86,10 @@
   function verify01(after) {
     if ($('#w01 .cx01v')) return;
     const box = document.createElement('div'); box.className = 'cx02 cx01v'; box.dataset.nousd = '1'; after.insertAdjacentElement('afterend', box);
-    const CA = '0x245c386dcfed896f5c346107596141e5edcbffff', read = (data) => fetch('https://bsc-dataseed.binance.org', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'eth_call', params: [{ to: CA, data }, 'latest'] }) }).then((r) => r.json()).then((j) => j.result);
+    const CA = '0x245c386dcfed896f5c346107596141e5edcbffff', RPCS = ['https://bsc-dataseed.binance.org', 'https://bsc-rpc.publicnode.com', 'https://bsc-dataseed1.defibit.io'];
+    // three nodes, one after the other (A-Z 13.12.: the window said 'The chain did not answer just now' whenever the one
+    // node answered a browser 403 or timed out — the same read on the next node answers)
+    const read = async (data) => { for (const u of RPCS) { try { const j = await (await fetch(u, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'eth_call', params: [{ to: CA, data }, 'latest'] }), signal: AbortSignal.timeout(6000) })).json(); if (j && j.result) return j.result; } catch (e) { /* next node */ } } return null; };
     const draw = () => Promise.all([read('0x8da5cb5b'), read('0x978bbdb9')]).then(([o, f]) => {
       const owner = o ? '0x' + o.slice(-40) : null, nobody = owner === '0x' + '0'.repeat(40), bps = f ? parseInt(f, 16) : null;
       const row = (ok, what, got) => `<div class="cx01-r"><i style="background:${ok ? '#35e07a' : '#ff4d6d'}"></i><span>${what}</span><b>${ok ? '✓' : '✗'}</b><em>${got}</em></div>`;
@@ -554,7 +557,7 @@
     const el = viz('07'); if (!el) return;
     // the answers only (2026-10-25: every summary counted the fold "13 more questions" too — "19 answers" beside 18,
     // and the fold's own words could turn up in the card as a question)
-    const qs = faqs().map((d) => d.querySelector('summary')).filter(Boolean).map((s) => s.textContent.replace(/[^\p{L}\p{N}?!.,'’$&()% -]+$/u, '').trim()).filter(Boolean); if (!qs.length) return;
+    const qs = faqs().map((d) => d.querySelector('summary')).filter(Boolean).map((s) => s.textContent.replace(/[^\p{L}\p{N}?!.,'’$&()%\u061F\u2066-\u2069 -]+$/u, '').trim()) /* Arabic: keep ؟ and the closing isolate (A-Z 13.12.) */.filter(Boolean); if (!qs.length) return;
     const v = $('[data-open="w07"] .bw-v'); if (v) v.textContent = qs.length + ' answers';
     el.innerHTML = `<div class="cv-q">“${qs[(q07 = qi++ % qs.length)]}”</div>`;
     // as many lines as the picture holds, the rest an ellipsis (2026-10-12: on 1024x768 and 1366x768 the question was cut
@@ -569,7 +572,11 @@
     const end = ph && (typeof ph.end === 'number' ? ph.end : Date.parse(ph.end)) || window.__bobaiNums?.gg?.end;
     // the split for good has no end (from Dec 1, 2026): the card says so instead of counting ('Infinity d NaN h')
     const l2 = $('[data-open="w02"] .bw-l');
-    if (v2 && end === Infinity) { v2.textContent = 'For good'; if (l2) l2.textContent = '1% burn · 1% liquidity · 1% creator'; }
+    // a live figure instead of the words 'For good' (A-Z 13.12., one live number per card): what the bot split in 7 days
+    if (v2 && end === Infinity) { const bb = window.__bobaiNums?.burns || burnsOwn, bu = NUMS().chain?.bnbUsd;
+      const s7 = Array.isArray(bb) ? bb.filter((e) => Date.parse(e.time) >= Date.now() - 7 * 86400e3).reduce((a, e) => a + (+e.totalBnb || 0), 0) : null;
+      if (s7 != null && bu > 0) { v2.textContent = '$' + Math.round(s7 * bu).toLocaleString('en-US'); if (l2) l2.textContent = 'split in 7 days · 1% each, for good'; }
+      else { v2.textContent = 'For good'; if (l2) l2.textContent = '1% burn · 1% liquidity · 1% creator'; } }
     else if (v2 && end) { if (l2) l2.textContent = 'until this split ends'; const ms = Math.max(0, end - now()), d = Math.floor(ms / 86400e3), h = Math.floor(ms % 86400e3 / 3600e3); v2.textContent = d + ' d ' + h + ' h'; } /* as the window counts it (2026-10-10: card 41 days, window 40 days 19 hours) */
     const b = window.__bobaiNums?.burns || burnsOwn, v3 = $('[data-open="w03"] .bw-v');
     if (v3 && Array.isArray(b)) v3.textContent = cmp(b.filter((e) => Date.parse(e.time) >= Date.now() - 7 * 86400e3).reduce((a, e) => a + (+e.bobaiBurned || 0), 0)) + ' BOBAI'; /* the dollars beside it */ if (v3 && Array.isArray(b) && NUMS().chain?.priceUsd > 0) v3.textContent += ' ≈$' + ((u) => u < 1e4 ? Math.round(u).toLocaleString('en-US') : cmp(u))(b.filter((e) => Date.parse(e.time) >= Date.now() - 7 * 86400e3).reduce((a, e) => a + (+e.bobaiBurned || 0), 0) * NUMS().chain.priceUsd) /* whole dollars, not $404.2 */;

@@ -437,6 +437,8 @@ button.bw-card.just-burned .bw-l{color:#ffb46b}
 .cv-next-bar{height:5px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
 .cv-next-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#f0b90b,#ffd28a);transition:width .6s}
 .cv-next span{font:600 9px var(--bp-mono);color:var(--bp-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* an iPad (768-900): two lines instead of '$0.83 charging · 2.8% to t…' (A-Z 13.12.) */
+@media (max-width:900px){.cv-next span{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.3}}
 /* a phone: the line wraps instead of losing its end ('$72.86 charging · 73% to the ne…', 2026-10-13) */
 @media (max-width:700px){.cv-next span{white-space:normal;line-height:1.3}}.cv-next.ready .cv-next-bar i{background:linear-gradient(90deg,#35e07a,#9cf5c0);animation:cvReady 1.6s ease-in-out infinite}
 .cv-next.ready span{color:#9cf5c0}
@@ -517,6 +519,11 @@ details.faq-item.faq-hit{box-shadow:0 0 0 1px var(--gold,#f0b90b),0 0 22px rgba(
 .cx2c p{margin:0;font-size:12.5px;line-height:1.5;color:var(--muted,#a0a2c0)}
 .cx2c small{font:600 11px var(--bp-mono,monospace);color:var(--gold,#f0b90b);letter-spacing:.04em}
 #w02 section.sec>.sh{display:none}
+/* A-Z 13.12.: the four big tiles (1B supply, 0% dev, 24/7 bot, % burned) said what cards and windows 01/03 already say,
+   in their own rounded look — window 02 is the ring, the next buyback and the depth panel */
+#w02 .tg4{display:none}
+/* 06's fold repeated the window's own heading ('Frequently Asked / Quick answers') */
+#w07 section.sec>.sh{display:none}
 .cx2-more{margin:16px 16px 0;border-top:1px solid rgba(255,255,255,.08);padding-top:10px}
 .cx2-more>summary{cursor:pointer;font:600 12px var(--bp-mono,monospace);color:var(--muted,#a0a2c0);letter-spacing:.03em;padding:6px 0;list-style:none}
 .cx2-more>summary::before{content:'▸ ';color:var(--gold,#f0b90b)}
@@ -550,6 +557,8 @@ details.faq-item.faq-hit{box-shadow:0 0 0 1px var(--gold,#f0b90b),0 0 22px rgba(
 .cx1-s{margin:0;font-size:14px;line-height:1.55;color:#dcd8ea}
 .cx1-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .cx1-row code{font:600 12px var(--bp-mono,monospace);color:#f3efe6;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:9px;padding:7px 10px;overflow-wrap:anywhere}
+/* a 344 phone: the 42 characters on one line, not '…cbff' + a lone 'ff' (A-Z 13.12.) */
+@media (max-width:400px){.cx1-row code{font-size:10px;letter-spacing:-.3px;padding:7px 6px}}
 .cx1-copy{font:700 11px var(--bp-mono,monospace);color:var(--gold,#f0b90b);background:none;border:1px solid rgba(240,185,11,.45);border-radius:9px;padding:7px 12px;cursor:pointer}
 .cx1-buy{margin-left:auto;font:700 13px 'Space Grotesk',sans-serif;color:#0b090a;background:var(--gold,#f0b90b);border-radius:11px;padding:9px 16px;text-decoration:none;box-shadow:0 0 18px rgba(240,185,11,.35)}
 .cx1-buy:hover{filter:brightness(1.08)}

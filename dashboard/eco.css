@@ -38,6 +38,8 @@
   .eco-l{gap:10px}
 }
 @media (max-width:420px){.eco-logo span{display:none}.eco-here{padding-left:10px}}
+/* a Fold / 344 phone: the page name was cut to "A…" in 32 px; the H1 names the page (A-Z 13.12.) */
+@media (max-width:360px){.eco-here:not(.is-app){display:none}}
 
 /* THE START OF A TOOL PAGE (2026-11-03): one shape on /scanner, /registry and /services, so the apps read as one
    ecosystem. Title, one sentence in plain words, the one thing to do (a box, or a row of ways in), a few taps for

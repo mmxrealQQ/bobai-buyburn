@@ -29,6 +29,13 @@ try {
       ok(st.front, `${w}px: the text stands in front of the buy ladder`);
       ok(+op < 0.3, `${w}px: the ladder is see-through while the text shows`, `opacity ${op}` + (st.over ? ', they share the place' : ''));
     }
+    // the chart open: the ladder is not behind its lower edge; closed again, it is back
+    await t.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 5, y: 5 });
+    await t.eval(`document.querySelector('#bt-mtabs [data-v="chart"]')?.click()`); await sleep(2500);
+    const oc = await t.eval(`getComputedStyle(document.querySelector('#bt .bt-ladder')).opacity`);
+    await t.eval(`document.querySelector('#bt-mtabs [data-v="brain"]')?.click()`); await sleep(2500);
+    const ob = await t.eval(`getComputedStyle(document.querySelector('#bt .bt-ladder')).opacity`);
+    ok(+oc === 0 && +ob === 1, `${w}px: the ladder leaves with the chart open and is back after`, `chart ${oc}, back ${ob}`);
   }
 } finally { proc.kill(); }
 console.log(fail ? `${fail} FAIL` : 'ALL PASS');

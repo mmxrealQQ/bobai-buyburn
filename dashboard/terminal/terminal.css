@@ -167,6 +167,9 @@
 /* a timeline event read out (hover or tap on the timeline): its text stands above the buy ladder, and the row turns see-through
    while it is shown, as under the open log (operator, 2026-12-13: "the buy alerts cover the buys, burns and ecosystem lines") */
 #bt .tip[style*="block"]~.bt-ladder.stage{opacity:.12;pointer-events:none}
+/* the chart open (the CHART tab, OPEN CHART): the chart is the whole stage, the row behind its lower edge went (13.12.: it
+   showed through under the chart's own summary line) */
+#bt .cx-on .bt-ladder.stage{opacity:0;pointer-events:none}
 #bt .bt-ladder.stage{transition:opacity .2s}#bt .term:hover~.bt-ladder.stage,#bt .term:focus-within~.bt-ladder.stage{opacity:.12;pointer-events:none}
 @media(max-width:600px){#bt .bt-ladder.stage{justify-content:space-between;gap:3px;padding:5px 6px}#bt .bt-ladder.stage span,#bt .bt-ladder.stage a b,#bt .bt-ladder.stage a i:not(.k){display:none}#bt .bt-ladder.stage a i.k{display:inline}#bt .bt-ladder.stage a{flex:1 1 0;min-width:0;padding:3px 1px;font-size:10px;text-align:center;letter-spacing:-.02em}}
 #bt .bt-ladder span{font:700 9.5px var(--mono);letter-spacing:.08em;color:#8a8aa0;flex:none}

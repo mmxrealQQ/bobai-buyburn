@@ -88,7 +88,10 @@ export function translate(dict, text) {
   }
   const lead = /^\s/.test(text) ? ' ' : '', trail = /\s$/.test(text) ? ' ' : '';
   // a figure before an English comma ("Dec 1, 2026", "Nov 6 → 30, 2026,") is a token like "1,": the Arabic has its own punctuation, so that comma goes (A-Z 1 Dec)
-  return lead + ar.replace(/\{(\d+)\}/g, (m, i) => (k.toks[i] != null ? ltr(/^\d[\d.]*,$/.test(k.toks[i]) ? k.toks[i].slice(0, -1) : k.toks[i]) : m)) + trail;
+  const out = ar.replace(/\{(\d+)\}/g, (m, i) => (k.toks[i] != null ? ltr(/^\d[\d.]*,$/.test(k.toks[i]) ? k.toks[i].slice(0, -1) : k.toks[i]) : m));
+  // A NAME AND ITS NUMBER STAY ONE (A-Z 2026-12-13: /ar/ showed '8183ERC-', 'V3' as '3V'): the isolate held only the number
+  // ('ERC⁦-8183⁩'), so the right-to-left line put the Latin word on its other side; the word glued to it goes inside
+  return lead + out.replace(/([A-Za-z]{1,10})\u2066/g, '\u2066$1').replace(/\u2069([A-Za-z]{1,10})(?![A-Za-z])/g, '$1\u2069') + trail; // and after it ('A2A')
 }
 // a figure, ticker or address inside Arabic keeps its own order ("$BOBAI", "0.8%", "$3.17", not "BOBAI$", "%0.8"):
 // wrapped in an invisible left-to-right isolate (U+2066 ... U+2069)

@@ -55,7 +55,7 @@ ok('nonce too low is the road\'s', mintFault(new Error('nonce too low')) === 'ro
 // 3. where the pieces sit
 const src = readFileSync(new URL('../worker-nft-mint/index.js', import.meta.url), 'utf8');
 ok('the mint goes over three nodes (fallback), not one', /const roads = fallback\(RPC_DATASEED\.map/.test(src) && /createWalletClient\(\{ account, chain: bsc, transport: roads \}\)/.test(src));
-ok('a give-up is kept in mint_given_up and shown on /drops', /env\.KV\.put\('mint_given_up'/.test(src) && /JSON\.stringify\(\{ drops, given_up \}\)/.test(src));
+ok('a give-up is kept in mint_given_up and shown on /drops', /env\.KV\.put\('mint_given_up'/.test(src) && /JSON\.stringify\(\{ drops, given_up(, [a-z_]+)* \}\)/.test(src) /* + scanned_to since 13.12. */);
 ok('the fail path counts by fault (nextTries(… mintFault(e)))', /const fault = mintFault\(e\), \{ tries: t, giveUp \} = nextTries\(tries\[txHash\], fault\)/.test(src));
 
 console.log(fails ? `\n${fails} FAIL` : '\nall PASS');

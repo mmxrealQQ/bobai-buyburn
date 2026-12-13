@@ -10,10 +10,10 @@
    "title": "Buyback & Burn Bot",
    "tagline": "The bot that has run every ten minutes since launch.",
    "files": 3,
-   "lines": 1975,
-   "zipBytes": 30137,
-   "txtBytes": 91975,
-   "sha256": "11371b837b94f7ae",
+   "lines": 2009,
+   "zipBytes": 31035,
+   "txtBytes": 94709,
+   "sha256": "4f411ff8f1c83569",
    "reqs": [
     {
      "what": "A wallet with a little gas in it",
@@ -669,10 +669,10 @@
    "title": "Agent Tools — MCP & llms.txt",
    "tagline": "What an AI agent sees when it asks this project a question.",
    "files": 5,
-   "lines": 5090,
-   "zipBytes": 199664,
-   "txtBytes": 594891,
-   "sha256": "8b0d302fcbf4a5a7",
+   "lines": 5099,
+   "zipBytes": 200130,
+   "txtBytes": 596047,
+   "sha256": "da64a5365afcbcc1",
    "reqs": [
     {
      "what": "A machine that can run Node 18+",
@@ -704,10 +704,10 @@
    "title": "The Agent Service — x402, Broker & Census",
    "tagline": "An agent that sells something, and gets paid without a human in the loop.",
    "files": 92,
-   "lines": 28765,
-   "zipBytes": 761187,
-   "txtBytes": 2145490,
-   "sha256": "266972a219c50dd0",
+   "lines": 28779,
+   "zipBytes": 761691,
+   "txtBytes": 2146722,
+   "sha256": "e1b46fcba1e23db4",
    "reqs": [
     {
      "what": "A wallet to be paid into",
@@ -841,10 +841,10 @@
    "title": "The Census — reading a whole registry",
    "tagline": "Every agent id on BNB Chain, and every job they were ever paid for.",
    "files": 7,
-   "lines": 5164,
-   "zipBytes": 118307,
-   "txtBytes": 341255,
-   "sha256": "4495bd770a1aa7ea",
+   "lines": 5172,
+   "zipBytes": 118789,
+   "txtBytes": 342628,
+   "sha256": "7fc7ad38ceb107e1",
    "reqs": [
     {
      "what": "Node 18+ and time",

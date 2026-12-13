@@ -2,7 +2,7 @@
 # An agent that sells something, and gets paid without a human in the loop.
 #
 # This is the complete agent-service bundle as a single file, so it can be read in
-# one fetch. 92 files, 28765 lines.
+# one fetch. 92 files, 28779 lines.
 # Download as a zip: https://brainonbnb.com/code/agent-service.zip
 # Everything else:   https://brainonbnb.com/code/index.txt
 #
@@ -511,7 +511,9 @@ export function lessonsMarkdown(lib, recheck = null) {
 // carry the disguised crawlers inside them.
 export function personStarted(headers) {
   const h = (n) => String((headers && typeof headers.get === 'function' ? headers.get(n) : headers?.[n]) || '').trim().toLowerCase();
-  return h('sec-fetch-user') === '?1' && h('sec-fetch-mode') === 'navigate';
+  // or the Brain page's popup (2026-12-13): a person's click opens /buy in a same-origin frame - the browser sets
+  // Sec-Fetch-Dest: iframe and Sec-Fetch-Site: same-origin itself (no script can), and no crawler opens our windows
+  return h('sec-fetch-mode') === 'navigate' && (h('sec-fetch-user') === '?1' || (h('sec-fetch-dest') === 'iframe' && h('sec-fetch-site') === 'same-origin'));
 }
 export function buyCounter({ browser, go, person }) {
   if (!browser) return go ? 'buygoauto' : 'buybot';   // a non-browser on the second step followed the page's link by machine
@@ -14033,8 +14035,20 @@ const payWays = ({ amount, payTo, direct = `${amount} USD1`, headers = 'X-PAYMEN
 // an answer is delivered, so missing input or a failed read leave the free answer unused. A request with a payment is
 // never taken as a trial: whoever pays is served as before. Counted as answer_trial, never as income.
 const TRIAL_TTL = 365 * 24 * 3600;
+// ONE NETWORK, ONE CALLER (A-Z 2026-12-13, operator's go): an IPv6 caller holds a whole /64 — 2^64 addresses, each a new
+// "first answer". The key is the /64 (the first four groups), the unit a provider hands one customer; IPv4 stays the
+// address. An IPv4 written as IPv6 (::ffff:1.2.3.4) is the IPv4.
+export function trialNetOf(ip) {
+  ip = String(ip || '').trim().toLowerCase();
+  if (!ip.includes(':')) return ip;
+  const v4 = ip.match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/); if (v4) return v4[1];
+  const [head, tail] = ip.split('::'), h = head ? head.split(':') : [], t = tail != null && tail !== '' ? tail.split(':') : [];
+  const groups = tail == null ? h : [...h, ...Array(Math.max(0, 8 - h.length - t.length)).fill('0'), ...t];
+  if (groups.length !== 8 || groups.some((g) => !/^[0-9a-f]{1,4}$/.test(g))) return ip;
+  return groups.slice(0, 4).map((g) => g.padStart(4, '0')).join(':') + '::/64';
+}
 export async function trialKeyOf(request) {
-  const ip = request.headers.get('cf-connecting-ip') || '';
+  const ip = trialNetOf(request.headers.get('cf-connecting-ip') || '');
   if (!ip) return null;
   const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('bobai-trial:' + ip));
   return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, '0')).join('').slice(0, 32);

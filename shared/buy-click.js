@@ -12,7 +12,9 @@
 // carry the disguised crawlers inside them.
 export function personStarted(headers) {
   const h = (n) => String((headers && typeof headers.get === 'function' ? headers.get(n) : headers?.[n]) || '').trim().toLowerCase();
-  return h('sec-fetch-user') === '?1' && h('sec-fetch-mode') === 'navigate';
+  // or the Brain page's popup (2026-12-13): a person's click opens /buy in a same-origin frame - the browser sets
+  // Sec-Fetch-Dest: iframe and Sec-Fetch-Site: same-origin itself (no script can), and no crawler opens our windows
+  return h('sec-fetch-mode') === 'navigate' && (h('sec-fetch-user') === '?1' || (h('sec-fetch-dest') === 'iframe' && h('sec-fetch-site') === 'same-origin'));
 }
 export function buyCounter({ browser, go, person }) {
   if (!browser) return go ? 'buygoauto' : 'buybot';   // a non-browser on the second step followed the page's link by machine

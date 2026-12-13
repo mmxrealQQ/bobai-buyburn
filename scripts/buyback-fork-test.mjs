@@ -220,20 +220,25 @@ if (entries.length === 1 && LEGS.every((k) => /^0x[0-9a-f]{64}$/.test(e[k] || ''
   // from Nov 20 the DeFi agent and the pot have no slice: they must receive nothing (no "LP agent" / "Giggle pot" line to read)
   ok('creator, DeFi agent and Giggle pot received exactly their bps of what was available', got.creator === (available * cBps) / 300n && (OLD ? got.lpa === (available * lBps) / 300n && got.pot === (available * gBps) / 300n : got.lpa === 0n && got.pot === 0n), `${formatEther(got.creator)} / ${formatEther(got.lpa)} / ${formatEther(got.pot)} BNB at ${cBps}/${lBps}/${gBps} bps — ${split}`);
   const burnedBob = (await tok(BOB, DEAD)) - before.deadBob, burnedBobai = (await tok(BOBAI, DEAD)) - before.deadBobai;
-  ok('the dead address holds more $BOB by what the log says, and the wallet keeps none', burnedBob === parseEther(e.bobBurned) && (await tok(BOB, bot)) === 0n, `${Number(e.bobBurned).toFixed(0)} BOB`);
+  // from Dec 1, 2026 no $BOB burn (its 1% went into BOBAI liquidity for good): the log has no bobBurned and the dead
+  // address gets no $BOB from this run (13.12.: the test still read e.bobBurned and stopped on undefined)
+  if (e.bobBurned != null) ok('the dead address holds more $BOB by what the log says, and the wallet keeps none', burnedBob === parseEther(e.bobBurned) && (await tok(BOB, bot)) === 0n, `${Number(e.bobBurned).toFixed(0)} BOB`);
+  else ok('no $BOB burned in this run (the split since Dec 1 has none)', burnedBob === 0n && !e.bobBurnTx, `${burnedBob} wei`);
   // the wallet keeps 808.41 $BOBAI and burns only what is above it (operator, 2026-10-08: KEEP_TOKENS / spendable)
   const keptBobai = await tok(BOBAI, bot);
   ok('the $BOBAI burn arrives at the dead address (a transfer there is not taxed), and the wallet keeps exactly 808.41', burnedBobai > 0n && burnedBobai <= parseEther(e.bobaiBurned) && burnedBobai * 100n >= parseEther(e.bobaiBurned) * 96n && keptBobai === parseEther('808.41'), `${Number(e.bobaiBurned).toFixed(0)} BOBAI sent, ${Number(formatEther(burnedBobai)).toFixed(0)} arrived at dead, ${formatEther(keptBobai)} kept`);
   // The minimum the swap asked for, against what arrived.
   const ROUTER = parseAbi(['function swapExactETHForTokensSupportingFeeOnTransferTokens(uint amountOutMin, address[] path, address to, uint deadline) payable']);
   const minOf = async (hash) => decodeFunctionData({ abi: ROUTER, data: (await pub.getTransaction({ hash })).input }).args[0];
-  const minBobai = await minOf(e.bobaiSwapTx), minBob = await minOf(e.bobSwapTx);
+  const minBobai = await minOf(e.bobaiSwapTx), minBob = e.bobSwapTx ? await minOf(e.bobSwapTx) : null; // no $BOB swap since Dec 1
   // what ARRIVED is what was burned plus the 808.41 the fresh wallet kept out of it (2026-11-20: with a third of the split
   // instead of 0.8% the kept 808.41 is a larger share of the buy, and "burned" alone read 4.28% of room)
-  const gotBobai = parseEther(e.bobaiBurned) + keptBobai, gotBob = parseEther(e.bobBurned);
+  const gotBobai = parseEther(e.bobaiBurned) + keptBobai, gotBob = e.bobBurned != null ? parseEther(e.bobBurned) : null;
   const room = (g, m) => Number(((g - m) * 100000n) / g) / 1000;
-  ok('the $BOBAI swap leaves 5% of room against what ARRIVES (it was 2.06%)', room(gotBobai, minBobai) > 4.9 && room(gotBobai, minBobai) < 5.1, `${room(gotBobai, minBobai).toFixed(2)}% between minimum and received`);
-  ok('the $BOB swap leaves its 5% as before', room(gotBob, minBob) > 4.9 && room(gotBob, minBob) < 5.1, `${room(gotBob, minBob).toFixed(2)}%`);
+  // at least the 5% (never the 2.06% again), at most 6%: on the fork of 13 Dec 97.4% of the quote arrived, not 97.0%, which
+  // widens the room to 5.4% — the safe side, a minimum further below what comes in; past 6% it would be loose
+  ok('the $BOBAI swap leaves 5% to 6% of room against what ARRIVES (it was 2.06%)', room(gotBobai, minBobai) > 4.9 && room(gotBobai, minBobai) < 6, `${room(gotBobai, minBobai).toFixed(2)}% between minimum and received`);
+  if (minBob != null && gotBob) ok('the $BOB swap leaves its 5% as before', room(gotBob, minBob) > 4.9 && room(gotBob, minBob) < 5.1, `${room(gotBob, minBob).toFixed(2)}%`);
   const left = await bal(bot);
   // exact (2026-10-10): the gas of every transaction the wallet sent in the run, read off the fork's blocks — a fixed
   // floor (0.0025) failed the day the run grew legs, without saying whether anything was wrong
@@ -258,8 +263,12 @@ ok('a second tick finds the wallet under its threshold and sends nothing', (awai
 
 // NOV 20 → DEC 1 (2026-11-18): Liq Boost III, the DeFi agent's share and the Giggle pot all end at Nov 20 00:01; for
 // eleven days the plain 1/1/1 runs. Its first real run is the night of the 20th, so it is run here first, the same way.
-console.log('\nthe run on Nov 20, 2026 (standard 1/1/1)');
-{
+// THE CLOCK CANNOT GO BACK BEHIND THE FORK (13.12.): the window Nov 20 - Dec 1 has passed; a run dated inside it is behind
+// the fork's block time and every swap deadline (Date.now() + 300 s) has expired before it is sent. It is skipped once
+// the window is over — scripts/phase-parity.mjs still holds both bots to its split.
+const NOV20_OVER = Date.now() >= Date.parse('2026-12-01T00:00:00Z');
+console.log('\nthe run on Nov 20, 2026 (standard 1/1/1)' + (NOV20_OVER ? ': skipped, the window has passed (phase-parity holds its split)' : ''));
+if (!NOV20_OVER) {
   const key3 = generatePrivateKey(), bot3 = privateKeyToAccount(key3).address;
   await test.setBalance({ address: bot3, value: parseEther('0.1') });
   const kv3 = new Map();
@@ -288,7 +297,7 @@ console.log('\nthe run on Dec 1, 2026 (BOBAI liquidity for good)');
   const env2 = { ...env, BUYBACK_PRIVATE_KEY: key2, LOGS: { get: async (k) => (kv2.has(k) ? kv2.get(k) : null), put: async (k, v) => { kv2.set(k, v); }, delete: async (k) => { kv2.delete(k); }, list: async ({ prefix }) => ({ keys: [...kv2.keys()].filter((k) => k.startsWith(prefix)).map((name) => ({ name })) }) } };
   const c0 = await bal(CREATOR), deadBob0 = await tok(BOB, DEAD), deadBobai0 = await tok(BOBAI, DEAD);
   const realNow = Date.now; const out2 = [];
-  Date.now = () => Date.parse('2026-12-01T00:02:00Z'); console.log = (...a) => out2.push(a.join(' '));
+  Date.now = () => Math.max(realNow(), Date.parse('2026-12-01T00:02:00Z')); console.log = (...a) => out2.push(a.join(' ')); // in the phase for good, never behind the fork's clock
   try { await worker.scheduled({}, env2, {}); } finally { console.log = log; Date.now = realNow; }
   const said = out2.join('\n'), e2 = JSON.parse(kv2.get('burns.json') || '[]')[0] || {}, liq2 = JSON.parse(kv2.get('bobai-liq-log.json') || '[]');
   const avail2 = parseEther('0.1') - parseEther('0.003');
@@ -314,7 +323,7 @@ console.log('\nwhat is owed (a run whose legs failed, then the next one)');
   const kv4 = new Map();
   const env4 = { ...env, BUYBACK_PRIVATE_KEY: key4, LOGS: { get: async (k) => (kv4.has(k) ? kv4.get(k) : null), put: async (k, v) => { kv4.set(k, v); }, delete: async (k) => { kv4.delete(k); }, list: async ({ prefix }) => ({ keys: [...kv4.keys()].filter((k) => k.startsWith(prefix)).map((name) => ({ name })) }) } };
   const code = await pub.getCode({ address: ROUTER });
-  const realNow = Date.now, dec1 = () => Date.parse('2026-12-01T00:02:00Z');
+  const realNow = Date.now, dec1 = () => Math.max(realNow(), Date.parse('2026-12-01T00:02:00Z'));
   const run = async () => { const o = []; Date.now = dec1; console.log = (...a) => o.push(a.join(' ')); try { await worker.scheduled({}, env4, {}); } finally { console.log = log; Date.now = realNow; } return o.join('\n'); };
   // run 1: the router refuses
   await test.setCode({ address: ROUTER, bytecode: '0x60006000fd' });

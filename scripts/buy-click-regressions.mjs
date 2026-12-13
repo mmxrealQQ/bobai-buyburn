@@ -16,6 +16,9 @@ if (m) {
   c(!personStarted({}) && !personStarted(new Headers({ 'user-agent': 'Mozilla/5.0 Chrome/131' })), 'a fetcher that only wears a browser\'s name carries none');
   c(!personStarted({ 'sec-fetch-mode': 'navigate' }), 'a navigation no person started (a script\'s redirect, a headless goto) is no click');
   c(!personStarted({ 'sec-fetch-user': '?1', 'sec-fetch-mode': 'cors' }), 'a script\'s fetch is no click, whatever it claims');
+  // the Brain page's popup (13.12.): a person's click opens /buy in a same-origin frame, without Sec-Fetch-User
+  c(personStarted({ 'sec-fetch-mode': 'navigate', 'sec-fetch-dest': 'iframe', 'sec-fetch-site': 'same-origin' }), 'the Brain page\'s popup (a same-origin frame) is a click');
+  c(!personStarted({ 'sec-fetch-mode': 'navigate', 'sec-fetch-dest': 'iframe', 'sec-fetch-site': 'cross-site' }), '… a frame on another site is not');
   c(buyCounter({ browser: true, go: false, person: true }) === 'buy' && buyCounter({ browser: true, go: true, person: true }) === 'buygo', 'a person\'s click is buy, the step on to PancakeSwap buygo');
   c(buyCounter({ browser: true, go: false, person: false }) === 'buyauto' && buyCounter({ browser: true, go: true, person: false }) === 'buygoauto', 'a browser\'s name without the mark is counted apart, on both steps');
   c(buyCounter({ browser: false, go: false, person: false }) === 'buybot' && buyCounter({ browser: false, go: true, person: true }) === 'buygoauto', 'what does not claim to be a browser is never a click, even with the headers copied');

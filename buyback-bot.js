@@ -252,6 +252,17 @@ function spendable(balance, tokenAddress) {
   return balance > keep ? balance - keep : 0n;
 }
 
+// A READ THAT FAILS DOES NOT END THE RUN (A-Z 2026-12-13, operator's go): a balance read after the creator was paid threw
+// out of runBot — no owed record, no log line, and the next run split the leftover BNB as fresh tax. Each read is asked
+// three times, two seconds apart; still nothing and the leg counts as failed (null), so the run goes on, settles what it
+// can and writes its log as for any failed leg.
+async function readTry(fn, what) {
+  for (let i = 0; i < 3; i++) {
+    try { return await fn(); } catch (e) { console.log(`  ${what} not read (${i + 1}/3): ${say(e)}`); if (i < 2) await sleep(2000); }
+  }
+  return null;
+}
+
 async function swapAndBurn(walletClient, publicClient, account, bnbAmount, tokenAddress, tokenName) {
   const path = [WBNB, tokenAddress];
 
@@ -275,7 +286,8 @@ async function swapAndBurn(walletClient, publicClient, account, bnbAmount, token
   // ONLY WHAT THIS SWAP BOUGHT IS BURNED (2026-11-16, Liste B, operator's go): the burn took the wallet's whole balance
   // above the 808.41 kept, so tokens a failed liquidity add had bought minutes before burned with it. The balance is read
   // before the swap; the burn takes what came in, never more than is above the kept 808.41.
-  const before = await publicClient.readContract({ address: tokenAddress, abi: ERC20_ABI, functionName: 'balanceOf', args: [account.address] });
+  const before = await readTry(() => publicClient.readContract({ address: tokenAddress, abi: ERC20_ABI, functionName: 'balanceOf', args: [account.address] }), 'balance before the swap');
+  if (before == null) return null; // nothing was spent yet
 
   // Swap BNB -> token
   let txHash;
@@ -296,12 +308,13 @@ async function swapAndBurn(walletClient, publicClient, account, bnbAmount, token
   }
 
   // Check token balance: what this swap brought, capped by what is above the kept amount
-  const after = await publicClient.readContract({
+  const after = await readTry(() => publicClient.readContract({
     address: tokenAddress,
     abi: ERC20_ABI,
     functionName: 'balanceOf',
     args: [account.address],
-  });
+  }), 'balance after the swap');
+  if (after == null) return null; // the bought tokens stay; the leg counts as failed and the run goes on
   const bought = after > before ? after - before : 0n, above = spendable(after, tokenAddress);
   const tokenBalance = bought < above ? bought : above;
 
@@ -433,12 +446,14 @@ async function addLiquidityAndBurn(walletClient, publicClient, account, bnbAmoun
   }
 
   // Step 2: Check token balance
-  const tokenBalance = spendable(await publicClient.readContract({
+  const tokenRaw = await readTry(() => publicClient.readContract({
     address: tokenAddress,
     abi: ERC20_ABI,
     functionName: 'balanceOf',
     args: [account.address],
-  }), tokenAddress);
+  }), 'token balance before the liquidity add');
+  if (tokenRaw == null) return null;
+  const tokenBalance = spendable(tokenRaw, tokenAddress);
 
   if (tokenBalance === 0n) {
     console.log(`  No ${tokenName} received.`);
@@ -501,12 +516,13 @@ async function addLiquidityAndBurn(walletClient, publicClient, account, bnbAmoun
   }
 
   // Step 5: Burn LP tokens — transfer to dead address
-  const lpBalance = await publicClient.readContract({
+  const lpBalance = await readTry(() => publicClient.readContract({
     address: pairAddress,
     abi: PAIR_ABI,
     functionName: 'balanceOf',
     args: [account.address],
-  });
+  }), 'LP balance after the add');
+  if (lpBalance == null) return null;
 
   if (lpBalance === 0n) {
     console.log('  [WARN] No LP tokens on wallet!');
@@ -752,9 +768,10 @@ async function main() {
   }
 
   // after each leg: owed again only when it did not do its work and its BNB is still here (stillOwed)
-  const owedOut = {}, bal = () => publicClient.getBalance({ address: account.address });
+  const owedOut = {}, bal = () => readTry(() => publicClient.getBalance({ address: account.address }), 'wallet BNB');
   let b0 = await bal();
-  const settle = async (leg, amount, done) => { const b1 = await bal(); owedOut[leg] = stillOwed(amount, done, b0, b1); b0 = b1; };
+  // a balance that could not be read owes nothing (never a leg paid twice); the next readable balance is the new base
+  const settle = async (leg, amount, done) => { const b1 = await bal(); owedOut[leg] = b0 == null || b1 == null ? 0n : stillOwed(amount, done, b0, b1); if (b0 == null || b1 == null) console.log(`  ${leg}: balance unread, nothing owed recorded`); b0 = b1; };
 
   // Step 3b: BOB Liq Add (only during BOB Liq Boost window)
   // Run BEFORE WC26 send so the pool is deeper when worldcup-bot swaps the

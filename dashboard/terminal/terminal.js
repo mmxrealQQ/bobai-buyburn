@@ -3257,7 +3257,7 @@ CMDS.team = () => { const add = S.man.at?.(-1);
 // PancakeSwap with that amount; 'buy' alone adds the ladder. Every button goes through /buy, which counts it as from=terminal.
 const LADDER = [['nice', 100, 'NICE BUY', '💰'], ['big', 150, 'BIG BUY', '💎'], ['huge', 250, 'HUGE BUY', '🚀'], ['whale', 500, 'WHALE BUY', '🐋'], ['thunder', 1000, 'THUNDER BUY', '⚡'], ['kraken', 2500, 'KRAKEN BUY', '🦑']];
 const ladderBnb = usd => S.bnbP > 0 ? Math.ceil(usd * 1.02 / S.bnbP * 1e4) / 1e4 : null;
-const buyHref = t => SITE_URL + '/buy?tier=' + t[0] + '&from=terminal';
+const buyHref = t => SITE + '/buy?tier=' + t[0] + '&from=terminal'; // relative: the Brain page opens it in its popup on any origin
 function ladderLinks(line, only) {
   const m = line.querySelector('.m') || line;
   for (const t of LADDER) { if (only && t !== only) continue;

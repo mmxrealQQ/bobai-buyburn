@@ -1242,6 +1242,8 @@ function fillLpPortfolio(){
       if (t && pos) { t.dataset.id = pos; t.textContent = 'Try it on ours: #' + pos + ' →'; t.hidden = false; } }
     if (n(m.put_in.usd) > 0 && n(m.put_in.bnb) > 0) { window.__pfBnbUsd = n(m.put_in.usd) / n(m.put_in.bnb); setTimeout(lpCurveUsd, 0); }
     const pct = (n(p.change_pct) > 0 ? '+' : n(p.change_pct) < 0 ? '−' : '') + Math.abs(n(p.change_pct)).toFixed(1) + '%';
+    // ONE LIVE FIGURE AT THE TOP (A-Z 13.12., one live number per part): the result since the start, from the same read as the card
+    { const hr = document.getElementById('hx-result'); if (hr) { hr.textContent = 'Result since ' + day(p.since) + ': ' + signed(p.profit_bnb) + (p.profit_usd != null ? ' ≈ ' + usd(p.profit_usd) : '') + ' · ' + pct; hr.style.color = n(p.profit_bnb) > 0 ? '#3fe09a' : n(p.profit_bnb) < 0 ? '#ff8f6b' : ''; hr.style.fontWeight = '700'; hr.hidden = false; } }
     const range = m.pool.in_range == null ? '' : m.pool.in_range ? '✅ <b>in range</b>' : m.pool.at_edge ? '⏸ <b>waiting at the edge</b> <span class="m">(just re-set, earns from the first tick inside)</span>' : '⏳ <b>out of range</b>' + (m.pool.outside_hours != null ? ' for ' + esc(m.pool.outside_hours) + ' h' : '');
     const width = m.pool.width_pct == null ? '' : m.pool.side ? esc(+(2 * m.pool.width_pct).toFixed(2)) + '% wide, ' + m.pool.side + ' the price' : '±' + esc(m.pool.width_pct) + '%';
     const tiles =

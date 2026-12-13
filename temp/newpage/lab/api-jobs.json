@@ -8,36 +8,36 @@
     "decimals": 18
   },
   "chain": "eip155:56",
-  "measured_at": "2026-12-09T10:24:11.331Z",
+  "measured_at": "2026-12-13T10:42:51.585Z",
   "jobs": {
-    "job_counter": 57283,
-    "read": 57283,
+    "job_counter": 57292,
+    "read": 57292,
     "unread_after_retries": 0,
     "by_status": {
-      "OPEN": 1052,
-      "COMPLETED": 28539,
-      "SUBMITTED": 27278,
-      "FUNDED": 301,
+      "OPEN": 1053,
+      "COMPLETED": 28540,
+      "SUBMITTED": 27282,
+      "FUNDED": 304,
       "EXPIRED": 102,
       "REJECTED": 11
     },
-    "ever_funded": 56210,
-    "escrow_released": 28530,
+    "ever_funded": 56218,
+    "escrow_released": 28531,
     "completed_with_zero_budget": 9,
-    "deliverable_never_released": 27278,
-    "never_funded": 1052,
-    "total_escrowed_u": 653.591677,
+    "deliverable_never_released": 27282,
+    "never_funded": 1053,
+    "total_escrowed_u": 653.971677,
     "distinct_buyers": 32867,
-    "distinct_providers": 155,
+    "distinct_providers": 157,
     "providers_paid_by_more_than_one_buyer": 35,
-    "top_provider_share": 0.9805,
-    "top5_share": 0.987,
+    "top_provider_share": 0.9804,
+    "top5_share": 0.9868,
     "excluding_top_provider": {
       "excluded_address": "0xc0d7d888d8ff8925dc95fbb16c89217718bf7c8d",
-      "jobs": 1116,
-      "completed": 354,
-      "escrowed_u": 101.511677,
-      "providers": 154
+      "jobs": 1125,
+      "completed": 355,
+      "escrowed_u": 101.891677,
+      "providers": 156
     }
   },
   "providers": [
@@ -229,6 +229,29 @@
       "last_job_id": 57247
     },
     {
+      "address": "0xb12a1e4e0e22a97e266ed7a6bfc4133f699b1a1b",
+      "agents": [
+        {
+          "id": 363619,
+          "name": "Plinth keeper"
+        }
+      ],
+      "jobs": 23,
+      "funded": 20,
+      "completed": 12,
+      "submitted_not_released": 3,
+      "awaiting_delivery": 0,
+      "expired": 5,
+      "rejected": 0,
+      "never_funded": 3,
+      "distinct_buyers": 6,
+      "escrowed_u": 0.2,
+      "median_budget_u": 0.01,
+      "delivery_rate": 0.6,
+      "first_job_id": 56892,
+      "last_job_id": 57292
+    },
+    {
       "address": "0x0683406742c8e5fda38692bda855e72676ccdda6",
       "agents": [
         {
@@ -284,29 +307,6 @@
       "delivery_rate": 0,
       "first_job_id": 56237,
       "last_job_id": 56257
-    },
-    {
-      "address": "0xb12a1e4e0e22a97e266ed7a6bfc4133f699b1a1b",
-      "agents": [
-        {
-          "id": 363619,
-          "name": "Plinth keeper"
-        }
-      ],
-      "jobs": 20,
-      "funded": 17,
-      "completed": 12,
-      "submitted_not_released": 0,
-      "awaiting_delivery": 0,
-      "expired": 5,
-      "rejected": 0,
-      "never_funded": 3,
-      "distinct_buyers": 6,
-      "escrowed_u": 0.17,
-      "median_budget_u": 0.01,
-      "delivery_rate": 0.7059,
-      "first_job_id": 56892,
-      "last_job_id": 57045
     },
     {
       "address": "0x81762d5214fcb6fb3b102bef9d69d13a56c1a2d0",
@@ -933,6 +933,29 @@
       "last_job_id": 57274
     },
     {
+      "address": "0xf22217aaac007bf8d076cd3f0819e53e2baf8bff",
+      "agents": [
+        {
+          "id": 374112,
+          "name": "Cresthold by Pokter"
+        }
+      ],
+      "jobs": 6,
+      "funded": 6,
+      "completed": 5,
+      "submitted_not_released": 1,
+      "awaiting_delivery": 0,
+      "expired": 0,
+      "rejected": 0,
+      "never_funded": 0,
+      "distinct_buyers": 3,
+      "escrowed_u": 0.6,
+      "median_budget_u": 0.1,
+      "delivery_rate": 0.8333,
+      "first_job_id": 57012,
+      "last_job_id": 57286
+    },
+    {
       "address": "0x084350d79def2c0463f91d05ddda4b32355d5315",
       "agents": [],
       "jobs": 5,
@@ -1202,35 +1225,12 @@
       "last_job_id": 57096
     },
     {
-      "address": "0xf22217aaac007bf8d076cd3f0819e53e2baf8bff",
-      "agents": [
-        {
-          "id": 374112,
-          "name": "Cresthold by Pokter"
-        }
-      ],
-      "jobs": 5,
-      "funded": 5,
-      "completed": 5,
-      "submitted_not_released": 0,
-      "awaiting_delivery": 0,
-      "expired": 0,
-      "rejected": 0,
-      "never_funded": 0,
-      "distinct_buyers": 2,
-      "escrowed_u": 0.5,
-      "median_budget_u": 0.1,
-      "delivery_rate": 1,
-      "first_job_id": 57012,
-      "last_job_id": 57138
-    },
-    {
       "address": "0xeac21928de023677a25eb925d1cb1b0786faf946",
       "agents": [],
       "jobs": 5,
       "funded": 4,
-      "completed": 3,
-      "submitted_not_released": 1,
+      "completed": 4,
+      "submitted_not_released": 0,
       "awaiting_delivery": 0,
       "expired": 0,
       "rejected": 1,
@@ -1238,7 +1238,7 @@
       "distinct_buyers": 4,
       "escrowed_u": 0.22,
       "median_budget_u": 0.055,
-      "delivery_rate": 0.75,
+      "delivery_rate": 1,
       "first_job_id": 57072,
       "last_job_id": 57279
     },
@@ -1454,6 +1454,24 @@
       "delivery_rate": 0,
       "first_job_id": 57280,
       "last_job_id": 57283
+    },
+    {
+      "address": "0xe0b0c4e84efc42e8d91410a14a125a8759c782fd",
+      "agents": [],
+      "jobs": 4,
+      "funded": 3,
+      "completed": 0,
+      "submitted_not_released": 0,
+      "awaiting_delivery": 3,
+      "expired": 0,
+      "rejected": 0,
+      "never_funded": 1,
+      "distinct_buyers": 1,
+      "escrowed_u": 0.15,
+      "median_budget_u": 0.05,
+      "delivery_rate": 0,
+      "first_job_id": 57284,
+      "last_job_id": 57291
     },
     {
       "address": "0x2222222222222222222222222222222222222222",
@@ -3997,6 +4015,24 @@
       "delivery_rate": 0,
       "first_job_id": 57278,
       "last_job_id": 57278
+    },
+    {
+      "address": "0xa6e73f468cda31f95f7ca33068ab39d5b6a73656",
+      "agents": [],
+      "jobs": 1,
+      "funded": 1,
+      "completed": 0,
+      "submitted_not_released": 1,
+      "awaiting_delivery": 0,
+      "expired": 0,
+      "rejected": 0,
+      "never_funded": 0,
+      "distinct_buyers": 1,
+      "escrowed_u": 0.1,
+      "median_budget_u": 0.1,
+      "delivery_rate": 0,
+      "first_job_id": 57290,
+      "last_job_id": 57290
     }
   ],
   "method": {

@@ -157,6 +157,21 @@
 #bt .cmd label{font:700 11.5px var(--mono);color:var(--ok);flex:none}
 #bt .cmd input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:var(--text);font:11.5px var(--mono);caret-color:var(--gold)}
 #bt .cmd input::placeholder{color:#5d5d72}
+/* the buy ladder under the prompt + the buy buttons in BOBAI's answer (2026-12-13) */
+#bt .bt-ladder{display:flex;align-items:center;gap:5px;padding:4px 10px 6px;background:rgba(0,0,0,.25);overflow-x:auto;scrollbar-width:none;flex:none}
+#bt .bt-ladder::-webkit-scrollbar{display:none}
+#bt .bt-ladder.stage{position:absolute;z-index:7;left:0;right:0;bottom:112px;justify-content:center;padding:5px 10px;background:linear-gradient(180deg,rgba(10,8,9,0),rgba(10,8,9,.78) 45%);pointer-events:auto}
+#bt .bt-ladder a i{font-style:normal}#bt .bt-ladder a i.k{display:none}
+/* a phone: all six in one row, THUNDER and KRAKEN included (icon + short amount; the name is in aria-label and title) */
+/* the open log lies over the row, which turns see-through and does not move (13.12.) */
+#bt .bt-ladder.stage{transition:opacity .2s}#bt .term:hover~.bt-ladder.stage,#bt .term:focus-within~.bt-ladder.stage{opacity:.12;pointer-events:none}
+@media(max-width:600px){#bt .bt-ladder.stage{justify-content:space-between;gap:3px;padding:5px 6px}#bt .bt-ladder.stage span,#bt .bt-ladder.stage a b,#bt .bt-ladder.stage a i:not(.k){display:none}#bt .bt-ladder.stage a i.k{display:inline}#bt .bt-ladder.stage a{flex:1 1 0;min-width:0;padding:3px 1px;font-size:10px;text-align:center;letter-spacing:-.02em}}
+#bt .bt-ladder span{font:700 9.5px var(--mono);letter-spacing:.08em;color:#8a8aa0;flex:none}
+#bt .bt-ladder a{text-decoration:none;flex:none;padding:3px 7px;border-radius:999px;border:1px solid rgba(240,185,11,.35);background:rgba(240,185,11,.06);color:#e9e2d2;font:500 10.5px var(--mono);cursor:pointer;white-space:nowrap}
+#bt .bt-ladder a b{color:var(--gold);font-weight:700}
+#bt .bt-ladder a:hover,#bt .bt-ladder a:focus-visible{border-color:var(--gold);background:rgba(240,185,11,.16)}
+#bt .ln .m a.bt-buy{display:inline-block;margin:3px 5px 0 0;padding:2px 8px;border-radius:999px;border:1px solid rgba(240,185,11,.5);color:var(--gold);text-decoration:none;font-weight:700}
+#bt .ln .m a.bt-buy:hover{background:rgba(240,185,11,.15)}
 #bt .typing .term,#bt .term:hover,#bt .term:focus-within{height:auto;max-height:min(420px,62%);width:min(560px,calc(100% - 32px));z-index:7;background:linear-gradient(180deg,rgba(14,11,12,.94),rgba(10,8,9,.97))}
 #bt .typing .term .bd,#bt .term:hover .bd,#bt .term:focus-within .bd{overflow-y:auto;justify-content:flex-start}
 #bt .term:hover .ln,#bt .typing .term .ln,#bt .term:focus-within .ln{white-space:normal}

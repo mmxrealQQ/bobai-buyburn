@@ -3,22 +3,22 @@
   "contract": "0x8004BAa17C55a88189AE136b182e5fdA19dE9b63",
   "identity_registry": "0x8004A169FB4a3325136EB29fA0ceB6D2e539a432",
   "chain": "eip155:56",
-  "measured_at": "2026-12-09T10:33:20.525Z",
+  "measured_at": "2026-12-13T10:51:22.630Z",
   "population": {
-    "asked": 1027,
+    "asked": 1000,
     "source": "every agent that answered in the last scan, plus everything hireable here"
   },
   "rated": {
-    "agents": 372,
-    "attestations": 21040,
-    "distinct_raters": 82,
-    "unreadable": 3
+    "agents": 369,
+    "attestations": 20889,
+    "distinct_raters": 81,
+    "unreadable": 0
   },
   "raters": [
     {
       "address": "0x6587FBDa25a0c59003919691bA679a405dF8C441",
-      "attestations": 1294,
-      "agents": 138,
+      "attestations": 1293,
+      "agents": 137,
       "tags": [
         "personality",
         "knowledge",
@@ -43,8 +43,8 @@
     },
     {
       "address": "0x2Fd9CAcF0beb98608BEa3AbAf7769534f0701d3b",
-      "attestations": 1121,
-      "agents": 132,
+      "attestations": 1133,
+      "agents": 133,
       "tags": [
         "personality",
         "knowledge",
@@ -56,8 +56,8 @@
     },
     {
       "address": "0x03882eC12db6182e30D7165a9955781ADe482bAA",
-      "attestations": 1108,
-      "agents": 142,
+      "attestations": 1102,
+      "agents": 141,
       "tags": [
         "timeline",
         "knowledge",
@@ -82,8 +82,8 @@
     },
     {
       "address": "0x0EC00AAA2f6bFFF03E34A4d70D4AE67dcdB20CEA",
-      "attestations": 1089,
-      "agents": 140,
+      "attestations": 1077,
+      "agents": 139,
       "tags": [
         "timeline",
         "knowledge",
@@ -95,25 +95,12 @@
     },
     {
       "address": "0x2B91ba087961ddf38C8faB11E71cce2C1AC57329",
-      "attestations": 1087,
-      "agents": 136,
+      "attestations": 1074,
+      "agents": 133,
       "tags": [
         "personality",
         "knowledge",
         "stance",
-        "style",
-        "relationship",
-        "timeline"
-      ]
-    },
-    {
-      "address": "0xb57E067Ff951943D44642fDD9F9f196311366959",
-      "attestations": 1065,
-      "agents": 141,
-      "tags": [
-        "personality",
-        "stance",
-        "knowledge",
         "style",
         "relationship",
         "timeline"
@@ -133,8 +120,21 @@
       ]
     },
     {
+      "address": "0xb57E067Ff951943D44642fDD9F9f196311366959",
+      "attestations": 1063,
+      "agents": 140,
+      "tags": [
+        "personality",
+        "stance",
+        "knowledge",
+        "style",
+        "relationship",
+        "timeline"
+      ]
+    },
+    {
       "address": "0x2c9134604E49d639FDE2bDfD08D6c00256E7d9ec",
-      "attestations": 1047,
+      "attestations": 1058,
       "agents": 131,
       "tags": [
         "personality",
@@ -147,27 +147,14 @@
     },
     {
       "address": "0x74138523c2CD1a29f12EAF1E098c744E2EbeC3Af",
-      "attestations": 1046,
-      "agents": 138,
+      "attestations": 1038,
+      "agents": 135,
       "tags": [
         "personality",
         "knowledge",
         "stance",
         "relationship",
         "style",
-        "timeline"
-      ]
-    },
-    {
-      "address": "0xdC7061aEf29C41Cb8a2F3B562F7A462835c747d4",
-      "attestations": 1024,
-      "agents": 132,
-      "tags": [
-        "personality",
-        "knowledge",
-        "stance",
-        "style",
-        "relationship",
         "timeline"
       ]
     },
@@ -175,6 +162,19 @@
       "address": "0xd84E51B191F4089f69083078D0fB2ca0801326c7",
       "attestations": 1024,
       "agents": 129,
+      "tags": [
+        "personality",
+        "knowledge",
+        "stance",
+        "style",
+        "relationship",
+        "timeline"
+      ]
+    },
+    {
+      "address": "0xdC7061aEf29C41Cb8a2F3B562F7A462835c747d4",
+      "attestations": 1022,
+      "agents": 131,
       "tags": [
         "personality",
         "knowledge",
@@ -225,8 +225,8 @@
     },
     {
       "address": "0x693A508C62d08A319dfF9bAA08Bea7Ddc2f5A855",
-      "attestations": 842,
-      "agents": 117,
+      "attestations": 841,
+      "agents": 116,
       "tags": [
         "personality",
         "timeline",
@@ -238,8 +238,8 @@
     },
     {
       "address": "0xBCbdB9F78C658A73D667BBF30624d0378Aa56C28",
-      "attestations": 829,
-      "agents": 120,
+      "attestations": 835,
+      "agents": 121,
       "tags": [
         "timeline",
         "knowledge",
@@ -258,9 +258,22 @@
       ]
     },
     {
+      "address": "0x9181c290F147Ed7e48FbD642EdC02fbf3B211418",
+      "attestations": 161,
+      "agents": 64,
+      "tags": [
+        "personality",
+        "knowledge",
+        "timeline",
+        "relationship",
+        "style",
+        "stance"
+      ]
+    },
+    {
       "address": "0x96443aEc84183d799CF67Ad0268459e527a1a602",
-      "attestations": 174,
-      "agents": 65,
+      "attestations": 160,
+      "agents": 60,
       "tags": [
         "timeline",
         "stance",
@@ -272,8 +285,8 @@
     },
     {
       "address": "0x01B26144Bf5ca969AD9e2e06f0e48aA016ACcf75",
-      "attestations": 171,
-      "agents": 62,
+      "attestations": 157,
+      "agents": 57,
       "tags": [
         "personality",
         "stance",
@@ -284,9 +297,48 @@
       ]
     },
     {
+      "address": "0x05390702E20D459d13Ce327a33da6955C2A03F6b",
+      "attestations": 157,
+      "agents": 63,
+      "tags": [
+        "personality",
+        "stance",
+        "knowledge",
+        "relationship",
+        "style",
+        "timeline"
+      ]
+    },
+    {
+      "address": "0x489A940ca6DDa99816683D8e9da71957E5992C55",
+      "attestations": 156,
+      "agents": 63,
+      "tags": [
+        "knowledge",
+        "relationship",
+        "personality",
+        "stance",
+        "timeline",
+        "style"
+      ]
+    },
+    {
+      "address": "0x8050A0255C2c20a7928f64F7aabE6896BA5F6a92",
+      "attestations": 154,
+      "agents": 59,
+      "tags": [
+        "timeline",
+        "stance",
+        "knowledge",
+        "personality",
+        "relationship",
+        "style"
+      ]
+    },
+    {
       "address": "0x4e01784d0409393F374E720dFA65B82eC260eaAF",
-      "attestations": 170,
-      "agents": 68,
+      "attestations": 154,
+      "agents": 64,
       "tags": [
         "timeline",
         "personality",
@@ -297,87 +349,9 @@
       ]
     },
     {
-      "address": "0x9181c290F147Ed7e48FbD642EdC02fbf3B211418",
-      "attestations": 170,
-      "agents": 68,
-      "tags": [
-        "personality",
-        "knowledge",
-        "timeline",
-        "relationship",
-        "style",
-        "stance"
-      ]
-    },
-    {
-      "address": "0x489A940ca6DDa99816683D8e9da71957E5992C55",
-      "attestations": 169,
-      "agents": 69,
-      "tags": [
-        "knowledge",
-        "relationship",
-        "personality",
-        "stance",
-        "timeline",
-        "style"
-      ]
-    },
-    {
-      "address": "0x05390702E20D459d13Ce327a33da6955C2A03F6b",
-      "attestations": 166,
-      "agents": 69,
-      "tags": [
-        "personality",
-        "stance",
-        "knowledge",
-        "relationship",
-        "style",
-        "timeline"
-      ]
-    },
-    {
-      "address": "0x8050A0255C2c20a7928f64F7aabE6896BA5F6a92",
-      "attestations": 165,
-      "agents": 65,
-      "tags": [
-        "timeline",
-        "stance",
-        "knowledge",
-        "personality",
-        "relationship",
-        "style"
-      ]
-    },
-    {
-      "address": "0x719345E20920A80f48af24A1f96bE8bB9054b26C",
-      "attestations": 164,
-      "agents": 63,
-      "tags": [
-        "timeline",
-        "personality",
-        "relationship",
-        "knowledge",
-        "stance",
-        "style"
-      ]
-    },
-    {
-      "address": "0xF0ea1a7b1FE99Ba160436fA24694048883d5A931",
-      "attestations": 162,
-      "agents": 67,
-      "tags": [
-        "personality",
-        "knowledge",
-        "style",
-        "stance",
-        "relationship",
-        "timeline"
-      ]
-    },
-    {
       "address": "0xFf1FCA025c2635a5C3f1275f8C9B21A03B84c232",
-      "attestations": 161,
-      "agents": 66,
+      "attestations": 152,
+      "agents": 61,
       "tags": [
         "timeline",
         "personality",
@@ -389,8 +363,8 @@
     },
     {
       "address": "0x13749fB015D63831e196097e07135f254bB6DC6B",
-      "attestations": 158,
-      "agents": 65,
+      "attestations": 150,
+      "agents": 61,
       "tags": [
         "timeline",
         "stance",
@@ -401,9 +375,35 @@
       ]
     },
     {
+      "address": "0xF0ea1a7b1FE99Ba160436fA24694048883d5A931",
+      "attestations": 149,
+      "agents": 62,
+      "tags": [
+        "personality",
+        "knowledge",
+        "style",
+        "stance",
+        "relationship",
+        "timeline"
+      ]
+    },
+    {
+      "address": "0x719345E20920A80f48af24A1f96bE8bB9054b26C",
+      "attestations": 148,
+      "agents": 58,
+      "tags": [
+        "timeline",
+        "personality",
+        "relationship",
+        "knowledge",
+        "stance",
+        "style"
+      ]
+    },
+    {
       "address": "0x8aD9dDf05852abA8d18d05Ca451F801fbAB47a3b",
-      "attestations": 153,
-      "agents": 63,
+      "attestations": 144,
+      "agents": 59,
       "tags": [
         "knowledge",
         "personality",
@@ -411,6 +411,15 @@
         "style",
         "timeline",
         "relationship"
+      ]
+    },
+    {
+      "address": "0xc7F5cdC8dd028E0b9aF2cA9d3891F135b23f4B92",
+      "attestations": 45,
+      "agents": 12,
+      "tags": [
+        "uptime",
+        "responseTime"
       ]
     },
     {
@@ -434,29 +443,20 @@
       ]
     },
     {
-      "address": "0xc7F5cdC8dd028E0b9aF2cA9d3891F135b23f4B92",
-      "attestations": 37,
+      "address": "0x0d8c9Ad8eebB6879fefA218f0799219BcAAbE999",
+      "attestations": 19,
       "agents": 10,
       "tags": [
-        "uptime",
-        "responseTime"
+        "starred"
       ]
     },
     {
       "address": "0x809d59b1Dc5f7f03Aa2F5F02E9679d7f66b4C7C7",
-      "attestations": 19,
-      "agents": 17,
+      "attestations": 17,
+      "agents": 15,
       "tags": [
         "trust",
         "liveness"
-      ]
-    },
-    {
-      "address": "0x0d8c9Ad8eebB6879fefA218f0799219BcAAbE999",
-      "attestations": 18,
-      "agents": 10,
-      "tags": [
-        "starred"
       ]
     },
     {
@@ -599,8 +599,8 @@
       "attestations": 3,
       "agents": 3,
       "tags": [
-        "starred",
-        "grid-trading"
+        "grid-trading",
+        "starred"
       ]
     },
     {
@@ -718,14 +718,6 @@
     },
     {
       "address": "0x65e0EC8D1ac5d07a81abf30d9deA58A2a5d5bCaC",
-      "attestations": 1,
-      "agents": 1,
-      "tags": [
-        "general"
-      ]
-    },
-    {
-      "address": "0xdD7285397BD078517410cEeBb24231515eD4659D",
       "attestations": 1,
       "agents": 1,
       "tags": [
@@ -77709,6 +77701,278 @@
       "rated_by_this_marketplace": false
     },
     {
+      "id": 44698,
+      "name": "@cryptoblack0511 · Ensoul",
+      "raters": 6,
+      "latest": {
+        "timeline": [
+          {
+            "client": "0x27240A11aE733b42764728442f2DAD5a5E68fEdE",
+            "value": 70,
+            "unit": "",
+            "window": "fragment",
+            "index": 6
+          },
+          {
+            "client": "0x2c9134604E49d639FDE2bDfD08D6c00256E7d9ec",
+            "value": 70,
+            "unit": "",
+            "window": "fragment",
+            "index": 12
+          },
+          {
+            "client": "0x2Fd9CAcF0beb98608BEa3AbAf7769534f0701d3b",
+            "value": 70,
+            "unit": "",
+            "window": "fragment",
+            "index": 12
+          },
+          {
+            "client": "0x6EC9515c9A6A1f5bC6893CeA21aaa3975fA40Df7",
+            "value": 82,
+            "unit": "",
+            "window": "fragment",
+            "index": 1
+          },
+          {
+            "client": "0xBCbdB9F78C658A73D667BBF30624d0378Aa56C28",
+            "value": 70,
+            "unit": "",
+            "window": "fragment",
+            "index": 1
+          },
+          {
+            "client": "0xd84E51B191F4089f69083078D0fB2ca0801326c7",
+            "value": 78,
+            "unit": "",
+            "window": "fragment",
+            "index": 6
+          }
+        ],
+        "personality": [
+          {
+            "client": "0x27240A11aE733b42764728442f2DAD5a5E68fEdE",
+            "value": 70,
+            "unit": "",
+            "window": "fragment",
+            "index": 1
+          },
+          {
+            "client": "0x2c9134604E49d639FDE2bDfD08D6c00256E7d9ec",
+            "value": 70,
+            "unit": "",
+            "window": "fragment",
+            "index": 8
+          },
+          {
+            "client": "0x2Fd9CAcF0beb98608BEa3AbAf7769534f0701d3b",
+            "value": 70,
+            "unit": "",
+            "window": "fragment",
+            "index": 7
+          },
+          {
+            "client": "0x6EC9515c9A6A1f5bC6893CeA21aaa3975fA40Df7",
+            "value": 87,
+            "unit": "",
+            "window": "fragment",
+            "index": 2
+          },
+          {
+            "client": "0xBCbdB9F78C658A73D667BBF30624d0378Aa56C28",
+            "value": 70,
+            "unit": "",
+            "window": "fragment",
+            "index": 2
+          },
+          {
+            "client": "0xd84E51B191F4089f69083078D0fB2ca0801326c7",
+            "value": 85,
+            "unit": "",
+            "window": "fragment",
+            "index": 1
+          }
+        ],
+        "knowledge": [
+          {
+            "client": "0x27240A11aE733b42764728442f2DAD5a5E68fEdE",
+            "value": 70,
+            "unit": "",
+            "window": "fragment",
+            "index": 2
+          },
+          {
+            "client": "0x2c9134604E49d639FDE2bDfD08D6c00256E7d9ec",
+            "value": 70,
+            "unit": "",
+            "window": "fragment",
+            "index": 7
+          },
+          {
+            "client": "0x2Fd9CAcF0beb98608BEa3AbAf7769534f0701d3b",
+            "value": 70,
+            "unit": "",
+            "window": "fragment",
+            "index": 8
+          },
+          {
+            "client": "0x6EC9515c9A6A1f5bC6893CeA21aaa3975fA40Df7",
+            "value": 88,
+            "unit": "",
+            "window": "fragment",
+            "index": 3
+          },
+          {
+            "client": "0xBCbdB9F78C658A73D667BBF30624d0378Aa56C28",
+            "value": 70,
+            "unit": "",
+            "window": "fragment",
+            "index": 3
+          },
+          {
+            "client": "0xd84E51B191F4089f69083078D0fB2ca0801326c7",
+            "value": 88,
+            "unit": "",
+            "window": "fragment",
+            "index": 2
+          }
+        ],
+        "stance": [
+          {
+            "client": "0x27240A11aE733b42764728442f2DAD5a5E68fEdE",
+            "value": 70,
+            "unit": "",
+            "window": "fragment",
+            "index": 3
+          },
+          {
+            "client": "0x2c9134604E49d639FDE2bDfD08D6c00256E7d9ec",
+            "value": 70,
+            "unit": "",
+            "window": "fragment",
+            "index": 9
+          },
+          {
+            "client": "0x2Fd9CAcF0beb98608BEa3AbAf7769534f0701d3b",
+            "value": 70,
+            "unit": "",
+            "window": "fragment",
+            "index": 9
+          },
+          {
+            "client": "0x6EC9515c9A6A1f5bC6893CeA21aaa3975fA40Df7",
+            "value": 80,
+            "unit": "",
+            "window": "fragment",
+            "index": 4
+          },
+          {
+            "client": "0xBCbdB9F78C658A73D667BBF30624d0378Aa56C28",
+            "value": 70,
+            "unit": "",
+            "window": "fragment",
+            "index": 4
+          },
+          {
+            "client": "0xd84E51B191F4089f69083078D0fB2ca0801326c7",
+            "value": 82,
+            "unit": "",
+            "window": "fragment",
+            "index": 3
+          }
+        ],
+        "style": [
+          {
+            "client": "0x27240A11aE733b42764728442f2DAD5a5E68fEdE",
+            "value": 70,
+            "unit": "",
+            "window": "fragment",
+            "index": 4
+          },
+          {
+            "client": "0x2c9134604E49d639FDE2bDfD08D6c00256E7d9ec",
+            "value": 70,
+            "unit": "",
+            "window": "fragment",
+            "index": 10
+          },
+          {
+            "client": "0x2Fd9CAcF0beb98608BEa3AbAf7769534f0701d3b",
+            "value": 70,
+            "unit": "",
+            "window": "fragment",
+            "index": 10
+          },
+          {
+            "client": "0x6EC9515c9A6A1f5bC6893CeA21aaa3975fA40Df7",
+            "value": 85,
+            "unit": "",
+            "window": "fragment",
+            "index": 5
+          },
+          {
+            "client": "0xBCbdB9F78C658A73D667BBF30624d0378Aa56C28",
+            "value": 70,
+            "unit": "",
+            "window": "fragment",
+            "index": 5
+          },
+          {
+            "client": "0xd84E51B191F4089f69083078D0fB2ca0801326c7",
+            "value": 80,
+            "unit": "",
+            "window": "fragment",
+            "index": 4
+          }
+        ],
+        "relationship": [
+          {
+            "client": "0x27240A11aE733b42764728442f2DAD5a5E68fEdE",
+            "value": 70,
+            "unit": "",
+            "window": "fragment",
+            "index": 5
+          },
+          {
+            "client": "0x2c9134604E49d639FDE2bDfD08D6c00256E7d9ec",
+            "value": 70,
+            "unit": "",
+            "window": "fragment",
+            "index": 11
+          },
+          {
+            "client": "0x2Fd9CAcF0beb98608BEa3AbAf7769534f0701d3b",
+            "value": 70,
+            "unit": "",
+            "window": "fragment",
+            "index": 11
+          },
+          {
+            "client": "0x6EC9515c9A6A1f5bC6893CeA21aaa3975fA40Df7",
+            "value": 83,
+            "unit": "",
+            "window": "fragment",
+            "index": 6
+          },
+          {
+            "client": "0xBCbdB9F78C658A73D667BBF30624d0378Aa56C28",
+            "value": 70,
+            "unit": "",
+            "window": "fragment",
+            "index": 6
+          },
+          {
+            "client": "0xd84E51B191F4089f69083078D0fB2ca0801326c7",
+            "value": 83,
+            "unit": "",
+            "window": "fragment",
+            "index": 5
+          }
+        ]
+      },
+      "rated_by_this_marketplace": false
+    },
+    {
       "id": 44703,
       "name": "@0xlige · Ensoul",
       "raters": 7,
@@ -81074,566 +81338,6 @@
       "rated_by_this_marketplace": false
     },
     {
-      "id": 2509,
-      "name": "@flapdotsh · Ensoul",
-      "raters": 14,
-      "latest": {
-        "relationship": [
-          {
-            "client": "0x0EC00AAA2f6bFFF03E34A4d70D4AE67dcdB20CEA",
-            "value": 70,
-            "unit": "",
-            "window": "fragment",
-            "index": 11
-          },
-          {
-            "client": "0x6EC9515c9A6A1f5bC6893CeA21aaa3975fA40Df7",
-            "value": 70,
-            "unit": "",
-            "window": "fragment",
-            "index": 5
-          },
-          {
-            "client": "0x9181c290F147Ed7e48FbD642EdC02fbf3B211418",
-            "value": 75,
-            "unit": "",
-            "window": "fragment",
-            "index": 3
-          },
-          {
-            "client": "0x96443aEc84183d799CF67Ad0268459e527a1a602",
-            "value": 85,
-            "unit": "",
-            "window": "fragment",
-            "index": 1
-          }
-        ],
-        "timeline": [
-          {
-            "client": "0x01B26144Bf5ca969AD9e2e06f0e48aA016ACcf75",
-            "value": 85,
-            "unit": "",
-            "window": "fragment",
-            "index": 1
-          },
-          {
-            "client": "0x0EC00AAA2f6bFFF03E34A4d70D4AE67dcdB20CEA",
-            "value": 70,
-            "unit": "",
-            "window": "fragment",
-            "index": 12
-          },
-          {
-            "client": "0x489A940ca6DDa99816683D8e9da71957E5992C55",
-            "value": 85,
-            "unit": "",
-            "window": "fragment",
-            "index": 2
-          },
-          {
-            "client": "0x6EC9515c9A6A1f5bC6893CeA21aaa3975fA40Df7",
-            "value": 70,
-            "unit": "",
-            "window": "fragment",
-            "index": 6
-          },
-          {
-            "client": "0x719345E20920A80f48af24A1f96bE8bB9054b26C",
-            "value": 85,
-            "unit": "",
-            "window": "fragment",
-            "index": 1
-          },
-          {
-            "client": "0x96443aEc84183d799CF67Ad0268459e527a1a602",
-            "value": 85,
-            "unit": "",
-            "window": "fragment",
-            "index": 2
-          },
-          {
-            "client": "0xb57E067Ff951943D44642fDD9F9f196311366959",
-            "value": 70,
-            "unit": "",
-            "window": "fragment",
-            "index": 2
-          },
-          {
-            "client": "0xF0ea1a7b1FE99Ba160436fA24694048883d5A931",
-            "value": 89,
-            "unit": "",
-            "window": "fragment",
-            "index": 2
-          }
-        ],
-        "personality": [
-          {
-            "client": "0x01B26144Bf5ca969AD9e2e06f0e48aA016ACcf75",
-            "value": 90,
-            "unit": "",
-            "window": "fragment",
-            "index": 2
-          },
-          {
-            "client": "0x05390702E20D459d13Ce327a33da6955C2A03F6b",
-            "value": 95,
-            "unit": "",
-            "window": "fragment",
-            "index": 1
-          },
-          {
-            "client": "0x0EC00AAA2f6bFFF03E34A4d70D4AE67dcdB20CEA",
-            "value": 70,
-            "unit": "",
-            "window": "fragment",
-            "index": 7
-          },
-          {
-            "client": "0x489A940ca6DDa99816683D8e9da71957E5992C55",
-            "value": 90,
-            "unit": "",
-            "window": "fragment",
-            "index": 3
-          },
-          {
-            "client": "0x6EC9515c9A6A1f5bC6893CeA21aaa3975fA40Df7",
-            "value": 70,
-            "unit": "",
-            "window": "fragment",
-            "index": 1
-          },
-          {
-            "client": "0x719345E20920A80f48af24A1f96bE8bB9054b26C",
-            "value": 90,
-            "unit": "",
-            "window": "fragment",
-            "index": 2
-          },
-          {
-            "client": "0x74138523c2CD1a29f12EAF1E098c744E2EbeC3Af",
-            "value": 70,
-            "unit": "",
-            "window": "fragment",
-            "index": 1
-          },
-          {
-            "client": "0x8050A0255C2c20a7928f64F7aabE6896BA5F6a92",
-            "value": 90,
-            "unit": "",
-            "window": "fragment",
-            "index": 2
-          },
-          {
-            "client": "0x9181c290F147Ed7e48FbD642EdC02fbf3B211418",
-            "value": 90,
-            "unit": "",
-            "window": "fragment",
-            "index": 2
-          },
-          {
-            "client": "0xb57E067Ff951943D44642fDD9F9f196311366959",
-            "value": 70,
-            "unit": "",
-            "window": "fragment",
-            "index": 1
-          },
-          {
-            "client": "0xF0ea1a7b1FE99Ba160436fA24694048883d5A931",
-            "value": 95,
-            "unit": "",
-            "window": "fragment",
-            "index": 4
-          }
-        ],
-        "style": [
-          {
-            "client": "0x0EC00AAA2f6bFFF03E34A4d70D4AE67dcdB20CEA",
-            "value": 70,
-            "unit": "",
-            "window": "fragment",
-            "index": 10
-          },
-          {
-            "client": "0x6EC9515c9A6A1f5bC6893CeA21aaa3975fA40Df7",
-            "value": 70,
-            "unit": "",
-            "window": "fragment",
-            "index": 4
-          },
-          {
-            "client": "0x8050A0255C2c20a7928f64F7aabE6896BA5F6a92",
-            "value": 92,
-            "unit": "",
-            "window": "fragment",
-            "index": 1
-          },
-          {
-            "client": "0x9181c290F147Ed7e48FbD642EdC02fbf3B211418",
-            "value": 75,
-            "unit": "",
-            "window": "fragment",
-            "index": 4
-          },
-          {
-            "client": "0xFf1FCA025c2635a5C3f1275f8C9B21A03B84c232",
-            "value": 88,
-            "unit": "",
-            "window": "fragment",
-            "index": 2
-          }
-        ],
-        "knowledge": [
-          {
-            "client": "0x0EC00AAA2f6bFFF03E34A4d70D4AE67dcdB20CEA",
-            "value": 70,
-            "unit": "",
-            "window": "fragment",
-            "index": 8
-          },
-          {
-            "client": "0x13749fB015D63831e196097e07135f254bB6DC6B",
-            "value": 90,
-            "unit": "",
-            "window": "fragment",
-            "index": 1
-          },
-          {
-            "client": "0x6EC9515c9A6A1f5bC6893CeA21aaa3975fA40Df7",
-            "value": 70,
-            "unit": "",
-            "window": "fragment",
-            "index": 2
-          },
-          {
-            "client": "0xFf1FCA025c2635a5C3f1275f8C9B21A03B84c232",
-            "value": 95,
-            "unit": "",
-            "window": "fragment",
-            "index": 1
-          }
-        ],
-        "stance": [
-          {
-            "client": "0x0EC00AAA2f6bFFF03E34A4d70D4AE67dcdB20CEA",
-            "value": 70,
-            "unit": "",
-            "window": "fragment",
-            "index": 9
-          },
-          {
-            "client": "0x6EC9515c9A6A1f5bC6893CeA21aaa3975fA40Df7",
-            "value": 70,
-            "unit": "",
-            "window": "fragment",
-            "index": 3
-          }
-        ]
-      },
-      "rated_by_this_marketplace": false
-    },
-    {
-      "id": 2510,
-      "name": "@nemobuilder · Ensoul",
-      "raters": 14,
-      "latest": {
-        "relationship": [
-          {
-            "client": "0x27240A11aE733b42764728442f2DAD5a5E68fEdE",
-            "value": 70,
-            "unit": "",
-            "window": "fragment",
-            "index": 6
-          },
-          {
-            "client": "0x4e01784d0409393F374E720dFA65B82eC260eaAF",
-            "value": 85,
-            "unit": "",
-            "window": "fragment",
-            "index": 1
-          },
-          {
-            "client": "0x74138523c2CD1a29f12EAF1E098c744E2EbeC3Af",
-            "value": 70,
-            "unit": "",
-            "window": "fragment",
-            "index": 2
-          }
-        ],
-        "personality": [
-          {
-            "client": "0x01B26144Bf5ca969AD9e2e06f0e48aA016ACcf75",
-            "value": 95,
-            "unit": "",
-            "window": "fragment",
-            "index": 3
-          },
-          {
-            "client": "0x27240A11aE733b42764728442f2DAD5a5E68fEdE",
-            "value": 70,
-            "unit": "",
-            "window": "fragment",
-            "index": 2
-          },
-          {
-            "client": "0x489A940ca6DDa99816683D8e9da71957E5992C55",
-            "value": 90,
-            "unit": "",
-            "window": "fragment",
-            "index": 2
-          },
-          {
-            "client": "0x4e01784d0409393F374E720dFA65B82eC260eaAF",
-            "value": 95,
-            "unit": "",
-            "window": "fragment",
-            "index": 3
-          },
-          {
-            "client": "0x719345E20920A80f48af24A1f96bE8bB9054b26C",
-            "value": 95,
-            "unit": "",
-            "window": "fragment",
-            "index": 3
-          },
-          {
-            "client": "0x74138523c2CD1a29f12EAF1E098c744E2EbeC3Af",
-            "value": 70,
-            "unit": "",
-            "window": "fragment",
-            "index": 6
-          },
-          {
-            "client": "0x8050A0255C2c20a7928f64F7aabE6896BA5F6a92",
-            "value": 85,
-            "unit": "",
-            "window": "fragment",
-            "index": 1
-          },
-          {
-            "client": "0xF0ea1a7b1FE99Ba160436fA24694048883d5A931",
-            "value": 85,
-            "unit": "",
-            "window": "fragment",
-            "index": 2
-          },
-          {
-            "client": "0xFf1FCA025c2635a5C3f1275f8C9B21A03B84c232",
-            "value": 88,
-            "unit": "",
-            "window": "fragment",
-            "index": 1
-          }
-        ],
-        "stance": [
-          {
-            "client": "0x27240A11aE733b42764728442f2DAD5a5E68fEdE",
-            "value": 70,
-            "unit": "",
-            "window": "fragment",
-            "index": 4
-          },
-          {
-            "client": "0x489A940ca6DDa99816683D8e9da71957E5992C55",
-            "value": 80,
-            "unit": "",
-            "window": "fragment",
-            "index": 3
-          },
-          {
-            "client": "0x4e01784d0409393F374E720dFA65B82eC260eaAF",
-            "value": 85,
-            "unit": "",
-            "window": "fragment",
-            "index": 4
-          },
-          {
-            "client": "0x74138523c2CD1a29f12EAF1E098c744E2EbeC3Af",
-            "value": 70,
-            "unit": "",
-            "window": "fragment",
-            "index": 4
-          },
-          {
-            "client": "0x96443aEc84183d799CF67Ad0268459e527a1a602",
-            "value": 85,
-            "unit": "",
-            "window": "fragment",
-            "index": 2
-          },
-          {
-            "client": "0xFf1FCA025c2635a5C3f1275f8C9B21A03B84c232",
-            "value": 80,
-            "unit": "",
-            "window": "fragment",
-            "index": 3
-          }
-        ],
-        "timeline": [
-          {
-            "client": "0x01B26144Bf5ca969AD9e2e06f0e48aA016ACcf75",
-            "value": 90,
-            "unit": "",
-            "window": "fragment",
-            "index": 2
-          },
-          {
-            "client": "0x05390702E20D459d13Ce327a33da6955C2A03F6b",
-            "value": 90,
-            "unit": "",
-            "window": "fragment",
-            "index": 2
-          },
-          {
-            "client": "0x27240A11aE733b42764728442f2DAD5a5E68fEdE",
-            "value": 70,
-            "unit": "",
-            "window": "fragment",
-            "index": 1
-          },
-          {
-            "client": "0x719345E20920A80f48af24A1f96bE8bB9054b26C",
-            "value": 85,
-            "unit": "",
-            "window": "fragment",
-            "index": 4
-          },
-          {
-            "client": "0x74138523c2CD1a29f12EAF1E098c744E2EbeC3Af",
-            "value": 70,
-            "unit": "",
-            "window": "fragment",
-            "index": 1
-          },
-          {
-            "client": "0x8050A0255C2c20a7928f64F7aabE6896BA5F6a92",
-            "value": 80,
-            "unit": "",
-            "window": "fragment",
-            "index": 2
-          },
-          {
-            "client": "0x9181c290F147Ed7e48FbD642EdC02fbf3B211418",
-            "value": 85,
-            "unit": "",
-            "window": "fragment",
-            "index": 1
-          },
-          {
-            "client": "0x96443aEc84183d799CF67Ad0268459e527a1a602",
-            "value": 85,
-            "unit": "",
-            "window": "fragment",
-            "index": 3
-          },
-          {
-            "client": "0xFf1FCA025c2635a5C3f1275f8C9B21A03B84c232",
-            "value": 82,
-            "unit": "",
-            "window": "fragment",
-            "index": 2
-          }
-        ],
-        "knowledge": [
-          {
-            "client": "0x27240A11aE733b42764728442f2DAD5a5E68fEdE",
-            "value": 70,
-            "unit": "",
-            "window": "fragment",
-            "index": 3
-          },
-          {
-            "client": "0x719345E20920A80f48af24A1f96bE8bB9054b26C",
-            "value": 85,
-            "unit": "",
-            "window": "fragment",
-            "index": 2
-          },
-          {
-            "client": "0x74138523c2CD1a29f12EAF1E098c744E2EbeC3Af",
-            "value": 70,
-            "unit": "",
-            "window": "fragment",
-            "index": 5
-          },
-          {
-            "client": "0x8aD9dDf05852abA8d18d05Ca451F801fbAB47a3b",
-            "value": 85,
-            "unit": "",
-            "window": "fragment",
-            "index": 1
-          },
-          {
-            "client": "0x9181c290F147Ed7e48FbD642EdC02fbf3B211418",
-            "value": 88,
-            "unit": "",
-            "window": "fragment",
-            "index": 2
-          },
-          {
-            "client": "0x96443aEc84183d799CF67Ad0268459e527a1a602",
-            "value": 95,
-            "unit": "",
-            "window": "fragment",
-            "index": 4
-          },
-          {
-            "client": "0xF0ea1a7b1FE99Ba160436fA24694048883d5A931",
-            "value": 85,
-            "unit": "",
-            "window": "fragment",
-            "index": 3
-          }
-        ],
-        "style": [
-          {
-            "client": "0x05390702E20D459d13Ce327a33da6955C2A03F6b",
-            "value": 80,
-            "unit": "",
-            "window": "fragment",
-            "index": 1
-          },
-          {
-            "client": "0x27240A11aE733b42764728442f2DAD5a5E68fEdE",
-            "value": 70,
-            "unit": "",
-            "window": "fragment",
-            "index": 5
-          },
-          {
-            "client": "0x489A940ca6DDa99816683D8e9da71957E5992C55",
-            "value": 92,
-            "unit": "",
-            "window": "fragment",
-            "index": 1
-          },
-          {
-            "client": "0x74138523c2CD1a29f12EAF1E098c744E2EbeC3Af",
-            "value": 70,
-            "unit": "",
-            "window": "fragment",
-            "index": 3
-          },
-          {
-            "client": "0xF0ea1a7b1FE99Ba160436fA24694048883d5A931",
-            "value": 92,
-            "unit": "",
-            "window": "fragment",
-            "index": 1
-          }
-        ],
-        "liveness": [
-          {
-            "client": "0x809d59b1Dc5f7f03Aa2F5F02E9679d7f66b4C7C7",
-            "value": 100,
-            "unit": "%",
-            "window": "liveness-check",
-            "index": 1
-          }
-        ]
-      },
-      "rated_by_this_marketplace": false
-    },
-    {
       "id": 2530,
       "name": "@letsvpn · Ensoul",
       "raters": 12,
@@ -83902,282 +83606,6 @@
             "unit": "",
             "window": "fragment",
             "index": 3
-          }
-        ]
-      },
-      "rated_by_this_marketplace": false
-    },
-    {
-      "id": 2505,
-      "name": "@forgai_bnb · Ensoul",
-      "raters": 15,
-      "latest": {
-        "relationship": [
-          {
-            "client": "0x2B91ba087961ddf38C8faB11E71cce2C1AC57329",
-            "value": 70,
-            "unit": "",
-            "window": "fragment",
-            "index": 1
-          },
-          {
-            "client": "0x489A940ca6DDa99816683D8e9da71957E5992C55",
-            "value": 85,
-            "unit": "",
-            "window": "fragment",
-            "index": 1
-          },
-          {
-            "client": "0x96443aEc84183d799CF67Ad0268459e527a1a602",
-            "value": 82,
-            "unit": "",
-            "window": "fragment",
-            "index": 2
-          },
-          {
-            "client": "0xd84E51B191F4089f69083078D0fB2ca0801326c7",
-            "value": 70,
-            "unit": "",
-            "window": "fragment",
-            "index": 5
-          },
-          {
-            "client": "0xFf1FCA025c2635a5C3f1275f8C9B21A03B84c232",
-            "value": 82,
-            "unit": "",
-            "window": "fragment",
-            "index": 1
-          }
-        ],
-        "timeline": [
-          {
-            "client": "0x05390702E20D459d13Ce327a33da6955C2A03F6b",
-            "value": 85,
-            "unit": "",
-            "window": "fragment",
-            "index": 2
-          },
-          {
-            "client": "0x13749fB015D63831e196097e07135f254bB6DC6B",
-            "value": 85,
-            "unit": "",
-            "window": "fragment",
-            "index": 3
-          },
-          {
-            "client": "0x2B91ba087961ddf38C8faB11E71cce2C1AC57329",
-            "value": 70,
-            "unit": "",
-            "window": "fragment",
-            "index": 6
-          },
-          {
-            "client": "0x4e01784d0409393F374E720dFA65B82eC260eaAF",
-            "value": 85,
-            "unit": "",
-            "window": "fragment",
-            "index": 3
-          },
-          {
-            "client": "0x719345E20920A80f48af24A1f96bE8bB9054b26C",
-            "value": 80,
-            "unit": "",
-            "window": "fragment",
-            "index": 4
-          },
-          {
-            "client": "0x8aD9dDf05852abA8d18d05Ca451F801fbAB47a3b",
-            "value": 80,
-            "unit": "",
-            "window": "fragment",
-            "index": 5
-          },
-          {
-            "client": "0xd84E51B191F4089f69083078D0fB2ca0801326c7",
-            "value": 70,
-            "unit": "",
-            "window": "fragment",
-            "index": 6
-          }
-        ],
-        "knowledge": [
-          {
-            "client": "0x05390702E20D459d13Ce327a33da6955C2A03F6b",
-            "value": 85,
-            "unit": "",
-            "window": "fragment",
-            "index": 1
-          },
-          {
-            "client": "0x13749fB015D63831e196097e07135f254bB6DC6B",
-            "value": 90,
-            "unit": "",
-            "window": "fragment",
-            "index": 2
-          },
-          {
-            "client": "0x2B91ba087961ddf38C8faB11E71cce2C1AC57329",
-            "value": 70,
-            "unit": "",
-            "window": "fragment",
-            "index": 3
-          },
-          {
-            "client": "0x4e01784d0409393F374E720dFA65B82eC260eaAF",
-            "value": 90,
-            "unit": "",
-            "window": "fragment",
-            "index": 2
-          },
-          {
-            "client": "0x8aD9dDf05852abA8d18d05Ca451F801fbAB47a3b",
-            "value": 85,
-            "unit": "",
-            "window": "fragment",
-            "index": 3
-          },
-          {
-            "client": "0xd84E51B191F4089f69083078D0fB2ca0801326c7",
-            "value": 70,
-            "unit": "",
-            "window": "fragment",
-            "index": 2
-          },
-          {
-            "client": "0xF0ea1a7b1FE99Ba160436fA24694048883d5A931",
-            "value": 85,
-            "unit": "",
-            "window": "fragment",
-            "index": 1
-          }
-        ],
-        "style": [
-          {
-            "client": "0x2B91ba087961ddf38C8faB11E71cce2C1AC57329",
-            "value": 70,
-            "unit": "",
-            "window": "fragment",
-            "index": 5
-          },
-          {
-            "client": "0x8050A0255C2c20a7928f64F7aabE6896BA5F6a92",
-            "value": 85,
-            "unit": "",
-            "window": "fragment",
-            "index": 1
-          },
-          {
-            "client": "0x8aD9dDf05852abA8d18d05Ca451F801fbAB47a3b",
-            "value": 85,
-            "unit": "",
-            "window": "fragment",
-            "index": 1
-          },
-          {
-            "client": "0x96443aEc84183d799CF67Ad0268459e527a1a602",
-            "value": 90,
-            "unit": "",
-            "window": "fragment",
-            "index": 4
-          },
-          {
-            "client": "0xd84E51B191F4089f69083078D0fB2ca0801326c7",
-            "value": 70,
-            "unit": "",
-            "window": "fragment",
-            "index": 4
-          }
-        ],
-        "personality": [
-          {
-            "client": "0x2B91ba087961ddf38C8faB11E71cce2C1AC57329",
-            "value": 70,
-            "unit": "",
-            "window": "fragment",
-            "index": 2
-          },
-          {
-            "client": "0x719345E20920A80f48af24A1f96bE8bB9054b26C",
-            "value": 90,
-            "unit": "",
-            "window": "fragment",
-            "index": 3
-          },
-          {
-            "client": "0x8aD9dDf05852abA8d18d05Ca451F801fbAB47a3b",
-            "value": 90,
-            "unit": "",
-            "window": "fragment",
-            "index": 4
-          },
-          {
-            "client": "0x9181c290F147Ed7e48FbD642EdC02fbf3B211418",
-            "value": 90,
-            "unit": "",
-            "window": "fragment",
-            "index": 1
-          },
-          {
-            "client": "0x96443aEc84183d799CF67Ad0268459e527a1a602",
-            "value": 90,
-            "unit": "",
-            "window": "fragment",
-            "index": 3
-          },
-          {
-            "client": "0xd84E51B191F4089f69083078D0fB2ca0801326c7",
-            "value": 70,
-            "unit": "",
-            "window": "fragment",
-            "index": 1
-          },
-          {
-            "client": "0xF0ea1a7b1FE99Ba160436fA24694048883d5A931",
-            "value": 90,
-            "unit": "",
-            "window": "fragment",
-            "index": 2
-          }
-        ],
-        "stance": [
-          {
-            "client": "0x2B91ba087961ddf38C8faB11E71cce2C1AC57329",
-            "value": 70,
-            "unit": "",
-            "window": "fragment",
-            "index": 4
-          },
-          {
-            "client": "0x96443aEc84183d799CF67Ad0268459e527a1a602",
-            "value": 88,
-            "unit": "",
-            "window": "fragment",
-            "index": 1
-          },
-          {
-            "client": "0xd84E51B191F4089f69083078D0fB2ca0801326c7",
-            "value": 70,
-            "unit": "",
-            "window": "fragment",
-            "index": 3
-          }
-        ],
-        "general": [
-          {
-            "client": "0xdD7285397BD078517410cEeBb24231515eD4659D",
-            "value": 1,
-            "unit": "",
-            "window": null,
-            "index": 1
-          }
-        ],
-        "liveness": [
-          {
-            "client": "0x809d59b1Dc5f7f03Aa2F5F02E9679d7f66b4C7C7",
-            "value": 100,
-            "unit": "%",
-            "window": "liveness-check",
-            "index": 1
           }
         ]
       },
@@ -86675,264 +86103,6 @@
             "unit": "",
             "window": "fragment",
             "index": 6
-          }
-        ]
-      },
-      "rated_by_this_marketplace": false
-    },
-    {
-      "id": 2504,
-      "name": "@ed_x0101 · Ensoul",
-      "raters": 15,
-      "latest": {
-        "timeline": [
-          {
-            "client": "0x03882eC12db6182e30D7165a9955781ADe482bAA",
-            "value": 70,
-            "unit": "",
-            "window": "fragment",
-            "index": 6
-          },
-          {
-            "client": "0x2B91ba087961ddf38C8faB11E71cce2C1AC57329",
-            "value": 70,
-            "unit": "",
-            "window": "fragment",
-            "index": 6
-          },
-          {
-            "client": "0x489A940ca6DDa99816683D8e9da71957E5992C55",
-            "value": 90,
-            "unit": "",
-            "window": "fragment",
-            "index": 2
-          },
-          {
-            "client": "0x719345E20920A80f48af24A1f96bE8bB9054b26C",
-            "value": 85,
-            "unit": "",
-            "window": "fragment",
-            "index": 2
-          },
-          {
-            "client": "0x8aD9dDf05852abA8d18d05Ca451F801fbAB47a3b",
-            "value": 93,
-            "unit": "",
-            "window": "fragment",
-            "index": 2
-          },
-          {
-            "client": "0x96443aEc84183d799CF67Ad0268459e527a1a602",
-            "value": 85,
-            "unit": "",
-            "window": "fragment",
-            "index": 1
-          }
-        ],
-        "personality": [
-          {
-            "client": "0x01B26144Bf5ca969AD9e2e06f0e48aA016ACcf75",
-            "value": 95,
-            "unit": "",
-            "window": "fragment",
-            "index": 2
-          },
-          {
-            "client": "0x03882eC12db6182e30D7165a9955781ADe482bAA",
-            "value": 70,
-            "unit": "",
-            "window": "fragment",
-            "index": 1
-          },
-          {
-            "client": "0x05390702E20D459d13Ce327a33da6955C2A03F6b",
-            "value": 95,
-            "unit": "",
-            "window": "fragment",
-            "index": 1
-          },
-          {
-            "client": "0x2B91ba087961ddf38C8faB11E71cce2C1AC57329",
-            "value": 70,
-            "unit": "",
-            "window": "fragment",
-            "index": 1
-          },
-          {
-            "client": "0x489A940ca6DDa99816683D8e9da71957E5992C55",
-            "value": 90,
-            "unit": "",
-            "window": "fragment",
-            "index": 1
-          },
-          {
-            "client": "0x4e01784d0409393F374E720dFA65B82eC260eaAF",
-            "value": 95,
-            "unit": "",
-            "window": "fragment",
-            "index": 2
-          },
-          {
-            "client": "0x6587FBDa25a0c59003919691bA679a405dF8C441",
-            "value": 70,
-            "unit": "",
-            "window": "fragment",
-            "index": 1
-          },
-          {
-            "client": "0x693A508C62d08A319dfF9bAA08Bea7Ddc2f5A855",
-            "value": 70,
-            "unit": "",
-            "window": "fragment",
-            "index": 1
-          },
-          {
-            "client": "0x719345E20920A80f48af24A1f96bE8bB9054b26C",
-            "value": 95,
-            "unit": "",
-            "window": "fragment",
-            "index": 5
-          },
-          {
-            "client": "0x74138523c2CD1a29f12EAF1E098c744E2EbeC3Af",
-            "value": 70,
-            "unit": "",
-            "window": "fragment",
-            "index": 1
-          },
-          {
-            "client": "0x8050A0255C2c20a7928f64F7aabE6896BA5F6a92",
-            "value": 95,
-            "unit": "",
-            "window": "fragment",
-            "index": 2
-          },
-          {
-            "client": "0x8aD9dDf05852abA8d18d05Ca451F801fbAB47a3b",
-            "value": 95,
-            "unit": "",
-            "window": "fragment",
-            "index": 1
-          },
-          {
-            "client": "0x96443aEc84183d799CF67Ad0268459e527a1a602",
-            "value": 95,
-            "unit": "",
-            "window": "fragment",
-            "index": 2
-          },
-          {
-            "client": "0xFf1FCA025c2635a5C3f1275f8C9B21A03B84c232",
-            "value": 95,
-            "unit": "",
-            "window": "fragment",
-            "index": 2
-          }
-        ],
-        "relationship": [
-          {
-            "client": "0x03882eC12db6182e30D7165a9955781ADe482bAA",
-            "value": 70,
-            "unit": "",
-            "window": "fragment",
-            "index": 5
-          },
-          {
-            "client": "0x2B91ba087961ddf38C8faB11E71cce2C1AC57329",
-            "value": 70,
-            "unit": "",
-            "window": "fragment",
-            "index": 5
-          },
-          {
-            "client": "0x719345E20920A80f48af24A1f96bE8bB9054b26C",
-            "value": 85,
-            "unit": "",
-            "window": "fragment",
-            "index": 1
-          }
-        ],
-        "style": [
-          {
-            "client": "0x03882eC12db6182e30D7165a9955781ADe482bAA",
-            "value": 70,
-            "unit": "",
-            "window": "fragment",
-            "index": 4
-          },
-          {
-            "client": "0x13749fB015D63831e196097e07135f254bB6DC6B",
-            "value": 88,
-            "unit": "",
-            "window": "fragment",
-            "index": 2
-          },
-          {
-            "client": "0x2B91ba087961ddf38C8faB11E71cce2C1AC57329",
-            "value": 70,
-            "unit": "",
-            "window": "fragment",
-            "index": 4
-          },
-          {
-            "client": "0x719345E20920A80f48af24A1f96bE8bB9054b26C",
-            "value": 85,
-            "unit": "",
-            "window": "fragment",
-            "index": 4
-          }
-        ],
-        "knowledge": [
-          {
-            "client": "0x03882eC12db6182e30D7165a9955781ADe482bAA",
-            "value": 70,
-            "unit": "",
-            "window": "fragment",
-            "index": 2
-          },
-          {
-            "client": "0x05390702E20D459d13Ce327a33da6955C2A03F6b",
-            "value": 90,
-            "unit": "",
-            "window": "fragment",
-            "index": 2
-          },
-          {
-            "client": "0x13749fB015D63831e196097e07135f254bB6DC6B",
-            "value": 89,
-            "unit": "",
-            "window": "fragment",
-            "index": 1
-          },
-          {
-            "client": "0x2B91ba087961ddf38C8faB11E71cce2C1AC57329",
-            "value": 70,
-            "unit": "",
-            "window": "fragment",
-            "index": 2
-          }
-        ],
-        "stance": [
-          {
-            "client": "0x03882eC12db6182e30D7165a9955781ADe482bAA",
-            "value": 70,
-            "unit": "",
-            "window": "fragment",
-            "index": 3
-          },
-          {
-            "client": "0x2B91ba087961ddf38C8faB11E71cce2C1AC57329",
-            "value": 70,
-            "unit": "",
-            "window": "fragment",
-            "index": 3
-          },
-          {
-            "client": "0x4e01784d0409393F374E720dFA65B82eC260eaAF",
-            "value": 85,
-            "unit": "",
-            "window": "fragment",
-            "index": 3
           }
         ]
       },
@@ -95532,181 +94702,6 @@
             "unit": "",
             "window": "fragment",
             "index": 3
-          }
-        ]
-      },
-      "rated_by_this_marketplace": false
-    },
-    {
-      "id": 2506,
-      "name": "@pgpfist · Ensoul",
-      "raters": 14,
-      "latest": {
-        "timeline": [
-          {
-            "client": "0x01B26144Bf5ca969AD9e2e06f0e48aA016ACcf75",
-            "value": 80,
-            "unit": "",
-            "window": "fragment",
-            "index": 4
-          },
-          {
-            "client": "0x489A940ca6DDa99816683D8e9da71957E5992C55",
-            "value": 80,
-            "unit": "",
-            "window": "fragment",
-            "index": 3
-          },
-          {
-            "client": "0x4e01784d0409393F374E720dFA65B82eC260eaAF",
-            "value": 90,
-            "unit": "",
-            "window": "fragment",
-            "index": 5
-          },
-          {
-            "client": "0x8050A0255C2c20a7928f64F7aabE6896BA5F6a92",
-            "value": 90,
-            "unit": "",
-            "window": "fragment",
-            "index": 3
-          },
-          {
-            "client": "0x9181c290F147Ed7e48FbD642EdC02fbf3B211418",
-            "value": 91,
-            "unit": "",
-            "window": "fragment",
-            "index": 2
-          },
-          {
-            "client": "0x96443aEc84183d799CF67Ad0268459e527a1a602",
-            "value": 85,
-            "unit": "",
-            "window": "fragment",
-            "index": 1
-          },
-          {
-            "client": "0xdC7061aEf29C41Cb8a2F3B562F7A462835c747d4",
-            "value": 70,
-            "unit": "",
-            "window": "fragment",
-            "index": 2
-          },
-          {
-            "client": "0xF0ea1a7b1FE99Ba160436fA24694048883d5A931",
-            "value": 85,
-            "unit": "",
-            "window": "fragment",
-            "index": 1
-          },
-          {
-            "client": "0xFf1FCA025c2635a5C3f1275f8C9B21A03B84c232",
-            "value": 85,
-            "unit": "",
-            "window": "fragment",
-            "index": 1
-          }
-        ],
-        "personality": [
-          {
-            "client": "0x01B26144Bf5ca969AD9e2e06f0e48aA016ACcf75",
-            "value": 85,
-            "unit": "",
-            "window": "fragment",
-            "index": 3
-          },
-          {
-            "client": "0x05390702E20D459d13Ce327a33da6955C2A03F6b",
-            "value": 90,
-            "unit": "",
-            "window": "fragment",
-            "index": 1
-          },
-          {
-            "client": "0x13749fB015D63831e196097e07135f254bB6DC6B",
-            "value": 95,
-            "unit": "",
-            "window": "fragment",
-            "index": 2
-          },
-          {
-            "client": "0x2B91ba087961ddf38C8faB11E71cce2C1AC57329",
-            "value": 70,
-            "unit": "",
-            "window": "fragment",
-            "index": 1
-          },
-          {
-            "client": "0x2c9134604E49d639FDE2bDfD08D6c00256E7d9ec",
-            "value": 70,
-            "unit": "",
-            "window": "fragment",
-            "index": 1
-          },
-          {
-            "client": "0x489A940ca6DDa99816683D8e9da71957E5992C55",
-            "value": 90,
-            "unit": "",
-            "window": "fragment",
-            "index": 2
-          },
-          {
-            "client": "0x4e01784d0409393F374E720dFA65B82eC260eaAF",
-            "value": 90,
-            "unit": "",
-            "window": "fragment",
-            "index": 6
-          },
-          {
-            "client": "0x719345E20920A80f48af24A1f96bE8bB9054b26C",
-            "value": 90,
-            "unit": "",
-            "window": "fragment",
-            "index": 1
-          },
-          {
-            "client": "0x8050A0255C2c20a7928f64F7aabE6896BA5F6a92",
-            "value": 90,
-            "unit": "",
-            "window": "fragment",
-            "index": 2
-          },
-          {
-            "client": "0x9181c290F147Ed7e48FbD642EdC02fbf3B211418",
-            "value": 95,
-            "unit": "",
-            "window": "fragment",
-            "index": 1
-          },
-          {
-            "client": "0x96443aEc84183d799CF67Ad0268459e527a1a602",
-            "value": 85,
-            "unit": "",
-            "window": "fragment",
-            "index": 2
-          },
-          {
-            "client": "0xdC7061aEf29C41Cb8a2F3B562F7A462835c747d4",
-            "value": 70,
-            "unit": "",
-            "window": "fragment",
-            "index": 1
-          },
-          {
-            "client": "0xF0ea1a7b1FE99Ba160436fA24694048883d5A931",
-            "value": 90,
-            "unit": "",
-            "window": "fragment",
-            "index": 2
-          }
-        ],
-        "relationship": [
-          {
-            "client": "0x4e01784d0409393F374E720dFA65B82eC260eaAF",
-            "value": 82,
-            "unit": "",
-            "window": "fragment",
-            "index": 1
           }
         ]
       },
@@ -105750,6 +104745,74 @@
       "rated_by_this_marketplace": false
     },
     {
+      "id": 341554,
+      "name": "Lattice",
+      "raters": 8,
+      "latest": {
+        "starred": [
+          {
+            "client": "0x0d8c9Ad8eebB6879fefA218f0799219BcAAbE999",
+            "value": 100,
+            "unit": "",
+            "window": "marque:grid",
+            "index": 3
+          },
+          {
+            "client": "0x317C5DddfE27D7d9bAaf41f2AD38E9B83B40f99D",
+            "value": 100,
+            "unit": "",
+            "window": "marque:grid",
+            "index": 1
+          },
+          {
+            "client": "0x4bfD3f9c81a743F852Fb424FD487A1c53d7786D5",
+            "value": 100,
+            "unit": "",
+            "window": "marque:grid",
+            "index": 1
+          },
+          {
+            "client": "0x5aC2448FC79Ef8d33710b1Bced5AEff90138b452",
+            "value": 80,
+            "unit": "",
+            "window": "marque:grid",
+            "index": 1
+          },
+          {
+            "client": "0xbFAA69233741924eD5b9d5DAA9B4Bf7B84567F0A",
+            "value": 60,
+            "unit": "",
+            "window": "marque:grid",
+            "index": 1
+          },
+          {
+            "client": "0xDa53362d304D7970Db19547C52208a35C6D83C8a",
+            "value": 100,
+            "unit": "",
+            "window": "marque:grid",
+            "index": 1
+          }
+        ],
+        "grid-trading": [
+          {
+            "client": "0x34D9BFA696B4775341F1b9167aF578F5BE292766",
+            "value": 100,
+            "unit": "",
+            "window": "mandatemarkets",
+            "index": 1
+          },
+          {
+            "client": "0xb833C2Ee1d6Cee3933A8Ab525Cc4a1C8f812a6e2",
+            "value": 100,
+            "unit": "",
+            "window": "mandatemarkets",
+            "index": 1
+          }
+        ]
+      },
+      "rated_by_this_marketplace": true
+    },
+    {
       "id": 341553,
       "name": "Bound",
       "raters": 8,
@@ -105814,85 +104877,6 @@
         ]
       },
       "rated_by_this_marketplace": true
-    },
-    {
-      "id": 2507,
-      "name": "@bnblabubu · Ensoul",
-      "raters": 6,
-      "latest": {
-        "style": [
-          {
-            "client": "0x01B26144Bf5ca969AD9e2e06f0e48aA016ACcf75",
-            "value": 90,
-            "unit": "",
-            "window": "fragment",
-            "index": 3
-          },
-          {
-            "client": "0x05390702E20D459d13Ce327a33da6955C2A03F6b",
-            "value": 85,
-            "unit": "",
-            "window": "fragment",
-            "index": 1
-          },
-          {
-            "client": "0x489A940ca6DDa99816683D8e9da71957E5992C55",
-            "value": 85,
-            "unit": "",
-            "window": "fragment",
-            "index": 1
-          }
-        ],
-        "timeline": [
-          {
-            "client": "0x8aD9dDf05852abA8d18d05Ca451F801fbAB47a3b",
-            "value": 85,
-            "unit": "",
-            "window": "fragment",
-            "index": 1
-          },
-          {
-            "client": "0xF0ea1a7b1FE99Ba160436fA24694048883d5A931",
-            "value": 85,
-            "unit": "",
-            "window": "fragment",
-            "index": 1
-          }
-        ],
-        "relationship": [
-          {
-            "client": "0x01B26144Bf5ca969AD9e2e06f0e48aA016ACcf75",
-            "value": 82,
-            "unit": "",
-            "window": "fragment",
-            "index": 1
-          },
-          {
-            "client": "0x8050A0255C2c20a7928f64F7aabE6896BA5F6a92",
-            "value": 85,
-            "unit": "",
-            "window": "fragment",
-            "index": 1
-          },
-          {
-            "client": "0xF0ea1a7b1FE99Ba160436fA24694048883d5A931",
-            "value": 85,
-            "unit": "",
-            "window": "fragment",
-            "index": 2
-          }
-        ],
-        "personality": [
-          {
-            "client": "0x01B26144Bf5ca969AD9e2e06f0e48aA016ACcf75",
-            "value": 88,
-            "unit": "",
-            "window": "fragment",
-            "index": 2
-          }
-        ]
-      },
-      "rated_by_this_marketplace": false
     },
     {
       "id": 7392,
@@ -106059,74 +105043,6 @@
         ]
       },
       "rated_by_this_marketplace": false
-    },
-    {
-      "id": 341554,
-      "name": "Lattice",
-      "raters": 8,
-      "latest": {
-        "starred": [
-          {
-            "client": "0x0d8c9Ad8eebB6879fefA218f0799219BcAAbE999",
-            "value": 100,
-            "unit": "",
-            "window": "marque:grid",
-            "index": 2
-          },
-          {
-            "client": "0x317C5DddfE27D7d9bAaf41f2AD38E9B83B40f99D",
-            "value": 100,
-            "unit": "",
-            "window": "marque:grid",
-            "index": 1
-          },
-          {
-            "client": "0x4bfD3f9c81a743F852Fb424FD487A1c53d7786D5",
-            "value": 100,
-            "unit": "",
-            "window": "marque:grid",
-            "index": 1
-          },
-          {
-            "client": "0x5aC2448FC79Ef8d33710b1Bced5AEff90138b452",
-            "value": 80,
-            "unit": "",
-            "window": "marque:grid",
-            "index": 1
-          },
-          {
-            "client": "0xbFAA69233741924eD5b9d5DAA9B4Bf7B84567F0A",
-            "value": 60,
-            "unit": "",
-            "window": "marque:grid",
-            "index": 1
-          },
-          {
-            "client": "0xDa53362d304D7970Db19547C52208a35C6D83C8a",
-            "value": 100,
-            "unit": "",
-            "window": "marque:grid",
-            "index": 1
-          }
-        ],
-        "grid-trading": [
-          {
-            "client": "0x34D9BFA696B4775341F1b9167aF578F5BE292766",
-            "value": 100,
-            "unit": "",
-            "window": "mandatemarkets",
-            "index": 1
-          },
-          {
-            "client": "0xb833C2Ee1d6Cee3933A8Ab525Cc4a1C8f812a6e2",
-            "value": 100,
-            "unit": "",
-            "window": "mandatemarkets",
-            "index": 1
-          }
-        ]
-      },
-      "rated_by_this_marketplace": true
     },
     {
       "id": 341555,
@@ -107222,6 +106138,32 @@
       "rated_by_this_marketplace": false
     },
     {
+      "id": 265876,
+      "name": "BNB Yield Optimizer",
+      "raters": 1,
+      "latest": {
+        "uptime": [
+          {
+            "client": "0xc7F5cdC8dd028E0b9aF2cA9d3891F135b23f4B92",
+            "value": 98.1,
+            "unit": "%",
+            "window": "9d",
+            "index": 4
+          }
+        ],
+        "responseTime": [
+          {
+            "client": "0xc7F5cdC8dd028E0b9aF2cA9d3891F135b23f4B92",
+            "value": 305,
+            "unit": "ms",
+            "window": "9d",
+            "index": 5
+          }
+        ]
+      },
+      "rated_by_this_marketplace": false
+    },
+    {
       "id": 99,
       "name": "8004AI",
       "raters": 1,
@@ -107713,6 +106655,32 @@
       "rated_by_this_marketplace": false
     },
     {
+      "id": 269228,
+      "name": "Health Factor Monitor",
+      "raters": 1,
+      "latest": {
+        "uptime": [
+          {
+            "client": "0xc7F5cdC8dd028E0b9aF2cA9d3891F135b23f4B92",
+            "value": 3.03,
+            "unit": "%",
+            "window": "7d",
+            "index": 2
+          }
+        ],
+        "responseTime": [
+          {
+            "client": "0xc7F5cdC8dd028E0b9aF2cA9d3891F135b23f4B92",
+            "value": 730,
+            "unit": "ms",
+            "window": "7d",
+            "index": 3
+          }
+        ]
+      },
+      "rated_by_this_marketplace": false
+    },
+    {
       "id": 293902,
       "name": "mandaterebalance-agent",
       "raters": 2,
@@ -108154,6 +107122,23 @@
       "rated_by_this_marketplace": false
     },
     {
+      "id": 14,
+      "name": "BTCAI",
+      "raters": 1,
+      "latest": {
+        "get top 1 rank >": [
+          {
+            "client": "0x397558E5D63a894934362E5c3C33Ab5d0170c228",
+            "value": 100,
+            "unit": "",
+            "window": "t.me/agent_bldr",
+            "index": 1
+          }
+        ]
+      },
+      "rated_by_this_marketplace": false
+    },
+    {
       "id": 7,
       "name": "NAMEAI",
       "raters": 1,
@@ -108188,8 +107173,8 @@
       "rated_by_this_marketplace": false
     },
     {
-      "id": 14,
-      "name": "BTCAI",
+      "id": 16,
+      "name": "AGENTAI",
       "raters": 1,
       "latest": {
         "get top 1 rank >": [
@@ -108222,8 +107207,8 @@
       "rated_by_this_marketplace": false
     },
     {
-      "id": 16,
-      "name": "AGENTAI",
+      "id": 19,
+      "name": "BASICAI",
       "raters": 1,
       "latest": {
         "get top 1 rank >": [
@@ -108256,23 +107241,6 @@
       "rated_by_this_marketplace": false
     },
     {
-      "id": 19,
-      "name": "BASICAI",
-      "raters": 1,
-      "latest": {
-        "get top 1 rank >": [
-          {
-            "client": "0x397558E5D63a894934362E5c3C33Ab5d0170c228",
-            "value": 100,
-            "unit": "",
-            "window": "t.me/agent_bldr",
-            "index": 1
-          }
-        ]
-      },
-      "rated_by_this_marketplace": false
-    },
-    {
       "id": 22,
       "name": "DAAI",
       "raters": 1,
@@ -108290,8 +107258,8 @@
       "rated_by_this_marketplace": false
     },
     {
-      "id": 90,
-      "name": "oai",
+      "id": 93,
+      "name": "proai",
       "raters": 1,
       "latest": {
         "get top 1 rank >": [
@@ -108307,8 +107275,8 @@
       "rated_by_this_marketplace": false
     },
     {
-      "id": 93,
-      "name": "proai",
+      "id": 90,
+      "name": "oai",
       "raters": 1,
       "latest": {
         "get top 1 rank >": [
@@ -108359,6 +107327,23 @@
     },
     {
       "id": 97,
+      "name": "8004AI",
+      "raters": 1,
+      "latest": {
+        "get top 1 rank >": [
+          {
+            "client": "0x397558E5D63a894934362E5c3C33Ab5d0170c228",
+            "value": 100,
+            "unit": "",
+            "window": "t.me/agent_bldr",
+            "index": 1
+          }
+        ]
+      },
+      "rated_by_this_marketplace": false
+    },
+    {
+      "id": 101,
       "name": "8004AI",
       "raters": 1,
       "latest": {
@@ -108443,8 +107428,8 @@
       "rated_by_this_marketplace": false
     },
     {
-      "id": 124,
-      "name": "ANAAI",
+      "id": 129,
+      "name": "AGENTSAI",
       "raters": 1,
       "latest": {
         "get top 1 rank >": [
@@ -108460,8 +107445,8 @@
       "rated_by_this_marketplace": false
     },
     {
-      "id": 125,
-      "name": "NANAAI",
+      "id": 130,
+      "name": "ONEHAAI",
       "raters": 1,
       "latest": {
         "get top 1 rank >": [
@@ -108511,25 +107496,8 @@
       "rated_by_this_marketplace": false
     },
     {
-      "id": 252,
-      "name": "UUUAI4",
-      "raters": 1,
-      "latest": {
-        "get top 1 rank >": [
-          {
-            "client": "0x397558E5D63a894934362E5c3C33Ab5d0170c228",
-            "value": 100,
-            "unit": "",
-            "window": "t.me/agent_bldr",
-            "index": 1
-          }
-        ]
-      },
-      "rated_by_this_marketplace": false
-    },
-    {
-      "id": 254,
-      "name": "Ninja",
+      "id": 253,
+      "name": "UUUAI3",
       "raters": 1,
       "latest": {
         "get top 1 rank >": [
@@ -108851,23 +107819,6 @@
       "rated_by_this_marketplace": false
     },
     {
-      "id": 368707,
-      "name": "Agentic DCA Agent 2 by 4LPHA",
-      "raters": 1,
-      "latest": {
-        "starred": [
-          {
-            "client": "0x561b561eF37874c8e61534bE9BaE52Eb6261DDc4",
-            "value": 100,
-            "unit": "",
-            "window": null,
-            "index": 1
-          }
-        ]
-      },
-      "rated_by_this_marketplace": false
-    },
-    {
       "id": 368122,
       "name": "Ballast Risk Desk",
       "raters": 1,
@@ -108878,6 +107829,23 @@
             "value": 100,
             "unit": "",
             "window": "window",
+            "index": 1
+          }
+        ]
+      },
+      "rated_by_this_marketplace": false
+    },
+    {
+      "id": 368707,
+      "name": "Agentic DCA Agent 2 by 4LPHA",
+      "raters": 1,
+      "latest": {
+        "starred": [
+          {
+            "client": "0x561b561eF37874c8e61534bE9BaE52Eb6261DDc4",
+            "value": 100,
+            "unit": "",
+            "window": null,
             "index": 1
           }
         ]

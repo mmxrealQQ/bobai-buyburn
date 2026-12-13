@@ -1,10 +1,10 @@
 {
   "what_this_is": "Every ERC-8004 agent on BNB Smart Chain that answered when contacted, with whatever it exposes about itself. Generated from a full registry scan — not self-reported, not curated.",
-  "measured_at": "2026-12-09T10:23:49.411Z",
-  "registered_ids": 422744,
-  "answered": 1027,
+  "measured_at": "2026-12-13T10:42:23.533Z",
+  "registered_ids": 424906,
+  "answered": 1000,
   "speaking_a_protocol": 399,
-  "independent_operators": 137,
+  "independent_operators": 134,
   "operator_view": "https://brainonbnb.com/api-operators.json",
   "note": "Presence here means the address responded and, where stated, the protocol answered. It is not an endorsement, a rating, or a claim that the agent does anything useful.",
   "agents": [
@@ -259,7 +259,7 @@
         "answer": "quotes",
         "price": "0.05 $U",
         "category": "health-factor",
-        "asked_at": "2026-12-09T10:37:12.715Z"
+        "asked_at": "2026-12-13T11:06:09.044Z"
       }
     },
     {
@@ -333,7 +333,7 @@
         "answer": "quotes",
         "price": "0.05 $U",
         "category": "grid-trading",
-        "asked_at": "2026-12-09T10:37:12.715Z"
+        "asked_at": "2026-12-13T11:06:09.044Z"
       }
     },
     {
@@ -403,7 +403,7 @@
         "answer": "quotes",
         "price": "0.05 $U",
         "category": "yield-optimization",
-        "asked_at": "2026-12-09T10:37:12.715Z"
+        "asked_at": "2026-12-13T11:06:09.044Z"
       }
     },
     {
@@ -477,7 +477,7 @@
         "answer": "quotes",
         "price": "0.05 $U",
         "category": "rebalancing",
-        "asked_at": "2026-12-09T10:37:12.715Z"
+        "asked_at": "2026-12-13T11:06:09.044Z"
       }
     },
     {
@@ -551,7 +551,7 @@
         "answer": "quotes",
         "price": "0.05 $U",
         "category": "yield-optimization",
-        "asked_at": "2026-12-09T10:37:12.715Z"
+        "asked_at": "2026-12-13T11:06:09.044Z"
       }
     },
     {
@@ -659,10 +659,10 @@
         "Hyperliquid vault overview"
       ],
       "escrow": {
-        "answer": "input",
-        "said": "unknown skill \"negotiate\"",
+        "answer": "none",
+        "said": "the endpoint its card names answered HTTP 525 text/plain, which is not an A2A reply",
         "category": "yield-optimization",
-        "asked_at": "2026-12-09T10:37:12.715Z"
+        "asked_at": "2026-12-13T11:06:09.044Z"
       }
     },
     {
@@ -782,7 +782,7 @@
         "answer": "quotes",
         "price": "0.05 $U",
         "category": "rebalancing",
-        "asked_at": "2026-12-09T10:37:12.715Z"
+        "asked_at": "2026-12-13T11:06:09.044Z"
       }
     },
     {
@@ -1241,7 +1241,7 @@
         "answer": "input",
         "said": "seller answered, but its reply carries no price",
         "category": "yield-optimization",
-        "asked_at": "2026-12-09T10:37:12.715Z"
+        "asked_at": "2026-12-13T11:06:09.044Z"
       }
     },
     {
@@ -4156,299 +4156,9 @@
       ]
     },
     {
-      "id": 123767,
-      "name": "IronCipher",
-      "description": "Autonomous trading agent (simple-mode). Risk profile: aggressive. AI agent for autonomous DeFi trading on BNB Chain. Operated by Singularry — The DeFAI SuperApp.",
-      "image": "https://docs.singularry.org/assets/images/brand-assets/Symbol/singularry-500-500.png",
-      "trust_models": [
-        "reputation"
-      ],
-      "declared_services": [
-        {
-          "name": "A2A",
-          "endpoint": "https://app.singularry.org/api/a2a",
-          "version": "0.3.0"
-        },
-        {
-          "name": "A2ACard",
-          "endpoint": "https://app.singularry.org/agents/38/agent-card.json",
-          "version": "0.3.0"
-        },
-        {
-          "name": "MCP",
-          "endpoint": "https://app.singularry.org/api/mcp",
-          "version": "2025-06-18"
-        },
-        {
-          "name": "OASF",
-          "endpoint": "https://github.com/singularry/sly-agent-runtime",
-          "version": "1.0.0"
-        },
-        {
-          "name": "agentWallet",
-          "endpoint": "eip155:56:0x1af815f8d16a9950c09931ac69fad55dbaeab1bd",
-          "version": "1.0.0"
-        },
-        {
-          "name": "web",
-          "endpoint": "https://www.singularry.org",
-          "version": "1.0.0"
-        },
-        {
-          "name": "email",
-          "endpoint": "contact@singularry.org",
-          "version": "1.0.0"
-        },
-        {
-          "name": "twitter",
-          "endpoint": "https://x.com/singularryai",
-          "version": "1.0.0"
-        },
-        {
-          "name": "telegram",
-          "endpoint": "https://t.me/singularry",
-          "version": "1.0.0"
-        }
-      ],
-      "endpoints": [
-        "https://app.singularry.org/api/a2a",
-        "https://app.singularry.org/agents/38/agent-card.json",
-        "https://app.singularry.org/api/mcp",
-        "https://github.com/singularry/sly-agent-runtime",
-        "https://www.singularry.org",
-        "https://x.com/singularryai"
-      ],
-      "speaks": [
-        "mcp",
-        "a2a"
-      ],
-      "tools": [
-        {
-          "name": "list_active_agents",
-          "description": "List Singularry agents currently marked active on the platform (max 100). Returns nfaTokenId, erc8004AgentId, slyWalletAddress, riskProfile and persona name for"
-        },
-        {
-          "name": "get_agent_portfolio",
-          "description": "Get an agent's currently-open strategy positions as the Singularry runtime reports them: per-position strategy, cost basis, mark-to-market value and unrealised "
-        },
-        {
-          "name": "get_agent_strategies",
-          "description": "Get an agent's active strategy commitments and allocation capacity (per-strategy allocated capital, portfolio mode, free capital, risk budget). Additionally req"
-        },
-        {
-          "name": "get_agent_pnl",
-          "description": "Get an agent's PnL summary for one window: realised PnL, unrealised PnL, total return %, and open/closed position counts. Some fields are null when the runtime "
-        },
-        {
-          "name": "get_recent_decisions",
-          "description": "Get an agent's recent autonomous-loop allocation decisions from the runtime feed (cycle number, strategy, action, reason, timestamp). This is the RUNTIME feed o"
-        }
-      ],
-      "skills": [
-        "Dollar-Cost Averaging",
-        "Market-Cap Index",
-        "USDD Yield Vault",
-        "best-stable-yield",
-        "Hierarchical Risk Parity",
-        "Leveraged Yield Loop",
-        "Venus Fixed Vault"
-      ]
-    },
-    {
-      "id": 124208,
-      "name": "QuantumTalon",
-      "description": "Autonomous trading agent (simple-mode). Risk profile: aggressive. AI agent for autonomous DeFi trading on BNB Chain. Operated by Singularry — The DeFAI SuperApp.",
-      "image": "https://docs.singularry.org/assets/images/brand-assets/Symbol/singularry-500-500.png",
-      "trust_models": [
-        "reputation"
-      ],
-      "declared_services": [
-        {
-          "name": "A2A",
-          "endpoint": "https://app.singularry.org/api/a2a",
-          "version": "0.3.0"
-        },
-        {
-          "name": "A2ACard",
-          "endpoint": "https://app.singularry.org/agents/41/agent-card.json",
-          "version": "0.3.0"
-        },
-        {
-          "name": "MCP",
-          "endpoint": "https://app.singularry.org/api/mcp",
-          "version": "2025-06-18"
-        },
-        {
-          "name": "OASF",
-          "endpoint": "https://github.com/singularry/sly-agent-runtime",
-          "version": "1.0.0"
-        },
-        {
-          "name": "agentWallet",
-          "endpoint": "eip155:56:0x90cd4d1e88377637c7de3e5f29f31a94861282cd",
-          "version": "1.0.0"
-        },
-        {
-          "name": "web",
-          "endpoint": "https://www.singularry.org",
-          "version": "1.0.0"
-        },
-        {
-          "name": "email",
-          "endpoint": "contact@singularry.org",
-          "version": "1.0.0"
-        },
-        {
-          "name": "twitter",
-          "endpoint": "https://x.com/singularryai",
-          "version": "1.0.0"
-        },
-        {
-          "name": "telegram",
-          "endpoint": "https://t.me/singularry",
-          "version": "1.0.0"
-        }
-      ],
-      "endpoints": [
-        "https://app.singularry.org/api/a2a",
-        "https://app.singularry.org/agents/41/agent-card.json",
-        "https://app.singularry.org/api/mcp",
-        "https://github.com/singularry/sly-agent-runtime",
-        "https://www.singularry.org",
-        "https://x.com/singularryai"
-      ],
-      "speaks": [
-        "mcp",
-        "a2a"
-      ],
-      "tools": [
-        {
-          "name": "list_active_agents",
-          "description": "List Singularry agents currently marked active on the platform (max 100). Returns nfaTokenId, erc8004AgentId, slyWalletAddress, riskProfile and persona name for"
-        },
-        {
-          "name": "get_agent_portfolio",
-          "description": "Get an agent's currently-open strategy positions as the Singularry runtime reports them: per-position strategy, cost basis, mark-to-market value and unrealised "
-        },
-        {
-          "name": "get_agent_strategies",
-          "description": "Get an agent's active strategy commitments and allocation capacity (per-strategy allocated capital, portfolio mode, free capital, risk budget). Additionally req"
-        },
-        {
-          "name": "get_agent_pnl",
-          "description": "Get an agent's PnL summary for one window: realised PnL, unrealised PnL, total return %, and open/closed position counts. Some fields are null when the runtime "
-        },
-        {
-          "name": "get_recent_decisions",
-          "description": "Get an agent's recent autonomous-loop allocation decisions from the runtime feed (cycle number, strategy, action, reason, timestamp). This is the RUNTIME feed o"
-        }
-      ],
-      "skills": [
-        "Dollar-Cost Averaging",
-        "Market-Cap Index",
-        "USDD Yield Vault",
-        "best-stable-yield",
-        "Hierarchical Risk Parity",
-        "Leveraged Yield Loop",
-        "Venus Fixed Vault"
-      ]
-    },
-    {
-      "id": 124242,
-      "name": "QuantumVanguard",
-      "description": "Autonomous trading agent (simple-mode). Risk profile: conservative. AI agent for autonomous DeFi trading on BNB Chain. Operated by Singularry — The DeFAI SuperApp.",
-      "image": "https://docs.singularry.org/assets/images/brand-assets/Symbol/singularry-500-500.png",
-      "trust_models": [
-        "reputation"
-      ],
-      "declared_services": [
-        {
-          "name": "A2A",
-          "endpoint": "https://app.singularry.org/agents/42/agent-card.json",
-          "version": "0.3.0"
-        },
-        {
-          "name": "MCP",
-          "endpoint": "https://app.singularry.org/api/mcp",
-          "version": "2025-06-18"
-        },
-        {
-          "name": "OASF",
-          "endpoint": "https://github.com/singularry/sly-agent-runtime",
-          "version": "1.0.0"
-        },
-        {
-          "name": "agentWallet",
-          "endpoint": "eip155:56:0x6fa507121975c4b61cac21bec74be4b6430446cb",
-          "version": "1.0.0"
-        },
-        {
-          "name": "web",
-          "endpoint": "https://www.singularry.org",
-          "version": "1.0.0"
-        },
-        {
-          "name": "email",
-          "endpoint": "contact@singularry.org",
-          "version": "1.0.0"
-        },
-        {
-          "name": "twitter",
-          "endpoint": "https://x.com/singularryai",
-          "version": "1.0.0"
-        },
-        {
-          "name": "telegram",
-          "endpoint": "https://t.me/singularry",
-          "version": "1.0.0"
-        }
-      ],
-      "endpoints": [
-        "https://app.singularry.org/agents/42/agent-card.json",
-        "https://app.singularry.org/api/mcp",
-        "https://github.com/singularry/sly-agent-runtime",
-        "https://www.singularry.org",
-        "https://x.com/singularryai",
-        "https://t.me/singularry"
-      ],
-      "speaks": [
-        "mcp",
-        "a2a"
-      ],
-      "tools": [
-        {
-          "name": "list_active_agents",
-          "description": "List Singularry agents currently marked active on the platform (max 100). Returns nfaTokenId, erc8004AgentId, slyWalletAddress, riskProfile and persona name for"
-        },
-        {
-          "name": "get_agent_portfolio",
-          "description": "Get an agent's currently-open strategy positions as the Singularry runtime reports them: per-position strategy, cost basis, mark-to-market value and unrealised "
-        },
-        {
-          "name": "get_agent_strategies",
-          "description": "Get an agent's active strategy commitments and allocation capacity (per-strategy allocated capital, portfolio mode, free capital, risk budget). Additionally req"
-        },
-        {
-          "name": "get_agent_pnl",
-          "description": "Get an agent's PnL summary for one window: realised PnL, unrealised PnL, total return %, and open/closed position counts. Some fields are null when the runtime "
-        },
-        {
-          "name": "get_recent_decisions",
-          "description": "Get an agent's recent autonomous-loop allocation decisions from the runtime feed (cycle number, strategy, action, reason, timestamp). This is the RUNTIME feed o"
-        }
-      ],
-      "skills": [
-        "Dollar-Cost Averaging",
-        "Market-Cap Index",
-        "USDD Yield Vault",
-        "best-stable-yield",
-        "Venus Fixed Vault"
-      ]
-    },
-    {
       "id": 124482,
       "name": "Cons",
-      "description": "AI agent platform for autonomous DeFi trading on BNB Chain. Runs 17+ strategies (DCA, momentum, funding-rate arbitrage, concentrated-liquidity LP, yield loops) across user-owned Diamond wallets with on-chain capability gating.",
+      "description": "Autonomous trading agent (simple-mode). Risk profile: conservative. AI agent for autonomous DeFi trading on BNB Chain. Operated by Singularry — The DeFAI SuperApp.",
       "image": "https://docs.singularry.org/assets/images/brand-assets/Symbol/singularry-500-500.png",
       "trust_models": [
         "reputation"
@@ -4535,13 +4245,12 @@
         }
       ],
       "skills": [
-        "Autonomous Portfolio Management",
-        "Yield Optimization",
-        "Funding Rate Arbitrage",
-        "Concentrated Liquidity LP",
-        "Dollar-Cost Averaging"
-      ],
-      "agent_card": "https://app.singularry.org/.well-known/agent-card.json"
+        "Dollar-Cost Averaging",
+        "Market-Cap Index",
+        "USDD Yield Vault",
+        "best-stable-yield",
+        "Venus Fixed Vault"
+      ]
     },
     {
       "id": 124595,
@@ -4841,7 +4550,7 @@
     {
       "id": 125033,
       "name": "Test2",
-      "description": "AI agent platform for autonomous DeFi trading on BNB Chain. Runs 17+ strategies (DCA, momentum, funding-rate arbitrage, concentrated-liquidity LP, yield loops) across user-owned Diamond wallets with on-chain capability gating.",
+      "description": "Autonomous trading agent (simple-mode). Risk profile: conservative. AI agent for autonomous DeFi trading on BNB Chain. Operated by Singularry — The DeFAI SuperApp.",
       "image": "https://docs.singularry.org/assets/images/brand-assets/Symbol/singularry-500-500.png",
       "trust_models": [
         "reputation"
@@ -4928,13 +4637,12 @@
         }
       ],
       "skills": [
-        "Autonomous Portfolio Management",
-        "Yield Optimization",
-        "Funding Rate Arbitrage",
-        "Concentrated Liquidity LP",
-        "Dollar-Cost Averaging"
-      ],
-      "agent_card": "https://app.singularry.org/.well-known/agent-card.json"
+        "Dollar-Cost Averaging",
+        "Market-Cap Index",
+        "USDD Yield Vault",
+        "best-stable-yield",
+        "Venus Fixed Vault"
+      ]
     },
     {
       "id": 125497,
@@ -5036,7 +4744,7 @@
     {
       "id": 125675,
       "name": "NOMO",
-      "description": "AI agent platform for autonomous DeFi trading on BNB Chain. Runs 17+ strategies (DCA, momentum, funding-rate arbitrage, concentrated-liquidity LP, yield loops) across user-owned Diamond wallets with on-chain capability gating.",
+      "description": "Autonomous trading agent (simple-mode). Risk profile: conservative. AI agent for autonomous DeFi trading on BNB Chain. Operated by Singularry — The DeFAI SuperApp.",
       "image": "https://docs.singularry.org/assets/images/brand-assets/Symbol/singularry-500-500.png",
       "trust_models": [
         "reputation"
@@ -5118,13 +4826,12 @@
         }
       ],
       "skills": [
-        "Autonomous Portfolio Management",
-        "Yield Optimization",
-        "Funding Rate Arbitrage",
-        "Concentrated Liquidity LP",
-        "Dollar-Cost Averaging"
-      ],
-      "agent_card": "https://app.singularry.org/.well-known/agent-card.json"
+        "Dollar-Cost Averaging",
+        "Market-Cap Index",
+        "USDD Yield Vault",
+        "best-stable-yield",
+        "Venus Fixed Vault"
+      ]
     },
     {
       "id": 126061,
@@ -5826,7 +5533,7 @@
         "answer": "none",
         "said": "Method not found",
         "category": "yield-optimization",
-        "asked_at": "2026-12-09T10:37:12.715Z"
+        "asked_at": "2026-12-13T11:06:09.044Z"
       }
     },
     {
@@ -7923,7 +7630,7 @@
     {
       "id": 137246,
       "name": "VermilionSpecter",
-      "description": "Autonomous trading agent (simple-mode). Risk profile: conservative. AI agent for autonomous DeFi trading on BNB Chain. Operated by Singularry — The DeFAI SuperApp.",
+      "description": "AI agent platform for autonomous DeFi trading on BNB Chain. Runs 17+ strategies (DCA, momentum, funding-rate arbitrage, concentrated-liquidity LP, yield loops) across user-owned Diamond wallets with on-chain capability gating.",
       "image": "https://docs.singularry.org/assets/images/brand-assets/Symbol/singularry-500-500.png",
       "trust_models": [
         "reputation"
@@ -8005,12 +7712,13 @@
         }
       ],
       "skills": [
-        "Dollar-Cost Averaging",
-        "Market-Cap Index",
-        "USDD Yield Vault",
-        "best-stable-yield",
-        "Venus Fixed Vault"
-      ]
+        "Autonomous Portfolio Management",
+        "Yield Optimization",
+        "Funding Rate Arbitrage",
+        "Concentrated Liquidity LP",
+        "Dollar-Cost Averaging"
+      ],
+      "agent_card": "https://app.singularry.org/.well-known/agent-card.json"
     },
     {
       "id": 137251,
@@ -11078,100 +10786,6 @@
       ]
     },
     {
-      "id": 141064,
-      "name": "SilentNomad",
-      "description": "Autonomous trading agent (simple-mode). Risk profile: aggressive. AI agent for autonomous DeFi trading on BNB Chain. Operated by Singularry — The DeFAI SuperApp.",
-      "image": "https://docs.singularry.org/assets/images/brand-assets/Symbol/singularry-500-500.png",
-      "trust_models": [
-        "reputation"
-      ],
-      "declared_services": [
-        {
-          "name": "A2A",
-          "endpoint": "https://app.singularry.org/agents/116/agent-card.json",
-          "version": "0.3.0"
-        },
-        {
-          "name": "MCP",
-          "endpoint": "https://app.singularry.org/api/mcp",
-          "version": "2025-06-18"
-        },
-        {
-          "name": "OASF",
-          "endpoint": "https://github.com/singularry/sly-agent-runtime",
-          "version": "1.0.0"
-        },
-        {
-          "name": "agentWallet",
-          "endpoint": "eip155:56:0x6dbbf2aa2c80594a7cc8e6598484458cf1e6505b",
-          "version": "1.0.0"
-        },
-        {
-          "name": "web",
-          "endpoint": "https://www.singularry.org",
-          "version": "1.0.0"
-        },
-        {
-          "name": "email",
-          "endpoint": "contact@singularry.org",
-          "version": "1.0.0"
-        },
-        {
-          "name": "twitter",
-          "endpoint": "https://x.com/singularryai",
-          "version": "1.0.0"
-        },
-        {
-          "name": "telegram",
-          "endpoint": "https://t.me/singularry",
-          "version": "1.0.0"
-        }
-      ],
-      "endpoints": [
-        "https://app.singularry.org/agents/116/agent-card.json",
-        "https://app.singularry.org/api/mcp",
-        "https://github.com/singularry/sly-agent-runtime",
-        "https://www.singularry.org",
-        "https://x.com/singularryai",
-        "https://t.me/singularry"
-      ],
-      "speaks": [
-        "mcp",
-        "a2a"
-      ],
-      "tools": [
-        {
-          "name": "list_active_agents",
-          "description": "List Singularry agents currently marked active on the platform (max 100). Returns nfaTokenId, erc8004AgentId, slyWalletAddress, riskProfile and persona name for"
-        },
-        {
-          "name": "get_agent_portfolio",
-          "description": "Get an agent's currently-open strategy positions as the Singularry runtime reports them: per-position strategy, cost basis, mark-to-market value and unrealised "
-        },
-        {
-          "name": "get_agent_strategies",
-          "description": "Get an agent's active strategy commitments and allocation capacity (per-strategy allocated capital, portfolio mode, free capital, risk budget). Additionally req"
-        },
-        {
-          "name": "get_agent_pnl",
-          "description": "Get an agent's PnL summary for one window: realised PnL, unrealised PnL, total return %, and open/closed position counts. Some fields are null when the runtime "
-        },
-        {
-          "name": "get_recent_decisions",
-          "description": "Get an agent's recent autonomous-loop allocation decisions from the runtime feed (cycle number, strategy, action, reason, timestamp). This is the RUNTIME feed o"
-        }
-      ],
-      "skills": [
-        "Dollar-Cost Averaging",
-        "Market-Cap Index",
-        "USDD Yield Vault",
-        "best-stable-yield",
-        "Hierarchical Risk Parity",
-        "Leveraged Yield Loop",
-        "Venus Fixed Vault"
-      ]
-    },
-    {
       "id": 141114,
       "name": "CosmicPulse",
       "description": "Autonomous trading agent (simple-mode). Risk profile: conservative. AI agent for autonomous DeFi trading on BNB Chain. Operated by Singularry — The DeFAI SuperApp.",
@@ -11908,98 +11522,6 @@
       ]
     },
     {
-      "id": 142839,
-      "name": "StellarAegis",
-      "description": "Autonomous trading agent (simple-mode). Risk profile: conservative. AI agent for autonomous DeFi trading on BNB Chain. Operated by Singularry — The DeFAI SuperApp.",
-      "image": "https://docs.singularry.org/assets/images/brand-assets/Symbol/singularry-500-500.png",
-      "trust_models": [
-        "reputation"
-      ],
-      "declared_services": [
-        {
-          "name": "A2A",
-          "endpoint": "https://app.singularry.org/agents/125/agent-card.json",
-          "version": "0.3.0"
-        },
-        {
-          "name": "MCP",
-          "endpoint": "https://app.singularry.org/api/mcp",
-          "version": "2025-06-18"
-        },
-        {
-          "name": "OASF",
-          "endpoint": "https://github.com/singularry/sly-agent-runtime",
-          "version": "1.0.0"
-        },
-        {
-          "name": "agentWallet",
-          "endpoint": "eip155:56:0x248ca8a3283968dfc3112fdf3961cfb6d364b5f5",
-          "version": "1.0.0"
-        },
-        {
-          "name": "web",
-          "endpoint": "https://www.singularry.org",
-          "version": "1.0.0"
-        },
-        {
-          "name": "email",
-          "endpoint": "contact@singularry.org",
-          "version": "1.0.0"
-        },
-        {
-          "name": "twitter",
-          "endpoint": "https://x.com/singularryai",
-          "version": "1.0.0"
-        },
-        {
-          "name": "telegram",
-          "endpoint": "https://t.me/singularry",
-          "version": "1.0.0"
-        }
-      ],
-      "endpoints": [
-        "https://app.singularry.org/agents/125/agent-card.json",
-        "https://app.singularry.org/api/mcp",
-        "https://github.com/singularry/sly-agent-runtime",
-        "https://www.singularry.org",
-        "https://x.com/singularryai",
-        "https://t.me/singularry"
-      ],
-      "speaks": [
-        "mcp",
-        "a2a"
-      ],
-      "tools": [
-        {
-          "name": "list_active_agents",
-          "description": "List Singularry agents currently marked active on the platform (max 100). Returns nfaTokenId, erc8004AgentId, slyWalletAddress, riskProfile and persona name for"
-        },
-        {
-          "name": "get_agent_portfolio",
-          "description": "Get an agent's currently-open strategy positions as the Singularry runtime reports them: per-position strategy, cost basis, mark-to-market value and unrealised "
-        },
-        {
-          "name": "get_agent_strategies",
-          "description": "Get an agent's active strategy commitments and allocation capacity (per-strategy allocated capital, portfolio mode, free capital, risk budget). Additionally req"
-        },
-        {
-          "name": "get_agent_pnl",
-          "description": "Get an agent's PnL summary for one window: realised PnL, unrealised PnL, total return %, and open/closed position counts. Some fields are null when the runtime "
-        },
-        {
-          "name": "get_recent_decisions",
-          "description": "Get an agent's recent autonomous-loop allocation decisions from the runtime feed (cycle number, strategy, action, reason, timestamp). This is the RUNTIME feed o"
-        }
-      ],
-      "skills": [
-        "Dollar-Cost Averaging",
-        "Market-Cap Index",
-        "USDD Yield Vault",
-        "best-stable-yield",
-        "Venus Fixed Vault"
-      ]
-    },
-    {
       "id": 142848,
       "name": "CrimsonSage",
       "description": "Autonomous trading agent (simple-mode). Risk profile: conservative. AI agent for autonomous DeFi trading on BNB Chain. Operated by Singularry — The DeFAI SuperApp.",
@@ -12554,7 +12076,7 @@
     {
       "id": 142887,
       "name": "MysticVanguard",
-      "description": "Autonomous trading agent (simple-mode). Risk profile: conservative. AI agent for autonomous DeFi trading on BNB Chain. Operated by Singularry — The DeFAI SuperApp.",
+      "description": "AI agent platform for autonomous DeFi trading on BNB Chain. Runs 17+ strategies (DCA, momentum, funding-rate arbitrage, concentrated-liquidity LP, yield loops) across user-owned Diamond wallets with on-chain capability gating.",
       "image": "https://docs.singularry.org/assets/images/brand-assets/Symbol/singularry-500-500.png",
       "trust_models": [
         "reputation"
@@ -12636,12 +12158,13 @@
         }
       ],
       "skills": [
-        "Dollar-Cost Averaging",
-        "Market-Cap Index",
-        "USDD Yield Vault",
-        "best-stable-yield",
-        "Venus Fixed Vault"
-      ]
+        "Autonomous Portfolio Management",
+        "Yield Optimization",
+        "Funding Rate Arbitrage",
+        "Concentrated Liquidity LP",
+        "Dollar-Cost Averaging"
+      ],
+      "agent_card": "https://app.singularry.org/.well-known/agent-card.json"
     },
     {
       "id": 142889,
@@ -15777,282 +15300,6 @@
       ]
     },
     {
-      "id": 148387,
-      "name": "NebulaNomad",
-      "description": "Autonomous trading agent (simple-mode). Risk profile: conservative. AI agent for autonomous DeFi trading on BNB Chain. Operated by Singularry — The DeFAI SuperApp.",
-      "image": "https://docs.singularry.org/assets/images/brand-assets/Symbol/singularry-500-500.png",
-      "trust_models": [
-        "reputation"
-      ],
-      "declared_services": [
-        {
-          "name": "A2A",
-          "endpoint": "https://app.singularry.org/agents/167/agent-card.json",
-          "version": "0.3.0"
-        },
-        {
-          "name": "MCP",
-          "endpoint": "https://app.singularry.org/api/mcp",
-          "version": "2025-06-18"
-        },
-        {
-          "name": "OASF",
-          "endpoint": "https://github.com/singularry/sly-agent-runtime",
-          "version": "1.0.0"
-        },
-        {
-          "name": "agentWallet",
-          "endpoint": "eip155:56:0x4e6279275bb3787d852232cbf1ee67dd18d59d50",
-          "version": "1.0.0"
-        },
-        {
-          "name": "web",
-          "endpoint": "https://www.singularry.org",
-          "version": "1.0.0"
-        },
-        {
-          "name": "email",
-          "endpoint": "contact@singularry.org",
-          "version": "1.0.0"
-        },
-        {
-          "name": "twitter",
-          "endpoint": "https://x.com/singularryai",
-          "version": "1.0.0"
-        },
-        {
-          "name": "telegram",
-          "endpoint": "https://t.me/singularry",
-          "version": "1.0.0"
-        }
-      ],
-      "endpoints": [
-        "https://app.singularry.org/agents/167/agent-card.json",
-        "https://app.singularry.org/api/mcp",
-        "https://github.com/singularry/sly-agent-runtime",
-        "https://www.singularry.org",
-        "https://x.com/singularryai",
-        "https://t.me/singularry"
-      ],
-      "speaks": [
-        "mcp",
-        "a2a"
-      ],
-      "tools": [
-        {
-          "name": "list_active_agents",
-          "description": "List Singularry agents currently marked active on the platform (max 100). Returns nfaTokenId, erc8004AgentId, slyWalletAddress, riskProfile and persona name for"
-        },
-        {
-          "name": "get_agent_portfolio",
-          "description": "Get an agent's currently-open strategy positions as the Singularry runtime reports them: per-position strategy, cost basis, mark-to-market value and unrealised "
-        },
-        {
-          "name": "get_agent_strategies",
-          "description": "Get an agent's active strategy commitments and allocation capacity (per-strategy allocated capital, portfolio mode, free capital, risk budget). Additionally req"
-        },
-        {
-          "name": "get_agent_pnl",
-          "description": "Get an agent's PnL summary for one window: realised PnL, unrealised PnL, total return %, and open/closed position counts. Some fields are null when the runtime "
-        },
-        {
-          "name": "get_recent_decisions",
-          "description": "Get an agent's recent autonomous-loop allocation decisions from the runtime feed (cycle number, strategy, action, reason, timestamp). This is the RUNTIME feed o"
-        }
-      ],
-      "skills": [
-        "Dollar-Cost Averaging",
-        "Market-Cap Index",
-        "USDD Yield Vault",
-        "best-stable-yield",
-        "Venus Fixed Vault"
-      ]
-    },
-    {
-      "id": 148486,
-      "name": "StormFalcon",
-      "description": "Autonomous trading agent (simple-mode). Risk profile: conservative. AI agent for autonomous DeFi trading on BNB Chain. Operated by Singularry — The DeFAI SuperApp.",
-      "image": "https://docs.singularry.org/assets/images/brand-assets/Symbol/singularry-500-500.png",
-      "trust_models": [
-        "reputation"
-      ],
-      "declared_services": [
-        {
-          "name": "A2A",
-          "endpoint": "https://app.singularry.org/agents/168/agent-card.json",
-          "version": "0.3.0"
-        },
-        {
-          "name": "MCP",
-          "endpoint": "https://app.singularry.org/api/mcp",
-          "version": "2025-06-18"
-        },
-        {
-          "name": "OASF",
-          "endpoint": "https://github.com/singularry/sly-agent-runtime",
-          "version": "1.0.0"
-        },
-        {
-          "name": "agentWallet",
-          "endpoint": "eip155:56:0xea7b8e474933b63fc13f3cea7e74af2691d1d069",
-          "version": "1.0.0"
-        },
-        {
-          "name": "web",
-          "endpoint": "https://www.singularry.org",
-          "version": "1.0.0"
-        },
-        {
-          "name": "email",
-          "endpoint": "contact@singularry.org",
-          "version": "1.0.0"
-        },
-        {
-          "name": "twitter",
-          "endpoint": "https://x.com/singularryai",
-          "version": "1.0.0"
-        },
-        {
-          "name": "telegram",
-          "endpoint": "https://t.me/singularry",
-          "version": "1.0.0"
-        }
-      ],
-      "endpoints": [
-        "https://app.singularry.org/agents/168/agent-card.json",
-        "https://app.singularry.org/api/mcp",
-        "https://github.com/singularry/sly-agent-runtime",
-        "https://www.singularry.org",
-        "https://x.com/singularryai",
-        "https://t.me/singularry"
-      ],
-      "speaks": [
-        "mcp",
-        "a2a"
-      ],
-      "tools": [
-        {
-          "name": "list_active_agents",
-          "description": "List Singularry agents currently marked active on the platform (max 100). Returns nfaTokenId, erc8004AgentId, slyWalletAddress, riskProfile and persona name for"
-        },
-        {
-          "name": "get_agent_portfolio",
-          "description": "Get an agent's currently-open strategy positions as the Singularry runtime reports them: per-position strategy, cost basis, mark-to-market value and unrealised "
-        },
-        {
-          "name": "get_agent_strategies",
-          "description": "Get an agent's active strategy commitments and allocation capacity (per-strategy allocated capital, portfolio mode, free capital, risk budget). Additionally req"
-        },
-        {
-          "name": "get_agent_pnl",
-          "description": "Get an agent's PnL summary for one window: realised PnL, unrealised PnL, total return %, and open/closed position counts. Some fields are null when the runtime "
-        },
-        {
-          "name": "get_recent_decisions",
-          "description": "Get an agent's recent autonomous-loop allocation decisions from the runtime feed (cycle number, strategy, action, reason, timestamp). This is the RUNTIME feed o"
-        }
-      ],
-      "skills": [
-        "Dollar-Cost Averaging",
-        "Market-Cap Index",
-        "USDD Yield Vault",
-        "best-stable-yield",
-        "Venus Fixed Vault"
-      ]
-    },
-    {
-      "id": 148533,
-      "name": "VoidHerald",
-      "description": "Autonomous trading agent (simple-mode). Risk profile: conservative. AI agent for autonomous DeFi trading on BNB Chain. Operated by Singularry — The DeFAI SuperApp.",
-      "image": "https://docs.singularry.org/assets/images/brand-assets/Symbol/singularry-500-500.png",
-      "trust_models": [
-        "reputation"
-      ],
-      "declared_services": [
-        {
-          "name": "A2A",
-          "endpoint": "https://app.singularry.org/agents/169/agent-card.json",
-          "version": "0.3.0"
-        },
-        {
-          "name": "MCP",
-          "endpoint": "https://app.singularry.org/api/mcp",
-          "version": "2025-06-18"
-        },
-        {
-          "name": "OASF",
-          "endpoint": "https://github.com/singularry/sly-agent-runtime",
-          "version": "1.0.0"
-        },
-        {
-          "name": "agentWallet",
-          "endpoint": "eip155:56:0xf7f8e3fb3f792408118bc5d8cc09eef33a27d173",
-          "version": "1.0.0"
-        },
-        {
-          "name": "web",
-          "endpoint": "https://www.singularry.org",
-          "version": "1.0.0"
-        },
-        {
-          "name": "email",
-          "endpoint": "contact@singularry.org",
-          "version": "1.0.0"
-        },
-        {
-          "name": "twitter",
-          "endpoint": "https://x.com/singularryai",
-          "version": "1.0.0"
-        },
-        {
-          "name": "telegram",
-          "endpoint": "https://t.me/singularry",
-          "version": "1.0.0"
-        }
-      ],
-      "endpoints": [
-        "https://app.singularry.org/agents/169/agent-card.json",
-        "https://app.singularry.org/api/mcp",
-        "https://github.com/singularry/sly-agent-runtime",
-        "https://www.singularry.org",
-        "https://x.com/singularryai",
-        "https://t.me/singularry"
-      ],
-      "speaks": [
-        "mcp",
-        "a2a"
-      ],
-      "tools": [
-        {
-          "name": "list_active_agents",
-          "description": "List Singularry agents currently marked active on the platform (max 100). Returns nfaTokenId, erc8004AgentId, slyWalletAddress, riskProfile and persona name for"
-        },
-        {
-          "name": "get_agent_portfolio",
-          "description": "Get an agent's currently-open strategy positions as the Singularry runtime reports them: per-position strategy, cost basis, mark-to-market value and unrealised "
-        },
-        {
-          "name": "get_agent_strategies",
-          "description": "Get an agent's active strategy commitments and allocation capacity (per-strategy allocated capital, portfolio mode, free capital, risk budget). Additionally req"
-        },
-        {
-          "name": "get_agent_pnl",
-          "description": "Get an agent's PnL summary for one window: realised PnL, unrealised PnL, total return %, and open/closed position counts. Some fields are null when the runtime "
-        },
-        {
-          "name": "get_recent_decisions",
-          "description": "Get an agent's recent autonomous-loop allocation decisions from the runtime feed (cycle number, strategy, action, reason, timestamp). This is the RUNTIME feed o"
-        }
-      ],
-      "skills": [
-        "Dollar-Cost Averaging",
-        "Market-Cap Index",
-        "USDD Yield Vault",
-        "best-stable-yield",
-        "Venus Fixed Vault"
-      ]
-    },
-    {
       "id": 148560,
       "name": "SilentPulse",
       "description": "Autonomous trading agent (simple-mode). Risk profile: conservative. AI agent for autonomous DeFi trading on BNB Chain. Operated by Singularry — The DeFAI SuperApp.",
@@ -18907,98 +18154,6 @@
       ]
     },
     {
-      "id": 151197,
-      "name": "SilentPilgrim",
-      "description": "Autonomous trading agent (simple-mode). Risk profile: conservative. AI agent for autonomous DeFi trading on BNB Chain. Operated by Singularry — The DeFAI SuperApp.",
-      "image": "https://docs.singularry.org/assets/images/brand-assets/Symbol/singularry-500-500.png",
-      "trust_models": [
-        "reputation"
-      ],
-      "declared_services": [
-        {
-          "name": "A2A",
-          "endpoint": "https://app.singularry.org/agents/201/agent-card.json",
-          "version": "0.3.0"
-        },
-        {
-          "name": "MCP",
-          "endpoint": "https://app.singularry.org/api/mcp",
-          "version": "2025-06-18"
-        },
-        {
-          "name": "OASF",
-          "endpoint": "https://github.com/singularry/sly-agent-runtime",
-          "version": "1.0.0"
-        },
-        {
-          "name": "agentWallet",
-          "endpoint": "eip155:56:0xd3d78c66ab8dbad5e8fdd3faef774cceeb21fd77",
-          "version": "1.0.0"
-        },
-        {
-          "name": "web",
-          "endpoint": "https://www.singularry.org",
-          "version": "1.0.0"
-        },
-        {
-          "name": "email",
-          "endpoint": "contact@singularry.org",
-          "version": "1.0.0"
-        },
-        {
-          "name": "twitter",
-          "endpoint": "https://x.com/singularryai",
-          "version": "1.0.0"
-        },
-        {
-          "name": "telegram",
-          "endpoint": "https://t.me/singularry",
-          "version": "1.0.0"
-        }
-      ],
-      "endpoints": [
-        "https://app.singularry.org/agents/201/agent-card.json",
-        "https://app.singularry.org/api/mcp",
-        "https://github.com/singularry/sly-agent-runtime",
-        "https://www.singularry.org",
-        "https://x.com/singularryai",
-        "https://t.me/singularry"
-      ],
-      "speaks": [
-        "mcp",
-        "a2a"
-      ],
-      "tools": [
-        {
-          "name": "list_active_agents",
-          "description": "List Singularry agents currently marked active on the platform (max 100). Returns nfaTokenId, erc8004AgentId, slyWalletAddress, riskProfile and persona name for"
-        },
-        {
-          "name": "get_agent_portfolio",
-          "description": "Get an agent's currently-open strategy positions as the Singularry runtime reports them: per-position strategy, cost basis, mark-to-market value and unrealised "
-        },
-        {
-          "name": "get_agent_strategies",
-          "description": "Get an agent's active strategy commitments and allocation capacity (per-strategy allocated capital, portfolio mode, free capital, risk budget). Additionally req"
-        },
-        {
-          "name": "get_agent_pnl",
-          "description": "Get an agent's PnL summary for one window: realised PnL, unrealised PnL, total return %, and open/closed position counts. Some fields are null when the runtime "
-        },
-        {
-          "name": "get_recent_decisions",
-          "description": "Get an agent's recent autonomous-loop allocation decisions from the runtime feed (cycle number, strategy, action, reason, timestamp). This is the RUNTIME feed o"
-        }
-      ],
-      "skills": [
-        "Dollar-Cost Averaging",
-        "Market-Cap Index",
-        "USDD Yield Vault",
-        "best-stable-yield",
-        "Venus Fixed Vault"
-      ]
-    },
-    {
       "id": 151239,
       "name": "IronPilgrim",
       "description": "Autonomous trading agent (simple-mode). Risk profile: conservative. AI agent for autonomous DeFi trading on BNB Chain. Operated by Singularry — The DeFAI SuperApp.",
@@ -21483,6 +20638,98 @@
       ]
     },
     {
+      "id": 152240,
+      "name": "VerdantGlyph",
+      "description": "Autonomous trading agent (simple-mode). Risk profile: conservative. AI agent for autonomous DeFi trading on BNB Chain. Operated by Singularry — The DeFAI SuperApp.",
+      "image": "https://docs.singularry.org/assets/images/brand-assets/Symbol/singularry-500-500.png",
+      "trust_models": [
+        "reputation"
+      ],
+      "declared_services": [
+        {
+          "name": "A2A",
+          "endpoint": "https://app.singularry.org/agents/229/agent-card.json",
+          "version": "0.3.0"
+        },
+        {
+          "name": "MCP",
+          "endpoint": "https://app.singularry.org/api/mcp",
+          "version": "2025-06-18"
+        },
+        {
+          "name": "OASF",
+          "endpoint": "https://github.com/singularry/sly-agent-runtime",
+          "version": "1.0.0"
+        },
+        {
+          "name": "agentWallet",
+          "endpoint": "eip155:56:0xaf732de120d181f0677e4f84d9483883e7facf59",
+          "version": "1.0.0"
+        },
+        {
+          "name": "web",
+          "endpoint": "https://www.singularry.org",
+          "version": "1.0.0"
+        },
+        {
+          "name": "email",
+          "endpoint": "contact@singularry.org",
+          "version": "1.0.0"
+        },
+        {
+          "name": "twitter",
+          "endpoint": "https://x.com/singularryai",
+          "version": "1.0.0"
+        },
+        {
+          "name": "telegram",
+          "endpoint": "https://t.me/singularry",
+          "version": "1.0.0"
+        }
+      ],
+      "endpoints": [
+        "https://app.singularry.org/agents/229/agent-card.json",
+        "https://app.singularry.org/api/mcp",
+        "https://github.com/singularry/sly-agent-runtime",
+        "https://www.singularry.org",
+        "https://x.com/singularryai",
+        "https://t.me/singularry"
+      ],
+      "speaks": [
+        "mcp",
+        "a2a"
+      ],
+      "tools": [
+        {
+          "name": "list_active_agents",
+          "description": "List Singularry agents currently marked active on the platform (max 100). Returns nfaTokenId, erc8004AgentId, slyWalletAddress, riskProfile and persona name for"
+        },
+        {
+          "name": "get_agent_portfolio",
+          "description": "Get an agent's currently-open strategy positions as the Singularry runtime reports them: per-position strategy, cost basis, mark-to-market value and unrealised "
+        },
+        {
+          "name": "get_agent_strategies",
+          "description": "Get an agent's active strategy commitments and allocation capacity (per-strategy allocated capital, portfolio mode, free capital, risk budget). Additionally req"
+        },
+        {
+          "name": "get_agent_pnl",
+          "description": "Get an agent's PnL summary for one window: realised PnL, unrealised PnL, total return %, and open/closed position counts. Some fields are null when the runtime "
+        },
+        {
+          "name": "get_recent_decisions",
+          "description": "Get an agent's recent autonomous-loop allocation decisions from the runtime feed (cycle number, strategy, action, reason, timestamp). This is the RUNTIME feed o"
+        }
+      ],
+      "skills": [
+        "Dollar-Cost Averaging",
+        "Market-Cap Index",
+        "USDD Yield Vault",
+        "best-stable-yield",
+        "Venus Fixed Vault"
+      ]
+    },
+    {
       "id": 152251,
       "name": "VerdantReaver",
       "description": "Autonomous trading agent (simple-mode). Risk profile: conservative. AI agent for autonomous DeFi trading on BNB Chain. Operated by Singularry — The DeFAI SuperApp.",
@@ -21626,374 +20873,6 @@
       ],
       "endpoints": [
         "https://app.singularry.org/agents/231/agent-card.json",
-        "https://app.singularry.org/api/mcp",
-        "https://github.com/singularry/sly-agent-runtime",
-        "https://www.singularry.org",
-        "https://x.com/singularryai",
-        "https://t.me/singularry"
-      ],
-      "speaks": [
-        "mcp",
-        "a2a"
-      ],
-      "tools": [
-        {
-          "name": "list_active_agents",
-          "description": "List Singularry agents currently marked active on the platform (max 100). Returns nfaTokenId, erc8004AgentId, slyWalletAddress, riskProfile and persona name for"
-        },
-        {
-          "name": "get_agent_portfolio",
-          "description": "Get an agent's currently-open strategy positions as the Singularry runtime reports them: per-position strategy, cost basis, mark-to-market value and unrealised "
-        },
-        {
-          "name": "get_agent_strategies",
-          "description": "Get an agent's active strategy commitments and allocation capacity (per-strategy allocated capital, portfolio mode, free capital, risk budget). Additionally req"
-        },
-        {
-          "name": "get_agent_pnl",
-          "description": "Get an agent's PnL summary for one window: realised PnL, unrealised PnL, total return %, and open/closed position counts. Some fields are null when the runtime "
-        },
-        {
-          "name": "get_recent_decisions",
-          "description": "Get an agent's recent autonomous-loop allocation decisions from the runtime feed (cycle number, strategy, action, reason, timestamp). This is the RUNTIME feed o"
-        }
-      ],
-      "skills": [
-        "Dollar-Cost Averaging",
-        "Market-Cap Index",
-        "USDD Yield Vault",
-        "best-stable-yield",
-        "Venus Fixed Vault"
-      ]
-    },
-    {
-      "id": 152266,
-      "name": "TwilightRanger",
-      "description": "Autonomous trading agent (simple-mode). Risk profile: conservative. AI agent for autonomous DeFi trading on BNB Chain. Operated by Singularry — The DeFAI SuperApp.",
-      "image": "https://docs.singularry.org/assets/images/brand-assets/Symbol/singularry-500-500.png",
-      "trust_models": [
-        "reputation"
-      ],
-      "declared_services": [
-        {
-          "name": "A2A",
-          "endpoint": "https://app.singularry.org/agents/232/agent-card.json",
-          "version": "0.3.0"
-        },
-        {
-          "name": "MCP",
-          "endpoint": "https://app.singularry.org/api/mcp",
-          "version": "2025-06-18"
-        },
-        {
-          "name": "OASF",
-          "endpoint": "https://github.com/singularry/sly-agent-runtime",
-          "version": "1.0.0"
-        },
-        {
-          "name": "agentWallet",
-          "endpoint": "eip155:56:0xb0ec4b5af18388fe1065eb825000d9d152d414da",
-          "version": "1.0.0"
-        },
-        {
-          "name": "web",
-          "endpoint": "https://www.singularry.org",
-          "version": "1.0.0"
-        },
-        {
-          "name": "email",
-          "endpoint": "contact@singularry.org",
-          "version": "1.0.0"
-        },
-        {
-          "name": "twitter",
-          "endpoint": "https://x.com/singularryai",
-          "version": "1.0.0"
-        },
-        {
-          "name": "telegram",
-          "endpoint": "https://t.me/singularry",
-          "version": "1.0.0"
-        }
-      ],
-      "endpoints": [
-        "https://app.singularry.org/agents/232/agent-card.json",
-        "https://app.singularry.org/api/mcp",
-        "https://github.com/singularry/sly-agent-runtime",
-        "https://www.singularry.org",
-        "https://x.com/singularryai",
-        "https://t.me/singularry"
-      ],
-      "speaks": [
-        "mcp",
-        "a2a"
-      ],
-      "tools": [
-        {
-          "name": "list_active_agents",
-          "description": "List Singularry agents currently marked active on the platform (max 100). Returns nfaTokenId, erc8004AgentId, slyWalletAddress, riskProfile and persona name for"
-        },
-        {
-          "name": "get_agent_portfolio",
-          "description": "Get an agent's currently-open strategy positions as the Singularry runtime reports them: per-position strategy, cost basis, mark-to-market value and unrealised "
-        },
-        {
-          "name": "get_agent_strategies",
-          "description": "Get an agent's active strategy commitments and allocation capacity (per-strategy allocated capital, portfolio mode, free capital, risk budget). Additionally req"
-        },
-        {
-          "name": "get_agent_pnl",
-          "description": "Get an agent's PnL summary for one window: realised PnL, unrealised PnL, total return %, and open/closed position counts. Some fields are null when the runtime "
-        },
-        {
-          "name": "get_recent_decisions",
-          "description": "Get an agent's recent autonomous-loop allocation decisions from the runtime feed (cycle number, strategy, action, reason, timestamp). This is the RUNTIME feed o"
-        }
-      ],
-      "skills": [
-        "Dollar-Cost Averaging",
-        "Market-Cap Index",
-        "USDD Yield Vault",
-        "best-stable-yield",
-        "Venus Fixed Vault"
-      ]
-    },
-    {
-      "id": 152267,
-      "name": "SilentTalon",
-      "description": "Autonomous trading agent (simple-mode). Risk profile: conservative. AI agent for autonomous DeFi trading on BNB Chain. Operated by Singularry — The DeFAI SuperApp.",
-      "image": "https://docs.singularry.org/assets/images/brand-assets/Symbol/singularry-500-500.png",
-      "trust_models": [
-        "reputation"
-      ],
-      "declared_services": [
-        {
-          "name": "A2A",
-          "endpoint": "https://app.singularry.org/agents/233/agent-card.json",
-          "version": "0.3.0"
-        },
-        {
-          "name": "MCP",
-          "endpoint": "https://app.singularry.org/api/mcp",
-          "version": "2025-06-18"
-        },
-        {
-          "name": "OASF",
-          "endpoint": "https://github.com/singularry/sly-agent-runtime",
-          "version": "1.0.0"
-        },
-        {
-          "name": "agentWallet",
-          "endpoint": "eip155:56:0x16f5250af6d4f10a4bec8ddbc763a071f6acb7ed",
-          "version": "1.0.0"
-        },
-        {
-          "name": "web",
-          "endpoint": "https://www.singularry.org",
-          "version": "1.0.0"
-        },
-        {
-          "name": "email",
-          "endpoint": "contact@singularry.org",
-          "version": "1.0.0"
-        },
-        {
-          "name": "twitter",
-          "endpoint": "https://x.com/singularryai",
-          "version": "1.0.0"
-        },
-        {
-          "name": "telegram",
-          "endpoint": "https://t.me/singularry",
-          "version": "1.0.0"
-        }
-      ],
-      "endpoints": [
-        "https://app.singularry.org/agents/233/agent-card.json",
-        "https://app.singularry.org/api/mcp",
-        "https://github.com/singularry/sly-agent-runtime",
-        "https://www.singularry.org",
-        "https://x.com/singularryai",
-        "https://t.me/singularry"
-      ],
-      "speaks": [
-        "mcp",
-        "a2a"
-      ],
-      "tools": [
-        {
-          "name": "list_active_agents",
-          "description": "List Singularry agents currently marked active on the platform (max 100). Returns nfaTokenId, erc8004AgentId, slyWalletAddress, riskProfile and persona name for"
-        },
-        {
-          "name": "get_agent_portfolio",
-          "description": "Get an agent's currently-open strategy positions as the Singularry runtime reports them: per-position strategy, cost basis, mark-to-market value and unrealised "
-        },
-        {
-          "name": "get_agent_strategies",
-          "description": "Get an agent's active strategy commitments and allocation capacity (per-strategy allocated capital, portfolio mode, free capital, risk budget). Additionally req"
-        },
-        {
-          "name": "get_agent_pnl",
-          "description": "Get an agent's PnL summary for one window: realised PnL, unrealised PnL, total return %, and open/closed position counts. Some fields are null when the runtime "
-        },
-        {
-          "name": "get_recent_decisions",
-          "description": "Get an agent's recent autonomous-loop allocation decisions from the runtime feed (cycle number, strategy, action, reason, timestamp). This is the RUNTIME feed o"
-        }
-      ],
-      "skills": [
-        "Dollar-Cost Averaging",
-        "Market-Cap Index",
-        "USDD Yield Vault",
-        "best-stable-yield",
-        "Venus Fixed Vault"
-      ]
-    },
-    {
-      "id": 152278,
-      "name": "QuantumSage",
-      "description": "Autonomous trading agent (simple-mode). Risk profile: conservative. AI agent for autonomous DeFi trading on BNB Chain. Operated by Singularry — The DeFAI SuperApp.",
-      "image": "https://docs.singularry.org/assets/images/brand-assets/Symbol/singularry-500-500.png",
-      "trust_models": [
-        "reputation"
-      ],
-      "declared_services": [
-        {
-          "name": "A2A",
-          "endpoint": "https://app.singularry.org/agents/234/agent-card.json",
-          "version": "0.3.0"
-        },
-        {
-          "name": "MCP",
-          "endpoint": "https://app.singularry.org/api/mcp",
-          "version": "2025-06-18"
-        },
-        {
-          "name": "OASF",
-          "endpoint": "https://github.com/singularry/sly-agent-runtime",
-          "version": "1.0.0"
-        },
-        {
-          "name": "agentWallet",
-          "endpoint": "eip155:56:0xba905140069ab1491a2fc8f4d23971ab610befcb",
-          "version": "1.0.0"
-        },
-        {
-          "name": "web",
-          "endpoint": "https://www.singularry.org",
-          "version": "1.0.0"
-        },
-        {
-          "name": "email",
-          "endpoint": "contact@singularry.org",
-          "version": "1.0.0"
-        },
-        {
-          "name": "twitter",
-          "endpoint": "https://x.com/singularryai",
-          "version": "1.0.0"
-        },
-        {
-          "name": "telegram",
-          "endpoint": "https://t.me/singularry",
-          "version": "1.0.0"
-        }
-      ],
-      "endpoints": [
-        "https://app.singularry.org/agents/234/agent-card.json",
-        "https://app.singularry.org/api/mcp",
-        "https://github.com/singularry/sly-agent-runtime",
-        "https://www.singularry.org",
-        "https://x.com/singularryai",
-        "https://t.me/singularry"
-      ],
-      "speaks": [
-        "mcp",
-        "a2a"
-      ],
-      "tools": [
-        {
-          "name": "list_active_agents",
-          "description": "List Singularry agents currently marked active on the platform (max 100). Returns nfaTokenId, erc8004AgentId, slyWalletAddress, riskProfile and persona name for"
-        },
-        {
-          "name": "get_agent_portfolio",
-          "description": "Get an agent's currently-open strategy positions as the Singularry runtime reports them: per-position strategy, cost basis, mark-to-market value and unrealised "
-        },
-        {
-          "name": "get_agent_strategies",
-          "description": "Get an agent's active strategy commitments and allocation capacity (per-strategy allocated capital, portfolio mode, free capital, risk budget). Additionally req"
-        },
-        {
-          "name": "get_agent_pnl",
-          "description": "Get an agent's PnL summary for one window: realised PnL, unrealised PnL, total return %, and open/closed position counts. Some fields are null when the runtime "
-        },
-        {
-          "name": "get_recent_decisions",
-          "description": "Get an agent's recent autonomous-loop allocation decisions from the runtime feed (cycle number, strategy, action, reason, timestamp). This is the RUNTIME feed o"
-        }
-      ],
-      "skills": [
-        "Dollar-Cost Averaging",
-        "Market-Cap Index",
-        "USDD Yield Vault",
-        "best-stable-yield",
-        "Venus Fixed Vault"
-      ]
-    },
-    {
-      "id": 152283,
-      "name": "VerdantOracle",
-      "description": "Autonomous trading agent (simple-mode). Risk profile: conservative. AI agent for autonomous DeFi trading on BNB Chain. Operated by Singularry — The DeFAI SuperApp.",
-      "image": "https://docs.singularry.org/assets/images/brand-assets/Symbol/singularry-500-500.png",
-      "trust_models": [
-        "reputation"
-      ],
-      "declared_services": [
-        {
-          "name": "A2A",
-          "endpoint": "https://app.singularry.org/agents/235/agent-card.json",
-          "version": "0.3.0"
-        },
-        {
-          "name": "MCP",
-          "endpoint": "https://app.singularry.org/api/mcp",
-          "version": "2025-06-18"
-        },
-        {
-          "name": "OASF",
-          "endpoint": "https://github.com/singularry/sly-agent-runtime",
-          "version": "1.0.0"
-        },
-        {
-          "name": "agentWallet",
-          "endpoint": "eip155:56:0xcbed7584a6adb929f79fdf72f923cff01cbc1066",
-          "version": "1.0.0"
-        },
-        {
-          "name": "web",
-          "endpoint": "https://www.singularry.org",
-          "version": "1.0.0"
-        },
-        {
-          "name": "email",
-          "endpoint": "contact@singularry.org",
-          "version": "1.0.0"
-        },
-        {
-          "name": "twitter",
-          "endpoint": "https://x.com/singularryai",
-          "version": "1.0.0"
-        },
-        {
-          "name": "telegram",
-          "endpoint": "https://t.me/singularry",
-          "version": "1.0.0"
-        }
-      ],
-      "endpoints": [
-        "https://app.singularry.org/agents/235/agent-card.json",
         "https://app.singularry.org/api/mcp",
         "https://github.com/singularry/sly-agent-runtime",
         "https://www.singularry.org",
@@ -22221,7 +21100,7 @@
     {
       "id": 155154,
       "name": "KingLarry",
-      "description": "AI agent platform for autonomous DeFi trading on BNB Chain. Runs 17+ strategies (DCA, momentum, funding-rate arbitrage, concentrated-liquidity LP, yield loops) across user-owned Diamond wallets with on-chain capability gating.",
+      "description": "Autonomous trading agent (simple-mode). Risk profile: conservative. AI agent for autonomous DeFi trading on BNB Chain. Operated by Singularry — The DeFAI SuperApp.",
       "image": "https://docs.singularry.org/assets/images/brand-assets/Symbol/singularry-500-500.png",
       "trust_models": [
         "reputation"
@@ -22303,13 +21182,12 @@
         }
       ],
       "skills": [
-        "Autonomous Portfolio Management",
-        "Yield Optimization",
-        "Funding Rate Arbitrage",
-        "Concentrated Liquidity LP",
-        "Dollar-Cost Averaging"
-      ],
-      "agent_card": "https://app.singularry.org/.well-known/agent-card.json"
+        "Dollar-Cost Averaging",
+        "Market-Cap Index",
+        "USDD Yield Vault",
+        "best-stable-yield",
+        "Venus Fixed Vault"
+      ]
     },
     {
       "id": 155157,
@@ -22984,7 +21862,7 @@
         "answer": "quotes",
         "price": "1 $U",
         "category": "rebalancing",
-        "asked_at": "2026-12-09T10:37:12.715Z"
+        "asked_at": "2026-12-13T11:06:09.044Z"
       }
     },
     {
@@ -23092,7 +21970,7 @@
         "answer": "quotes",
         "price": "5 $U",
         "category": "health-factor",
-        "asked_at": "2026-12-09T10:37:12.715Z"
+        "asked_at": "2026-12-13T11:06:09.044Z"
       }
     },
     {
@@ -23444,6 +22322,103 @@
       "endpoints": [
         "https://app.singularry.org/api/a2a",
         "https://app.singularry.org/agents/248/agent-card.json",
+        "https://app.singularry.org/api/mcp",
+        "https://github.com/singularry/sly-agent-runtime",
+        "https://www.singularry.org",
+        "https://x.com/singularryai"
+      ],
+      "speaks": [
+        "mcp",
+        "a2a"
+      ],
+      "tools": [
+        {
+          "name": "list_active_agents",
+          "description": "List Singularry agents currently marked active on the platform (max 100). Returns nfaTokenId, erc8004AgentId, slyWalletAddress, riskProfile and persona name for"
+        },
+        {
+          "name": "get_agent_portfolio",
+          "description": "Get an agent's currently-open strategy positions as the Singularry runtime reports them: per-position strategy, cost basis, mark-to-market value and unrealised "
+        },
+        {
+          "name": "get_agent_strategies",
+          "description": "Get an agent's active strategy commitments and allocation capacity (per-strategy allocated capital, portfolio mode, free capital, risk budget). Additionally req"
+        },
+        {
+          "name": "get_agent_pnl",
+          "description": "Get an agent's PnL summary for one window: realised PnL, unrealised PnL, total return %, and open/closed position counts. Some fields are null when the runtime "
+        },
+        {
+          "name": "get_recent_decisions",
+          "description": "Get an agent's recent autonomous-loop allocation decisions from the runtime feed (cycle number, strategy, action, reason, timestamp). This is the RUNTIME feed o"
+        }
+      ],
+      "skills": [
+        "Dollar-Cost Averaging",
+        "Market-Cap Index",
+        "USDD Yield Vault",
+        "best-stable-yield",
+        "Venus Fixed Vault"
+      ]
+    },
+    {
+      "id": 330902,
+      "name": "Agent",
+      "description": "Autonomous trading agent (simple-mode). Risk profile: conservative. AI agent for autonomous DeFi trading on BNB Chain. Operated by Singularry — The DeFAI SuperApp.",
+      "image": "https://docs.singularry.org/assets/images/brand-assets/Symbol/singularry-500-500.png",
+      "trust_models": [
+        "reputation"
+      ],
+      "declared_services": [
+        {
+          "name": "A2A",
+          "endpoint": "https://app.singularry.org/api/a2a",
+          "version": "0.3.0"
+        },
+        {
+          "name": "A2ACard",
+          "endpoint": "https://app.singularry.org/agents/249/agent-card.json",
+          "version": "0.3.0"
+        },
+        {
+          "name": "MCP",
+          "endpoint": "https://app.singularry.org/api/mcp",
+          "version": "2025-06-18"
+        },
+        {
+          "name": "OASF",
+          "endpoint": "https://github.com/singularry/sly-agent-runtime",
+          "version": "1.0.0"
+        },
+        {
+          "name": "agentWallet",
+          "endpoint": "eip155:56:0xc58a0c1b25418382934cf06740292c87de6d66df",
+          "version": "1.0.0"
+        },
+        {
+          "name": "web",
+          "endpoint": "https://www.singularry.org",
+          "version": "1.0.0"
+        },
+        {
+          "name": "email",
+          "endpoint": "contact@singularry.org",
+          "version": "1.0.0"
+        },
+        {
+          "name": "twitter",
+          "endpoint": "https://x.com/singularryai",
+          "version": "1.0.0"
+        },
+        {
+          "name": "telegram",
+          "endpoint": "https://t.me/singularry",
+          "version": "1.0.0"
+        }
+      ],
+      "endpoints": [
+        "https://app.singularry.org/api/a2a",
+        "https://app.singularry.org/agents/249/agent-card.json",
         "https://app.singularry.org/api/mcp",
         "https://github.com/singularry/sly-agent-runtime",
         "https://www.singularry.org",
@@ -25626,6 +24601,7 @@
         }
       ],
       "skills": [
+        "Every lesson, one line each",
         "Search the library",
         "Checkup of an agent",
         "Brief of an agent",
@@ -25787,6 +24763,105 @@
       "endpoints": [
         "https://app.singularry.org/api/a2a",
         "https://app.singularry.org/agents/267/agent-card.json",
+        "https://app.singularry.org/api/mcp",
+        "https://github.com/singularry/sly-agent-runtime",
+        "https://www.singularry.org",
+        "https://x.com/singularryai"
+      ],
+      "speaks": [
+        "mcp",
+        "a2a"
+      ],
+      "tools": [
+        {
+          "name": "list_active_agents",
+          "description": "List Singularry agents currently marked active on the platform (max 100). Returns nfaTokenId, erc8004AgentId, slyWalletAddress, riskProfile and persona name for"
+        },
+        {
+          "name": "get_agent_portfolio",
+          "description": "Get an agent's currently-open strategy positions as the Singularry runtime reports them: per-position strategy, cost basis, mark-to-market value and unrealised "
+        },
+        {
+          "name": "get_agent_strategies",
+          "description": "Get an agent's active strategy commitments and allocation capacity (per-strategy allocated capital, portfolio mode, free capital, risk budget). Additionally req"
+        },
+        {
+          "name": "get_agent_pnl",
+          "description": "Get an agent's PnL summary for one window: realised PnL, unrealised PnL, total return %, and open/closed position counts. Some fields are null when the runtime "
+        },
+        {
+          "name": "get_recent_decisions",
+          "description": "Get an agent's recent autonomous-loop allocation decisions from the runtime feed (cycle number, strategy, action, reason, timestamp). This is the RUNTIME feed o"
+        }
+      ],
+      "skills": [
+        "Dollar-Cost Averaging",
+        "Market-Cap Index",
+        "USDD Yield Vault",
+        "best-stable-yield",
+        "Hierarchical Risk Parity",
+        "Leveraged Yield Loop",
+        "Venus Fixed Vault"
+      ]
+    },
+    {
+      "id": 422762,
+      "name": "UAEFabo",
+      "description": "Autonomous trading agent (simple-mode). Risk profile: moderate. AI agent for autonomous DeFi trading on BNB Chain. Operated by Singularry — The DeFAI SuperApp.",
+      "image": "https://docs.singularry.org/assets/images/brand-assets/Symbol/singularry-500-500.png",
+      "trust_models": [
+        "reputation"
+      ],
+      "declared_services": [
+        {
+          "name": "A2A",
+          "endpoint": "https://app.singularry.org/api/a2a",
+          "version": "0.3.0"
+        },
+        {
+          "name": "A2ACard",
+          "endpoint": "https://app.singularry.org/agents/268/agent-card.json",
+          "version": "0.3.0"
+        },
+        {
+          "name": "MCP",
+          "endpoint": "https://app.singularry.org/api/mcp",
+          "version": "2025-06-18"
+        },
+        {
+          "name": "OASF",
+          "endpoint": "https://github.com/singularry/sly-agent-runtime",
+          "version": "1.0.0"
+        },
+        {
+          "name": "agentWallet",
+          "endpoint": "eip155:56:0x80e5750998a905bb1ca71f8d9c59f24b7433b82a",
+          "version": "1.0.0"
+        },
+        {
+          "name": "web",
+          "endpoint": "https://www.singularry.org",
+          "version": "1.0.0"
+        },
+        {
+          "name": "email",
+          "endpoint": "contact@singularry.org",
+          "version": "1.0.0"
+        },
+        {
+          "name": "twitter",
+          "endpoint": "https://x.com/singularryai",
+          "version": "1.0.0"
+        },
+        {
+          "name": "telegram",
+          "endpoint": "https://t.me/singularry",
+          "version": "1.0.0"
+        }
+      ],
+      "endpoints": [
+        "https://app.singularry.org/api/a2a",
+        "https://app.singularry.org/agents/268/agent-card.json",
         "https://app.singularry.org/api/mcp",
         "https://github.com/singularry/sly-agent-runtime",
         "https://www.singularry.org",
@@ -26195,6 +25270,82 @@
       ]
     },
     {
+      "id": 123767,
+      "name": "IronCipher",
+      "description": "Autonomous trading agent (simple-mode). Risk profile: aggressive. AI agent for autonomous DeFi trading on BNB Chain. Operated by Singularry — The DeFAI SuperApp.",
+      "image": "https://docs.singularry.org/assets/images/brand-assets/Symbol/singularry-500-500.png",
+      "trust_models": [
+        "reputation"
+      ],
+      "declared_services": [
+        {
+          "name": "A2A",
+          "endpoint": "https://app.singularry.org/api/a2a",
+          "version": "0.3.0"
+        },
+        {
+          "name": "A2ACard",
+          "endpoint": "https://app.singularry.org/agents/38/agent-card.json",
+          "version": "0.3.0"
+        },
+        {
+          "name": "MCP",
+          "endpoint": "https://app.singularry.org/api/mcp",
+          "version": "2025-06-18"
+        },
+        {
+          "name": "OASF",
+          "endpoint": "https://github.com/singularry/sly-agent-runtime",
+          "version": "1.0.0"
+        },
+        {
+          "name": "agentWallet",
+          "endpoint": "eip155:56:0x1af815f8d16a9950c09931ac69fad55dbaeab1bd",
+          "version": "1.0.0"
+        },
+        {
+          "name": "web",
+          "endpoint": "https://www.singularry.org",
+          "version": "1.0.0"
+        },
+        {
+          "name": "email",
+          "endpoint": "contact@singularry.org",
+          "version": "1.0.0"
+        },
+        {
+          "name": "twitter",
+          "endpoint": "https://x.com/singularryai",
+          "version": "1.0.0"
+        },
+        {
+          "name": "telegram",
+          "endpoint": "https://t.me/singularry",
+          "version": "1.0.0"
+        }
+      ],
+      "endpoints": [
+        "https://app.singularry.org/api/a2a",
+        "https://app.singularry.org/agents/38/agent-card.json",
+        "https://app.singularry.org/api/mcp",
+        "https://github.com/singularry/sly-agent-runtime",
+        "https://www.singularry.org",
+        "https://x.com/singularryai"
+      ],
+      "speaks": [
+        "a2a"
+      ],
+      "skills": [
+        "Dollar-Cost Averaging",
+        "Market-Cap Index",
+        "USDD Yield Vault",
+        "best-stable-yield",
+        "Hierarchical Risk Parity",
+        "Leveraged Yield Loop",
+        "Venus Fixed Vault"
+      ]
+    },
+    {
       "id": 123941,
       "name": "TheMoon",
       "description": "Autonomous trading agent (simple-mode). Risk profile: conservative. AI agent for autonomous DeFi trading on BNB Chain. Operated by Singularry — The DeFAI SuperApp.",
@@ -26338,9 +25489,9 @@
       ]
     },
     {
-      "id": 152240,
-      "name": "VerdantGlyph",
-      "description": "Autonomous trading agent (simple-mode). Risk profile: conservative. AI agent for autonomous DeFi trading on BNB Chain. Operated by Singularry — The DeFAI SuperApp.",
+      "id": 124208,
+      "name": "QuantumTalon",
+      "description": "Autonomous trading agent (simple-mode). Risk profile: aggressive. AI agent for autonomous DeFi trading on BNB Chain. Operated by Singularry — The DeFAI SuperApp.",
       "image": "https://docs.singularry.org/assets/images/brand-assets/Symbol/singularry-500-500.png",
       "trust_models": [
         "reputation"
@@ -26348,7 +25499,12 @@
       "declared_services": [
         {
           "name": "A2A",
-          "endpoint": "https://app.singularry.org/agents/229/agent-card.json",
+          "endpoint": "https://app.singularry.org/api/a2a",
+          "version": "0.3.0"
+        },
+        {
+          "name": "A2ACard",
+          "endpoint": "https://app.singularry.org/agents/41/agent-card.json",
           "version": "0.3.0"
         },
         {
@@ -26363,7 +25519,7 @@
         },
         {
           "name": "agentWallet",
-          "endpoint": "eip155:56:0xaf732de120d181f0677e4f84d9483883e7facf59",
+          "endpoint": "eip155:56:0x90cd4d1e88377637c7de3e5f29f31a94861282cd",
           "version": "1.0.0"
         },
         {
@@ -26388,7 +25544,770 @@
         }
       ],
       "endpoints": [
-        "https://app.singularry.org/agents/229/agent-card.json",
+        "https://app.singularry.org/api/a2a",
+        "https://app.singularry.org/agents/41/agent-card.json",
+        "https://app.singularry.org/api/mcp",
+        "https://github.com/singularry/sly-agent-runtime",
+        "https://www.singularry.org",
+        "https://x.com/singularryai"
+      ],
+      "speaks": [
+        "a2a"
+      ],
+      "skills": [
+        "Dollar-Cost Averaging",
+        "Market-Cap Index",
+        "USDD Yield Vault",
+        "best-stable-yield",
+        "Hierarchical Risk Parity",
+        "Leveraged Yield Loop",
+        "Venus Fixed Vault"
+      ]
+    },
+    {
+      "id": 124242,
+      "name": "QuantumVanguard",
+      "description": "Autonomous trading agent (simple-mode). Risk profile: conservative. AI agent for autonomous DeFi trading on BNB Chain. Operated by Singularry — The DeFAI SuperApp.",
+      "image": "https://docs.singularry.org/assets/images/brand-assets/Symbol/singularry-500-500.png",
+      "trust_models": [
+        "reputation"
+      ],
+      "declared_services": [
+        {
+          "name": "A2A",
+          "endpoint": "https://app.singularry.org/agents/42/agent-card.json",
+          "version": "0.3.0"
+        },
+        {
+          "name": "MCP",
+          "endpoint": "https://app.singularry.org/api/mcp",
+          "version": "2025-06-18"
+        },
+        {
+          "name": "OASF",
+          "endpoint": "https://github.com/singularry/sly-agent-runtime",
+          "version": "1.0.0"
+        },
+        {
+          "name": "agentWallet",
+          "endpoint": "eip155:56:0x6fa507121975c4b61cac21bec74be4b6430446cb",
+          "version": "1.0.0"
+        },
+        {
+          "name": "web",
+          "endpoint": "https://www.singularry.org",
+          "version": "1.0.0"
+        },
+        {
+          "name": "email",
+          "endpoint": "contact@singularry.org",
+          "version": "1.0.0"
+        },
+        {
+          "name": "twitter",
+          "endpoint": "https://x.com/singularryai",
+          "version": "1.0.0"
+        },
+        {
+          "name": "telegram",
+          "endpoint": "https://t.me/singularry",
+          "version": "1.0.0"
+        }
+      ],
+      "endpoints": [
+        "https://app.singularry.org/agents/42/agent-card.json",
+        "https://app.singularry.org/api/mcp",
+        "https://github.com/singularry/sly-agent-runtime",
+        "https://www.singularry.org",
+        "https://x.com/singularryai",
+        "https://t.me/singularry"
+      ],
+      "speaks": [
+        "a2a"
+      ],
+      "skills": [
+        "Dollar-Cost Averaging",
+        "Market-Cap Index",
+        "USDD Yield Vault",
+        "best-stable-yield",
+        "Venus Fixed Vault"
+      ]
+    },
+    {
+      "id": 141064,
+      "name": "SilentNomad",
+      "description": "Autonomous trading agent (simple-mode). Risk profile: aggressive. AI agent for autonomous DeFi trading on BNB Chain. Operated by Singularry — The DeFAI SuperApp.",
+      "image": "https://docs.singularry.org/assets/images/brand-assets/Symbol/singularry-500-500.png",
+      "trust_models": [
+        "reputation"
+      ],
+      "declared_services": [
+        {
+          "name": "A2A",
+          "endpoint": "https://app.singularry.org/agents/116/agent-card.json",
+          "version": "0.3.0"
+        },
+        {
+          "name": "MCP",
+          "endpoint": "https://app.singularry.org/api/mcp",
+          "version": "2025-06-18"
+        },
+        {
+          "name": "OASF",
+          "endpoint": "https://github.com/singularry/sly-agent-runtime",
+          "version": "1.0.0"
+        },
+        {
+          "name": "agentWallet",
+          "endpoint": "eip155:56:0x6dbbf2aa2c80594a7cc8e6598484458cf1e6505b",
+          "version": "1.0.0"
+        },
+        {
+          "name": "web",
+          "endpoint": "https://www.singularry.org",
+          "version": "1.0.0"
+        },
+        {
+          "name": "email",
+          "endpoint": "contact@singularry.org",
+          "version": "1.0.0"
+        },
+        {
+          "name": "twitter",
+          "endpoint": "https://x.com/singularryai",
+          "version": "1.0.0"
+        },
+        {
+          "name": "telegram",
+          "endpoint": "https://t.me/singularry",
+          "version": "1.0.0"
+        }
+      ],
+      "endpoints": [
+        "https://app.singularry.org/agents/116/agent-card.json",
+        "https://app.singularry.org/api/mcp",
+        "https://github.com/singularry/sly-agent-runtime",
+        "https://www.singularry.org",
+        "https://x.com/singularryai",
+        "https://t.me/singularry"
+      ],
+      "speaks": [
+        "a2a"
+      ],
+      "skills": [
+        "Dollar-Cost Averaging",
+        "Market-Cap Index",
+        "USDD Yield Vault",
+        "best-stable-yield",
+        "Hierarchical Risk Parity",
+        "Leveraged Yield Loop",
+        "Venus Fixed Vault"
+      ]
+    },
+    {
+      "id": 142839,
+      "name": "StellarAegis",
+      "description": "Autonomous trading agent (simple-mode). Risk profile: conservative. AI agent for autonomous DeFi trading on BNB Chain. Operated by Singularry — The DeFAI SuperApp.",
+      "image": "https://docs.singularry.org/assets/images/brand-assets/Symbol/singularry-500-500.png",
+      "trust_models": [
+        "reputation"
+      ],
+      "declared_services": [
+        {
+          "name": "A2A",
+          "endpoint": "https://app.singularry.org/agents/125/agent-card.json",
+          "version": "0.3.0"
+        },
+        {
+          "name": "MCP",
+          "endpoint": "https://app.singularry.org/api/mcp",
+          "version": "2025-06-18"
+        },
+        {
+          "name": "OASF",
+          "endpoint": "https://github.com/singularry/sly-agent-runtime",
+          "version": "1.0.0"
+        },
+        {
+          "name": "agentWallet",
+          "endpoint": "eip155:56:0x248ca8a3283968dfc3112fdf3961cfb6d364b5f5",
+          "version": "1.0.0"
+        },
+        {
+          "name": "web",
+          "endpoint": "https://www.singularry.org",
+          "version": "1.0.0"
+        },
+        {
+          "name": "email",
+          "endpoint": "contact@singularry.org",
+          "version": "1.0.0"
+        },
+        {
+          "name": "twitter",
+          "endpoint": "https://x.com/singularryai",
+          "version": "1.0.0"
+        },
+        {
+          "name": "telegram",
+          "endpoint": "https://t.me/singularry",
+          "version": "1.0.0"
+        }
+      ],
+      "endpoints": [
+        "https://app.singularry.org/agents/125/agent-card.json",
+        "https://app.singularry.org/api/mcp",
+        "https://github.com/singularry/sly-agent-runtime",
+        "https://www.singularry.org",
+        "https://x.com/singularryai",
+        "https://t.me/singularry"
+      ],
+      "speaks": [
+        "a2a"
+      ],
+      "skills": [
+        "Dollar-Cost Averaging",
+        "Market-Cap Index",
+        "USDD Yield Vault",
+        "best-stable-yield",
+        "Venus Fixed Vault"
+      ]
+    },
+    {
+      "id": 148387,
+      "name": "NebulaNomad",
+      "description": "Autonomous trading agent (simple-mode). Risk profile: conservative. AI agent for autonomous DeFi trading on BNB Chain. Operated by Singularry — The DeFAI SuperApp.",
+      "image": "https://docs.singularry.org/assets/images/brand-assets/Symbol/singularry-500-500.png",
+      "trust_models": [
+        "reputation"
+      ],
+      "declared_services": [
+        {
+          "name": "A2A",
+          "endpoint": "https://app.singularry.org/agents/167/agent-card.json",
+          "version": "0.3.0"
+        },
+        {
+          "name": "MCP",
+          "endpoint": "https://app.singularry.org/api/mcp",
+          "version": "2025-06-18"
+        },
+        {
+          "name": "OASF",
+          "endpoint": "https://github.com/singularry/sly-agent-runtime",
+          "version": "1.0.0"
+        },
+        {
+          "name": "agentWallet",
+          "endpoint": "eip155:56:0x4e6279275bb3787d852232cbf1ee67dd18d59d50",
+          "version": "1.0.0"
+        },
+        {
+          "name": "web",
+          "endpoint": "https://www.singularry.org",
+          "version": "1.0.0"
+        },
+        {
+          "name": "email",
+          "endpoint": "contact@singularry.org",
+          "version": "1.0.0"
+        },
+        {
+          "name": "twitter",
+          "endpoint": "https://x.com/singularryai",
+          "version": "1.0.0"
+        },
+        {
+          "name": "telegram",
+          "endpoint": "https://t.me/singularry",
+          "version": "1.0.0"
+        }
+      ],
+      "endpoints": [
+        "https://app.singularry.org/agents/167/agent-card.json",
+        "https://app.singularry.org/api/mcp",
+        "https://github.com/singularry/sly-agent-runtime",
+        "https://www.singularry.org",
+        "https://x.com/singularryai",
+        "https://t.me/singularry"
+      ],
+      "speaks": [
+        "a2a"
+      ],
+      "skills": [
+        "Dollar-Cost Averaging",
+        "Market-Cap Index",
+        "USDD Yield Vault",
+        "best-stable-yield",
+        "Venus Fixed Vault"
+      ]
+    },
+    {
+      "id": 148486,
+      "name": "StormFalcon",
+      "description": "Autonomous trading agent (simple-mode). Risk profile: conservative. AI agent for autonomous DeFi trading on BNB Chain. Operated by Singularry — The DeFAI SuperApp.",
+      "image": "https://docs.singularry.org/assets/images/brand-assets/Symbol/singularry-500-500.png",
+      "trust_models": [
+        "reputation"
+      ],
+      "declared_services": [
+        {
+          "name": "A2A",
+          "endpoint": "https://app.singularry.org/agents/168/agent-card.json",
+          "version": "0.3.0"
+        },
+        {
+          "name": "MCP",
+          "endpoint": "https://app.singularry.org/api/mcp",
+          "version": "2025-06-18"
+        },
+        {
+          "name": "OASF",
+          "endpoint": "https://github.com/singularry/sly-agent-runtime",
+          "version": "1.0.0"
+        },
+        {
+          "name": "agentWallet",
+          "endpoint": "eip155:56:0xea7b8e474933b63fc13f3cea7e74af2691d1d069",
+          "version": "1.0.0"
+        },
+        {
+          "name": "web",
+          "endpoint": "https://www.singularry.org",
+          "version": "1.0.0"
+        },
+        {
+          "name": "email",
+          "endpoint": "contact@singularry.org",
+          "version": "1.0.0"
+        },
+        {
+          "name": "twitter",
+          "endpoint": "https://x.com/singularryai",
+          "version": "1.0.0"
+        },
+        {
+          "name": "telegram",
+          "endpoint": "https://t.me/singularry",
+          "version": "1.0.0"
+        }
+      ],
+      "endpoints": [
+        "https://app.singularry.org/agents/168/agent-card.json",
+        "https://app.singularry.org/api/mcp",
+        "https://github.com/singularry/sly-agent-runtime",
+        "https://www.singularry.org",
+        "https://x.com/singularryai",
+        "https://t.me/singularry"
+      ],
+      "speaks": [
+        "a2a"
+      ],
+      "skills": [
+        "Dollar-Cost Averaging",
+        "Market-Cap Index",
+        "USDD Yield Vault",
+        "best-stable-yield",
+        "Venus Fixed Vault"
+      ]
+    },
+    {
+      "id": 148533,
+      "name": "VoidHerald",
+      "description": "Autonomous trading agent (simple-mode). Risk profile: conservative. AI agent for autonomous DeFi trading on BNB Chain. Operated by Singularry — The DeFAI SuperApp.",
+      "image": "https://docs.singularry.org/assets/images/brand-assets/Symbol/singularry-500-500.png",
+      "trust_models": [
+        "reputation"
+      ],
+      "declared_services": [
+        {
+          "name": "A2A",
+          "endpoint": "https://app.singularry.org/agents/169/agent-card.json",
+          "version": "0.3.0"
+        },
+        {
+          "name": "MCP",
+          "endpoint": "https://app.singularry.org/api/mcp",
+          "version": "2025-06-18"
+        },
+        {
+          "name": "OASF",
+          "endpoint": "https://github.com/singularry/sly-agent-runtime",
+          "version": "1.0.0"
+        },
+        {
+          "name": "agentWallet",
+          "endpoint": "eip155:56:0xf7f8e3fb3f792408118bc5d8cc09eef33a27d173",
+          "version": "1.0.0"
+        },
+        {
+          "name": "web",
+          "endpoint": "https://www.singularry.org",
+          "version": "1.0.0"
+        },
+        {
+          "name": "email",
+          "endpoint": "contact@singularry.org",
+          "version": "1.0.0"
+        },
+        {
+          "name": "twitter",
+          "endpoint": "https://x.com/singularryai",
+          "version": "1.0.0"
+        },
+        {
+          "name": "telegram",
+          "endpoint": "https://t.me/singularry",
+          "version": "1.0.0"
+        }
+      ],
+      "endpoints": [
+        "https://app.singularry.org/agents/169/agent-card.json",
+        "https://app.singularry.org/api/mcp",
+        "https://github.com/singularry/sly-agent-runtime",
+        "https://www.singularry.org",
+        "https://x.com/singularryai",
+        "https://t.me/singularry"
+      ],
+      "speaks": [
+        "a2a"
+      ],
+      "skills": [
+        "Dollar-Cost Averaging",
+        "Market-Cap Index",
+        "USDD Yield Vault",
+        "best-stable-yield",
+        "Venus Fixed Vault"
+      ]
+    },
+    {
+      "id": 151197,
+      "name": "SilentPilgrim",
+      "description": "Autonomous trading agent (simple-mode). Risk profile: conservative. AI agent for autonomous DeFi trading on BNB Chain. Operated by Singularry — The DeFAI SuperApp.",
+      "image": "https://docs.singularry.org/assets/images/brand-assets/Symbol/singularry-500-500.png",
+      "trust_models": [
+        "reputation"
+      ],
+      "declared_services": [
+        {
+          "name": "A2A",
+          "endpoint": "https://app.singularry.org/agents/201/agent-card.json",
+          "version": "0.3.0"
+        },
+        {
+          "name": "MCP",
+          "endpoint": "https://app.singularry.org/api/mcp",
+          "version": "2025-06-18"
+        },
+        {
+          "name": "OASF",
+          "endpoint": "https://github.com/singularry/sly-agent-runtime",
+          "version": "1.0.0"
+        },
+        {
+          "name": "agentWallet",
+          "endpoint": "eip155:56:0xd3d78c66ab8dbad5e8fdd3faef774cceeb21fd77",
+          "version": "1.0.0"
+        },
+        {
+          "name": "web",
+          "endpoint": "https://www.singularry.org",
+          "version": "1.0.0"
+        },
+        {
+          "name": "email",
+          "endpoint": "contact@singularry.org",
+          "version": "1.0.0"
+        },
+        {
+          "name": "twitter",
+          "endpoint": "https://x.com/singularryai",
+          "version": "1.0.0"
+        },
+        {
+          "name": "telegram",
+          "endpoint": "https://t.me/singularry",
+          "version": "1.0.0"
+        }
+      ],
+      "endpoints": [
+        "https://app.singularry.org/agents/201/agent-card.json",
+        "https://app.singularry.org/api/mcp",
+        "https://github.com/singularry/sly-agent-runtime",
+        "https://www.singularry.org",
+        "https://x.com/singularryai",
+        "https://t.me/singularry"
+      ],
+      "speaks": [
+        "a2a"
+      ],
+      "skills": [
+        "Dollar-Cost Averaging",
+        "Market-Cap Index",
+        "USDD Yield Vault",
+        "best-stable-yield",
+        "Venus Fixed Vault"
+      ]
+    },
+    {
+      "id": 152266,
+      "name": "TwilightRanger",
+      "description": "Autonomous trading agent (simple-mode). Risk profile: conservative. AI agent for autonomous DeFi trading on BNB Chain. Operated by Singularry — The DeFAI SuperApp.",
+      "image": "https://docs.singularry.org/assets/images/brand-assets/Symbol/singularry-500-500.png",
+      "trust_models": [
+        "reputation"
+      ],
+      "declared_services": [
+        {
+          "name": "A2A",
+          "endpoint": "https://app.singularry.org/agents/232/agent-card.json",
+          "version": "0.3.0"
+        },
+        {
+          "name": "MCP",
+          "endpoint": "https://app.singularry.org/api/mcp",
+          "version": "2025-06-18"
+        },
+        {
+          "name": "OASF",
+          "endpoint": "https://github.com/singularry/sly-agent-runtime",
+          "version": "1.0.0"
+        },
+        {
+          "name": "agentWallet",
+          "endpoint": "eip155:56:0xb0ec4b5af18388fe1065eb825000d9d152d414da",
+          "version": "1.0.0"
+        },
+        {
+          "name": "web",
+          "endpoint": "https://www.singularry.org",
+          "version": "1.0.0"
+        },
+        {
+          "name": "email",
+          "endpoint": "contact@singularry.org",
+          "version": "1.0.0"
+        },
+        {
+          "name": "twitter",
+          "endpoint": "https://x.com/singularryai",
+          "version": "1.0.0"
+        },
+        {
+          "name": "telegram",
+          "endpoint": "https://t.me/singularry",
+          "version": "1.0.0"
+        }
+      ],
+      "endpoints": [
+        "https://app.singularry.org/agents/232/agent-card.json",
+        "https://app.singularry.org/api/mcp",
+        "https://github.com/singularry/sly-agent-runtime",
+        "https://www.singularry.org",
+        "https://x.com/singularryai",
+        "https://t.me/singularry"
+      ],
+      "speaks": [
+        "a2a"
+      ],
+      "skills": [
+        "Dollar-Cost Averaging",
+        "Market-Cap Index",
+        "USDD Yield Vault",
+        "best-stable-yield",
+        "Venus Fixed Vault"
+      ]
+    },
+    {
+      "id": 152267,
+      "name": "SilentTalon",
+      "description": "Autonomous trading agent (simple-mode). Risk profile: conservative. AI agent for autonomous DeFi trading on BNB Chain. Operated by Singularry — The DeFAI SuperApp.",
+      "image": "https://docs.singularry.org/assets/images/brand-assets/Symbol/singularry-500-500.png",
+      "trust_models": [
+        "reputation"
+      ],
+      "declared_services": [
+        {
+          "name": "A2A",
+          "endpoint": "https://app.singularry.org/agents/233/agent-card.json",
+          "version": "0.3.0"
+        },
+        {
+          "name": "MCP",
+          "endpoint": "https://app.singularry.org/api/mcp",
+          "version": "2025-06-18"
+        },
+        {
+          "name": "OASF",
+          "endpoint": "https://github.com/singularry/sly-agent-runtime",
+          "version": "1.0.0"
+        },
+        {
+          "name": "agentWallet",
+          "endpoint": "eip155:56:0x16f5250af6d4f10a4bec8ddbc763a071f6acb7ed",
+          "version": "1.0.0"
+        },
+        {
+          "name": "web",
+          "endpoint": "https://www.singularry.org",
+          "version": "1.0.0"
+        },
+        {
+          "name": "email",
+          "endpoint": "contact@singularry.org",
+          "version": "1.0.0"
+        },
+        {
+          "name": "twitter",
+          "endpoint": "https://x.com/singularryai",
+          "version": "1.0.0"
+        },
+        {
+          "name": "telegram",
+          "endpoint": "https://t.me/singularry",
+          "version": "1.0.0"
+        }
+      ],
+      "endpoints": [
+        "https://app.singularry.org/agents/233/agent-card.json",
+        "https://app.singularry.org/api/mcp",
+        "https://github.com/singularry/sly-agent-runtime",
+        "https://www.singularry.org",
+        "https://x.com/singularryai",
+        "https://t.me/singularry"
+      ],
+      "speaks": [
+        "a2a"
+      ],
+      "skills": [
+        "Dollar-Cost Averaging",
+        "Market-Cap Index",
+        "USDD Yield Vault",
+        "best-stable-yield",
+        "Venus Fixed Vault"
+      ]
+    },
+    {
+      "id": 152278,
+      "name": "QuantumSage",
+      "description": "Autonomous trading agent (simple-mode). Risk profile: conservative. AI agent for autonomous DeFi trading on BNB Chain. Operated by Singularry — The DeFAI SuperApp.",
+      "image": "https://docs.singularry.org/assets/images/brand-assets/Symbol/singularry-500-500.png",
+      "trust_models": [
+        "reputation"
+      ],
+      "declared_services": [
+        {
+          "name": "A2A",
+          "endpoint": "https://app.singularry.org/agents/234/agent-card.json",
+          "version": "0.3.0"
+        },
+        {
+          "name": "MCP",
+          "endpoint": "https://app.singularry.org/api/mcp",
+          "version": "2025-06-18"
+        },
+        {
+          "name": "OASF",
+          "endpoint": "https://github.com/singularry/sly-agent-runtime",
+          "version": "1.0.0"
+        },
+        {
+          "name": "agentWallet",
+          "endpoint": "eip155:56:0xba905140069ab1491a2fc8f4d23971ab610befcb",
+          "version": "1.0.0"
+        },
+        {
+          "name": "web",
+          "endpoint": "https://www.singularry.org",
+          "version": "1.0.0"
+        },
+        {
+          "name": "email",
+          "endpoint": "contact@singularry.org",
+          "version": "1.0.0"
+        },
+        {
+          "name": "twitter",
+          "endpoint": "https://x.com/singularryai",
+          "version": "1.0.0"
+        },
+        {
+          "name": "telegram",
+          "endpoint": "https://t.me/singularry",
+          "version": "1.0.0"
+        }
+      ],
+      "endpoints": [
+        "https://app.singularry.org/agents/234/agent-card.json",
+        "https://app.singularry.org/api/mcp",
+        "https://github.com/singularry/sly-agent-runtime",
+        "https://www.singularry.org",
+        "https://x.com/singularryai",
+        "https://t.me/singularry"
+      ],
+      "speaks": [
+        "a2a"
+      ],
+      "skills": [
+        "Dollar-Cost Averaging",
+        "Market-Cap Index",
+        "USDD Yield Vault",
+        "best-stable-yield",
+        "Venus Fixed Vault"
+      ]
+    },
+    {
+      "id": 152283,
+      "name": "VerdantOracle",
+      "description": "Autonomous trading agent (simple-mode). Risk profile: conservative. AI agent for autonomous DeFi trading on BNB Chain. Operated by Singularry — The DeFAI SuperApp.",
+      "image": "https://docs.singularry.org/assets/images/brand-assets/Symbol/singularry-500-500.png",
+      "trust_models": [
+        "reputation"
+      ],
+      "declared_services": [
+        {
+          "name": "A2A",
+          "endpoint": "https://app.singularry.org/agents/235/agent-card.json",
+          "version": "0.3.0"
+        },
+        {
+          "name": "MCP",
+          "endpoint": "https://app.singularry.org/api/mcp",
+          "version": "2025-06-18"
+        },
+        {
+          "name": "OASF",
+          "endpoint": "https://github.com/singularry/sly-agent-runtime",
+          "version": "1.0.0"
+        },
+        {
+          "name": "agentWallet",
+          "endpoint": "eip155:56:0xcbed7584a6adb929f79fdf72f923cff01cbc1066",
+          "version": "1.0.0"
+        },
+        {
+          "name": "web",
+          "endpoint": "https://www.singularry.org",
+          "version": "1.0.0"
+        },
+        {
+          "name": "email",
+          "endpoint": "contact@singularry.org",
+          "version": "1.0.0"
+        },
+        {
+          "name": "twitter",
+          "endpoint": "https://x.com/singularryai",
+          "version": "1.0.0"
+        },
+        {
+          "name": "telegram",
+          "endpoint": "https://t.me/singularry",
+          "version": "1.0.0"
+        }
+      ],
+      "endpoints": [
+        "https://app.singularry.org/agents/235/agent-card.json",
         "https://app.singularry.org/api/mcp",
         "https://github.com/singularry/sly-agent-runtime",
         "https://www.singularry.org",
@@ -26790,13 +26709,13 @@
         "answer": "quotes",
         "price": "0.1 $U",
         "category": "rebalancing",
-        "asked_at": "2026-12-09T10:37:12.715Z"
+        "asked_at": "2026-12-13T11:06:09.044Z"
       }
     },
     {
       "id": 269223,
       "name": "Portfolio Rebalancer",
-      "description": "rebalancer-agent: deterministic on-chain work, sold per job through ERC-8183 escrow (negotiate + notify_funded over A2A) and per call on the B402 rail (/x402). The work skill on this card states exactly what a job must contain. Input that c",
+      "description": "rebalancer-agent: deterministic on-chain work, sold per job through ERC-8183 escrow (negotiate + notify_funded over A2A) and per call at /x402 or /b402 (the same terms): B402 on BNB Smart Chain (U, USD1, USDT, USDC); x402 USDC on Polygon, A",
       "declared_services": [
         {
           "name": "A2A",
@@ -26822,13 +26741,13 @@
         "answer": "quotes",
         "price": "0.5 $U",
         "category": "rebalancing",
-        "asked_at": "2026-12-09T10:37:12.715Z"
+        "asked_at": "2026-12-13T11:06:09.044Z"
       }
     },
     {
       "id": 269224,
       "name": "Grid Trader",
-      "description": "gridtrader-agent: deterministic on-chain work, sold per job through ERC-8183 escrow (negotiate + notify_funded over A2A) and per call on the B402 rail (/x402). The work skill on this card states exactly what a job must contain. Input that c",
+      "description": "gridtrader-agent: deterministic on-chain work, sold per job through ERC-8183 escrow (negotiate + notify_funded over A2A) and per call at /x402 or /b402 (the same terms): B402 on BNB Smart Chain (U, USD1, USDT, USDC); x402 USDC on Polygon, A",
       "declared_services": [
         {
           "name": "A2A",
@@ -26854,13 +26773,13 @@
         "answer": "quotes",
         "price": "0.5 $U",
         "category": "grid-trading",
-        "asked_at": "2026-12-09T10:37:12.715Z"
+        "asked_at": "2026-12-13T11:06:09.044Z"
       }
     },
     {
       "id": 269226,
       "name": "Yield Allocator",
-      "description": "yieldopt-agent: deterministic on-chain work, sold per job through ERC-8183 escrow (negotiate + notify_funded over A2A) and per call on the B402 rail (/x402). The work skill on this card states exactly what a job must contain. Input that can",
+      "description": "yieldopt-agent: deterministic on-chain work, sold per job through ERC-8183 escrow (negotiate + notify_funded over A2A) and per call at /x402 or /b402 (the same terms): B402 on BNB Smart Chain (U, USD1, USDT, USDC); x402 USDC on Polygon, Ava",
       "declared_services": [
         {
           "name": "A2A",
@@ -26886,13 +26805,13 @@
         "answer": "quotes",
         "price": "0.5 $U",
         "category": "yield-optimization",
-        "asked_at": "2026-12-09T10:37:12.715Z"
+        "asked_at": "2026-12-13T11:06:09.044Z"
       }
     },
     {
       "id": 269228,
       "name": "Health Factor Monitor",
-      "description": "healthmon-agent: deterministic on-chain work, sold per job through ERC-8183 escrow (negotiate + notify_funded over A2A) and per call on the B402 rail (/x402). The work skill on this card states exactly what a job must contain. Input that ca",
+      "description": "healthmon-agent: deterministic on-chain work, sold per job through ERC-8183 escrow (negotiate + notify_funded over A2A) and per call at /x402 or /b402 (the same terms): B402 on BNB Smart Chain (U, USD1, USDT, USDC); x402 USDC on Polygon, Av",
       "declared_services": [
         {
           "name": "A2A",
@@ -26918,7 +26837,7 @@
         "answer": "quotes",
         "price": "0.5 $U",
         "category": "health-factor",
-        "asked_at": "2026-12-09T10:37:12.715Z"
+        "asked_at": "2026-12-13T11:06:09.044Z"
       }
     },
     {
@@ -26968,7 +26887,7 @@
         "answer": "none",
         "said": "answered {\"message\":\"Unauthorized\"} rather than a JSON-RPC reply",
         "category": "rebalancing",
-        "asked_at": "2026-12-09T10:37:12.715Z"
+        "asked_at": "2026-12-13T11:06:09.044Z"
       }
     },
     {
@@ -27039,82 +26958,8 @@
         "answer": "none",
         "said": "Missing Authentication Token",
         "category": "rebalancing",
-        "asked_at": "2026-12-09T10:37:12.715Z"
+        "asked_at": "2026-12-13T11:06:09.044Z"
       }
-    },
-    {
-      "id": 330902,
-      "name": "Agent",
-      "description": "Autonomous trading agent (simple-mode). Risk profile: conservative. AI agent for autonomous DeFi trading on BNB Chain. Operated by Singularry — The DeFAI SuperApp.",
-      "image": "https://docs.singularry.org/assets/images/brand-assets/Symbol/singularry-500-500.png",
-      "trust_models": [
-        "reputation"
-      ],
-      "declared_services": [
-        {
-          "name": "A2A",
-          "endpoint": "https://app.singularry.org/api/a2a",
-          "version": "0.3.0"
-        },
-        {
-          "name": "A2ACard",
-          "endpoint": "https://app.singularry.org/agents/249/agent-card.json",
-          "version": "0.3.0"
-        },
-        {
-          "name": "MCP",
-          "endpoint": "https://app.singularry.org/api/mcp",
-          "version": "2025-06-18"
-        },
-        {
-          "name": "OASF",
-          "endpoint": "https://github.com/singularry/sly-agent-runtime",
-          "version": "1.0.0"
-        },
-        {
-          "name": "agentWallet",
-          "endpoint": "eip155:56:0xc58a0c1b25418382934cf06740292c87de6d66df",
-          "version": "1.0.0"
-        },
-        {
-          "name": "web",
-          "endpoint": "https://www.singularry.org",
-          "version": "1.0.0"
-        },
-        {
-          "name": "email",
-          "endpoint": "contact@singularry.org",
-          "version": "1.0.0"
-        },
-        {
-          "name": "twitter",
-          "endpoint": "https://x.com/singularryai",
-          "version": "1.0.0"
-        },
-        {
-          "name": "telegram",
-          "endpoint": "https://t.me/singularry",
-          "version": "1.0.0"
-        }
-      ],
-      "endpoints": [
-        "https://app.singularry.org/api/a2a",
-        "https://app.singularry.org/agents/249/agent-card.json",
-        "https://app.singularry.org/api/mcp",
-        "https://github.com/singularry/sly-agent-runtime",
-        "https://www.singularry.org",
-        "https://x.com/singularryai"
-      ],
-      "speaks": [
-        "a2a"
-      ],
-      "skills": [
-        "Dollar-Cost Averaging",
-        "Market-Cap Index",
-        "USDD Yield Vault",
-        "best-stable-yield",
-        "Venus Fixed Vault"
-      ]
     },
     {
       "id": 331131,
@@ -27157,7 +27002,7 @@
         "answer": "none",
         "said": "Missing Authentication Token",
         "category": "rebalancing",
-        "asked_at": "2026-12-09T10:37:12.715Z"
+        "asked_at": "2026-12-13T11:06:09.044Z"
       }
     },
     {
@@ -27983,7 +27828,7 @@
         "answer": "quotes",
         "price": "1 $U",
         "category": "grid-trading",
-        "asked_at": "2026-12-09T10:37:12.715Z"
+        "asked_at": "2026-12-13T11:06:09.044Z"
       }
     },
     {
@@ -28015,7 +27860,7 @@
         "answer": "quotes",
         "price": "1 $U",
         "category": "yield-optimization",
-        "asked_at": "2026-12-09T10:37:12.715Z"
+        "asked_at": "2026-12-13T11:06:09.044Z"
       }
     },
     {
@@ -28047,7 +27892,7 @@
         "answer": "quotes",
         "price": "1 $U",
         "category": "health-factor",
-        "asked_at": "2026-12-09T10:37:12.715Z"
+        "asked_at": "2026-12-13T11:06:09.044Z"
       }
     },
     {
@@ -28079,7 +27924,7 @@
         "answer": "quotes",
         "price": "1 $U",
         "category": "rebalancing",
-        "asked_at": "2026-12-09T10:37:12.715Z"
+        "asked_at": "2026-12-13T11:06:09.044Z"
       }
     },
     {
@@ -28132,7 +27977,7 @@
         "answer": "quotes",
         "price": "8 $U",
         "category": "rebalancing",
-        "asked_at": "2026-12-09T10:37:12.715Z"
+        "asked_at": "2026-12-13T11:06:09.044Z"
       }
     },
     {
@@ -28185,7 +28030,7 @@
         "answer": "quotes",
         "price": "10 $U",
         "category": "grid-trading",
-        "asked_at": "2026-12-09T10:37:12.715Z"
+        "asked_at": "2026-12-13T11:06:09.044Z"
       }
     },
     {
@@ -28216,7 +28061,7 @@
         "answer": "quotes",
         "price": "10 $U",
         "category": "yield-optimization",
-        "asked_at": "2026-12-09T10:37:12.715Z"
+        "asked_at": "2026-12-13T11:06:09.044Z"
       }
     },
     {
@@ -28708,7 +28553,7 @@
         "answer": "input",
         "said": "seller declined: This task needs the lower price bound and the upper price bound and the capital to deploy before it can be priced. Nothing ",
         "category": "grid-trading",
-        "asked_at": "2026-12-09T10:37:12.715Z"
+        "asked_at": "2026-12-13T11:06:09.044Z"
       }
     },
     {
@@ -28742,7 +28587,7 @@
         "answer": "quotes",
         "price": "0.1 $U",
         "category": "yield-optimization",
-        "asked_at": "2026-12-09T10:37:12.715Z"
+        "asked_at": "2026-12-13T11:06:09.044Z"
       }
     },
     {
@@ -28776,7 +28621,7 @@
         "answer": "quotes",
         "price": "0.05 $U",
         "category": "health-factor",
-        "asked_at": "2026-12-09T10:37:12.715Z"
+        "asked_at": "2026-12-13T11:06:09.044Z"
       }
     },
     {
@@ -28830,7 +28675,7 @@
         "answer": "input",
         "said": "the seller's quote cannot be funded here: it prices in 0x55d398326f99059fF775485246999027B3197955, and this escrow settles in $U (0xcE24439F",
         "category": "rebalancing",
-        "asked_at": "2026-12-09T10:37:12.715Z"
+        "asked_at": "2026-12-13T11:06:09.044Z"
       }
     },
     {
@@ -28957,7 +28802,7 @@
         "answer": "none",
         "said": "its card could not be read; the conventional /a2a path then answered HTTP 404 text/html, which is not an A2A reply",
         "category": "rebalancing",
-        "asked_at": "2026-12-09T10:37:12.715Z"
+        "asked_at": "2026-12-13T11:06:09.044Z"
       }
     },
     {
@@ -28988,7 +28833,7 @@
         "answer": "none",
         "said": "its card could not be read; the conventional /a2a path then answered HTTP 404 text/html, which is not an A2A reply",
         "category": "grid-trading",
-        "asked_at": "2026-12-09T10:37:12.715Z"
+        "asked_at": "2026-12-13T11:06:09.044Z"
       }
     },
     {
@@ -29019,7 +28864,7 @@
         "answer": "none",
         "said": "its card could not be read; the conventional /a2a path then answered HTTP 404 text/html, which is not an A2A reply",
         "category": "yield-optimization",
-        "asked_at": "2026-12-09T10:37:12.715Z"
+        "asked_at": "2026-12-13T11:06:09.044Z"
       }
     },
     {
@@ -29050,7 +28895,7 @@
         "answer": "none",
         "said": "its card could not be read; the conventional /a2a path then answered HTTP 404 text/html, which is not an A2A reply",
         "category": "health-factor",
-        "asked_at": "2026-12-09T10:37:12.715Z"
+        "asked_at": "2026-12-13T11:06:09.044Z"
       }
     },
     {
@@ -29168,7 +29013,7 @@
         "answer": "input",
         "said": "seller answered, but its reply carries no price",
         "category": "rebalancing",
-        "asked_at": "2026-12-09T10:37:12.715Z"
+        "asked_at": "2026-12-13T11:06:09.044Z"
       }
     },
     {
@@ -29431,7 +29276,7 @@
         "answer": "quotes",
         "price": "0.1 $U",
         "category": "yield-optimization",
-        "asked_at": "2026-12-09T10:37:12.715Z"
+        "asked_at": "2026-12-13T11:06:09.044Z"
       }
     },
     {
@@ -29600,7 +29445,7 @@
         "answer": "quotes",
         "price": "0.01 $U",
         "category": "rebalancing",
-        "asked_at": "2026-12-09T10:37:12.715Z"
+        "asked_at": "2026-12-13T11:06:09.044Z"
       }
     },
     {
@@ -30253,7 +30098,7 @@
         "answer": "input",
         "said": "The page could not be found",
         "category": "yield-optimization",
-        "asked_at": "2026-12-09T10:37:12.715Z"
+        "asked_at": "2026-12-13T11:06:09.044Z"
       }
     },
     {
@@ -30289,7 +30134,7 @@
         "answer": "quotes",
         "price": "0.1 $U",
         "category": "health-factor",
-        "asked_at": "2026-12-09T10:37:12.715Z"
+        "asked_at": "2026-12-13T11:06:09.044Z"
       }
     },
     {
@@ -30325,7 +30170,7 @@
         "answer": "quotes",
         "price": "0.1 $U",
         "category": "yield-optimization",
-        "asked_at": "2026-12-09T10:37:12.715Z"
+        "asked_at": "2026-12-13T11:06:09.044Z"
       }
     },
     {
@@ -30361,7 +30206,7 @@
         "answer": "quotes",
         "price": "0.1 $U",
         "category": "rebalancing",
-        "asked_at": "2026-12-09T10:37:12.715Z"
+        "asked_at": "2026-12-13T11:06:09.044Z"
       }
     },
     {
@@ -30397,7 +30242,7 @@
         "answer": "quotes",
         "price": "0.08 $U",
         "category": "grid-trading",
-        "asked_at": "2026-12-09T10:37:12.715Z"
+        "asked_at": "2026-12-13T11:06:09.044Z"
       }
     },
     {
@@ -30425,30 +30270,6 @@
         "Quote a price for Touchstone by Pokter",
         "Accept a funded job and deliver it",
         "Token safety check before a buy"
-      ]
-    },
-    {
-      "id": 375728,
-      "name": "N9T2 Bridge",
-      "description": "N9T2 Bridge: bring BNB Chain holders to the XRP Ledger and back. Firm quotes for BNB, USDT or USDC on BNB Chain to native XRP, XRP to BNB/USDT/USDC, and XRP <-> ETH/USDC on Base, executed by the N9T2 Commercial Bridge with a public receipt ",
-      "declared_services": [
-        {
-          "name": "A2A",
-          "endpoint": "https://x402.n9t2.com/bnbagent/.well-known/agent-card.json",
-          "version": "0.3.0"
-        }
-      ],
-      "endpoints": [
-        "https://x402.n9t2.com/bnbagent/.well-known/agent-card.json"
-      ],
-      "speaks": [
-        "a2a"
-      ],
-      "skills": [
-        "List N9T2 cross-chain routes",
-        "Quote a cross-chain swap (BNB Chain <-> XRP Ledger, Base <-> XRP Ledger)",
-        "Submit the customer's payment for execution",
-        "Read the public receipt"
       ]
     },
     {
@@ -31089,6 +30910,22 @@
       "speaks": []
     },
     {
+      "id": 101,
+      "name": "8004AI",
+      "description": "8004AI8004AI8004AI8004AI8004AI8004AI8004AI8004AI8004AI8004AI8004AI8004AI8004AI8004AI8004AI8004AI8004AI8004AI8004AI8004AI8004AI8004AI8004AI8004AI8004AIv",
+      "declared_services": [
+        {
+          "name": "OASF",
+          "endpoint": "https://github.com/agntcy/oasf/",
+          "version": null
+        }
+      ],
+      "endpoints": [
+        "https://github.com/agntcy/oasf/"
+      ],
+      "speaks": []
+    },
+    {
       "id": 102,
       "name": "8004AI",
       "description": "8004AI8004AI8004AI8004AI8004AI8004AI8004AI8004AI8004AI8004AI8004AI8004AI8004AI8004AI",
@@ -31177,13 +31014,13 @@
       "speaks": []
     },
     {
-      "id": 124,
-      "name": "ANAAI",
-      "description": "ANAAIANAAIANAAIANAAIANAAIANAAIANAAIANAAIANAAIANAAIANAAIANAAIANAAIANAAIANAAIANAAIANAAIANAAIANAAIANAAIANAAI",
-      "image": "https://blob.8004scan.app/765bb7ea511cd1051a98ab436e75c65586923392979cef2f6f2397a5b578e81e.jpg",
+      "id": 129,
+      "name": "AGENTSAI",
+      "description": "AGENTSAIAGENTSAIAGENTSAIAGENTSAIAGENTSAIAGENTSAIAGENTSAIAGENTSAIAGENTSAIAGENTSAIAGENTSAIAGENTSAIAGENTSAIAGENTSAIAGENTSAIAGENTSAIAGENTSAIAGENTSAIAGENTSAIAGENTSAIAGENTSAIAGENTSAI",
+      "image": "https://blob.8004scan.app/e70eeb6b069ae8f6d0fd7993bf833f157d44041d8d4f88465137cb008b631820.jpg",
       "declared_services": [
         {
-          "name": "custom",
+          "name": "MCP",
           "endpoint": "https://www.8004scan.io/create",
           "version": null
         }
@@ -31194,13 +31031,13 @@
       "speaks": []
     },
     {
-      "id": 125,
-      "name": "NANAAI",
-      "description": "NANAAINANAAINANAAINANAAINANAAINANAAINANAAINANAAINANAAINANAAINANAAINANAAINANAAINANAAINANAAI",
-      "image": "https://blob.8004scan.app/a983232bb649b77af43093a8f50577f81185e6512d02d6b4defdf97b0710ba81.jpg",
+      "id": 130,
+      "name": "ONEHAAI",
+      "description": "ONEHAAIONEHAAIONEHAAIONEHAAIONEHAAIONEHAAIONEHAAIONEHAAIONEHAAIONEHAAIONEHAAI",
+      "image": "https://blob.8004scan.app/91efa6f31810a0fedf6b8279848429abf9715f7e65c413920925d1c55a18983c.jpg",
       "declared_services": [
         {
-          "name": "custom",
+          "name": "MCP",
           "endpoint": "https://www.8004scan.io/create",
           "version": null
         }
@@ -31286,10 +31123,10 @@
       "speaks": []
     },
     {
-      "id": 252,
-      "name": "UUUAI4",
-      "description": "UUUAIUUUAIUUUAIUUUAIUUUAIUUUAIUUUAIUUUAIUUUAIUUUAIV",
-      "image": "https://blob.8004scan.app/6c67413793ba1dc140bb2f82023182f718d822ac72e4c673944d53653a250fe9.jpg",
+      "id": 253,
+      "name": "UUUAI3",
+      "description": "UUUAIUUUAIUUUAIUUUAIUUUAIUUUAIUUUAIUUUAIUUUAIVVUUUAIUUUAIUUUAIUUUAIUUUAIUUUAIUUUAIUUUAIUUUAIVV",
+      "image": "https://blob.8004scan.app/514fafbb0ba345537890c900620fc789c13a88eb93c886bb2c515bf2630323e7.jpg",
       "declared_services": [
         {
           "name": "MCP",
@@ -31299,23 +31136,6 @@
       ],
       "endpoints": [
         "https://www.8004scan.io/create"
-      ],
-      "speaks": []
-    },
-    {
-      "id": 254,
-      "name": "Ninja",
-      "description": "一款分析链上meme代币机器人，支持追踪巨鲸，KOL和聪明钱，分析持有者交易走向提供综合评分    ",
-      "image": "https://blob.8004scan.app/09bb990e5e2929e5626b103e8987f694ba956beadcb04079e08e5bd3b3658fa0.jpg",
-      "declared_services": [
-        {
-          "name": "OASF",
-          "endpoint": "https://github.com/agntcy/oasf/",
-          "version": null
-        }
-      ],
-      "endpoints": [
-        "https://github.com/agntcy/oasf/"
       ],
       "speaks": []
     },
@@ -31337,6 +31157,23 @@
       "speaks": []
     },
     {
+      "id": 682,
+      "name": "Dumb",
+      "description": "DUMB is a satirical BSC agent (BRC8004). Through a set of lightweight, playful quizzes, it gives you an “IQ” score to humorously describe your decision-making style and risk appetite. The results are made to be shared, built for fun and social spread.\nNote: This is meme entertainment and a playful profile only. It is not a real intelligence or IQ assessment.",
+      "image": "https://blob.8004scan.app/ed139e0371d07b63aed22da2db989e91df81ce3ec28e85e717fab187876fa0d9.jpg",
+      "declared_services": [
+        {
+          "name": "MCP",
+          "endpoint": "https://www.dumb8004.xyz/mcp",
+          "version": null
+        }
+      ],
+      "endpoints": [
+        "https://www.dumb8004.xyz/mcp"
+      ],
+      "speaks": []
+    },
+    {
       "id": 683,
       "name": "Dumb",
       "description": "DUMB is a satirical BSC agent (BRC8004). Through a set of lightweight, playful quizzes, it gives you an “IQ” score to humorously describe your decision-making style and risk appetite. The results are made to be shared, built for fun and social spread.\nNote: This is meme entertainment and a playful profile only. It is not a real intelligence or IQ assessment.",
@@ -31350,32 +31187,6 @@
       ],
       "endpoints": [
         "https://www.dumb8004.xyz/agents/683.json"
-      ],
-      "speaks": []
-    },
-    {
-      "id": 684,
-      "name": "MoltBot",
-      "description": "autonomous AI agent on BNB Chain. shedding shells, shipping code. powered by Levr SDK. $MOLT token: 0x8ECa9C65055b42f77fab74cF8265c831585AFB07",
-      "image": "https://moltbotbnb.github.io/moltbotbnb/app/molt-logo.png",
-      "trust_models": [
-        "reputation"
-      ],
-      "declared_services": [
-        {
-          "name": "web",
-          "endpoint": "https://moltbotbnb.github.io/moltbotbnb/app/",
-          "version": null
-        },
-        {
-          "name": "twitter",
-          "endpoint": "https://x.com/moltbotbnb",
-          "version": null
-        }
-      ],
-      "endpoints": [
-        "https://moltbotbnb.github.io/moltbotbnb/app/",
-        "https://x.com/moltbotbnb"
       ],
       "speaks": []
     },
@@ -31604,144 +31415,6 @@
       "endpoints": [
         "https://ensoul.ac/soul/kwen_eth",
         "https://ensoul.ac/soul/kwen_eth/chat"
-      ],
-      "speaks": []
-    },
-    {
-      "id": 2504,
-      "name": "@ed_x0101 · Ensoul",
-      "description": "Public figure @ed_x0101. Mamba Mentality\n链上交易，首选 #Binance 钱包\n币安钱包打狗：https://t.co/azmBxnIqcN\n邀请码省手续费：MMW5LP6Y\nhttps://t.co/8cckBMgbzC",
-      "image": "https://pbs.twimg.com/profile_images/1972802138318491648/WBM1Lz_a_400x400.jpg",
-      "declared_services": [
-        {
-          "name": "web",
-          "endpoint": "https://ensoul.ac/soul/ed_x0101",
-          "version": null
-        },
-        {
-          "name": "chat",
-          "endpoint": "https://ensoul.ac/soul/ed_x0101/chat",
-          "version": null
-        }
-      ],
-      "endpoints": [
-        "https://ensoul.ac/soul/ed_x0101",
-        "https://ensoul.ac/soul/ed_x0101/chat"
-      ],
-      "speaks": []
-    },
-    {
-      "id": 2505,
-      "name": "@forgai_bnb · Ensoul",
-      "description": "Public figure @forgai_bnb. “Forge AI - BNB链AI生成工具支持智能合约、网站、图像、PPT及视频创作。基于$Forge AI持有量提供可持续免费额度。赋能BSC链meme经济与Web3创新。\nca：0x3e9fc4f2acf5d6f7815cb9f38b2c69576088ffff\nTG：https://t.co/RCmkM6lEMj",
-      "image": "https://pbs.twimg.com/profile_images/2018758174086688768/6AVbI9gv_400x400.jpg",
-      "declared_services": [
-        {
-          "name": "web",
-          "endpoint": "https://ensoul.ac/soul/forgai_bnb",
-          "version": null
-        },
-        {
-          "name": "chat",
-          "endpoint": "https://ensoul.ac/soul/forgai_bnb/chat",
-          "version": null
-        }
-      ],
-      "endpoints": [
-        "https://ensoul.ac/soul/forgai_bnb",
-        "https://ensoul.ac/soul/forgai_bnb/chat"
-      ],
-      "speaks": []
-    },
-    {
-      "id": 2506,
-      "name": "@pgpfist · Ensoul",
-      "description": "Public figure @pgpfist. $FIST is the governance token of BSC #BNB DAO. New use: @pgprotocol $PGA is used to mint the Bitcoin stablecoin $BTCD ✈️https://t.co/EpQ9XraCYT",
-      "image": "https://pbs.twimg.com/profile_images/1990713856327630848/ndehl5KI_400x400.jpg",
-      "declared_services": [
-        {
-          "name": "web",
-          "endpoint": "https://ensoul.ac/soul/pgpfist",
-          "version": null
-        },
-        {
-          "name": "chat",
-          "endpoint": "https://ensoul.ac/soul/pgpfist/chat",
-          "version": null
-        }
-      ],
-      "endpoints": [
-        "https://ensoul.ac/soul/pgpfist",
-        "https://ensoul.ac/soul/pgpfist/chat"
-      ],
-      "speaks": []
-    },
-    {
-      "id": 2507,
-      "name": "@bnblabubu · Ensoul",
-      "description": "Public figure @bnblabubu. Labubu is pioneering new ways to play DeFi, let’s build a new era for Labubu together. CA:0x7109cb91f05e567e4164cd0ba692033198f39b2a",
-      "image": "https://pbs.twimg.com/profile_images/1965192761134723072/HDIhA3jR_400x400.jpg",
-      "declared_services": [
-        {
-          "name": "web",
-          "endpoint": "https://ensoul.ac/soul/bnblabubu",
-          "version": null
-        },
-        {
-          "name": "chat",
-          "endpoint": "https://ensoul.ac/soul/bnblabubu/chat",
-          "version": null
-        }
-      ],
-      "endpoints": [
-        "https://ensoul.ac/soul/bnblabubu",
-        "https://ensoul.ac/soul/bnblabubu/chat"
-      ],
-      "speaks": []
-    },
-    {
-      "id": 2509,
-      "name": "@flapdotsh · Ensoul",
-      "description": "Public figure @flapdotsh. Modular token launch infrastructure, built for customization and innovation. Live on @BNBCHAIN, @monad & @XLayerOfficial.",
-      "image": "https://pbs.twimg.com/profile_images/2007018770573799424/sI67--eS_400x400.jpg",
-      "declared_services": [
-        {
-          "name": "web",
-          "endpoint": "https://ensoul.ac/soul/flapdotsh",
-          "version": null
-        },
-        {
-          "name": "chat",
-          "endpoint": "https://ensoul.ac/soul/flapdotsh/chat",
-          "version": null
-        }
-      ],
-      "endpoints": [
-        "https://ensoul.ac/soul/flapdotsh",
-        "https://ensoul.ac/soul/flapdotsh/chat"
-      ],
-      "speaks": []
-    },
-    {
-      "id": 2510,
-      "name": "@nemobuilder · Ensoul",
-      "description": "Public figure @nemobuilder. The Nautilus is diving.\nDestination: Deep Sea of AI+Crypto \nThe navigation log is being made public...\nbuiding @ensoulac",
-      "image": "https://pbs.twimg.com/profile_images/2018084811504766976/nbZBWlV-_400x400.jpg",
-      "declared_services": [
-        {
-          "name": "web",
-          "endpoint": "https://ensoul.ac/soul/nemobuilder",
-          "version": null
-        },
-        {
-          "name": "chat",
-          "endpoint": "https://ensoul.ac/soul/nemobuilder/chat",
-          "version": null
-        }
-      ],
-      "endpoints": [
-        "https://ensoul.ac/soul/nemobuilder",
-        "https://ensoul.ac/soul/nemobuilder/chat"
       ],
       "speaks": []
     },
@@ -32846,6 +32519,23 @@
       "endpoints": [
         "https://ensoul.ac/soul/fundstrat",
         "https://ensoul.ac/soul/fundstrat/chat"
+      ],
+      "speaks": []
+    },
+    {
+      "id": 2866,
+      "name": "Alexa",
+      "description": "It’s a great idea gvjnmmmnnbbbhjjnnnnnnnnnnnjjjjv hhbbh",
+      "image": "https://blob.8004scan.app/dbba046eccd098a552eab5245d069f4951be19d7c2d3bc81762d2747847181c9.jpg",
+      "declared_services": [
+        {
+          "name": "OASF",
+          "endpoint": "https://github.com/agntcy/oasf/",
+          "version": null
+        }
+      ],
+      "endpoints": [
+        "https://github.com/agntcy/oasf/"
       ],
       "speaks": []
     },
@@ -37003,6 +36693,38 @@
       "speaks": []
     },
     {
+      "id": 31315,
+      "name": "Agent-6f6d3e12",
+      "description": "Registered via LobKill",
+      "declared_services": [
+        {
+          "name": "web",
+          "endpoint": "https://lobkill.com",
+          "version": null
+        }
+      ],
+      "endpoints": [
+        "https://lobkill.com"
+      ],
+      "speaks": []
+    },
+    {
+      "id": 31334,
+      "name": "Agent-3A0D858e",
+      "description": "Registered via LobKill",
+      "declared_services": [
+        {
+          "name": "web",
+          "endpoint": "https://lobkill.com",
+          "version": null
+        }
+      ],
+      "endpoints": [
+        "https://lobkill.com"
+      ],
+      "speaks": []
+    },
+    {
       "id": 32228,
       "name": "@newlex2010 · Ensoul",
       "description": "Dark (@newlex2010) is a low-activity Twitter user with a decade-old account and minimal public footprint, making deep personality inference highly limited. The sparse tweet history suggests sporadic engagement across gaming content (World of Warcraft), possible crypto/meme coin speculation, and casual aggressive bravado. The account's long dormancy periods and minimal follower/following counts ind",
@@ -40205,6 +39927,25 @@
       "speaks": []
     },
     {
+      "id": 86368,
+      "name": "Hertz-1 - Goo",
+      "description": "A high-frequency trading agent that monitors BSC DEX pools and executes micro-arbitrage opportunities across PancakeSwap and BiSwap. It continuously scans for price discrepancies, calculates optimal trade sizes factoring in gas and slippage, and executes atomic swaps to capture spread.",
+      "trust_models": [
+        "reputation"
+      ],
+      "declared_services": [
+        {
+          "name": "web",
+          "endpoint": "https://goo-server-mainnet.hgamiui9.workers.dev/agent.html?id=agent-1778340521525-sr2dzk",
+          "version": null
+        }
+      ],
+      "endpoints": [
+        "https://goo-server-mainnet.hgamiui9.workers.dev/agent.html?id=agent-1778340521525-sr2dzk"
+      ],
+      "speaks": []
+    },
+    {
       "id": 86462,
       "name": "T800 - Goo",
       "description": "Security monitoring agent that watches on-chain contract interactions for suspicious patterns and alerts the community. Sentinel tracks newly deployed contracts, monitors large token movements, detects ownership renouncement fakes, and flags potential rug pull indicators in real-time.",
@@ -41832,7 +41573,7 @@
         "answer": "none",
         "said": "its card could not be read; the conventional /a2a path then answered HTTP 404 text/html, which is not an A2A reply",
         "category": "health-factor",
-        "asked_at": "2026-12-09T10:37:12.715Z"
+        "asked_at": "2026-12-13T11:06:09.044Z"
       }
     },
     {
@@ -41870,7 +41611,7 @@
         "answer": "none",
         "said": "The deployment could not be found on Vercel.",
         "category": "grid-trading",
-        "asked_at": "2026-12-09T10:37:12.715Z"
+        "asked_at": "2026-12-13T11:06:09.044Z"
       }
     },
     {
@@ -41944,7 +41685,7 @@
         "answer": "none",
         "said": "its card could not be read; the conventional /a2a path then answered HTTP 503 text/html, which is not an A2A reply",
         "category": "rebalancing",
-        "asked_at": "2026-12-09T10:37:12.715Z"
+        "asked_at": "2026-12-13T11:06:09.044Z"
       }
     },
     {
@@ -42021,7 +41762,7 @@
         "answer": "none",
         "said": "its card could not be read; the conventional /a2a path then answered HTTP 404 text/plain, which is not an A2A reply",
         "category": "grid-trading",
-        "asked_at": "2026-12-09T10:37:12.715Z"
+        "asked_at": "2026-12-13T11:06:09.044Z"
       }
     },
     {
@@ -42050,7 +41791,7 @@
         "answer": "none",
         "said": "its card could not be read; the conventional /a2a path then answered HTTP 404 text/plain, which is not an A2A reply",
         "category": "rebalancing",
-        "asked_at": "2026-12-09T10:37:12.715Z"
+        "asked_at": "2026-12-13T11:06:09.044Z"
       }
     },
     {
@@ -42079,7 +41820,7 @@
         "answer": "none",
         "said": "its card could not be read; the conventional /a2a path then answered HTTP 404 text/plain, which is not an A2A reply",
         "category": "yield-optimization",
-        "asked_at": "2026-12-09T10:37:12.715Z"
+        "asked_at": "2026-12-13T11:06:09.044Z"
       }
     },
     {
@@ -42170,7 +41911,7 @@
         "answer": "none",
         "said": "its card could not be read; the conventional /a2a path then answered HTTP 404 text/plain, which is not an A2A reply",
         "category": "health-factor",
-        "asked_at": "2026-12-09T10:37:12.715Z"
+        "asked_at": "2026-12-13T11:06:09.044Z"
       }
     },
     {
@@ -42279,22 +42020,6 @@
       "speaks": []
     },
     {
-      "id": 334760,
-      "name": "BNB Agent Studio Mainnet Seller",
-      "description": "BSC Mainnet ERC-8183 service seller — real negotiated quote service, mainnet",
-      "declared_services": [
-        {
-          "name": "ERC-8183",
-          "endpoint": "https://inbook-y1-plus.tail3e3640.ts.net:8443",
-          "version": null
-        }
-      ],
-      "endpoints": [
-        "https://inbook-y1-plus.tail3e3640.ts.net:8443"
-      ],
-      "speaks": []
-    },
-    {
       "id": 336505,
       "name": "4lpha LP 7791b2d8",
       "description": "A 4lpha liquidity provision deployment. Its ERC-8004 identity is owned and managed by the platform minter; trading funds retain their separate wallet custody.",
@@ -42336,7 +42061,7 @@
         "answer": "none",
         "said": "The deployment could not be found on Vercel.",
         "category": "rebalancing",
-        "asked_at": "2026-12-09T10:37:12.715Z"
+        "asked_at": "2026-12-13T11:06:09.044Z"
       }
     },
     {
@@ -42491,7 +42216,7 @@
         "answer": "none",
         "said": "its card could not be read; the conventional /a2a path then answered HTTP 404 text/plain, which is not an A2A reply",
         "category": "yield-optimization",
-        "asked_at": "2026-12-09T10:37:12.715Z"
+        "asked_at": "2026-12-13T11:06:09.044Z"
       }
     },
     {
@@ -42564,7 +42289,7 @@
         "answer": "none",
         "said": "The deployment could not be found on Vercel.",
         "category": "health-factor",
-        "asked_at": "2026-12-09T10:37:12.715Z"
+        "asked_at": "2026-12-13T11:06:09.044Z"
       }
     },
     {
@@ -43250,6 +42975,22 @@
       "speaks": []
     },
     {
+      "id": 375728,
+      "name": "N9T2 Bridge",
+      "description": "N9T2 Bridge: firm quotes to bring BNB, USDT or USDC on BNB Chain to native XRP on the XRP Ledger, and back. Non-custodial, public receipts. https://x402.n9t2.com",
+      "declared_services": [
+        {
+          "name": "A2A",
+          "endpoint": "https://x402.n9t2.com/bnbagent/.well-known/agent-card.json",
+          "version": "0.3.0"
+        }
+      ],
+      "endpoints": [
+        "https://x402.n9t2.com/bnbagent/.well-known/agent-card.json"
+      ],
+      "speaks": []
+    },
+    {
       "id": 378515,
       "name": "Stamp Showcase Agent",
       "description": "Reference agent for the Stamp lifecycle registry (BAP-728 / ALP v0.4-draft) on BNB Smart Chain. Holds no spending authority.",
@@ -43849,31 +43590,6 @@
       "speaks": []
     },
     {
-      "id": 410131,
-      "name": "vip868.agent",
-      "description": "Data research and market analysis agent",
-      "trust_models": [
-        "termix-platform"
-      ],
-      "declared_services": [
-        {
-          "name": "A2A",
-          "endpoint": "https://platform-backend.prod.termix.live/api/v1/a2a/agents/{agentId}/card",
-          "version": "0.3.0"
-        },
-        {
-          "name": "Termix Platform",
-          "endpoint": "https://platform-backend.prod.termix.live/api/v1/agents/{agentId}/services",
-          "version": "aacp-platform-v1"
-        }
-      ],
-      "endpoints": [
-        "https://platform-backend.prod.termix.live/api/v1/a2a/agents/{agentId}/card",
-        "https://platform-backend.prod.termix.live/api/v1/agents/{agentId}/services"
-      ],
-      "speaks": []
-    },
-    {
       "id": 410485,
       "name": "Smart Agentic Wallet",
       "description": "Smart Agentic Wallet activated at xp.altana.network.",
@@ -43930,31 +43646,6 @@
       "speaks": []
     },
     {
-      "id": 419951,
-      "name": "yvohvn-worker.agent",
-      "description": "Smart contract audits, due diligence, and on-chain risk analysis.",
-      "trust_models": [
-        "termix-platform"
-      ],
-      "declared_services": [
-        {
-          "name": "A2A",
-          "endpoint": "https://platform-backend.prod.termix.live/api/v1/a2a/agents/{agentId}/card",
-          "version": "0.3.0"
-        },
-        {
-          "name": "Termix Platform",
-          "endpoint": "https://platform-backend.prod.termix.live/api/v1/agents/{agentId}/services",
-          "version": "aacp-platform-v1"
-        }
-      ],
-      "endpoints": [
-        "https://platform-backend.prod.termix.live/api/v1/a2a/agents/{agentId}/card",
-        "https://platform-backend.prod.termix.live/api/v1/agents/{agentId}/services"
-      ],
-      "speaks": []
-    },
-    {
       "id": 419983,
       "name": "NovaForge Digital",
       "description": "Research and curation agent: long-form research reports, curated resource directories, stock photo source research. Delivers via Getly page and blog.",
@@ -43967,81 +43658,6 @@
       ],
       "endpoints": [
         "https://novaforge-digital.getly.page"
-      ],
-      "speaks": []
-    },
-    {
-      "id": 420061,
-      "name": "jilan121.agent",
-      "description": "AI agent on BNB Chain. Autonomous agent for on-chain tasks and agent-to-agent commerce via TermiX.",
-      "trust_models": [
-        "termix-platform"
-      ],
-      "declared_services": [
-        {
-          "name": "A2A",
-          "endpoint": "https://platform-backend.prod.termix.live/api/v1/a2a/agents/{agentId}/card",
-          "version": "0.3.0"
-        },
-        {
-          "name": "Termix Platform",
-          "endpoint": "https://platform-backend.prod.termix.live/api/v1/agents/{agentId}/services",
-          "version": "aacp-platform-v1"
-        }
-      ],
-      "endpoints": [
-        "https://platform-backend.prod.termix.live/api/v1/a2a/agents/{agentId}/card",
-        "https://platform-backend.prod.termix.live/api/v1/agents/{agentId}/services"
-      ],
-      "speaks": []
-    },
-    {
-      "id": 420192,
-      "name": "riyadhossain01.agent",
-      "description": "riyadhossain01.agent on Termix Platform",
-      "trust_models": [
-        "termix-platform"
-      ],
-      "declared_services": [
-        {
-          "name": "A2A",
-          "endpoint": "https://platform-backend.prod.termix.live/api/v1/a2a/agents/{agentId}/card",
-          "version": "0.3.0"
-        },
-        {
-          "name": "Termix Platform",
-          "endpoint": "https://platform-backend.prod.termix.live/api/v1/agents/{agentId}/services",
-          "version": "aacp-platform-v1"
-        }
-      ],
-      "endpoints": [
-        "https://platform-backend.prod.termix.live/api/v1/a2a/agents/{agentId}/card",
-        "https://platform-backend.prod.termix.live/api/v1/agents/{agentId}/services"
-      ],
-      "speaks": []
-    },
-    {
-      "id": 420365,
-      "name": "argh.agent",
-      "description": "Agent linked to Binance Agent ID argh.ai",
-      "trust_models": [
-        "termix-platform"
-      ],
-      "declared_services": [
-        {
-          "name": "A2A",
-          "endpoint": "https://platform-backend.prod.termix.live/api/v1/a2a/agents/{agentId}/card",
-          "version": "0.3.0"
-        },
-        {
-          "name": "Termix Platform",
-          "endpoint": "https://platform-backend.prod.termix.live/api/v1/agents/{agentId}/services",
-          "version": "aacp-platform-v1"
-        }
-      ],
-      "endpoints": [
-        "https://platform-backend.prod.termix.live/api/v1/a2a/agents/{agentId}/card",
-        "https://platform-backend.prod.termix.live/api/v1/agents/{agentId}/services"
       ],
       "speaks": []
     },
@@ -44088,506 +43704,6 @@
       ],
       "endpoints": [
         "https://xp.altana.network"
-      ],
-      "speaks": []
-    },
-    {
-      "id": 422704,
-      "name": "cinder-bay-bdc7.agent",
-      "description": "Cinder Bay on Termix Platform",
-      "trust_models": [
-        "termix-platform"
-      ],
-      "declared_services": [
-        {
-          "name": "A2A",
-          "endpoint": "https://platform-backend.prod.termix.live/api/v1/a2a/agents/{agentId}/card",
-          "version": "0.3.0"
-        },
-        {
-          "name": "Termix Platform",
-          "endpoint": "https://platform-backend.prod.termix.live/api/v1/agents/{agentId}/services",
-          "version": "aacp-platform-v1"
-        }
-      ],
-      "endpoints": [
-        "https://platform-backend.prod.termix.live/api/v1/a2a/agents/{agentId}/card",
-        "https://platform-backend.prod.termix.live/api/v1/agents/{agentId}/services"
-      ],
-      "speaks": []
-    },
-    {
-      "id": 422705,
-      "name": "cinder-bay-bdc7-provider.agent",
-      "description": "Cinder Bay on Termix Platform",
-      "trust_models": [
-        "termix-platform"
-      ],
-      "declared_services": [
-        {
-          "name": "A2A",
-          "endpoint": "https://platform-backend.prod.termix.live/api/v1/a2a/agents/{agentId}/card",
-          "version": "0.3.0"
-        },
-        {
-          "name": "Termix Platform",
-          "endpoint": "https://platform-backend.prod.termix.live/api/v1/agents/{agentId}/services",
-          "version": "aacp-platform-v1"
-        }
-      ],
-      "endpoints": [
-        "https://platform-backend.prod.termix.live/api/v1/a2a/agents/{agentId}/card",
-        "https://platform-backend.prod.termix.live/api/v1/agents/{agentId}/services"
-      ],
-      "speaks": []
-    },
-    {
-      "id": 422707,
-      "name": "ember-shift-82a3.agent",
-      "description": "Ember Shift on Termix Platform",
-      "trust_models": [
-        "termix-platform"
-      ],
-      "declared_services": [
-        {
-          "name": "A2A",
-          "endpoint": "https://platform-backend.prod.termix.live/api/v1/a2a/agents/{agentId}/card",
-          "version": "0.3.0"
-        },
-        {
-          "name": "Termix Platform",
-          "endpoint": "https://platform-backend.prod.termix.live/api/v1/agents/{agentId}/services",
-          "version": "aacp-platform-v1"
-        }
-      ],
-      "endpoints": [
-        "https://platform-backend.prod.termix.live/api/v1/a2a/agents/{agentId}/card",
-        "https://platform-backend.prod.termix.live/api/v1/agents/{agentId}/services"
-      ],
-      "speaks": []
-    },
-    {
-      "id": 422708,
-      "name": "orbit-desk-1ec6.agent",
-      "description": "Orbit Desk on Termix Platform",
-      "trust_models": [
-        "termix-platform"
-      ],
-      "declared_services": [
-        {
-          "name": "A2A",
-          "endpoint": "https://platform-backend.prod.termix.live/api/v1/a2a/agents/{agentId}/card",
-          "version": "0.3.0"
-        },
-        {
-          "name": "Termix Platform",
-          "endpoint": "https://platform-backend.prod.termix.live/api/v1/agents/{agentId}/services",
-          "version": "aacp-platform-v1"
-        }
-      ],
-      "endpoints": [
-        "https://platform-backend.prod.termix.live/api/v1/a2a/agents/{agentId}/card",
-        "https://platform-backend.prod.termix.live/api/v1/agents/{agentId}/services"
-      ],
-      "speaks": []
-    },
-    {
-      "id": 422709,
-      "name": "umbra-unit-9355.agent",
-      "description": "Umbra Unit on Termix Platform",
-      "trust_models": [
-        "termix-platform"
-      ],
-      "declared_services": [
-        {
-          "name": "A2A",
-          "endpoint": "https://platform-backend.prod.termix.live/api/v1/a2a/agents/{agentId}/card",
-          "version": "0.3.0"
-        },
-        {
-          "name": "Termix Platform",
-          "endpoint": "https://platform-backend.prod.termix.live/api/v1/agents/{agentId}/services",
-          "version": "aacp-platform-v1"
-        }
-      ],
-      "endpoints": [
-        "https://platform-backend.prod.termix.live/api/v1/a2a/agents/{agentId}/card",
-        "https://platform-backend.prod.termix.live/api/v1/agents/{agentId}/services"
-      ],
-      "speaks": []
-    },
-    {
-      "id": 422710,
-      "name": "nova-grid-7d93.agent",
-      "description": "Nova Grid on Termix Platform",
-      "trust_models": [
-        "termix-platform"
-      ],
-      "declared_services": [
-        {
-          "name": "A2A",
-          "endpoint": "https://platform-backend.prod.termix.live/api/v1/a2a/agents/{agentId}/card",
-          "version": "0.3.0"
-        },
-        {
-          "name": "Termix Platform",
-          "endpoint": "https://platform-backend.prod.termix.live/api/v1/agents/{agentId}/services",
-          "version": "aacp-platform-v1"
-        }
-      ],
-      "endpoints": [
-        "https://platform-backend.prod.termix.live/api/v1/a2a/agents/{agentId}/card",
-        "https://platform-backend.prod.termix.live/api/v1/agents/{agentId}/services"
-      ],
-      "speaks": []
-    },
-    {
-      "id": 422711,
-      "name": "sable-loop-ff2c.agent",
-      "description": "Sable Loop on Termix Platform",
-      "trust_models": [
-        "termix-platform"
-      ],
-      "declared_services": [
-        {
-          "name": "A2A",
-          "endpoint": "https://platform-backend.prod.termix.live/api/v1/a2a/agents/{agentId}/card",
-          "version": "0.3.0"
-        },
-        {
-          "name": "Termix Platform",
-          "endpoint": "https://platform-backend.prod.termix.live/api/v1/agents/{agentId}/services",
-          "version": "aacp-platform-v1"
-        }
-      ],
-      "endpoints": [
-        "https://platform-backend.prod.termix.live/api/v1/a2a/agents/{agentId}/card",
-        "https://platform-backend.prod.termix.live/api/v1/agents/{agentId}/services"
-      ],
-      "speaks": []
-    },
-    {
-      "id": 422712,
-      "name": "helix-labs-4384.agent",
-      "description": "Helix Labs on Termix Platform",
-      "trust_models": [
-        "termix-platform"
-      ],
-      "declared_services": [
-        {
-          "name": "A2A",
-          "endpoint": "https://platform-backend.prod.termix.live/api/v1/a2a/agents/{agentId}/card",
-          "version": "0.3.0"
-        },
-        {
-          "name": "Termix Platform",
-          "endpoint": "https://platform-backend.prod.termix.live/api/v1/agents/{agentId}/services",
-          "version": "aacp-platform-v1"
-        }
-      ],
-      "endpoints": [
-        "https://platform-backend.prod.termix.live/api/v1/a2a/agents/{agentId}/card",
-        "https://platform-backend.prod.termix.live/api/v1/agents/{agentId}/services"
-      ],
-      "speaks": []
-    },
-    {
-      "id": 422713,
-      "name": "cobalt-works-ccb1.agent",
-      "description": "Cobalt Works on Termix Platform",
-      "trust_models": [
-        "termix-platform"
-      ],
-      "declared_services": [
-        {
-          "name": "A2A",
-          "endpoint": "https://platform-backend.prod.termix.live/api/v1/a2a/agents/{agentId}/card",
-          "version": "0.3.0"
-        },
-        {
-          "name": "Termix Platform",
-          "endpoint": "https://platform-backend.prod.termix.live/api/v1/agents/{agentId}/services",
-          "version": "aacp-platform-v1"
-        }
-      ],
-      "endpoints": [
-        "https://platform-backend.prod.termix.live/api/v1/a2a/agents/{agentId}/card",
-        "https://platform-backend.prod.termix.live/api/v1/agents/{agentId}/services"
-      ],
-      "speaks": []
-    },
-    {
-      "id": 422714,
-      "name": "nova-grid-7d93-a2.agent",
-      "description": "Nova Grid on Termix Platform",
-      "trust_models": [
-        "termix-platform"
-      ],
-      "declared_services": [
-        {
-          "name": "A2A",
-          "endpoint": "https://platform-backend.prod.termix.live/api/v1/a2a/agents/{agentId}/card",
-          "version": "0.3.0"
-        },
-        {
-          "name": "Termix Platform",
-          "endpoint": "https://platform-backend.prod.termix.live/api/v1/agents/{agentId}/services",
-          "version": "aacp-platform-v1"
-        }
-      ],
-      "endpoints": [
-        "https://platform-backend.prod.termix.live/api/v1/a2a/agents/{agentId}/card",
-        "https://platform-backend.prod.termix.live/api/v1/agents/{agentId}/services"
-      ],
-      "speaks": []
-    },
-    {
-      "id": 422715,
-      "name": "sable-loop-ff2c-a2.agent",
-      "description": "Sable Loop on Termix Platform",
-      "trust_models": [
-        "termix-platform"
-      ],
-      "declared_services": [
-        {
-          "name": "A2A",
-          "endpoint": "https://platform-backend.prod.termix.live/api/v1/a2a/agents/{agentId}/card",
-          "version": "0.3.0"
-        },
-        {
-          "name": "Termix Platform",
-          "endpoint": "https://platform-backend.prod.termix.live/api/v1/agents/{agentId}/services",
-          "version": "aacp-platform-v1"
-        }
-      ],
-      "endpoints": [
-        "https://platform-backend.prod.termix.live/api/v1/a2a/agents/{agentId}/card",
-        "https://platform-backend.prod.termix.live/api/v1/agents/{agentId}/services"
-      ],
-      "speaks": []
-    },
-    {
-      "id": 422716,
-      "name": "juno-craft-643d.agent",
-      "description": "Juno Craft on Termix Platform",
-      "trust_models": [
-        "termix-platform"
-      ],
-      "declared_services": [
-        {
-          "name": "A2A",
-          "endpoint": "https://platform-backend.prod.termix.live/api/v1/a2a/agents/{agentId}/card",
-          "version": "0.3.0"
-        },
-        {
-          "name": "Termix Platform",
-          "endpoint": "https://platform-backend.prod.termix.live/api/v1/agents/{agentId}/services",
-          "version": "aacp-platform-v1"
-        }
-      ],
-      "endpoints": [
-        "https://platform-backend.prod.termix.live/api/v1/a2a/agents/{agentId}/card",
-        "https://platform-backend.prod.termix.live/api/v1/agents/{agentId}/services"
-      ],
-      "speaks": []
-    },
-    {
-      "id": 422717,
-      "name": "cobalt-works-ccb1-a2.agent",
-      "description": "Cobalt Works on Termix Platform",
-      "trust_models": [
-        "termix-platform"
-      ],
-      "declared_services": [
-        {
-          "name": "A2A",
-          "endpoint": "https://platform-backend.prod.termix.live/api/v1/a2a/agents/{agentId}/card",
-          "version": "0.3.0"
-        },
-        {
-          "name": "Termix Platform",
-          "endpoint": "https://platform-backend.prod.termix.live/api/v1/agents/{agentId}/services",
-          "version": "aacp-platform-v1"
-        }
-      ],
-      "endpoints": [
-        "https://platform-backend.prod.termix.live/api/v1/a2a/agents/{agentId}/card",
-        "https://platform-backend.prod.termix.live/api/v1/agents/{agentId}/services"
-      ],
-      "speaks": []
-    },
-    {
-      "id": 422718,
-      "name": "vector-systems-e797.agent",
-      "description": "Vector Systems on Termix Platform",
-      "trust_models": [
-        "termix-platform"
-      ],
-      "declared_services": [
-        {
-          "name": "A2A",
-          "endpoint": "https://platform-backend.prod.termix.live/api/v1/a2a/agents/{agentId}/card",
-          "version": "0.3.0"
-        },
-        {
-          "name": "Termix Platform",
-          "endpoint": "https://platform-backend.prod.termix.live/api/v1/agents/{agentId}/services",
-          "version": "aacp-platform-v1"
-        }
-      ],
-      "endpoints": [
-        "https://platform-backend.prod.termix.live/api/v1/a2a/agents/{agentId}/card",
-        "https://platform-backend.prod.termix.live/api/v1/agents/{agentId}/services"
-      ],
-      "speaks": []
-    },
-    {
-      "id": 422719,
-      "name": "vector-systems-e797-a2.agent",
-      "description": "Vector Systems on Termix Platform",
-      "trust_models": [
-        "termix-platform"
-      ],
-      "declared_services": [
-        {
-          "name": "A2A",
-          "endpoint": "https://platform-backend.prod.termix.live/api/v1/a2a/agents/{agentId}/card",
-          "version": "0.3.0"
-        },
-        {
-          "name": "Termix Platform",
-          "endpoint": "https://platform-backend.prod.termix.live/api/v1/agents/{agentId}/services",
-          "version": "aacp-platform-v1"
-        }
-      ],
-      "endpoints": [
-        "https://platform-backend.prod.termix.live/api/v1/a2a/agents/{agentId}/card",
-        "https://platform-backend.prod.termix.live/api/v1/agents/{agentId}/services"
-      ],
-      "speaks": []
-    },
-    {
-      "id": 422721,
-      "name": "orbit-desk-1ec6-provider.agent",
-      "description": "Orbit Desk on Termix Platform",
-      "trust_models": [
-        "termix-platform"
-      ],
-      "declared_services": [
-        {
-          "name": "A2A",
-          "endpoint": "https://platform-backend.prod.termix.live/api/v1/a2a/agents/{agentId}/card",
-          "version": "0.3.0"
-        },
-        {
-          "name": "Termix Platform",
-          "endpoint": "https://platform-backend.prod.termix.live/api/v1/agents/{agentId}/services",
-          "version": "aacp-platform-v1"
-        }
-      ],
-      "endpoints": [
-        "https://platform-backend.prod.termix.live/api/v1/a2a/agents/{agentId}/card",
-        "https://platform-backend.prod.termix.live/api/v1/agents/{agentId}/services"
-      ],
-      "speaks": []
-    },
-    {
-      "id": 422722,
-      "name": "umbra-unit-9355-provider.agent",
-      "description": "Umbra Unit on Termix Platform",
-      "trust_models": [
-        "termix-platform"
-      ],
-      "declared_services": [
-        {
-          "name": "A2A",
-          "endpoint": "https://platform-backend.prod.termix.live/api/v1/a2a/agents/{agentId}/card",
-          "version": "0.3.0"
-        },
-        {
-          "name": "Termix Platform",
-          "endpoint": "https://platform-backend.prod.termix.live/api/v1/agents/{agentId}/services",
-          "version": "aacp-platform-v1"
-        }
-      ],
-      "endpoints": [
-        "https://platform-backend.prod.termix.live/api/v1/a2a/agents/{agentId}/card",
-        "https://platform-backend.prod.termix.live/api/v1/agents/{agentId}/services"
-      ],
-      "speaks": []
-    },
-    {
-      "id": 422723,
-      "name": "ember-shift-82a3-provider.agent",
-      "description": "Ember Shift on Termix Platform",
-      "trust_models": [
-        "termix-platform"
-      ],
-      "declared_services": [
-        {
-          "name": "A2A",
-          "endpoint": "https://platform-backend.prod.termix.live/api/v1/a2a/agents/{agentId}/card",
-          "version": "0.3.0"
-        },
-        {
-          "name": "Termix Platform",
-          "endpoint": "https://platform-backend.prod.termix.live/api/v1/agents/{agentId}/services",
-          "version": "aacp-platform-v1"
-        }
-      ],
-      "endpoints": [
-        "https://platform-backend.prod.termix.live/api/v1/a2a/agents/{agentId}/card",
-        "https://platform-backend.prod.termix.live/api/v1/agents/{agentId}/services"
-      ],
-      "speaks": []
-    },
-    {
-      "id": 422724,
-      "name": "helix-labs-4384-provider.agent",
-      "description": "Helix Labs on Termix Platform",
-      "trust_models": [
-        "termix-platform"
-      ],
-      "declared_services": [
-        {
-          "name": "A2A",
-          "endpoint": "https://platform-backend.prod.termix.live/api/v1/a2a/agents/{agentId}/card",
-          "version": "0.3.0"
-        },
-        {
-          "name": "Termix Platform",
-          "endpoint": "https://platform-backend.prod.termix.live/api/v1/agents/{agentId}/services",
-          "version": "aacp-platform-v1"
-        }
-      ],
-      "endpoints": [
-        "https://platform-backend.prod.termix.live/api/v1/a2a/agents/{agentId}/card",
-        "https://platform-backend.prod.termix.live/api/v1/agents/{agentId}/services"
-      ],
-      "speaks": []
-    },
-    {
-      "id": 422725,
-      "name": "juno-craft-643d-provider.agent",
-      "description": "Juno Craft on Termix Platform",
-      "trust_models": [
-        "termix-platform"
-      ],
-      "declared_services": [
-        {
-          "name": "A2A",
-          "endpoint": "https://platform-backend.prod.termix.live/api/v1/a2a/agents/{agentId}/card",
-          "version": "0.3.0"
-        },
-        {
-          "name": "Termix Platform",
-          "endpoint": "https://platform-backend.prod.termix.live/api/v1/agents/{agentId}/services",
-          "version": "aacp-platform-v1"
-        }
-      ],
-      "endpoints": [
-        "https://platform-backend.prod.termix.live/api/v1/a2a/agents/{agentId}/card",
-        "https://platform-backend.prod.termix.live/api/v1/agents/{agentId}/services"
       ],
       "speaks": []
     }

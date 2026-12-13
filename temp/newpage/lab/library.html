@@ -23,8 +23,8 @@
   <meta name="twitter:title" content="$BOBAI — the code library">
   <meta name="twitter:description" content="Every bot and app behind Brain On BNB AI, packaged to be read and run by someone who is not us. MIT licensed.">
   <meta name="twitter:image" content="https://brainonbnb.com/og/page/library.png">
-  <link rel="preload" href="styles.css?v=86" as="style">
-  <link rel="stylesheet" href="styles.css?v=86">
+  <link rel="preload" href="styles.css?v=87" as="style">
+  <link rel="stylesheet" href="styles.css?v=87">
   <link rel="stylesheet" href="home.css?v=1">
 </head>
 <body class="np">
@@ -39,45 +39,6 @@
   <div class="intro"><h1>The <em>library</em></h1><p>Every bot and app behind this project, packaged to be read and run. No account, MIT licensed.</p></div>
   <section class="sec sec-after-band b-green">
     <div class="blk-head fi"><span class="blk-tag">Block 04 &middot; Ecosystem</span><span class="blk-line"></span></div>
-    <div class="ecg">
-      <a class="ec fi" href="nft/">
-        <div class="ec-top"><img src="nft/logo-96.webp" width="96" height="96" alt="BOBAI Buy Drops logo" loading="lazy" decoding="async"><h3>NFT Buy Drops</h3></div>
-        <p>Every buy of $100 or more auto-mints an NFT straight to the buyer's wallet. The collection is capped at 1,925; how many are out is counted live inside. No claim step, no gas for the holder.</p>
-        <div class="ec-foot"><span class="ec-go">Open Collection <span class="arr">&#x2192;</span></span><span class="ec-st live">Live</span></div>
-      </a>
-      <!-- Built like the rest of this block, and labelled Beta rather than Live:
-           the tool itself opens with a notice saying it is still being built, so
-           the card must not promise more than the page behind it does. -->
-      <a class="ec fi" href="scanner">
-        <div class="ec-top">
-          <svg viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="1.8"
-               stroke-linecap="round" aria-hidden="true">
-            <path d="M4 19V13M8.5 19V9M13 19v-3"/>
-            <circle cx="16" cy="8.5" r="4.5"/>
-            <path d="M19.4 11.9 22 14.5"/>
-          </svg>
-          <h3>Pool Scanner</h3>
-        </div>
-        <p>Paste any BNB Chain token. See what buying it really costs, the hidden tax, and whether the liquidity can be pulled out. Free, no wallet.</p>
-        <div class="ec-foot"><span class="ec-go">Scan A Pool <span class="arr">&#x2192;</span></span><span class="ec-st live">Live</span></div>
-      </a>
-      <a class="ec fi" href="brainscreener/">
-        <div class="ec-top"><img src="ico-brainscreener.png" alt="brainScreener logo" loading="lazy" decoding="async"><h3>brainScreener</h3></div>
-        <p>13 self-tests — ADHD, IQ, depression, anxiety, trauma, personality. Anonymous, free, no registration, instant results.</p>
-        <div class="ec-foot"><span class="ec-go">Take A Test <span class="arr">&#x2192;</span></span><span class="ec-st live">Live</span></div>
-      </a>
-      <a class="ec fi" href="game/">
-        <div class="ec-top"><img src="game/score-96.webp" width="82" height="96" alt="Brain On BNB AI game icon" loading="lazy" decoding="async"><h3>Burn &amp; Add Liq</h3></div>
-        <p>A browser game — jump through BNB Chain, burn tokens, add liquidity, dodge the dumps. Free to play with a public highscore board.</p>
-        <div class="ec-foot"><span class="ec-go">Play Game <span class="arr">&#x2192;</span></span><span class="ec-st live">Live</span></div>
-      </a>
-      <a class="ec fi" href="worldcup/">
-        <div class="ec-top"><img src="worldcup/wclogo-96.webp" width="57" height="96" alt="BOBAI Worldcup '26 logo" loading="lazy" decoding="async"><h3>Worldcup '26</h3></div>
-        <p>A full tipping game for the 2026 World Cup — live brackets, leaderboard, prize pool. Ran Jun 11 to Jul 19, paid out 8.94M $BOBAI<span id="lib-wc-usd"></span>, now a frozen archive.</p>
-        <div class="ec-foot"><span class="ec-go">View Archive <span class="arr">&#x2192;</span></span><span class="ec-st done">Complete</span></div>
-      </a>
-    </div>
-
     <!-- THE LIBRARY.
          The cards above are the things you can use. This is the code behind
          them, readable on the site itself (it is also on GitHub and cloneable
@@ -87,12 +48,12 @@
     <div class="lib" id="library">
       <div class="lib-head fi">
         <h3>The <em>Library</em></h3>
-        <p>The code behind everything on this page, packaged so someone who is not us can read it and run it. MIT licensed, no account. Builders only; everyone else can skip this.</p>
+        <p>The code behind everything on this page, packaged so someone who is not us can read it and run it. MIT licensed, no account.</p>
       </div>
       <!-- Collapsed by default since 2026-09-02: the bundles are thousands of words
            a visitor who came for the token never asked for. The markers and
            the generated section inside are untouched; only the wrapper is new. -->
-      <details class="lb-archive lib-fold">
+      <details class="lb-archive lib-fold" open>
         <summary>
           <div class="lb-arch-head">
             <div class="lb-arch-title">Open the <em>17 bundles</em></div>
@@ -110,7 +71,7 @@
             <span class="lib-t">Buyback &amp; Burn Bot</span>
             <span class="lib-s">The bot that has run every ten minutes since launch.</span>
           </span>
-          <span class="lib-m">3 files &middot; 1,975 lines &middot; 29 KB</span>
+          <span class="lib-m">3 files &middot; 2,009 lines &middot; 30 KB</span>
           <span class="lib-a">&#x25BE;</span>
         </summary>
         <div class="lib-b">
@@ -133,7 +94,7 @@
             <span class="lib-t">DeFi Agent — a PancakeSwap V3 range that runs itself</span>
             <span class="lib-s">A concentrated-liquidity range and its reserve, kept by a cron: collect, re-set, grow. No human in the loop.</span>
           </span>
-          <span class="lib-m">17 files &middot; 7,689 lines &middot; 0.2 MB</span>
+          <span class="lib-m">17 files &middot; 7,714 lines &middot; 0.2 MB</span>
           <span class="lib-a">&#x25BE;</span>
         </summary>
         <div class="lib-b">
@@ -225,7 +186,7 @@
             <span class="lib-t">NFT Auto-Mint Bot</span>
             <span class="lib-s">Watches the pair and mints to the buyer, unasked.</span>
           </span>
-          <span class="lib-m">2 files &middot; 788 lines &middot; 16 KB</span>
+          <span class="lib-m">2 files &middot; 791 lines &middot; 16 KB</span>
           <span class="lib-a">&#x25BE;</span>
         </summary>
         <div class="lib-b">
@@ -274,7 +235,7 @@
             <span class="lib-t">Pool Scanner</span>
             <span class="lib-s">Reads any BNB Chain pool, the measurement in your browser.</span>
           </span>
-          <span class="lib-m">6 files &middot; 8,204 lines &middot; 0.2 MB</span>
+          <span class="lib-m">6 files &middot; 8,210 lines &middot; 0.2 MB</span>
           <span class="lib-a">&#x25BE;</span>
         </summary>
         <div class="lib-b">
@@ -435,7 +396,7 @@
             <span class="lib-t">Agent Tools — MCP &amp; llms.txt</span>
             <span class="lib-s">What an AI agent sees when it asks this project a question.</span>
           </span>
-          <span class="lib-m">5 files &middot; 4,902 lines &middot; 0.2 MB</span>
+          <span class="lib-m">5 files &middot; 5,150 lines &middot; 0.2 MB</span>
           <span class="lib-a">&#x25BE;</span>
         </summary>
         <div class="lib-b">
@@ -458,7 +419,7 @@
             <span class="lib-t">The Agent Service — x402, Broker &amp; Census</span>
             <span class="lib-s">An agent that sells something, and gets paid without a human in the loop.</span>
           </span>
-          <span class="lib-m">88 files &middot; 27,871 lines &middot; 0.7 MB</span>
+          <span class="lib-m">92 files &middot; 28,807 lines &middot; 0.7 MB</span>
           <span class="lib-a">&#x25BE;</span>
         </summary>
         <div class="lib-b">
@@ -481,7 +442,7 @@
             <span class="lib-t">The Census — reading a whole registry</span>
             <span class="lib-s">Every agent id on BNB Chain, and every job they were ever paid for.</span>
           </span>
-          <span class="lib-m">7 files &middot; 5,161 lines &middot; 0.1 MB</span>
+          <span class="lib-m">7 files &middot; 5,172 lines &middot; 0.1 MB</span>
           <span class="lib-a">&#x25BE;</span>
         </summary>
         <div class="lib-b">
@@ -507,6 +468,47 @@
         <a href="/code/index.txt" target="_blank" rel="noopener">index.txt</a>
         <a href="/code/manifest.json" target="_blank" rel="noopener">manifest.json</a>
       </div>
+    </div>
+    <!-- THE CODE FIRST (A-Z 13.12., the stranger test: /library opened with five app cards and the bundles folded away);
+         the apps the code runs come after it -->
+    <div class="lib-head fi" style="margin-top:28px"><h3>What this code <em>runs</em></h3></div>
+    <div class="ecg">
+      <a class="ec fi" href="nft/">
+        <div class="ec-top"><img src="nft/logo-96.webp" width="96" height="96" alt="BOBAI Buy Drops logo" loading="lazy" decoding="async"><h3>NFT Buy Drops</h3></div>
+        <p>Every buy of $100 or more auto-mints an NFT straight to the buyer's wallet. The collection is capped at 1,925; how many are out is counted live inside. No claim step, no gas for the holder.</p>
+        <div class="ec-foot"><span class="ec-go">Open Collection <span class="arr">&#x2192;</span></span><span class="ec-st live">Live</span></div>
+      </a>
+      <!-- Built like the rest of this block, and labelled Beta rather than Live:
+           the tool itself opens with a notice saying it is still being built, so
+           the card must not promise more than the page behind it does. -->
+      <a class="ec fi" href="scanner">
+        <div class="ec-top">
+          <svg viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="1.8"
+               stroke-linecap="round" aria-hidden="true">
+            <path d="M4 19V13M8.5 19V9M13 19v-3"/>
+            <circle cx="16" cy="8.5" r="4.5"/>
+            <path d="M19.4 11.9 22 14.5"/>
+          </svg>
+          <h3>Pool Scanner</h3>
+        </div>
+        <p>Paste any BNB Chain token. See what buying it really costs, the hidden tax, and whether the liquidity can be pulled out. Free, no wallet.</p>
+        <div class="ec-foot"><span class="ec-go">Scan A Pool <span class="arr">&#x2192;</span></span><span class="ec-st live">Live</span></div>
+      </a>
+      <a class="ec fi" href="brainscreener/">
+        <div class="ec-top"><img src="ico-brainscreener.png" alt="brainScreener logo" loading="lazy" decoding="async"><h3>brainScreener</h3></div>
+        <p>13 self-tests — ADHD, IQ, depression, anxiety, trauma, personality. Anonymous, free, no registration, instant results.</p>
+        <div class="ec-foot"><span class="ec-go">Take A Test <span class="arr">&#x2192;</span></span><span class="ec-st live">Live</span></div>
+      </a>
+      <a class="ec fi" href="game/">
+        <div class="ec-top"><img src="game/score-96.webp" width="82" height="96" alt="Brain On BNB AI game icon" loading="lazy" decoding="async"><h3>Burn &amp; Add Liq</h3></div>
+        <p>A browser game — jump through BNB Chain, burn tokens, add liquidity, dodge the dumps. Free to play with a public highscore board.</p>
+        <div class="ec-foot"><span class="ec-go">Play Game <span class="arr">&#x2192;</span></span><span class="ec-st live">Live</span></div>
+      </a>
+      <a class="ec fi" href="worldcup/">
+        <div class="ec-top"><img src="worldcup/wclogo-96.webp" width="57" height="96" alt="BOBAI Worldcup '26 logo" loading="lazy" decoding="async"><h3>Worldcup '26</h3></div>
+        <p>A full tipping game for the 2026 World Cup — live brackets, leaderboard, prize pool. Ran Jun 11 to Jul 19, paid out 8.94M $BOBAI<span id="lib-wc-usd"></span>, now a frozen archive.</p>
+        <div class="ec-foot"><span class="ec-go">View Archive <span class="arr">&#x2192;</span></span><span class="ec-st done">Complete</span></div>
+      </a>
     </div>
   </section>
   </main>

@@ -119,7 +119,7 @@
           {
             "@type": "Question",
             "name": "How does the buyback & burn work?",
-            "acceptedAnswer": {"@type": "Answer", "text": "A bot does it, not a person. Every trade pays its 3% tax into the token contract; once enough has collected, the contract swaps it to BNB inside the next sell and sends it to the buyback wallet. A bot on Cloudflare Workers runs every 10 minutes, around the clock, and splits what came in by the schedule in force: it buys and burns $BOBAI, pays the creator share, adds liquidity and burns the LP (since Dec 1, 2026, for good; the $BOB burn ended on Dec 1, 2026). Until Nov 20, 2026 it also added liquidity, funded the DeFi agent and filled the Giggle Academy pot (donated on Nov 20). Every step is a transaction you can check on BscScan, and every run is written to a public audit log."}
+            "acceptedAnswer": {"@type": "Answer", "text": "A bot does it, not a person. Every trade pays its 3% tax into the token contract; once enough has collected, the contract swaps it to BNB inside the next sell and sends it to the buyback wallet. A bot on Cloudflare Workers runs every 10 minutes, around the clock, and splits what came in by the schedule in force: it buys and burns $BOBAI, pays the creator share, adds liquidity and burns the LP (since Dec 1, 2026, for good; the last $BOB burn ran on Nov 27, 2026). Until Nov 20, 2026 it also funded the DeFi agent and filled the Giggle Academy pot (donated on Nov 20). Every step is a transaction you can check on BscScan, and every run is written to a public audit log."}
           },
           {
             "@type": "Question",
@@ -200,8 +200,8 @@
        rel=preload lets Cloudflare announce the file in an Early Hint, so the
        browser starts fetching it while the HTML is still on its way. Same URL
        as the stylesheet below, so it is one request, not two. -->
-  <link rel="preload" href="styles.css?v=86" as="style">
-  <link rel="stylesheet" href="styles.css?v=86">
+  <link rel="preload" href="styles.css?v=87" as="style">
+  <link rel="stylesheet" href="styles.css?v=87">
   <!-- Safari remembers the scroll position and puts it back when the page is
        reopened - the homepage used to come up in the middle of the hero. A
        landing page should always start at the top; #hash deep links stay intact.
@@ -649,7 +649,7 @@
         <div class="bw-sub">Every buyback &amp; burn since launch — refreshed every 30 seconds</div>
         <div class="bw-table" style="margin-top:20px">
           <div class="txw">
-            <table><thead><tr><th style="width:38%">Time</th><th style="width:18%">Type</th><th style="width:24%">Amount</th><th style="width:20%">TX</th></tr></thead>
+            <table><thead><tr><th style="width:22%">Time</th><th colspan="2" style="width:58%">What the run did</th><th style="width:20%">TX</th></tr></thead>
             <tbody id="tx-body"><tr><td colspan="4" style="text-align:center;color:var(--muted);padding:24px">Loading burns...</td></tr></tbody></table>
           </div>
         </div>
@@ -1072,7 +1072,7 @@
             <span class="lib-t">Buyback &amp; Burn Bot</span>
             <span class="lib-s">The bot that has run every ten minutes since launch.</span>
           </span>
-          <span class="lib-m">3 files &middot; 1,975 lines &middot; 29 KB</span>
+          <span class="lib-m">3 files &middot; 2,009 lines &middot; 30 KB</span>
           <span class="lib-a">&#x25BE;</span>
         </summary>
         <div class="lib-b">
@@ -1095,7 +1095,7 @@
             <span class="lib-t">DeFi Agent — a PancakeSwap V3 range that runs itself</span>
             <span class="lib-s">A concentrated-liquidity range and its reserve, kept by a cron: collect, re-set, grow. No human in the loop.</span>
           </span>
-          <span class="lib-m">17 files &middot; 7,689 lines &middot; 0.2 MB</span>
+          <span class="lib-m">17 files &middot; 7,714 lines &middot; 0.2 MB</span>
           <span class="lib-a">&#x25BE;</span>
         </summary>
         <div class="lib-b">
@@ -1187,7 +1187,7 @@
             <span class="lib-t">NFT Auto-Mint Bot</span>
             <span class="lib-s">Watches the pair and mints to the buyer, unasked.</span>
           </span>
-          <span class="lib-m">2 files &middot; 788 lines &middot; 16 KB</span>
+          <span class="lib-m">2 files &middot; 791 lines &middot; 16 KB</span>
           <span class="lib-a">&#x25BE;</span>
         </summary>
         <div class="lib-b">
@@ -1236,7 +1236,7 @@
             <span class="lib-t">Pool Scanner</span>
             <span class="lib-s">Reads any BNB Chain pool, the measurement in your browser.</span>
           </span>
-          <span class="lib-m">6 files &middot; 8,204 lines &middot; 0.2 MB</span>
+          <span class="lib-m">6 files &middot; 8,210 lines &middot; 0.2 MB</span>
           <span class="lib-a">&#x25BE;</span>
         </summary>
         <div class="lib-b">
@@ -1397,7 +1397,7 @@
             <span class="lib-t">Agent Tools — MCP &amp; llms.txt</span>
             <span class="lib-s">What an AI agent sees when it asks this project a question.</span>
           </span>
-          <span class="lib-m">5 files &middot; 4,902 lines &middot; 0.2 MB</span>
+          <span class="lib-m">5 files &middot; 5,150 lines &middot; 0.2 MB</span>
           <span class="lib-a">&#x25BE;</span>
         </summary>
         <div class="lib-b">
@@ -1420,7 +1420,7 @@
             <span class="lib-t">The Agent Service — x402, Broker &amp; Census</span>
             <span class="lib-s">An agent that sells something, and gets paid without a human in the loop.</span>
           </span>
-          <span class="lib-m">88 files &middot; 27,871 lines &middot; 0.7 MB</span>
+          <span class="lib-m">92 files &middot; 28,807 lines &middot; 0.7 MB</span>
           <span class="lib-a">&#x25BE;</span>
         </summary>
         <div class="lib-b">
@@ -1443,7 +1443,7 @@
             <span class="lib-t">The Census — reading a whole registry</span>
             <span class="lib-s">Every agent id on BNB Chain, and every job they were ever paid for.</span>
           </span>
-          <span class="lib-m">7 files &middot; 5,161 lines &middot; 0.1 MB</span>
+          <span class="lib-m">7 files &middot; 5,172 lines &middot; 0.1 MB</span>
           <span class="lib-a">&#x25BE;</span>
         </summary>
         <div class="lib-b">
@@ -1544,7 +1544,7 @@
         <div class="faq-body">3% on every trade. Since Dec 1, 2026, 00:01 UTC, for good, three equal parts:<br>1% creator<br>1% $BOBAI burn<br>1% BOBAI/BNB liquidity with the LP burned<br>The $BOB burn has ended: 472 burns, 777.59B $BOB, honored in the <a href="/archive#bob-burn-done">archive</a>. From Nov 20 to Dec 1 it was 1% creator, 1% $BOBAI burn, 1% $BOB burn. Until Nov 20 it split six ways: 0.8% creator, 0.8% $BOBAI burn, 0.3% $BOB burn, 0.5% BOBAI/BNB liquidity with the LP burned, 0.3% DeFi agent, 0.3% Giggle Academy pot. The split in force and every earlier phase are in the <a href="#about">tax schedule</a>.</div>
       </details>
       <details class="faq-item"><summary>How does the buyback &amp; burn work?<span class="faq-arr">&#x25BE;</span></summary>
-        <div class="faq-body">A bot does it, not a person. Every trade pays its 3% tax into the token contract; once enough has collected, the contract swaps it to BNB inside the next sell and sends it to the buyback wallet. A bot on Cloudflare Workers runs every 10 minutes, around the clock, and splits what came in by the schedule in force: it buys and burns $BOBAI, pays the creator share, adds liquidity and burns the LP (since Dec 1, 2026, for good; the $BOB burn ended on Dec 1, 2026). Until Nov 20, 2026 it also added liquidity, funded the DeFi agent and filled the Giggle Academy pot (donated on Nov 20). Every step is a transaction you can check on BscScan, and every run is written to a <a href="https://logs.brainonbnb.com/logs/burns.json" target="_blank" rel="noopener">public audit log</a>.</div>
+        <div class="faq-body">A bot does it, not a person. Every trade pays its 3% tax into the token contract; once enough has collected, the contract swaps it to BNB inside the next sell and sends it to the buyback wallet. A bot on Cloudflare Workers runs every 10 minutes, around the clock, and splits what came in by the schedule in force: it buys and burns $BOBAI, pays the creator share, adds liquidity and burns the LP (since Dec 1, 2026, for good; the last $BOB burn ran on Nov 27, 2026). Until Nov 20, 2026 it also funded the DeFi agent and filled the Giggle Academy pot (donated on Nov 20). Every step is a transaction you can check on BscScan, and every run is written to a <a href="https://logs.brainonbnb.com/logs/burns.json" target="_blank" rel="noopener">public audit log</a>.</div>
       </details>
       <details class="faq-item"><summary>Is $BOBAI safe? Is the contract verified?<span class="faq-arr">&#x25BE;</span></summary>
         <div class="faq-body">The contract is verified and the usual rug-pull levers are gone; the price is not protected. What you can check on-chain: the source is verified on <a href="https://bscscan.com/address/0x245c386dcfed896f5c346107596141e5edcbffff#code" target="_blank" rel="noopener">BscScan</a>, there is no proxy and no upgrade path, no mint and no pause function, and ownership is renounced. The LP tokens are burned (permanently locked): they sit at the dead address. That rules out minting new supply, pausing trading, swapping the contract and pulling the liquidity. It says nothing about the price: like any token, $BOBAI can go to zero. Independent trackers reading the same contract: <a href="https://www.coingecko.com/en/coins/brain-on-bnb-ai" target="_blank" rel="noopener">CoinGecko</a>, <a href="https://www.dextools.io/token/bobai" target="_blank" rel="noopener">DEXTools</a>, <a href="https://dexscreener.com/bsc/0x245c386dcfed896f5c346107596141e5edcbffff" target="_blank" rel="noopener">DexScreener</a>, <a href="https://gmgn.ai/bsc/token/0x245c386dcfed896f5c346107596141e5edcbffff" target="_blank" rel="noopener">GMGN.AI</a>, <a href="https://birdeye.so/bsc/token/0x245c386dcfed896f5c346107596141e5edcbffff" target="_blank" rel="noopener">Birdeye</a>, <a href="https://v2.bubblemaps.io/map?address=0x245c386dcfed896f5c346107596141e5edcbffff&amp;chain=bsc" target="_blank" rel="noopener">Bubblemaps</a>, and Binance Web3 Wallet.</div>
@@ -1627,10 +1627,10 @@
      gebraucht werden. defer = laedt parallel, laeuft nach dem Parsen, und
      wird beim Aktualisieren aus dem Cache bedient statt neu uebertragen.
      Bei Aenderungen an app.js die ?v= hochzaehlen. -->
-<script src="app.js?v=158" defer></script>
+<script src="app.js?v=160" defer></script>
 <!-- BOBAI BRAIN TERMINAL. The popup's shell is here; the 3D scene, three.js and the figure (≈1 MB)
      load on the first click only, so the homepage itself carries none of it. -->
-<link rel="stylesheet" href="terminal/terminal.css?v=1796810440">
+<link rel="stylesheet" href="terminal/terminal.css?v=1797169798">
 <div class="bt" id="bt" role="dialog" aria-modal="true" aria-label="BOBAI Brain Terminal">
   <div class="bt-back" data-close></div>
   <div class="bt-win" id="bt-win"><script>/* the phone layout before terminal.js arrives (2026-09-27: on a slow line the desktop layout showed for seconds) */(()=>{const w=document.getElementById("bt-win"),r=w.getBoundingClientRect();if(r.width&&r.height>r.width*1.05)w.classList.add("portrait")})()</script>
@@ -1681,7 +1681,7 @@
 let mod = null;
 async function go() {
   const bt = document.getElementById('bt');
-  if (!mod) { bt.classList.add('on'); document.getElementById('bt-intro').textContent = 'BOOTING THE BRAIN…'; mod = import('./terminal/terminal.js?v=1796810440'); }
+  if (!mod) { bt.classList.add('on'); document.getElementById('bt-intro').textContent = 'BOOTING THE BRAIN…'; mod = import('./terminal/terminal.js?v=1797169798'); }
   try { (await mod).open(); }
   catch (e) { mod = null; document.getElementById('bt-intro').textContent = 'BRAIN OFFLINE · TAP TO RETRY'; }
 }

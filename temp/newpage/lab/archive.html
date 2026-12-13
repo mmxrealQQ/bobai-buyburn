@@ -23,8 +23,8 @@
   <meta name="twitter:title" content="$BOBAI — proof and archives">
   <meta name="twitter:description" content="Contracts, the full burn table, and every finished campaign with its transactions.">
   <meta name="twitter:image" content="https://brainonbnb.com/og-banner.png">
-  <link rel="preload" href="styles.css?v=86" as="style">
-  <link rel="stylesheet" href="styles.css?v=86">
+  <link rel="preload" href="styles.css?v=87" as="style">
+  <link rel="stylesheet" href="styles.css?v=87">
   <link rel="stylesheet" href="home.css?v=1">
 </head>
 <body class="np">
@@ -87,10 +87,11 @@
     <div class="burns-wrap fi" style="margin-top:40px">
       <div class="bw-card">
         <div class="bw-title"><em>Live Burns</em></div>
-        <div class="bw-sub">Every buyback &amp; burn since launch — refreshed every 30 seconds</div>
+        <div class="bw-sub">Every buyback run since launch, one row each — refreshed every 30 seconds</div>
+        <div class="tx-sum" id="tx-sum" hidden></div>
         <div class="bw-table" style="margin-top:20px">
           <div class="txw">
-            <table><thead><tr><th style="width:38%">Time</th><th style="width:18%">Type</th><th style="width:24%">Amount</th><th style="width:20%">TX</th></tr></thead>
+            <table><thead><tr><th style="width:22%">Time</th><th colspan="2" style="width:58%">What the run did</th><th style="width:20%">TX</th></tr></thead>
             <tbody id="tx-body"><tr><td colspan="4" style="text-align:center;color:var(--muted);padding:24px">Loading burns...</td></tr></tbody></table>
           </div>
         </div>
@@ -324,6 +325,6 @@
     <div class="fm"><p>Contract: <a href="https://bscscan.com/token/0x245c386dcfed896f5c346107596141e5edcbffff" target="_blank" rel="noopener">0x245c...ffff</a> &middot; <a href="whitepaper">Whitepaper</a> &middot; <a href="/source">Source</a> &middot; <!--email_off--><a href="mailto:bobai@brainonbnb.ai">Contact</a><!--/email_off--></p><p style="margin-top:6px;opacity:.75"><a href="/">Home</a> &middot; <a href="/token">Token</a> &middot; <a href="/defi">DeFi Agent</a> &middot; <a href="/registry">Brain Plaza</a> &middot; <a href="/roadmap">Brainmap</a> &middot; <a href="/faq">Questions</a> &middot; <a href="/archive">Archive</a> &middot; <a href="/library">Source code</a></p></div>
   </div></footer>
 </div>
-<script src="app.js?v=158" defer></script>
+<script src="app.js?v=160" defer></script>
 </body>
 </html>

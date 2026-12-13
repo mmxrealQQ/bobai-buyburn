@@ -86,7 +86,10 @@
   function verify01(after) {
     if ($('#w01 .cx01v')) return;
     const box = document.createElement('div'); box.className = 'cx02 cx01v'; box.dataset.nousd = '1'; after.insertAdjacentElement('afterend', box);
-    const CA = '0x245c386dcfed896f5c346107596141e5edcbffff', read = (data) => fetch('https://bsc-dataseed.binance.org', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'eth_call', params: [{ to: CA, data }, 'latest'] }) }).then((r) => r.json()).then((j) => j.result);
+    const CA = '0x245c386dcfed896f5c346107596141e5edcbffff', RPCS = ['https://bsc-dataseed.binance.org', 'https://bsc-rpc.publicnode.com', 'https://bsc-dataseed1.defibit.io'];
+    // three nodes, one after the other (A-Z 13.12.: the window said 'The chain did not answer just now' whenever the one
+    // node answered a browser 403 or timed out — the same read on the next node answers)
+    const read = async (data) => { for (const u of RPCS) { try { const j = await (await fetch(u, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'eth_call', params: [{ to: CA, data }, 'latest'] }), signal: AbortSignal.timeout(6000) })).json(); if (j && j.result) return j.result; } catch (e) { /* next node */ } } return null; };
     const draw = () => Promise.all([read('0x8da5cb5b'), read('0x978bbdb9')]).then(([o, f]) => {
       const owner = o ? '0x' + o.slice(-40) : null, nobody = owner === '0x' + '0'.repeat(40), bps = f ? parseInt(f, 16) : null;
       const row = (ok, what, got) => `<div class="cx01-r"><i style="background:${ok ? '#35e07a' : '#ff4d6d'}"></i><span>${what}</span><b>${ok ? '✓' : '✗'}</b><em>${got}</em></div>`;
@@ -176,10 +179,12 @@
       if (!hero && shape02.tries++ < 20) { setTimeout(shape02, 300); return; }   // the ring is drawn on the same open
       if (!boost || !sec || !hero) return;   // the pot (#giggle) is in the archive since its donation (2026-11-20)
       body.dataset.shaped = '1';
+      // the short card for Boost III became "Liquidity for good" on Nov 20; that block itself stands under Details, so the
+      // short card on top said it twice (operator, 2026-12-13): it is drawn only while Boost III runs
       const k = document.createElement('div'); k.className = 'cx2k'; k.dataset.nousd = '1';
-      k.innerHTML = `<div class="cx2c" data-k="boost"><b>Liq Boost III</b><p>0.5% of every trade into the BOBAI/BNB pool, its LP burned.</p><span class="ec-live" data-v>Running until Nov 20</span><small data-d></small></div>`
+      k.innerHTML = (now() < Date.parse('2026-11-20T00:01:00Z') ? `<div class="cx2c" data-k="boost"><b>Liq Boost III</b><p>0.5% of every trade into the BOBAI/BNB pool, its LP burned.</p><span class="ec-live" data-v>Running until Nov 20</span><small data-d></small></div>` : '')
         + (pot ? `<div class="cx2c" data-k="pot"><b>Giggle Academy pot</b><p>0.3% of every trade, given to the kids on Nov 20.</p><span class="ec-live" data-v>Collecting until Nov 20</span><small data-d></small></div>` : '');
-      hero.insertAdjacentElement('afterend', k);
+      if (k.innerHTML) hero.insertAdjacentElement('afterend', k);
       const more = document.createElement('details'); more.className = 'cx2-more';
       more.innerHTML = '<summary>Details · every liquidity add' + (pot ? ', the pot’s payments' : '') + ', how deep the pool is</summary>';
       sec.insertAdjacentElement('afterend', more);
@@ -300,8 +305,11 @@
       (src ? fetch(src[0], { signal: ctl.signal, cache: 'no-store' }).then((r) => r.ok ? r.json() : Promise.reject(r.status)).then((j) => { const f = src[1](j); if (!f) throw 0; a.dataset.fact = f; })
         : fetch(path, { method: 'HEAD', signal: ctl.signal, cache: 'no-store' }).then((r) => { if (!r.ok) throw r.status; }))
         .then(() => { a.dataset.live = 'up'; a.title = `${a.textContent.trim()} — answering now`; }, () => { a.dataset.live = 'down'; a.title = `${a.textContent.trim()} — did not answer just now`; })
-        .finally(() => clearTimeout(t));
+        .finally(() => { clearTimeout(t); label04(); });
     });
+    // THE CARD'S LIVE FACT (A-Z 13.12.: '8 apps & tools' stood over 'apps, agents and tools'): how many of them answer now
+    const label04 = () => { const l = $('[data-open="w04"] .bw-l'); if (!l) return; const run = apps.filter((a) => a.dataset.live !== 'done'), up = run.filter((a) => a.dataset.live === 'up').length, wait = run.some((a) => a.dataset.live === 'wait');
+      if (!wait) { l.textContent = up + ' of ' + run.length + ' answering now'; l.dataset.base = l.textContent; } }; // base: what a hover gives back
     setTimeout(ask, 3500); setInterval(() => { if (!document.hidden) ask(); }, 5 * 60e3);
     const l = $('[data-open="w04"] .bw-l'); let back = 0;
     apps.forEach((a) => {
@@ -552,7 +560,7 @@
     const el = viz('07'); if (!el) return;
     // the answers only (2026-10-25: every summary counted the fold "13 more questions" too — "19 answers" beside 18,
     // and the fold's own words could turn up in the card as a question)
-    const qs = faqs().map((d) => d.querySelector('summary')).filter(Boolean).map((s) => s.textContent.replace(/[^\p{L}\p{N}?!.,'’$&()% -]+$/u, '').trim()).filter(Boolean); if (!qs.length) return;
+    const qs = faqs().map((d) => d.querySelector('summary')).filter(Boolean).map((s) => s.textContent.replace(/[^\p{L}\p{N}?!.,'’$&()%\u061F\u2066-\u2069 -]+$/u, '').trim()) /* Arabic: keep ؟ and the closing isolate (A-Z 13.12.) */.filter(Boolean); if (!qs.length) return;
     const v = $('[data-open="w07"] .bw-v'); if (v) v.textContent = qs.length + ' answers';
     el.innerHTML = `<div class="cv-q">“${qs[(q07 = qi++ % qs.length)]}”</div>`;
     // as many lines as the picture holds, the rest an ellipsis (2026-10-12: on 1024x768 and 1366x768 the question was cut
@@ -567,7 +575,11 @@
     const end = ph && (typeof ph.end === 'number' ? ph.end : Date.parse(ph.end)) || window.__bobaiNums?.gg?.end;
     // the split for good has no end (from Dec 1, 2026): the card says so instead of counting ('Infinity d NaN h')
     const l2 = $('[data-open="w02"] .bw-l');
-    if (v2 && end === Infinity) { v2.textContent = 'For good'; if (l2) l2.textContent = '1% burn · 1% liquidity · 1% creator'; }
+    // a live figure instead of the words 'For good' (A-Z 13.12., one live number per card): what the bot split in 7 days
+    if (v2 && end === Infinity) { const bb = window.__bobaiNums?.burns || burnsOwn, bu = NUMS().chain?.bnbUsd;
+      const s7 = Array.isArray(bb) ? bb.filter((e) => Date.parse(e.time) >= Date.now() - 7 * 86400e3).reduce((a, e) => a + (+e.totalBnb || 0), 0) : null;
+      if (s7 != null && bu > 0) { v2.textContent = '$' + Math.round(s7 * bu).toLocaleString('en-US'); if (l2) l2.textContent = 'split in 7 days · 1% each, for good'; }
+      else { v2.textContent = 'For good'; if (l2) l2.textContent = '1% burn · 1% liquidity · 1% creator'; } }
     else if (v2 && end) { if (l2) l2.textContent = 'until this split ends'; const ms = Math.max(0, end - now()), d = Math.floor(ms / 86400e3), h = Math.floor(ms % 86400e3 / 3600e3); v2.textContent = d + ' d ' + h + ' h'; } /* as the window counts it (2026-10-10: card 41 days, window 40 days 19 hours) */
     const b = window.__bobaiNums?.burns || burnsOwn, v3 = $('[data-open="w03"] .bw-v');
     if (v3 && Array.isArray(b)) v3.textContent = cmp(b.filter((e) => Date.parse(e.time) >= Date.now() - 7 * 86400e3).reduce((a, e) => a + (+e.bobaiBurned || 0), 0)) + ' BOBAI'; /* the dollars beside it */ if (v3 && Array.isArray(b) && NUMS().chain?.priceUsd > 0) v3.textContent += ' ≈$' + ((u) => u < 1e4 ? Math.round(u).toLocaleString('en-US') : cmp(u))(b.filter((e) => Date.parse(e.time) >= Date.now() - 7 * 86400e3).reduce((a, e) => a + (+e.bobaiBurned || 0), 0) * NUMS().chain.priceUsd) /* whole dollars, not $404.2 */;

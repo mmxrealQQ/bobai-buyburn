@@ -162,7 +162,7 @@ import { lpPortfolio } from './lp-portfolio.js';
 import { tickOwnJobs, readOwnJobs, readSettled } from './own-jobs.js';
 import { CAPABILITIES, WATCH_PRICE_USD1, WATCH_DAYS, fmtUsd1, offering } from './catalog.js';
 // The free rug watch (2026-10-09): a token re-read every 15 minutes, a signed webhook when it turns dangerous.
-import { handleRugWatch, runRugWatches, RUG_CRON } from './rug-watch.js';
+import { handleRugWatch, runRugWatches, RUG_CRON, aliveView } from './rug-watch.js';
 import { runPulseTick, readPulse, rebuildPulseSummary } from './pulse.js';
 import { agentChart, agentRank, screenerData } from './chart.js';
 import { addAgentWatch, removeAgentWatch } from './agent-watch.js';
@@ -3859,6 +3859,14 @@ ${pageTail}`;
     // WHERE LIQUIDITY IS LEAVING on BSC, the last 24 h (liq-exits.js, 2026-12-05); /liquidity-exits/last = the last tick
     if (path === '/liquidity-exits') return import('./liq-exits.js').then((m) => m.handleLiqExits(request, env));
     if (path === '/liquidity-exits/last') return new Response((await env.AGENT.get('lx:last')) || '{}', { headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*', 'cache-control': 'no-store' } });
+    // the watch cron's sign of life (13.12.): read-only, cached 10 minutes per place so a caller cannot spend the KV list budget
+    if (path === '/rug-watch/alive' && request.method === 'GET') {
+      const ck = new Request('https://agent.brainonbnb.com/rug-watch/alive'), hit = await caches.default.match(ck).catch(() => null);
+      if (hit) return hit;
+      const res = new Response(JSON.stringify(await aliveView(env), null, 2), { headers: { 'content-type': 'application/json', 'cache-control': 'public, max-age=600', 'access-control-allow-origin': '*' } });
+      ctx.waitUntil(caches.default.put(ck, res.clone()).catch(() => {}));
+      return res;
+    }
     if (path === '/rug-watch' || path.startsWith('/rug-watch/')) {
       return handleRugWatch(request, env, path, { rpc, note, bump: (kind, n) => ctx.waitUntil(bump(env, kind, n)) });
     }

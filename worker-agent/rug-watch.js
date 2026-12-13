@@ -1226,3 +1226,23 @@ async function sweepWatches(env, deps, clock, budgetMs) {
   }
   return { active: watches.filter((w) => !w.paused).length, checked, tokens_read: reads.size, confirm_reads: again.size, confirmations: confirmed, failed_reads: failed, alerts, writes, ended, removed, cancelled_meanwhile: cancelled, skipped_for_time: skipped };
 }
+
+// IS THE WATCH CRON ALIVE (A-Z 2026-12-13, operator: "mach das rug-watch lebenszeichen"): a run writes last_checked_at at
+// least every 6 hours to every active watch, so the age of the stalest one says whether the cron runs — read from what is
+// stored, no write of its own (the account is near its KV limits). Public, ids and tokens left out; the health check
+// reads it once a day. A watch saved less than an hour ago and not checked yet counts as fresh.
+export const RUG_ALIVE_MAX_H = 7;
+export function aliveOf(watches, now) {
+  const act = watches.filter((w) => w && w.expires_at > now && !w.paused);
+  const age = (w) => (w.last_checked_at ? now - w.last_checked_at : now - (w.created_at || now) > 3600e3 ? Infinity : 0);
+  const stale = act.filter((w) => age(w) > RUG_ALIVE_MAX_H * 3600e3);
+  const ages = act.map(age).filter(Number.isFinite);
+  return { active: act.length, paused: watches.filter((w) => w && w.expires_at > now && w.paused).length, stale: stale.length,
+    stalest_check_hours: ages.length ? +(Math.max(...ages) / 3600e3).toFixed(2) : null, alive: !stale.length, line_hours: RUG_ALIVE_MAX_H,
+    note: 'a run writes last_checked_at at least every 6 hours to each active watch; stale = an active watch not checked for longer than line_hours' };
+}
+export async function aliveView(env, now = Date.now()) {
+  const keys = (await listKeys(env)).filter((k) => !k.metadata || k.metadata.e > now);
+  const ws = (await mapLimit(keys.slice(0, 200), 20, async (k) => { try { const raw = await env.AGENT.get(k.name); return raw ? JSON.parse(raw) : null; } catch { return null; } })).filter(Boolean);
+  return { at: new Date(now).toISOString(), ...aliveOf(ws, now) };
+}

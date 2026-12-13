@@ -3885,7 +3885,9 @@ const cmdForm = $('cmd'), cmdIn = $('cmdIn');
       const tops = [...host.querySelectorAll(':scope > .mtabs, :scope > .tl, .chart-open')].filter(e => e.offsetParent && getComputedStyle(e).display !== 'none').map(e => e.getBoundingClientRect().top);
       if (tops.length) row.style.bottom = Math.max(0, Math.round(hb.bottom - Math.min(...tops))) + 'px';
       // the log box at the bottom left (Classic's pop-up, a wide screen): the row starts right of it, never over its prompt
-      row.style.left = ''; const tm = host.querySelector(':scope > .term'), rb = row.getBoundingClientRect();
+      const tm = host.querySelector(':scope > .term');
+      if (tm && tm.matches(':hover,:focus-within')) return; // the log is open: the row keeps its place, the log lies over it
+      row.style.left = ''; const rb = row.getBoundingClientRect();
       if (tm && tm.offsetParent && getComputedStyle(tm).position === 'absolute') { const r = tm.getBoundingClientRect();
         if (r.width && r.right < hb.left + hb.width * 0.6 && r.bottom > rb.top && r.top < rb.bottom) row.style.left = Math.round(r.right - hb.left + 8) + 'px'; } };
     place(); addEventListener('resize', place); if (window.ResizeObserver) new ResizeObserver(place).observe(host); setInterval(place, 2000); } }

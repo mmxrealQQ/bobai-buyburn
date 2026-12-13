@@ -28,4 +28,4 @@ const w = await a2a([{ kind: 'text', text: 'buy a kraken alert of BOBAI' }]);
 ok(/"alert_tier": "KRAKEN BUY"/.test(w), 'A2A, in plain words: "buy a kraken alert of BOBAI" is the KRAKEN plan', w.slice(0, 60).replace(/\s+/g, ' '));
 const h = await a2a([{ kind: 'text', text: 'How do I buy $BOBAI safely?' }]);
 ok(/"summary": "Buy \$BOBAI with BNB/.test(h), 'A2A: the plain question still gets the plain guide');
-console.log(fail ? `${fail} FAIL` : 'ALL PASS'); process.exit(fail ? 1 : 0);
+console.log(fail ? `${fail} FAIL` : 'ALL PASS'); process.exitCode = fail ? 1 : 0; // not process.exit: on Windows it tore down a socket mid-close and printed an assertion as the last line

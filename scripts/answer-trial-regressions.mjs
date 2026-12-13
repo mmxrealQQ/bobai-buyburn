@@ -47,6 +47,13 @@ ok('… and no trial key was written', trialKeys().length === 0, trialKeys().joi
 const { trialKeyOf } = await imp('worker-agent/index.js');
 const k = await trialKeyOf(new Request('https://x', { headers: { 'cf-connecting-ip': '203.0.113.7' } }));
 ok('the trial key is a hash, not the IP', !!k && !k.includes('203') && k.length === 32, String(k));
+// one IPv6 /64 is one caller (13.12.): before, every one of its 2^64 addresses had its own first answer
+{ const key = (ip) => trialKeyOf(new Request('https://x', { headers: { 'cf-connecting-ip': ip } }));
+  const a = await key('2001:db8:1:2:aaaa::1'), b = await key('2001:0db8:0001:0002:ffff:eeee:dddd:cccc'), c = await key('2001:db8:1:3::1');
+  ok('two addresses of one IPv6 /64 share the free answer', a === b, `${a} ${b}`);
+  ok('… another /64 has its own', a !== c);
+  ok('an IPv4 written as IPv6 is that IPv4', (await key('::ffff:203.0.113.7')) === k);
+  ok('two IPv4 addresses stay two callers', (await key('203.0.113.8')) !== k); }
 store.set(`trial:grid_plan:${k}`, '2026-12-09T10:00:00Z');
 r = await post('grid_plan', { task: 'grid for CAKE 0x0e09fabb73bd3ade0a17ecc321fd13a19e81ce82' });
 ok('free answer used: input without payment is the 402 again', r.status === 402, String(r.status));

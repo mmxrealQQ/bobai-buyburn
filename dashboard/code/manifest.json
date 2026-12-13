@@ -841,10 +841,10 @@
    "title": "The Census — reading a whole registry",
    "tagline": "Every agent id on BNB Chain, and every job they were ever paid for.",
    "files": 7,
-   "lines": 5172,
-   "zipBytes": 118789,
-   "txtBytes": 342628,
-   "sha256": "7fc7ad38ceb107e1",
+   "lines": 5174,
+   "zipBytes": 118916,
+   "txtBytes": 342981,
+   "sha256": "c4a355379e0b613b",
    "reqs": [
     {
      "what": "Node 18+ and time",

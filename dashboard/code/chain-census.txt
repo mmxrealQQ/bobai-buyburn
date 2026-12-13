@@ -2,7 +2,7 @@
 # Every agent id on BNB Chain, and every job they were ever paid for.
 #
 # This is the complete chain-census bundle as a single file, so it can be read in
-# one fetch. 7 files, 5172 lines.
+# one fetch. 7 files, 5174 lines.
 # Download as a zip: https://brainonbnb.com/code/chain-census.zip
 # Everything else:   https://brainonbnb.com/code/index.txt
 #
@@ -2916,7 +2916,7 @@ ${jobCensus.providers.slice(0, 40).map((p) => {
     function remember(t,who){try{var l=[{t:t,who:who,at:Date.now()}].concat(recent().filter(function(x){return x.t!==t})).slice(0,5);localStorage.setItem('rg-recent',JSON.stringify(l))}catch(e){} drawRecent();}
     function drawRecent(){
       if(!rec)return; var l=recent(); if(!l.length){rec.hidden=true;return}
-      rec.hidden=false; rec.innerHTML='<b>You asked before:</b><ul>'+l.map(function(x){return '<li><button type="button" data-q="'+esc(x.t).replace(/"/g,'&quot;')+'">'+esc(x.t)+'</button> <span>&middot; answered by '+esc(x.who)+'</span></li>'}).join('')+'</ul>';
+      rec.hidden=false; rec.innerHTML='<b>You asked before:</b><ul>'+l.map(function(x){return '<li><button type="button" data-q="'+esc(x.t).replace(/"/g,'&quot;')+'">'+esc(x.t)+'</button> <span>&middot; answered by <i data-noar style="font-style:normal">'+esc(x.who)+'</i></span></li>'}).join('')+'</ul>';
       rec.querySelectorAll('button').forEach(function(x){x.addEventListener('click',function(){i.value=x.getAttribute('data-q');run()})});
     }
     drawRecent();
@@ -2941,7 +2941,7 @@ ${jobCensus.providers.slice(0, 40).map((p) => {
       if(!m)return '';
       var hb=document.querySelector('.rg-hirebtn[data-hire="'+String(m.id)+'"]');
       if(!hb)return '';
-      return '<div class="rg-ask-hire rg-ours-line"><button type="button" class="rg-hirebtn" data-ask-hire="'+esc(String(m.id))+'">Hire '+esc(hb.getAttribute('data-name')||'our agent')+' for '+esc(m.price)+' &rarr;</button>'+
+      return '<div class="rg-ask-hire rg-ours-line"><button type="button" class="rg-hirebtn" data-ask-hire="'+esc(String(m.id))+'">Hire <i data-noar style="font-style:normal">'+esc(hb.getAttribute('data-name')||'our agent')+'</i> for '+esc(m.price)+' &rarr;</button>'+
         '<span class="rg-note">One of ours sells exactly this, delivered on-chain through the escrow, with the document hashed on the kernel. The seller was asked with your sentence and accepted it.</span></div>';
     }
     function run(){
@@ -2963,7 +2963,7 @@ ${jobCensus.providers.slice(0, 40).map((p) => {
           var hireLine=function(id,name,task){
             var hb=hireBtnFor(id);
             if(!hb)return '<div class="rg-ask-hire rg-note">Answered for free, read-only. This agent does not sell through the escrow.</div>';
-            return '<div class="rg-ask-hire"><button type="button" class="rg-hirebtn" data-ask-hire="'+esc(String(id))+'">Hire '+esc(name)+' for a paid delivery &rarr;</button>'+
+            return '<div class="rg-ask-hire"><button type="button" class="rg-hirebtn" data-ask-hire="'+esc(String(id))+'">Hire <i data-noar style="font-style:normal">'+esc(name)+'</i> for a paid delivery &rarr;</button>'+
               '<span class="rg-note">Same agent, same question, delivered on-chain through the ERC-8183 escrow. Your wallet, your call.</span></div>';
           };
           // A flat answer reads as a table, not as JSON: "1191079.176186902700000000"
@@ -3711,6 +3711,8 @@ ${jobCensus.providers.slice(0, 40).map((p) => {
   .rg-top4{border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:10px 10px 4px;background:rgba(255,255,255,.02);min-width:0}
   .rg-top4 h3{margin:0 0 4px;font:700 14px 'Space Grotesk',sans-serif;display:flex;align-items:center;gap:7px}
   .aw-k .aw-age{margin-left:8px;font:500 11px Inter,system-ui,sans-serif;color:var(--muted,#9a9ab0);text-transform:none;letter-spacing:0}
+  /* the hire line under an answer: a long agent name wraps inside the card (13.12.: at 390 px the button ran 42 px past it) */
+  .rg-ask-hire .rg-hirebtn{white-space:normal;max-width:100%;text-align:center;line-height:1.3}
   .rg-top4 h3 small{font:500 11px Inter,system-ui,sans-serif;color:var(--muted,#9a9ab0);margin-left:auto}
   .rg-top4 h3 i{width:8px;height:8px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c);flex:none}
   .rg-tr{display:grid;grid-template-columns:16px minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 4px;border-top:1px solid rgba(255,255,255,.06);color:inherit;text-decoration:none;border-radius:8px}

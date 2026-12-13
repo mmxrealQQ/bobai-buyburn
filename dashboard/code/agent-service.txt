@@ -2,7 +2,7 @@
 # An agent that sells something, and gets paid without a human in the loop.
 #
 # This is the complete agent-service bundle as a single file, so it can be read in
-# one fetch. 92 files, 28807 lines.
+# one fetch. 92 files, 28819 lines.
 # Download as a zip: https://brainonbnb.com/code/agent-service.zip
 # Everything else:   https://brainonbnb.com/code/index.txt
 #
@@ -24214,9 +24214,20 @@ export function agentIdAction(w, withAddress = false) {
 // Plain words on the shared endpoint -> the free tool they name (2026-11-15). Agents first: "find an agent for X" is a
 // search even when it names $BOBAI's own topics. Then $BOBAI's own questions, most specific first; a $BOBAI question that
 // names none of them gets the token's facts. Anything else stays the catalogue.
+// "buy a kraken alert of BOBAI", "thunder buy", "buy $1,000 of BOBAI" (detail round 13.12.): the purchase with its tier or its
+// dollars, so the answer carries the BNB of that buy alert (and, with a wallet in the words, the unsigned transaction).
+// A tier is taken by its name; dollars only when $BOBAI or an alert is named, so "buy $500 of 0x<token>" stays that token's check.
+export function buyTierArgs(w) {
+  w = String(w || '').toLowerCase();
+  const t = w.match(/\b(?:buy|buys|buying|purchase)\b[^.?!]{0,40}\b(nice|big|huge|whale|thunder|kraken)\b|\b(nice|big|huge|whale|thunder|kraken) (?:buy|alert)\b/);
+  if (t) return { tier: t[1] || t[2] };
+  if (/\b(buy|purchase)\b/.test(w) && /\bbobai\b|buy alert/.test(w)) { const m = w.match(/\$\s?(\d[\d,]*)(\s?k\b)?|\b(\d[\d,]*)\s?(k)?\s?(?:usd|dollars?)\b/); const usd = m ? Number((m[1] || m[3]).replace(/,/g, '')) * (m[2] || m[4] ? 1000 : 1) : 0; if (usd >= 10 && usd <= 25000) return { usd }; }
+  return null;
+}
 export function textTool(words) {
   const w = String(words || '').toLowerCase().slice(0, 400);
   if (!w.trim()) return null;
+  { const bt = buyTierArgs(w); if (bt) return { tool: 'bobai_purchase_guide', args: bt }; }   // before "whale" means holders
   // the Agent ID Book (28.11.), before the agent search: "agent id" holds the word "agent"
   const aid = agentIdAction(w);
   if (aid) return { tool: 'bnb_agent_id', args: { action: aid } };
@@ -24264,6 +24275,7 @@ export function addressTool(words, addr) {
   // "agent id onboarding for 0x…", "does 0x… hold an agent id", "agent id users of 0x<contract>" (28.11.)
   const aid = agentIdAction(w, true);
   if (aid) return { tool: 'bnb_agent_id', args: { action: aid, address: addr } };
+  { const bt = buyTierArgs(w); if (bt) return { tool: 'bobai_purchase_guide', args: { ...bt, address: addr } }; }   // the address is the wallet that receives
   const rules = [
     [/\b(escrow|erc-?8183|jobs?)\b/, 'erc8183_escrow_status'],
     [/\b(fee ?tiers?|tiers?)\b/, 'pancakeswap_fee_tiers'],

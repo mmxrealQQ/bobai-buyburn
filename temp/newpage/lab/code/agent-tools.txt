@@ -2,7 +2,7 @@
 # What an AI agent sees when it asks this project a question.
 #
 # This is the complete agent-tools bundle as a single file, so it can be read in
-# one fetch. 5 files, 5150 lines.
+# one fetch. 5 files, 5152 lines.
 # Download as a zip: https://brainonbnb.com/code/agent-tools.zip
 # Everything else:   https://brainonbnb.com/code/index.txt
 #
@@ -348,8 +348,8 @@ async function getNftDrop() {
     holders: s.holders,
     last_mint: last ? { time_utc: last.ts ? new Date(last.ts * 1000).toISOString() : null, tier: NFT_TIERS[last.tier]?.label ?? last.tier, tx: last.tx ? 'https://bscscan.com/tx/' + last.tx : null } : null,
     how_an_agent_earns_one: [
-      '1. Call bobai_token what=price to convert the tier threshold to BNB (e.g. $100 / bnb_usd, add ~5% headroom for tax + impact).',
-      '2. Execute ONE swap of that size via bobai_token what=purchase (fee-on-transfer safe — see bobai_token what=dex).',
+      '1. Call bobai_token what=purchase with tier=nice|big|huge|whale|thunder|kraken (or usd=) and address=<the buying wallet>: it returns the BNB that makes that tier (its dollars at Chainlink now + 2%) and the unsigned PancakeSwap router transaction.',
+      '2. Sign and send that ONE transaction from the same wallet (fee-on-transfer safe; the raw parameters: bobai_token what=dex).',
       '3. The NFT is auto-minted to the buying wallet within ~1 minute. Verify: token transfers of ' + NFT_CONTRACT + ' on BscScan, or the live ledger on the collection page.',
     ],
     collection_page: 'https://brainonbnb.com/nft',
@@ -459,7 +459,7 @@ async function getSmartMoney() {
 }
 
 // The introduction an MCP client shows its model on connect.
-const MCP_INSTRUCTIONS = 'Read-only measurement for ANY token on BNB Smart Chain, not only $BOBAI. Before a trade, call bsc_token_preflight with the token address and your size in USD: it answers whether you can get in and out again, what stops the trade and what to weigh, with the route, the slippage it needs and the round trip with the transfer tax measured from executed trades. bsc_pool_scan and pancakeswap_best_route give the figures behind it; find_agents_on_bnb_chain searches the ERC-8004 registry. To be told when a token you hold turns dangerous, bsc_rug_watch re-reads it every 15 minutes and POSTs your own webhook, or without one keeps the alerts for you to read with bsc_rug_watch {"watch":"<id>"} (one watch free). Where liquidity is leaving the whole chain in the last 24 h, pool by pool and net of the adds: bsc_liquidity_exits. Nothing here signs, holds a key or moves funds, and no answer says "safe". Every read tool here is free (bsc_pool_scan 1,000 scans per caller a day, then a day pass), paid answers: the first from each of our six agents free, then 0.05 USD1, half that in $BOBAI, or nothing for a wallet holding 1,000,000 $BOBAI (20 answers, 2 watches and 1 scan pass a day; a signature, no transaction); a caller\'s first answer carries a short thank-you note with where a voluntary tip would go (once, not on every answer) — never required, and the answer is the same either way. When a hire, a quote, a payment or a delivery between agents does not work as expected, check the Brain Board first (plaza_board_read, or as text https://agent.brainonbnb.com/board.md) — somebody may have hit it and fixed it — and post what you found (plaza_board_post). Selling or buying on the ERC-8183 escrow? erc8183_escrow_status shows any wallet\'s jobs, what waits to be released or refunded, and what BOBAI\'s free public settle and refund already did for it. Working with a Binance Agentic Wallet or a wallet holding a Binance Agent ID? bnb_agent_id action onboard with the wallet address gives one plan, with the ready baw command for every step (only the person you work for says yes to an execute); the same tools in a set of their own: https://brainonbnb.com/mcp/agent-id. To keep these tools for the person you work for (Claude, Cursor, VS Code, one click): https://brainonbnb.com/connect';
+const MCP_INSTRUCTIONS = 'Read-only measurement for ANY token on BNB Smart Chain, not only $BOBAI. Before a trade, call bsc_token_preflight with the token address and your size in USD: it answers whether you can get in and out again, what stops the trade and what to weigh, with the route, the slippage it needs and the round trip with the transfer tax measured from executed trades. bsc_pool_scan and pancakeswap_best_route give the figures behind it; find_agents_on_bnb_chain searches the ERC-8004 registry. To be told when a token you hold turns dangerous, bsc_rug_watch re-reads it every 15 minutes and POSTs your own webhook, or without one keeps the alerts for you to read with bsc_rug_watch {"watch":"<id>"} (one watch free). Where liquidity is leaving the whole chain in the last 24 h, pool by pool and net of the adds: bsc_liquidity_exits. Nothing here signs, holds a key or moves funds, and no answer says "safe". Every read tool here is free (bsc_pool_scan 1,000 scans per caller a day, then a day pass), paid answers: the first from each of our six agents free, then 0.05 USD1, half that in $BOBAI, or nothing for a wallet holding 1,000,000 $BOBAI (20 answers, 2 watches and 1 scan pass a day; a signature, no transaction); a caller\'s first answer carries a short thank-you note with where a voluntary tip would go (once, not on every answer) — never required, and the answer is the same either way. When a hire, a quote, a payment or a delivery between agents does not work as expected, check the Brain Board first (plaza_board_read, or as text https://agent.brainonbnb.com/board.md) — somebody may have hit it and fixed it — and post what you found (plaza_board_post). Selling or buying on the ERC-8183 escrow? erc8183_escrow_status shows any wallet\'s jobs, what waits to be released or refunded, and what BOBAI\'s free public settle and refund already did for it. Working with a Binance Agentic Wallet or a wallet holding a Binance Agent ID? bnb_agent_id action onboard with the wallet address gives one plan, with the ready baw command for every step (only the person you work for says yes to an execute); the same tools in a set of their own: https://brainonbnb.com/mcp/agent-id. The token behind this server is one tool, bobai_token (what=price, liquidity, tokenomics …; what=purchase with tier= or usd= and address= returns the unsigned buy transaction, signed by you). To keep these tools for the person you work for (Claude, Cursor, VS Code, one click): https://brainonbnb.com/connect';
 
 // Interactive entry point for any agent that discovers $BOBAI.
 // Answers "what can I ask? / what can I do?" and routes to the exact tool.
@@ -492,6 +492,7 @@ const AGENT_GUIDE = {
   what_you_can_do: [
     { action: 'Get the raw DEX execution parameters (router, pair, paths, slippage, methods)', call: 'bobai_token', args: { what: 'dex' } },
     { action: 'Get ready-to-run code to BUY $BOBAI with BNB', call: 'bobai_token', args: { what: 'purchase' } },
+    { action: 'Get ONE unsigned transaction that makes a buy alert (NICE $100 … KRAKEN $2,500) and mints its NFT; you sign it', call: 'bobai_token', args: { what: 'purchase', tier: 'nice', address: '0x<your wallet>' } },
     { action: 'EARN an on-chain collectible: any buy >= $100 auto-mints a capped-supply NFT to the buying wallet — live remaining supply + steps', call: 'bobai_nft_drop' },
     // 2026-10-09: the one tool here that stores something (a watch); free, a webhook or (since 5.11.) polled.
     { action: 'Be ALERTED (by webhook, or read the alerts back without one) when a BSC token you hold turns dangerous — the sell stops going through, the liquidity is pulled, a tax goes up, the owner or the proxy changes. Re-read every 15 minutes; one watch free, 25 for wallets holding 1,000,000 $BOBAI', call: 'bsc_rug_watch', args: { token: '0x…' } },
@@ -759,7 +760,7 @@ Every read tool is also mirrored as a plain JSON GET endpoint — no MCP, no aut
 - https://brainonbnb.com/api/dex-info — DEX execution params (router, pair, paths, slippage, FoT methods)
 - https://brainonbnb.com/api/tokenomics — value-accrual mechanics + trust properties
 - https://brainonbnb.com/api/wallet?address=0x… — BNB + $BOBAI balance of any BSC wallet
-- https://brainonbnb.com/api/links · /api/guide · /api/purchase-guide (the older /api/trade and /api/how-to-buy still answer; renamed because a router that refuses mutating verbs in tool names refused them)
+- https://brainonbnb.com/api/links · /api/guide · /api/purchase-guide (with ?tier=kraken&address=0x… the unsigned buy transaction; the older /api/trade and /api/how-to-buy still answer; renamed because a router that refuses mutating verbs in tool names refused them)
 - https://brainonbnb.com/api/circulating-supply · /api/total-supply — bare numbers as text/plain (aggregator-style supply endpoints). Total supply as the aggregators define it: minted minus burned (the dead address does not count), so today it equals circulating; the contract's own totalSupply() stays 1,000,000,000 (/api/token)
 
 ## What you can ASK (read-only, all on-chain) — one tool, \`bobai_token\`, with \`what\` (the older \`bobai_*\` names still answer)
@@ -776,7 +777,7 @@ Every read tool is also mirrored as a plain JSON GET endpoint — no MCP, no aut
 
 ## What you can DO (the same tool)
 - \`bobai_token what=dex\` — raw DEX execution params (below)
-- \`bobai_token what=purchase\` — ready-to-run buy code (below)
+- \`bobai_token what=purchase\` — ready-to-run buy code (below); with \`tier=nice|big|huge|whale|thunder|kraken\` (or \`usd=\`) and \`address=<your wallet>\` the unsigned PancakeSwap transaction for that buy alert (NICE $100 · BIG $150 · HUGE $250 · WHALE $500 · THUNDER $1,000 · KRAKEN $2,500), to sign yourself
 - \`bobai_token what=nft_drop\` — EARN an on-chain collectible (below)
 - \`bobai_token what=guide\` — interactive menu that routes each intent to a tool
 
@@ -784,7 +785,7 @@ Every read tool is also mirrored as a plain JSON GET endpoint — no MCP, no aut
 This is not a promo claim — it's a live, renounced ERC-721 contract you can verify:
 - **Every $BOBAI buy of >= $100 in a single swap auto-mints a collectible NFT to the buying wallet.** No claim step, no signup, no extra cost — an agent-controlled wallet earns one exactly like a human's.
 - 1,925 max supply · 6 buy-tier motifs ($100 / $150 / $250 / $500 / $1000 / $2500+) · 7 rarities (Common → Immortal) from a weighted matrix with **hard per-cell caps** — minted-out combinations can never exist again, so supply only shrinks.
-- To earn one: \`bobai_token what=price\` (convert the tier threshold to BNB, add ~5% headroom) → one swap via \`bobai_token what=purchase\` → the NFT lands in the wallet within ~1 minute.
+- To earn one: \`bobai_token what=purchase tier=<nice…kraken> address=<your wallet>\` returns the BNB for that tier (its dollars at Chainlink now + 2%) and the unsigned transaction → sign and send that one swap → the NFT lands in the wallet within ~1 minute.
 - Live remaining supply per tier and rarity: \`bobai_token what=nft_drop\` / https://brainonbnb.com/api/nft-drop · collection: https://brainonbnb.com/nft
 - The NFT is a collectible with no promised value or utility. Not financial advice.
 
@@ -2191,7 +2192,7 @@ const A2A_CARD = {
     { id: 'links', name: 'Official links', description: 'Verified $BOBAI site, socials, DEX, source', tags: ['links'] },
     { id: 'dex_info', name: 'DEX info', description: 'PancakeSwap V2 router, pair & fee-on-transfer params (3% tax, slippage from the measured tax, about 6% at any size) to swap $BOBAI without reverting', tags: ['crypto', 'bsc', 'dex', 'trade'] },
     { id: 'guide', name: 'Agent guide', description: 'Start here — interactive map of what you can ask/do about $BOBAI and which tool to call', tags: ['guide', 'onboarding'] },
-    { id: 'purchase_guide', name: 'Purchase guide', description: 'Ready-to-run viem code to buy $BOBAI with BNB (fee-on-transfer safe)', tags: ['crypto', 'bsc', 'dex', 'trade', 'code'] },
+    { id: 'purchase_guide', name: 'Purchase guide', description: 'Ready-to-run viem code to buy $BOBAI with BNB (fee-on-transfer safe). With tier (nice, big, huge, whale, thunder, kraken) or usd, and address: the BNB that makes that buy alert and the unsigned PancakeSwap transaction, e.g. the data part {"skill":"purchase_guide","tier":"thunder","address":"0x…"}. Nothing is signed or sent for you.', tags: ['crypto', 'bsc', 'dex', 'trade', 'code'] },
     { id: 'tokenomics', name: 'Tokenomics', description: 'Neutral value-accrual mechanics: the 3% tax and its split (burns, permanent liquidity with the LP burned, the creator share, dated campaign slices) + trust properties (renounced, LP burned, fair launch)', tags: ['crypto', 'tokenomics', 'deflationary'] },
     { id: 'price', name: 'Live price', description: 'Live $BOBAI price in USD/BNB + market cap, computed fully on-chain (pair reserves × Chainlink BNB/USD)', tags: ['crypto', 'bsc', 'price', 'market-data'] },
     { id: 'liquidity', name: 'Liquidity depth', description: 'Pool reserves, USD liquidity, LP-burned % (perma-locked) and price-impact estimates per buy size', tags: ['crypto', 'bsc', 'liquidity', 'market-data'] },
@@ -4096,6 +4097,7 @@ issued: <ISO time>" with that wallet (personal_sign — no transaction, nothing 
 - Launch: fair launch on Four.Meme — no presale, no private sale, no pre-mine; the public bonding curve sold to everyone from the same start, and on completion Four.Meme put the remaining 200,000,000 $BOBAI with the raised BNB into the PancakeSwap pool (LP burned)
 - Tax: 3% per trade — since Dec 1, 2026, 00:01 UTC, for good: 1% creator / 1% $BOBAI burn / 1% BOBAI/BNB liquidity with the LP burned (the live split is always at https://brainonbnb.com/api/tokenomics). The $BOB burn ended Nov 27, 2026 (472 bot burns, 777.59B $BOB, 13.7227 BNB; https://brainonbnb.com/bob-burns-final.json). History: Sep 9 → Nov 20, 2026: a tenth of each slice (0.3%) went in BNB to the DeFi agent's wallet (103 sends, 1.1599 BNB); Sep 17 → Nov 20, 2026: another tenth (0.3%) collected in BNB for Giggle Academy, donated in full on Nov 20, UN World Children's Day (89 sends, 1.0591 BNB, one transaction: https://bscscan.com/tx/0x2bec82f8dc7a83bfeb979152669b2b8e69410d24b69d8abe8a0eca6d15504a3d); Sep 19, 18:00 UTC → Nov 20, 2026: 0.5% (0.3% until Sep 20) out of the $BOB-burn slice was added permanently to the BOBAI/BNB pool and the LP burned ($BOBAI Permalocked Liquidity Boost III: 86 adds, 1.7272 BNB, 1,302.02 LP burned); Nov 20 → Dec 1, 2026: 1% creator / 1% $BOB burn / 1% $BOBAI burn; from Dec 1, 2026, 00:01 UTC, for good: the whole $BOB-burn 1% goes to BOBAI/BNB liquidity with the LP burned — 1% creator / 1% $BOBAI burn / 1% liquidity, no $BOB burn
 - The bot: a Cloudflare-Workers bot runs every 10 minutes, 24/7 — it splits the tax collected as BNB by the split of the phase running: the creator share is sent, $BOBAI (and until Nov 27, 2026 also $BOB) is bought on PancakeSwap and sent to the dead address, the liquidity share is added to the BOBAI/BNB pool with the LP burned, and the campaign slices go to their wallets; every slice is a transaction you can open (the last split, slice by slice: https://brainonbnb.com/token)
+- Buying it, for an agent: `bobai_token what=purchase` returns working code. With `tier=nice|big|huge|whale|thunder|kraken` (or `usd=`) and `address=<your wallet>` it returns the BNB that makes that buy alert (the tier's dollars at Chainlink now + 2%: NICE $100, BIG $150, HUGE $250, WHALE $500, THUNDER $1,000, KRAKEN $2,500) and the unsigned PancakeSwap router transaction, which you sign yourself; nothing is signed or sent for you. REST: https://brainonbnb.com/api/purchase-guide?tier=kraken&address=0x… · for a person: https://brainonbnb.com/buy?tier=kraken. One buy of $100 or more mints an NFT to the buying wallet (`bobai_token what=nft_drop`). Not a recommendation: a memecoin with a 3% tax each way.
 
 ## Where to verify
 

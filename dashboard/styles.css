@@ -656,6 +656,10 @@
     .tba{background:rgba(0,230,118,.07);color:var(--green);padding:3px 8px;border-radius:5px;font-size:.64rem;font-weight:600}
     .tcr{background:rgba(64,64,255,.07);color:#8a8aff;padding:3px 8px;border-radius:5px;font-size:.64rem;font-weight:600}
     .tlp{background:rgba(255,200,0,.08);color:var(--gold);padding:3px 8px;border-radius:5px;font-size:.64rem;font-weight:600}
+    /* one row per run (A-Z 13.12.): the parts of the split side by side, their transactions in the last cell */
+    tr.run1 td{vertical-align:top}.run-parts{display:flex;flex-wrap:wrap;gap:6px 14px}.run-parts>span{white-space:nowrap}.run-tx{white-space:normal}.run-tx .txl{display:inline-block;margin:0 6px 2px 0}
+    @media (max-width:600px){.run-parts{flex-direction:column;gap:4px}.run-parts>span{white-space:normal}}
+    .tx-sum{margin-top:10px;font-size:.85rem;color:var(--text,#e9e2d2)}
     .tgg{background:rgba(255,160,0,.1);color:var(--gold);padding:3px 8px;border-radius:5px;font-size:.64rem;font-weight:600}
     .lb-cd-caption{text-align:center;color:var(--muted);font-size:.72rem;margin:-6px 0 14px;letter-spacing:.3px}
     .lb-note{color:var(--muted);font-size:.78rem;line-height:1.55;margin:18px 0 0;text-align:center}

@@ -83,7 +83,7 @@ if (feedQuery) {
 }
 const w = readFileSync(new URL('../dashboard/_worker.js', import.meta.url), 'utf8');
 ok('thread page: a reply that is a correction is not printed again', /corrected\.has\(String\(x\.id\)\)/.test(w) && /the correction shown above the text/.test(w));
-ok('thread page: "More on <topic>" from topicOf', /topicOf\(t\)/.test(w) && /More on \$\{escHtml\(tp\.name\)\}/.test(w));
+ok('thread page: "More on <topic>" from topicOf', /topicOf\(t\)/.test(w) && /More on(<\/span> <span>)?\s?\$\{escHtml\(tp\.name\)\}/.test(w)); // the topic in its own node since 13.12. (one Arabic entry for "More on")
 ok('/ask and /fix: a space after "(... kept whole in the text)."', !/kept whole in the text\)\.[A-Z]/.test(w) && (w.match(/kept whole in the text\)\. [A-Z]/g) || []).length === 2);
 
 // a thread page holds strangers' words and is built by the worker, not from the assets: its own CSP (2026-11-16)

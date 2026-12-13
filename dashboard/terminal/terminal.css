@@ -164,6 +164,9 @@
 #bt .bt-ladder a i{font-style:normal}#bt .bt-ladder a i.k{display:none}
 /* a phone: all six in one row, THUNDER and KRAKEN included (icon + short amount; the name is in aria-label and title) */
 /* the open log lies over the row, which turns see-through and does not move (13.12.) */
+/* a timeline event read out (hover or tap on the timeline): its text stands above the buy ladder, and the row turns see-through
+   while it is shown, as under the open log (operator, 2026-12-13: "the buy alerts cover the buys, burns and ecosystem lines") */
+#bt .tip[style*="block"]~.bt-ladder.stage{opacity:.12;pointer-events:none}
 #bt .bt-ladder.stage{transition:opacity .2s}#bt .term:hover~.bt-ladder.stage,#bt .term:focus-within~.bt-ladder.stage{opacity:.12;pointer-events:none}
 @media(max-width:600px){#bt .bt-ladder.stage{justify-content:space-between;gap:3px;padding:5px 6px}#bt .bt-ladder.stage span,#bt .bt-ladder.stage a b,#bt .bt-ladder.stage a i:not(.k){display:none}#bt .bt-ladder.stage a i.k{display:inline}#bt .bt-ladder.stage a{flex:1 1 0;min-width:0;padding:3px 1px;font-size:10px;text-align:center;letter-spacing:-.02em}}
 #bt .bt-ladder span{font:700 9.5px var(--mono);letter-spacing:.08em;color:#8a8aa0;flex:none}
@@ -203,7 +206,7 @@
 #bt .tl .rpc button{flex:1;width:44px;border:0;font:700 .72rem var(--mono);letter-spacing:.04em;color:var(--gold2)}
 #bt .tl .rpc button:first-child{border-bottom:1px solid var(--line)}
 #bt .tl .rpc button.on{color:#0b090a;background:var(--gold)}
-#bt .tip{position:absolute;z-index:7;bottom:92px;transform:translateX(-50%);display:none;pointer-events:none;max-width:340px;white-space:normal;
+#bt .tip{position:absolute;z-index:9;bottom:92px;transform:translateX(-50%);display:none;pointer-events:none;max-width:340px;white-space:normal;
   padding:8px 11px;border-radius:10px;border:1px solid var(--line2);background:#161213;font:11.5px/1.45 var(--mono);box-shadow:0 10px 40px rgba(0,0,0,.6)}
 #bt .tip b{color:var(--c)}
 #bt .intro{position:absolute;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;pointer-events:none;

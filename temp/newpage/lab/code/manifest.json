@@ -670,9 +670,9 @@
    "tagline": "What an AI agent sees when it asks this project a question.",
    "files": 5,
    "lines": 5150,
-   "zipBytes": 203101,
-   "txtBytes": 604726,
-   "sha256": "d97612632e286a67",
+   "zipBytes": 203172,
+   "txtBytes": 604954,
+   "sha256": "fc97afb34c08fdb6",
    "reqs": [
     {
      "what": "A machine that can run Node 18+",

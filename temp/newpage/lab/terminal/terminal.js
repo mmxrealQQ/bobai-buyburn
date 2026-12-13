@@ -3258,21 +3258,31 @@ CMDS.team = () => { const add = S.man.at?.(-1);
 const LADDER = [['nice', 100, 'NICE BUY', '💰'], ['big', 150, 'BIG BUY', '💎'], ['huge', 250, 'HUGE BUY', '🚀'], ['whale', 500, 'WHALE BUY', '🐋'], ['thunder', 1000, 'THUNDER BUY', '⚡'], ['kraken', 2500, 'KRAKEN BUY', '🦑']];
 const ladderBnb = usd => S.bnbP > 0 ? Math.ceil(usd * 1.02 / S.bnbP * 1e4) / 1e4 : null;
 const buyHref = t => SITE + '/buy?tier=' + t[0] + '&from=terminal'; // relative: the Brain page opens it in its popup on any origin
-function ladderLinks(line, only) {
+function ladderLinks(line, only, usd) {
   const m = line.querySelector('.m') || line;
   for (const t of LADDER) { if (only && t !== only) continue;
-    const a = document.createElement('a'); a.href = buyHref(t); a.target = '_blank'; a.rel = 'noopener'; a.className = 'bt-buy';
-    const b = ladderBnb(t[1]); a.textContent = only ? 'BUY ' + (b ? b.toFixed(4) + ' BNB' : '$' + nf(t[1])) + ' ON PANCAKESWAP ↗' : t[3] + ' ' + t[0].toUpperCase() + ' $' + nf(t[1]);
+    // a typed amount ('buy 300') keeps its dollars: /buy?usd= fills that much, the tier is the alert it lands as
+    const amt = only && usd ? usd : t[1];
+    const a = document.createElement('a'); a.href = only && usd ? SITE + '/buy?usd=' + usd + '&from=terminal' : buyHref(t); a.target = '_blank'; a.rel = 'noopener'; a.className = 'bt-buy';
+    const b = ladderBnb(amt); a.textContent = only ? 'BUY ' + (b ? b.toFixed(4) + ' BNB' : '$' + nf(amt)) + ' ON PANCAKESWAP ↗' : t[3] + ' ' + t[0].toUpperCase() + ' $' + nf(t[1]);
     m.append(a); }
   return line;
 }
+// five ways to say it (the rule of 2026-10-02: every kind of line has at least five); {T} is the tier's name
+const BUY_TIER_SAYS = [
+  ' in one swap and it lands as a {T} alert, here and in the Telegram group. 2% on top so the price moving before your swap keeps it in the tier. 3% tax, slippage 6%. Not advice. ',
+  ' in a single swap makes a {T} alert, in this terminal and in the Telegram group. The 2% extra keeps it in the tier if the price moves first. 3% tax, 6% slippage. Not advice. ',
+  ' in one swap, and a {T} alert goes out here and in the Telegram group. I added 2% so a moving price cannot drop it a tier. 3% tax, slippage 6%. Not advice. ',
+  ' is the size of a {T} alert: one swap, shown here and in the Telegram group. 2% is on top for the price moving. 3% tax, set slippage to 6%. Not advice. ',
+  ' in one go and the {T} alert fires here and in the Telegram group. 2% more than the line, so the price moving does not cost you the tier. 3% tax, 6% slippage. Not advice. '];
 CMDS.buy = (q) => {
   const t0 = String(q || '').toLowerCase(), nm = t0.match(/\b(nice|big|huge|whale|thunder|kraken)\b/), num = t0.match(/\$?\s*(\d[\d,]{1,6})/);
-  const usd = nm ? 0 : num ? +num[1].replace(/,/g, '') : 0;
-  const tier = nm ? LADDER.find(t => t[0] === nm[1]) : usd >= 100 ? [...LADDER].reverse().find(t => usd >= t[1]) : null;
+  const typed = nm ? 0 : num ? +num[1].replace(/,/g, '') : 0;
+  const tier = nm ? LADDER.find(t => t[0] === nm[1]) : typed >= 100 ? [...LADDER].reverse().find(t => typed >= t[1]) : null;
   if (tier && /\bbuy\b|^(thunder|kraken)$|\bbuys?\b/.test(t0)) {
-    const b = ladderBnb(tier[1]);
-    return void ladderLinks(say([tier[3] + ' ', [tier[2]], ': ', ['$' + nf(tier[1])], b ? ' ≈ ' + b.toFixed(4) + ' BNB' : '', ' in one swap and it lands as a ' + tier[2] + ' alert, here and in the Telegram group. 2% on top so the price moving before your swap keeps it in the tier. 3% tax, slippage 6%. Not advice. ']), tier);
+    // the dollars typed, when they are not a tier's own line and /buy takes them (up to 25,000); else the tier's
+    const usd = typed && typed !== tier[1] && typed <= 25000 ? typed : 0, amt = usd || tier[1], b = ladderBnb(amt);
+    return void ladderLinks(say([tier[3] + ' ', [tier[2]], ': ', ['$' + nf(amt)], b ? ' ≈ ' + b.toFixed(4) + ' BNB' : '', vary('ask-buy-tier', BUY_TIER_SAYS).replace('{T}', tier[2])]), tier, usd);
   }
   ladderLinks(say([vary('ask-buy', ['Where: ', 'How to get BOBAI: ', 'The pool: ', 'Trading BOBAI: ', 'Simple: ']),
     ['PancakeSwap, BOBAI/WBNB'], ', contract ', [short(BOBAI)], ' (type ', ['ca'], ' for the full one). 3% tax on every buy and sell, so allow about 6% slippage, at any size. Not advice — type ', ['safe'], ' for the facts first. Or pick a buy alert, filled in for you: ']));

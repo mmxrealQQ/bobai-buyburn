@@ -13,14 +13,17 @@
     if (a.hasAttribute('download') || /^(blob|data):/i.test(a.getAttribute('href') || '')) return;
     if (a.target === '_blank' && !a.href.startsWith(location.origin)) return;
     const u = new URL(a.getAttribute('href'), location.href);
+    // inside an Arabic window the links are /ar/<page>: tested as the page they are, sent on with their prefix (13.12.:
+    // a link to /ar/board matched no page and closed the window)
+    const en = (p) => p.replace(/^\/ar(?=\/|$)/, '') || '/', up = en(u.pathname);
     if (u.origin !== location.origin) { if (!a.target) a.target = '_blank'; return; } // another site: never inside the window
     if (u.pathname === location.pathname && (u.hash || a.getAttribute('href').startsWith('#'))) return; // an anchor on this page
-    if (APPS.test(location.pathname) && u.pathname.split('/')[1] === home) return; // an app's own page
-    if (/\.(txt|zip|json|pdf|md|xml|mp4)$/i.test(u.pathname) || /^\/(api|mcp|join|ask|fix|learn|source\.git)(\/|$)/i.test(u.pathname)) { if (!a.target) a.target = '_blank'; return; } // a file, JSON or text for agents (2.12.: + /api, /mcp, /ask, /fix, /learn): its own tab
-    if (/^\/classic(\/|$)/.test(u.pathname)) { a.target = '_top'; return; } // the Classic page is the whole site, not a window (2.12.)
+    if (APPS.test(en(location.pathname)) && up.split('/')[1] === en(location.pathname).split('/')[1]) return; // an app's own page
+    if (/\.(txt|zip|json|pdf|md|xml|mp4)$/i.test(up) || /^\/(api|mcp|join|ask|fix|learn|source\.git)(\/|$)/i.test(up)) { if (!a.target) a.target = '_blank'; return; } // a file, JSON or text for agents (2.12.: + /api, /mcp, /ask, /fix, /learn): its own tab
+    if (/^\/classic(\/|$)/.test(up)) { a.target = '_top'; return; } // the Classic page is the whole site, not a window (2.12.)
     e.preventDefault();
-    if (u.pathname === '/' && u.searchParams.has('pop')) parent.postMessage({ bp: 'page', path: '/brain/pop?pop=play', title: 'Brain Pop' }, location.origin); // "Play now": the game in the same window
-    else if (PAGES.test(u.pathname)) parent.postMessage({ bp: 'page', path: u.pathname + u.search + u.hash, title: a.textContent.trim().slice(0, 60) }, location.origin);
+    if (up === '/' && u.searchParams.has('pop')) parent.postMessage({ bp: 'page', path: '/brain/pop?pop=play', title: 'Brain Pop' }, location.origin); // "Play now": the game in the same window
+    else if (PAGES.test(up)) parent.postMessage({ bp: 'page', path: u.pathname + u.search + u.hash, title: a.textContent.trim().slice(0, 60) }, location.origin);
     else parent.postMessage({ bp: 'home', hash: u.hash }, location.origin);
   }, true);
   // Esc inside the frame does what it does outside it: one step back to where you were (brain.js stepBack)

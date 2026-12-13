@@ -84,9 +84,10 @@
   // what is not a page (JSON, text for agents, the MCP endpoint, code files) opens in its own tab, on this page as in
   // every window (embed.js holds the same list): it never shows raw JSON in place of the Brain page (2.12.)
   const FILES = /\.(txt|json|pdf|md|xml|mp4)$|^\/(api|mcp|join|ask|fix|learn|source\.git)(\/|$)/i;
+  const enPath = (p) => p.replace(/^\/ar(?=\/|$)/, '') || '/'; // the Arabic twin of a page is that page
   const NAMES = { buy: 'Buy $BOBAI', connect: 'Connect', 'agent-id': 'Agent ID', list: 'Get Listed', agent: 'Agent Profile', screener: 'brainScreener', brain: 'Brain Pop', pop: 'Brain Pop', xmas: 'Xmas Terminal', brainbook: 'Brainbook', wall: 'Agent Wall', scanner: 'Pool Scanner', registry: 'Brain Plaza', services: 'Agent Services', defi: 'DeFi Agent', liquidity: 'DeFi Agent', agents: 'DeFi Agent', nft: 'NFT Collection', library: 'The Library', whitepaper: 'Whitepaper', advantage: 'Agent Advantage Report', session: 'Session Keys', source: 'The Source', token: 'The Token', faq: 'Questions', roadmap: 'Roadmap', archive: 'Archive', brainscreener: 'brainScreener', game: 'The BOBAI Game', worldcup: "World Cup '26 Tip Game", board: 'Brain Board', jobs: 'Job Board', settle: 'Job Settler', venus: 'Venus Agents', pass: 'Holder Pass', 'set-and-earn': 'Set and Earn', pancakeswap: 'PancakeSwap Tools' };
   function openPage(path, title) {
-    const u = new URL(path, location.origin), key = u.pathname.split('/')[1];
+    const u = new URL(path, location.origin), key = enPath(u.pathname).split('/')[1]; // /ar/registry names itself as registry does
     u.searchParams.set('embed', '1');
     const w = document.getElementById('wpage'), src = u.pathname + u.search + u.hash;
     if (open === w) { const h = here(); if (!(h && h.page && h.page.split('#')[0] === src.split('#')[0])) remember(); } // from a card's window: show() keeps it
@@ -94,7 +95,7 @@
     w.setAttribute('aria-label', NAMES[key] || title || 'Page'); $('.pg-f', w)?.setAttribute('title', NAMES[key] || title || 'Page'); // a screen reader names the page, not "Page"
     // the header carries the page's own logo, the one on its ecosystem card, instead of an arrow (operator, 2026-09-27);
     // a page without a card (the library, the lite paper …) carries the BOBAI logo; the side apps' line counts as cards
-    const k = $('.pg-k', w), card = $$('a.ec, a.ec-also').find((a) => new URL(a.getAttribute('href'), location.origin).pathname.split('/')[1] === key);
+    const k = $('.pg-k', w), card = $$('a.ec, a.ec-also').find((a) => enPath(new URL(a.getAttribute('href'), location.origin).pathname).split('/')[1] === key);
     const ico = card && card.querySelector('.ec-top svg, .ec-top img');
     k.replaceChildren(ico ? ico.cloneNode(true) : Object.assign(document.createElement('img'), { src: '/logo-sm.png', alt: '' }));
     const plain = new URL(u); plain.searchParams.delete('embed'); $('.pg-open', w).href = plain.pathname + plain.search + plain.hash;
@@ -153,8 +154,8 @@
     if (c && c.dataset.open.startsWith('page:')) { e.preventDefault(); openPage(c.dataset.open.slice(5)); return; }
     if (c) { e.preventDefault(); show(c.dataset.open); return; }
     const pl = e.target.closest('a[href]:not(.pg-open)');
-    if (pl && !e.metaKey && !e.ctrlKey && !e.shiftKey) { const u = new URL(pl.getAttribute('href'), location.origin); if (u.origin === location.origin && PAGES.test(u.pathname)) { e.preventDefault(); openPage(u.pathname + u.search + u.hash, pl.textContent.trim()); return; }
-      if (u.origin === location.origin && FILES.test(u.pathname) && !pl.target && !pl.hasAttribute('download')) { pl.target = '_blank'; pl.rel = 'noopener'; } }
+    if (pl && !e.metaKey && !e.ctrlKey && !e.shiftKey) { const u = new URL(pl.getAttribute('href'), location.origin); if (u.origin === location.origin && PAGES.test(enPath(u.pathname))) { e.preventDefault(); openPage(u.pathname + u.search + u.hash, pl.textContent.trim()); return; }
+      if (u.origin === location.origin && FILES.test(enPath(u.pathname)) && !pl.target && !pl.hasAttribute('download')) { pl.target = '_blank'; pl.rel = 'noopener'; } }
     if (e.target.closest('[data-close-win]')) { stepBack(); return; }
     if (e.target.classList.contains('bw-win')) { close(); return; }
     // an in-page link of the classic page ("#burns") opens the window that holds its target

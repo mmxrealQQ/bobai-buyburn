@@ -314,6 +314,9 @@
 #bt .portrait .mtabs button.on{color:#0b090a;background:var(--gold)}
 #bt .portrait .term{display:none}
 #bt .portrait.m-log .term{display:flex;left:10px;right:10px;width:auto;top:66px;bottom:178px;height:auto;max-height:none}
+/* the buy ladder stands above the tabs: the log ends above it, its prompt is not under the row (detail round 13.12.) */
+#bt .portrait.m-log .term{bottom:212px}
+#bt .m-log .term:hover~.bt-ladder.stage,#bt .m-log .term:focus-within~.bt-ladder.stage{opacity:1;pointer-events:auto}
 #bt .portrait.m-log .term .bd{flex:1}
 #bt .portrait.m-log .term .bd{overflow-y:auto;justify-content:flex-start}
 #bt .portrait.m-log .term .ln{white-space:normal}

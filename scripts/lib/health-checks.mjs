@@ -651,7 +651,12 @@ ok('Health', 'the 808.41 rule passes its own pins (dust is fine, a cent off is n
       // runs, or a whole day of relayer/node failures) is said here, the last 36 h; a minter that predates the list reads ok
       const G = dr.json && Array.isArray(dr.json.given_up) ? dr.json.given_up : null;
       if (D && G) { const since = Date.now() - 36 * 3600e3, gone = G.filter((g) => Date.parse(g.at) >= since);
-        ok('Bots', 'no buy of $100+ was given up without its NFT in the last 36 h', !gone.length, gone.length ? gone.map((g) => `${String(g.buyTx).slice(0, 10)}… $${g.usd}: ${g.why}`).join(' | ') : `${G.length} given up ever, none in 36 h`); } }
+        ok('Bots', 'no buy of $100+ was given up without its NFT in the last 36 h', !gone.length, gone.length ? gone.map((g) => `${String(g.buyTx).slice(0, 10)}… $${g.usd}: ${g.why}`).join(' | ') : `${G.length} given up ever, none in 36 h`); }
+      // THE MINTER'S CRON IS ALIVE (A-Z 2026-12-13): a dead cron mints nothing and gives nothing up, so both checks above stay
+      // green; its cursor (last_block, every minute to head - 3) must be near the chain's head — 2,400 blocks is ~30 min
+      const cur = Number(dr.json && dr.json.scanned_to);
+      if (cur > 0) { const head = await fetch(RPC, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'eth_blockNumber', params: [] }) }).then((r) => r.json()).then((x) => parseInt(x.result, 16)).catch(() => null);
+        if (head) ok('Bots', 'the NFT minter reads the chain (its cursor within ~30 min of the head)', head - cur < 2400, `cursor ${cur}, head ${head}: ${head - cur} blocks behind`); } }
     // informational: a degraded log scan walks on from its cursor (2026-10-09); said, not red
     ok('Bots', 'telegram bot log scans read whole (informational)', true, j.scan_degraded_since ? `degraded since ${j.scan_degraded_since}, walking from the cursor` : 'not degraded');
   }

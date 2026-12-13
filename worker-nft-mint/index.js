@@ -425,7 +425,10 @@ const mintWorker = {
       const drops = raw ? JSON.parse(raw) : [];
       // the buys given up without an NFT (mint_given_up, 2026-11-16): said beside the drops, read by the health check
       const given_up = JSON.parse((await env.KV.get('mint_given_up')) || '[]');
-      return new Response(JSON.stringify({ drops, given_up }), {
+      // where the cron has read the chain to (A-Z 2026-12-13): a dead cron mints nothing and gives nothing up, so the drops
+      // alone could not tell it from a quiet week; the health check compares this block with the chain's head
+      const scanned_to = Number(await env.KV.get('last_block')) || null;
+      return new Response(JSON.stringify({ drops, given_up, scanned_to }), {
         headers: {
           'Content-Type': 'application/json',
           'Cache-Control': 'public, max-age=10',

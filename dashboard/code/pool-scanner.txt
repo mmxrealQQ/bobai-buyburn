@@ -4184,7 +4184,7 @@ export async function scan(input, env, timing = null) {
       <div class="sc-form">
         <div class="sc-field">
           <input id="sc-in" type="text" spellcheck="false" autocomplete="off"
-                 placeholder="Token address, pool address, or a DexScreener link"
+                 placeholder="Token or pool address, or a link"
                  aria-label="BSC token or pool address">
           <button id="sc-clear" class="sc-x" type="button" aria-label="Clear the address" hidden>&times;</button>
         </div>

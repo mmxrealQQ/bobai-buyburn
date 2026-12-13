@@ -3493,7 +3493,21 @@ function langLayer(res, enPath, search, ar, dict, embedded) {
           if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([kk, vv]) => [kk, walk(vv, kk)]));
           return v;
         };
-        out = JSON.stringify(walk(JSON.parse(src), '')).replace(/</g, '\\u003c');
+        // NO HALF-ARABIC FAQ FOR SEARCH ENGINES (A-Z 2026-12-13: /ar/faq carried 21 Arabic questions with 21 English answers):
+        // a question goes in only when its answer has an Arabic entry too; a FAQPage left empty goes out, and each
+        // object says it is Arabic (inLanguage)
+        const keep = (o) => {
+          if (Array.isArray(o)) return o.map(keep).filter((x) => x !== null);
+          if (!o || typeof o !== 'object') return o;
+          if (o['@type'] === 'FAQPage' && Array.isArray(o.mainEntity)) {
+            const me = o.mainEntity.filter((q) => { const a = q && q.acceptedAnswer && q.acceptedAnswer.text; return !a || !!T(a); });
+            return me.length ? { ...o, mainEntity: me, inLanguage: 'ar' } : null;
+          }
+          if (o['@graph']) return { ...o, '@graph': keep(o['@graph']) };
+          return o['@context'] || o['@type'] ? { ...o, inLanguage: 'ar' } : o;
+        };
+        const kept = keep(JSON.parse(src));
+        out = kept === null ? '{"@context":"https://schema.org","@type":"WebPage","inLanguage":"ar"}' : JSON.stringify(walk(kept, '')).replace(/</g, '\\u003c');
       } catch { out = src; }
       t.replace(out, { html: true });
     } })

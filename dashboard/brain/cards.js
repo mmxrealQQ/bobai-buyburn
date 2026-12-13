@@ -305,8 +305,11 @@
       (src ? fetch(src[0], { signal: ctl.signal, cache: 'no-store' }).then((r) => r.ok ? r.json() : Promise.reject(r.status)).then((j) => { const f = src[1](j); if (!f) throw 0; a.dataset.fact = f; })
         : fetch(path, { method: 'HEAD', signal: ctl.signal, cache: 'no-store' }).then((r) => { if (!r.ok) throw r.status; }))
         .then(() => { a.dataset.live = 'up'; a.title = `${a.textContent.trim()} — answering now`; }, () => { a.dataset.live = 'down'; a.title = `${a.textContent.trim()} — did not answer just now`; })
-        .finally(() => clearTimeout(t));
+        .finally(() => { clearTimeout(t); label04(); });
     });
+    // THE CARD'S LIVE FACT (A-Z 13.12.: '8 apps & tools' stood over 'apps, agents and tools'): how many of them answer now
+    const label04 = () => { const l = $('[data-open="w04"] .bw-l'); if (!l) return; const run = apps.filter((a) => a.dataset.live !== 'done'), up = run.filter((a) => a.dataset.live === 'up').length, wait = run.some((a) => a.dataset.live === 'wait');
+      if (!wait) { l.textContent = up + ' of ' + run.length + ' answering now'; l.dataset.base = l.textContent; } }; // base: what a hover gives back
     setTimeout(ask, 3500); setInterval(() => { if (!document.hidden) ask(); }, 5 * 60e3);
     const l = $('[data-open="w04"] .bw-l'); let back = 0;
     apps.forEach((a) => {

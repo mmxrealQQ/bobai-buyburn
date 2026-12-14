@@ -396,6 +396,8 @@ export function shape(s, r, usd, routeError = null, control = null, exits = null
     // `pool` names what the depth describes — the pool the scan measured, which
     // is not always the pool the best route goes through (entry.pool).
     depth: { pool: s.pool?.address ?? null, one_percent_buy_usd: d.buyUsd ?? null, one_percent_sell_usd: d.sellUsd ?? null, pool_hard_side_usd: s.pool?.liquidityUsd ?? null,
+      // the same against the token's size (2026-12-14): how much of the market cap the pool holds in BNB or dollars
+      market_cap_usd: s.valuation?.marketCapUsd ?? null, hard_side_pct_of_market_cap: s.valuation?.hardSidePctOfMarketCap ?? null,
       // two pools in one answer, named as two (2026-11-18, stranger test: "a bot could easily mix them up")
       ...(entry?.pool && s.pool?.address && entry.pool.toLowerCase() !== s.pool.address.toLowerCase() ? { note: 'Read on the pool the scan measured, not on entry.pool (the one the trade goes through).' } : {}) },
     lp_burned_pct: lpBurned,

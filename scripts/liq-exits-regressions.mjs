@@ -65,5 +65,24 @@ ok(Math.abs(sizeOf(10, 1e9, 1, 2) - 40) < 1e-9, 'pool size: the token side count
   ok(t.pools[1].net_out_usd === 100 && t.pools[1].pool_now_usd === null && t.net_out_usd === 3100 && t.hours_covered === 24, 'token view: a small pool is kept (any size), unsized is null, the total sums the nets');
 }
 
+// THE META CACHE NEVER DROPS A POOL THE WINDOW FOLLOWS (2026-12-14): the cap cut the oldest entries, a leader among
+// them; the tick read m[6] of undefined and threw for three hours (list stood at 08:15 UTC, health alarm at 11:30).
+{
+  const { pruneMeta } = await import('../worker-agent/liq-exits.js');
+  ok(typeof pruneMeta === 'function', 'pruneMeta is there');
+  if (typeof pruneMeta === 'function') {
+    const meta = { old1: ['d'], leader: ['d'], old2: 'x', mid: ['d'], new1: ['d'], new2: ['d'] };
+    pruneMeta(meta, { leader: { hours: {} } }, 3);
+    ok(Object.keys(meta).join() === 'leader,new1,new2', 'over the cap the oldest go first, but a followed pool keeps its entry (' + Object.keys(meta).join() + ')');
+    const small = { a: ['d'], b: ['d'] };
+    ok(Object.keys(pruneMeta(small, {}, 3)).length === 2, 'under the cap nothing is dropped');
+    const all = { a: ['d'], b: ['d'], c: ['d'] };
+    ok(Object.keys(pruneMeta(all, { a: 1, b: 1, c: 1 }, 1)).length === 3, 'when every entry is followed the cache stays over the cap rather than lose one');
+  }
+  const src = (await import('node:fs')).readFileSync(new URL('../worker-agent/liq-exits.js', import.meta.url), 'utf8');
+  ok(/await learnPools\(url, lead\.filter\(\(p\) => !Array\.isArray\(meta\[p\]\)\), meta\);/.test(src), 'a leader without meta is learned again before it is sized');
+  ok(/if \(q == null \|\| !Array\.isArray\(m\)\) return;/.test(src) && !/m = meta\[p\]; return \[/.test(src), 'and a pool that cannot be learned is left unsized, never read as an array');
+}
+
 console.log(fail ? `${fail} FAIL, ${pass} pass` : `all pass (${pass})`);
 process.exit(fail ? 1 : 0);

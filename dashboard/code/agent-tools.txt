@@ -2,7 +2,7 @@
 # What an AI agent sees when it asks this project a question.
 #
 # This is the complete agent-tools bundle as a single file, so it can be read in
-# one fetch. 5 files, 5247 lines.
+# one fetch. 5 files, 5249 lines.
 # Download as a zip: https://brainonbnb.com/code/agent-tools.zip
 # Everything else:   https://brainonbnb.com/code/index.txt
 #
@@ -4057,7 +4057,7 @@ function secureHeaders(h) {
 |---|---|---|
 | bsc_token_preflight | can I get in and out of this token, and what the round trip costs at my size | https://brainonbnb.com/api/preflight?address=0x…&usd=250 |
 | pancakeswap_best_route | which PancakeSwap pool returns the most at my size, and the slippage to set | https://brainonbnb.com/api/best-route?address=0x…&usd=250 |
-| bsc_pool_scan | depth, tax, who can pull the liquidity, the cost ladder of one pool | https://brainonbnb.com/api/pool-scan?address=0x… |
+| bsc_pool_scan | depth (also as a share of market cap), tax, who can pull the liquidity, the cost ladder of one pool | https://brainonbnb.com/api/pool-scan?address=0x… |
 | pancakeswap_fee_tiers | the token's V3 fee tiers side by side: depth, volume, fees earned | https://brainonbnb.com/api/fee-tiers?address=0x… |
 | pancakeswap_range_plan | a V3 range for my capital, replayed against the real swaps | https://brainonbnb.com/api/range-plan?address=0x…&capitalUsd=1000&quote=BNB |
 | bsc_rug_watch | an alarm on a token I hold, re-read every 15 minutes | POST https://agent.brainonbnb.com/rug-watch {"token":"0x…"} |
@@ -4674,6 +4674,8 @@ export function shape(s, r, usd, routeError = null, control = null, exits = null
     // `pool` names what the depth describes — the pool the scan measured, which
     // is not always the pool the best route goes through (entry.pool).
     depth: { pool: s.pool?.address ?? null, one_percent_buy_usd: d.buyUsd ?? null, one_percent_sell_usd: d.sellUsd ?? null, pool_hard_side_usd: s.pool?.liquidityUsd ?? null,
+      // the same against the token's size (2026-12-14): how much of the market cap the pool holds in BNB or dollars
+      market_cap_usd: s.valuation?.marketCapUsd ?? null, hard_side_pct_of_market_cap: s.valuation?.hardSidePctOfMarketCap ?? null,
       // two pools in one answer, named as two (2026-11-18, stranger test: "a bot could easily mix them up")
       ...(entry?.pool && s.pool?.address && entry.pool.toLowerCase() !== s.pool.address.toLowerCase() ? { note: 'Read on the pool the scan measured, not on entry.pool (the one the trade goes through).' } : {}) },
     lp_burned_pct: lpBurned,

@@ -2,7 +2,7 @@
 # An agent that sells something, and gets paid without a human in the loop.
 #
 # This is the complete agent-service bundle as a single file, so it can be read in
-# one fetch. 94 files, 28967 lines.
+# one fetch. 94 files, 28979 lines.
 # Download as a zip: https://brainonbnb.com/code/agent-service.zip
 # Everything else:   https://brainonbnb.com/code/index.txt
 #
@@ -17920,6 +17920,15 @@ export function decodeString(hex) {
 }
 
 // what each new pool is: [dex, qi, tok, sym, dec] or 'x'
+// The meta cache is capped; what goes first is the oldest entry that no followed pool needs. A pool still in the
+// window keeps its entry whatever its age (2026-12-14: a leader lost it and every tick threw).
+export function pruneMeta(meta, pools, cap) {
+  const keys = Object.keys(meta);
+  let over = keys.length - cap;
+  for (const k of keys) { if (over <= 0) break; if (pools && pools[k]) continue; delete meta[k]; over--; }
+  return meta;
+}
+
 async function learnPools(url, pools, meta) {
   const fresh = pools.filter((p) => !(p in meta));
   if (!fresh.length) return;
@@ -18017,14 +18026,18 @@ export async function liqExitsTick(env, { now = Date.now() } = {}) {
     // the size now of the leaders (what share of the pool left)
     const lead = rankExits(state.pools, nowSec, { minUsd: 1000, limit: LX.sized }).map((r) => r.pool);
     // a leader without a symbol is asked again (the decoder dropped non-Latin symbols until 5.12.)
+    // A LEADER WHOSE META WAS PRUNED IS LEARNED AGAIN (2026-12-14): the cache dropped its oldest 8,000th entry while that
+    // pool was still a leader of the window; m[6] on undefined threw in every tick from 08:30 to 11:30 UTC, the list
+    // stood still at 08:15 and the health alarm went to the operator. A pool that cannot be learned is left unsized
+    await learnPools(url, lead.filter((p) => !Array.isArray(meta[p])), meta);
     const noSym = lead.filter((p) => !state.pools[p].sym && Array.isArray(meta[p]));
     const sy = await rpcBatch(url, noSym.map((p) => call(meta[p][2], SEL.symbol)));
     noSym.forEach((p, i) => { const s = decodeString(sy[i]); if (s) { state.pools[p].sym = s; meta[p][3] = s; } });
-    const sz = await rpcBatch(url, lead.flatMap((p) => { const P = state.pools[p], m = meta[p]; return [call(P.q, SEL.balanceOf + p.slice(2).padStart(64, '0')), call(P.tok, SEL.balanceOf + p.slice(2).padStart(64, '0')), m[6] === 3 ? call(p, SEL.slot0) : call(p, SEL.getReserves)]; }));
+    const sz = await rpcBatch(url, lead.flatMap((p) => { const P = state.pools[p], m = Array.isArray(meta[p]) ? meta[p] : []; return [call(P.q, SEL.balanceOf + p.slice(2).padStart(64, '0')), call(P.tok, SEL.balanceOf + p.slice(2).padStart(64, '0')), m[6] === 3 ? call(p, SEL.slot0) : call(p, SEL.getReserves)]; }));
     lead.forEach((p, i) => {
       const P = state.pools[p], m = meta[p], quoteUsd = P.q === WBNB ? bnbUsd : 1;
       const q = sz[3 * i] ? Number(BigInt(sz[3 * i])) / 1e18 : null;
-      if (q == null) return;
+      if (q == null || !Array.isArray(m)) return;
       if (m[6] === 2) { P.nowUsd = 2 * q * quoteUsd; }
       else { const o = sz[3 * i + 1] ? Number(BigInt(sz[3 * i + 1])) / 10 ** m[4] : 0; const pr = sz[3 * i + 2] ? v3OtherInQuote(word(sz[3 * i + 2], 0), m[1], 18, m[4]) : 0; P.nowUsd = sizeOf(q, o, pr, quoteUsd); }
       if (!P.sym && Array.isArray(m)) P.sym = m[3];
@@ -18034,9 +18047,8 @@ export async function liqExitsTick(env, { now = Date.now() } = {}) {
     state.coveredFrom = tsOf(Math.max(state.back, windowStart));
     state.at = new Date(now).toISOString();
     state.bnbUsd = bnbUsd;
-    // the meta cache keeps its newest entries
-    const keys = Object.keys(meta);
-    if (keys.length > LX.meta_cap) for (const k of keys.slice(0, keys.length - LX.meta_cap)) delete meta[k];
+    // the meta cache keeps its newest entries, and every pool the window still follows
+    pruneMeta(meta, state.pools, LX.meta_cap);
     await env.AGENT.put('lx:state', JSON.stringify(state));
     await env.AGENT.put('lx:meta', JSON.stringify(meta));
     return { ranges, logs: logs.length, counted, pools: Object.keys(state.pools).length };

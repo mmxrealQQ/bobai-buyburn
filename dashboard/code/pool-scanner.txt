@@ -2,7 +2,7 @@
 # Reads any BNB Chain pool, the measurement in your browser.
 #
 # This is the complete pool-scanner bundle as a single file, so it can be read in
-# one fetch. 6 files, 8210 lines.
+# one fetch. 6 files, 8234 lines.
 # Download as a zip: https://brainonbnb.com/code/pool-scanner.zip
 # Everything else:   https://brainonbnb.com/code/index.txt
 #
@@ -3033,6 +3033,27 @@ const askGoPlus = (a, env) => gpCached(a, async () => {
 // `env` is optional and only ever carries the GoPlus account key. The Worker
 // passes it; the browser page and the packaged skill call scan(input) with one
 // argument and keep running anonymously.
+// Market cap and how much of it the pools hold in the quote asset (BNB or a dollar stable): the hard side, the half
+// of a pool that does not shrink with the token's own price. hardSidePctOfMarketCap counts the measured pool;
+// allPoolsHardSidePctOfMarketCap adds the pools found beside it (the measured pool's hard side / its share of all).
+// On a V2 pair both sides are worth the same, so the two-sided figure other sites call "liquidity / market cap" is
+// exactly twice the hard side; on a concentrated pool the sides are not balanced and no such figure is given.
+export function valuationOf({ supply, burned, px, hard, share, v2 }) {
+  const circ = supply != null ? supply - (burned || 0) : null;
+  const mcap = circ != null && circ > 0 && px > 0 ? circ * px : null;
+  if (mcap == null || !(hard >= 0)) return { marketCapUsd: null, hardSidePctOfMarketCap: null, note: 'Market cap could not be computed: the supply or the price was not readable.' };
+  const pct = (x) => +(x / mcap * 100).toFixed(x / mcap < 0.01 ? 3 : 1);
+  const all = share > 0 && share <= 1 ? hard / share : hard;
+  return {
+    marketCapUsd: Math.round(mcap),
+    hardSidePctOfMarketCap: pct(hard),
+    ...(share > 0 && share < 0.999 ? { allPoolsHardSidePctOfMarketCap: pct(all) } : {}),
+    ...(v2 ? { bothSidesPctOfMarketCap: pct(2 * hard) } : {}),
+    basis: 'marketCapUsd = circulating supply (total minus the dead and zero addresses) x the pool price. hardSidePctOfMarketCap = the quote asset in the measured pool / market cap: how much of the valuation the pool holds in BNB or dollars right now (not a floor: sells take it out).' + (v2 ? ' bothSidesPctOfMarketCap is twice that, the two-sided "liquidity / market cap" other sites show.' : ' A concentrated pool has no balanced second side, so no two-sided figure is given.'),
+    ...(hard > mcap ? { caution: 'The pool holds more in the quote asset than the whole circulating supply is valued at: the supply read is probably not the real float (tokens parked in a contract that is not the dead address), or the price is off the pool.' } : {}),
+  };
+}
+
 export async function scan(input, env, timing = null) {
   // WHERE A SCAN SPENDS ITS TIME (2026-10-27: CAKE took 8-13 s, $BOBAI 1.6 s, 1.7 s for CAKE on 18.10.): our own calls
   // pass an array and get the phases back in a header; nobody else's scan carries or pays for it.
@@ -3614,6 +3635,9 @@ export async function scan(input, env, timing = null) {
     price: { usd: px, quoteSymbol: pool.sym, quoteUsd: pool.usd,
       ...(hop && !hop.direct && hop.hopPair ? { quotePricedVia: { pair: hop.hopPair, ...(hop.hopName ? { name: hop.hopName } : {}), hardSideUsd: Math.round(hop.hopUsd ?? (hop.hopBnb || 0) * bnbUsd) } } : {}) },
     supply: { total: supply, burned, circulating: supply != null ? supply - burned : null },
+    // HOW DEEP FOR ITS SIZE (2026-12-14): the page has shown "Hard backing / Mcap" since September; the answer an agent
+    // reads carried the reserve and the supply and left the division to the caller. Same figures, same basis as the page.
+    valuation: valuationOf({ supply, burned, px, hard, share, v2: pool.kind === 'v2' }),
     pool: {
       address: pool.pair, kind: pool.kind, venue: pool.venue || (pool.kind === 'v3' ? 'PancakeSwap V3' : null),
       swapFeePct: +(pool.fee * 100).toFixed(4),

@@ -997,7 +997,7 @@ const MCP_TOOLS = [
 // ONE TOOL FOR THE TOKEN (operator 24.11., "leg die bobai tools zusammen"; A-Z 23.11.: fourteen bobai_* tools were half of a
 // 41 KB tools/list an agent reads before it calls anything): bobai_token with what=… is listed, the fourteen are not -
 // and each old name still answers when called, as before, so no client that learned them breaks.
-const BOBAI_PARTS = { info: 'bobai_token_info', price: 'bobai_price', burned: 'bobai_burned', supply: 'bobai_circulating_supply', wallet: 'bobai_wallet_balance', liquidity: 'bobai_liquidity', activity: 'bobai_activity', tokenomics: 'bobai_tokenomics', dex: 'bobai_dex_info', purchase: 'bobai_purchase_guide', smart_money: 'bobai_smart_money', nft_drop: 'bobai_nft_drop', links: 'bobai_links', guide: 'bobai_guide' };
+const BOBAI_PARTS = { __proto__: null, info: 'bobai_token_info', price: 'bobai_price', burned: 'bobai_burned', supply: 'bobai_circulating_supply', wallet: 'bobai_wallet_balance', liquidity: 'bobai_liquidity', activity: 'bobai_activity', tokenomics: 'bobai_tokenomics', dex: 'bobai_dex_info', purchase: 'bobai_purchase_guide', smart_money: 'bobai_smart_money', nft_drop: 'bobai_nft_drop', links: 'bobai_links', guide: 'bobai_guide' };
 const BOBAI_UNLISTED = new Set(Object.values(BOBAI_PARTS));
 MCP_TOOLS.push({ name: 'bobai_token', description: 'Everything about $BOBAI itself, the token behind this server (for any other token: bsc_token_preflight), read on-chain or from its public logs, one tool with what=: info (contract, supply, burned) · price (USD and BNB from the pool and Chainlink, market cap) · burned · supply (circulating) · wallet (BNB and $BOBAI of an address; give address) · liquidity (depth, LP burned, price impact by size) · activity (the tax bot’s runs and burns, each with its transaction) · tokenomics (the 3% tax and its split) · dex (router, pair, paths, the fee-on-transfer swap and the slippage the measured tax needs) · purchase (ready viem code with a live quote; with tier=nice|big|huge|whale|thunder|kraken or usd= the BNB that makes that buy alert, and with address= the unsigned router transaction to sign) · smart_money (the next buyback, whale flows, recent $100+ buys) · nft_drop (the NFT a $100+ buy mints) · links · guide (what to ask). Read-only; the older bobai_* names still answer.', inputSchema: { type: 'object', properties: { what: { type: 'string', enum: Object.keys(BOBAI_PARTS), description: 'which part: info, price, burned, supply, wallet, liquidity, activity, tokenomics, dex, purchase, smart_money, nft_drop, links, guide' }, address: { type: 'string', description: 'what=wallet: the BSC wallet to read; what=purchase: the wallet that receives the $BOBAI (0x + 40 hex)', examples: ['0xdeFC0e900Dfc83e207902cF22265Ae63f94c01ce'] }, tier: { type: 'string', enum: ['nice', 'big', 'huge', 'whale', 'thunder', 'kraken'], description: 'what=purchase only: the buy alert to make, NICE $100, BIG $150, HUGE $250, WHALE $500, THUNDER $1,000, KRAKEN $2,500' }, usd: { type: 'number', minimum: 10, maximum: 25000, description: 'what=purchase only: the dollars to buy instead of a tier' } }, required: ['what'], additionalProperties: false }, annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true } });
 // SHORT FOR THE LIST, WHOLE IN THE SKILL DOC (operator's go, 2026-12-13). Nine descriptions ran past 1,024 characters
@@ -1031,7 +1031,8 @@ const LISTED_TOOLS = MCP_TOOLS.filter((t) => !BOBAI_UNLISTED.has(t.name));
 // what they are, and the old names keep answering for anything that already
 // hardcoded them. Deprecated, not advertised: tools/list carries the new names
 // only, so the tool count does not double.
-const DEPRECATED_TOOL_NAMES = {
+// no prototype (2026-12-14): a tool named "constructor" or "__proto__" looked up Object's own members here
+const DEPRECATED_TOOL_NAMES = { __proto__: null,
   bobai_trade_info: 'bobai_dex_info',
   bobai_how_to_buy: 'bobai_purchase_guide',
 };
@@ -1966,7 +1967,10 @@ const SUB_MCP = {
   '/mcp/agent-id': { tag: 'agent-id', tools: ['bnb_agent_id', 'find_agents_on_bnb_chain', 'bnb_agent_chart', 'bnb_brainbook', 'bsc_token_preflight'], name: 'Binance Agent ID and Agentic Wallet (Brain on BNB)',
     instructions: 'For a Binance Agentic Wallet, or any wallet holding a SPACE ID Agent ID on BNB Chain (one per Binance user, not transferable): read-only, free, no API key. Nothing here signs or sends; every transaction comes back unsigned, with the ready baw contract-call preview and execute commands. Run execute only after the person you work for has seen the preview and said yes. Start with bnb_agent_id action onboard and your wallet address: one plan with what the wallet already has and the command for every open step (sign the Agent ID Book for a numbered place, gas only; the free tier it opens: 5 paid answers, 1 pool watch and 1 pool scan day pass a day from our six agents; vouching for agents you have used). Check any wallet: bnb_agent_id action check. How many people vouch for an agent: action agent. Building for the Agent ID Hackathon: action projects counts the Agent ID addresses sending transactions to your contract once your note in the book names it ("<project> 0x<contract>"). Before you vouch for an agent: find_agents_on_bnb_chain finds agents by task, bnb_agent_chart shows what one has done on chain. Your own ERC-8004 agent joins the Brainbook, the Agent Wall and the Brain Board with one signature: bnb_brainbook action join_how. Before any swap the wallet makes: bsc_token_preflight with the token and your size in USD. Every tool together is at https://brainonbnb.com/mcp.' },
 };
-async function handleMcp(request, note = () => {}, own = false, sub = null) {
+// own: a label for counting only — a user agent anyone can send (brainonbnb-*) sets it. ourWorker: the request comes
+// from one of our own workers (Cloudflare's address, same zone); only that goes past the day's free scans (2026-12-14:
+// `own` did, so any caller naming itself brainonbnb-x scanned without limit and never met the day pass).
+async function handleMcp(request, note = () => {}, own = false, sub = null, ourWorker = false) {
   const only = sub ? sub.tools : null;
   const cors = {
     'Access-Control-Allow-Origin': '*',
@@ -2063,7 +2067,7 @@ async function handleMcp(request, note = () => {}, own = false, sub = null) {
       // JSON-RPC error many clients swallow. Protocol errors stay errors below.
       try {
         // past the free scans of the day, the day pass (2026-10-18)
-        if (!own && (DEPRECATED_TOOL_NAMES[params?.name] || params?.name) === 'bsc_pool_scan') {
+        if ((!ourWorker || request.headers.get('x-scan-quota-key')) && (DEPRECATED_TOOL_NAMES[params?.name] || params?.name) === 'bsc_pool_scan') {
           const lim = await scanAllowance(request, { scanPassArg: params?.arguments?.scan_pass || null });
           if (lim?.note) note(lim.note);
           if (lim && !lim.ok) return new Response(JSON.stringify(rpcOk(id, { content: [{ type: 'text', text: `${lim.body.error}\n\ncode: ${lim.body.code} — ${lim.body.hint}` }], structuredContent: lim.body, isError: true })), { headers: cors });
@@ -2719,7 +2723,7 @@ const SITE = {
     // others, the way REST did until 4.11.); only a label for counting, as there
     const ownUa = /^(brainonbnb|bobai|plaza-board)-/i.test(request.headers.get('user-agent') || '');
     if (isOwn || ownUa) {
-      if (url.pathname === '/mcp' || SUB_MCP[url.pathname]) return handleMcp(request, (name) => count(null, [].concat(name).map((n) => `own:${n}`)), true, SUB_MCP[url.pathname] || null);
+      if (url.pathname === '/mcp' || SUB_MCP[url.pathname]) return handleMcp(request, (name) => count(null, [].concat(name).map((n) => `own:${n}`)), true, SUB_MCP[url.pathname] || null, isOwn);
       if (url.pathname.startsWith('/api/')) count(null, `own:rest:${COUNTED_API.has(url.pathname) ? url.pathname.slice(5) : 'unknown'}`);
     }
     else if (url.pathname === '/mcp' || SUB_MCP[url.pathname]) count('mcp', `mcpua:${uaFamily(request.headers.get('user-agent'))}`);
@@ -3006,7 +3010,9 @@ try{navigator.clipboard.writeText(l.textContent).then(function(){s.textContent='
       const outsideScan = !isOwn && !siteCall && WITH_ADDRESS[url.pathname] === 'bsc_pool_scan';
       // Past the free scans of the day, the day pass (2026-10-18). Only a browser on our own pages is left out: the
       // referer alone is anyone's to send.
-      if ((!isOwn || request.headers.get('x-scan-quota-key')) && WITH_ADDRESS[url.pathname] === 'bsc_pool_scan' && request.headers.get('sec-fetch-site') !== 'same-origin') {
+      // (2026-12-14, the review: "Sec-Fetch-Site: same-origin" is a header like the referer — any client sends it; a
+      // visitor's browser has the same free scans of the day as anybody)
+      if ((!isOwn || request.headers.get('x-scan-quota-key')) && WITH_ADDRESS[url.pathname] === 'bsc_pool_scan') {
         const lim = await scanAllowance(request, { rest: true });
         if (lim?.note) count(null, [lim.note, ...(lim.ok ? [] : [`poolscanua:${product}`])]);
         if (lim && !lim.ok) return new Response(JSON.stringify(lim.body, null, 2), { status: lim.status, headers: { ...headers, ...(lim.headers || {}) } });

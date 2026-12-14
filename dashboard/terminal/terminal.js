@@ -5335,7 +5335,7 @@ const pxBnb = () => S.price > 0 && S.bnbP > 0 ? S.price / S.bnbP : 0;
 async function loadCandles() {
   try {
     const j = await getJSON(CANDLES_URL, 12000);
-    if (Array.isArray(j?.rows) && j.rows.length) { const firstLedger = CH.src !== 'ledger'; CH.rows = j.rows.filter(r => r.c > 0).sort((a, b) => a.t - b.t); CH.min = j.minutes || 10; CH.src = 'ledger'; CH.dirty = true; try { if (opened) readMood(); } catch {}
+    if (Array.isArray(j?.rows) && j.rows.length) { const firstLedger = CH.src !== 'ledger'; CH.rows = j.rows.filter(r => r.c > 0).map(r => ({ ...r, b: +r.b || 0, s: +r.s || 0 })).sort((a, b) => a.t - b.t); /* counts are numbers, whatever the ledger says (they are printed into the chart's HTML) */ CH.min = j.minutes || 10; CH.src = 'ledger'; CH.dirty = true; try { if (opened) readMood(); } catch {}
       // a replay started before the ledger came (REPLAY tapped right after the boot): its older trades join from here on
       if (firstLedger && mode === 'replay' && playhead) dotsFrom(playhead); // once: the minute's reloads leave the replay's plan alone
       return; } // the chip shows at once
@@ -5620,8 +5620,10 @@ function drawCx(now) {
     const key = CX.hover + ':' + here.length + ':' + c.c + ':' + (tr.at(-1)?.tx || '');
     if (o.dataset.k !== key) {
       o.dataset.k = key;
+      // every line here is somebody's words (a thread's title, an agent's own name from the chain): text, never markup
+      const cxEsc = s => String(s ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
       o.innerHTML = `<b>${new Date(c.t - span).toLocaleString('en-GB', { weekday: 'short', hour: '2-digit', minute: '2-digit' })}</b> O ${f(c.o)} H ${f(c.h)} L ${f(c.l)} C <i style="color:${chg >= 0 ? BUYC : SELLC}">${f(c.c)} ${chg >= 0 ? '+' : ''}${chg.toFixed(2)}%</i>`
-        + (c.n ? ` · ${c.b}▲ ${c.s}▼${c.n > 1 ? ` · ${bnbR(c.v)}${c.v * c.u > 0 ? ' · ' + $amt(c.v * c.u) : ''} in all` : here.some(m => /^(buy|sell) /.test(m.txt)) ? '' : ` · ${bnbR(c.v)}${c.v * c.u > 0 ? ' · ' + $amt(c.v * c.u) : ''}`}` : ' · no trade') + here.map(m => `<div style="color:${m.c}">${m.g} ${m.txt}</div>`).join('');
+        + (c.n ? ` · ${c.b}▲ ${c.s}▼${c.n > 1 ? ` · ${bnbR(c.v)}${c.v * c.u > 0 ? ' · ' + $amt(c.v * c.u) : ''} in all` : here.some(m => /^(buy|sell) /.test(m.txt)) ? '' : ` · ${bnbR(c.v)}${c.v * c.u > 0 ? ' · ' + $amt(c.v * c.u) : ''}`}` : ' · no trade') + here.map(m => `<div style="color:${cxEsc(m.c)}">${cxEsc(m.g)} ${cxEsc(m.txt)}</div>`).join('');
     }
     o.classList.add('on');
   } else o.classList.remove('on');

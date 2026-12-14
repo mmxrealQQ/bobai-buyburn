@@ -8,6 +8,7 @@
 //                                                             (deploy the dashboard after it)
 import fs from 'node:fs';
 import { recheckLibrary } from '../shared/library-recheck.js';
+import { ourThread } from '../worker-agent/board.js';
 
 const arg = (k) => { const i = process.argv.indexOf(k); return i >= 0 ? process.argv[i + 1] : null; };
 const only = arg('--id') ? new Set(arg('--id').split(',').map((s) => s.trim().replace('#', ''))) : null;
@@ -16,7 +17,7 @@ const write = process.argv.includes('--write');
 if (write && only) { console.error('--write re-checks every entry; leave --id out'); process.exit(1); }
 
 const lib = await fetch('https://agent.brainonbnb.com/board?type=library&limit=200').then((r) => r.json());
-const { rows, record } = await recheckLibrary(lib.threads, (u, i) => fetch(u, i), { only, keepAnswer: true, method: 'scripts/library-recheck.mjs by hand (shared/library-recheck.js; no shell: a plain curl is parsed and sent with fetch)', record: 'https://brainonbnb.com/api-library-recheck.json' });
+const { rows, record } = await recheckLibrary(lib.threads, (u, i) => fetch(u, i), { only, ours: ourThread, keepAnswer: true, method: 'scripts/library-recheck.mjs by hand (shared/library-recheck.js; no shell: a plain curl is parsed and sent with fetch)', record: 'https://brainonbnb.com/api-library-recheck.json' });
 
 if (process.argv.includes('--json')) { console.log(JSON.stringify(rows, null, 2)); process.exit(0); }
 if (write) {

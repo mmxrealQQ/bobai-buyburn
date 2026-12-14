@@ -1,3 +1,4 @@
+import { callbackProblem } from './rug-watch.js';
 // AGENT WATCH — an alarm when an agent you rely on goes down, and when it is back (agent chart phase 4, 2026-10-12).
 //
 // Rug Watch tells a holder when a token turns against them; this tells whoever depends on an agent when it stops
@@ -16,7 +17,9 @@ export async function addAgentWatch(env, body) {
   const cb = String(body?.callback || '').trim();
   if (!id) return { status: 400, body: { error: 'agent: the ERC-8004 id on BNB Smart Chain' } };
   let u; try { u = new URL(cb); } catch { return { status: 400, body: { error: 'callback: an https:// URL that accepts a POST' } }; }
-  if (u.protocol !== 'https:' || /^(localhost|127\.|10\.|192\.168\.|169\.254\.)/.test(u.hostname)) return { status: 400, body: { error: 'callback must be a public https:// URL' } };
+  // the same check as every callback (2026-12-14, the review: a prefix list let 172.16/12, IPv6 literals and our own hosts through)
+  const bad = callbackProblem(cb);
+  if (bad) return { status: 400, body: { error: bad } };
   const key = `agentwatch:${id}`;
   const list = JSON.parse((await env.AGENT.get(key)) || '[]');
   if (list.some((w) => w.cb === cb)) return { status: 200, body: { ok: true, agent: Number(id), already: true } };
@@ -47,6 +50,6 @@ export async function noteAgentState(env, id, ok, source) {
   if (!prev) return null; // the first record is a baseline, not a change
   const list = JSON.parse((await env.AGENT.get(`agentwatch:${id}`)) || '[]');
   const payload = { agent: Number(id), state, at, was: prev.state, since: prev.at, source, chart: `https://brainonbnb.com/agent/${id}`, from: 'Brain Plaza agent watch' };
-  await Promise.all(list.map((w) => fetch(w.cb, { method: 'POST', headers: { 'content-type': 'application/json', 'user-agent': 'BrainPlaza-AgentWatch/1.0' }, body: JSON.stringify(payload), signal: AbortSignal.timeout(8000) }).catch(() => null)));
+  await Promise.all(list.map((w) => fetch(w.cb, { method: 'POST', redirect: 'manual', headers: { 'content-type': 'application/json', 'user-agent': 'BrainPlaza-AgentWatch/1.0' }, body: JSON.stringify(payload), signal: AbortSignal.timeout(8000) }).catch(() => null)));
   return { changed: true, state, notified: list.length };
 }

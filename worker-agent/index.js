@@ -162,7 +162,7 @@ import { lpPortfolio } from './lp-portfolio.js';
 import { tickOwnJobs, readOwnJobs, readSettled } from './own-jobs.js';
 import { CAPABILITIES, WATCH_PRICE_USD1, WATCH_DAYS, fmtUsd1, offering } from './catalog.js';
 // The free rug watch (2026-10-09): a token re-read every 15 minutes, a signed webhook when it turns dangerous.
-import { handleRugWatch, runRugWatches, RUG_CRON, aliveView } from './rug-watch.js';
+import { handleRugWatch, runRugWatches, RUG_CRON, aliveView, callbackProblem } from './rug-watch.js';
 import { runPulseTick, readPulse, rebuildPulseSummary } from './pulse.js';
 import { agentChart, agentRank, screenerData } from './chart.js';
 import { addAgentWatch, removeAgentWatch } from './agent-watch.js';
@@ -775,7 +775,9 @@ async function resolveWatchSpec(spec) {
   if (!/^0x[a-fA-F0-9]{40}$/.test(out.token || '')) return { error: 'token must be a BSC address (0x…)' };
   const quote = String(out.quote || WBNB).toLowerCase();
   if (!WATCH_QUOTES.has(quote)) return { error: 'this watch prices pools quoted in BNB, USDT, BUSD, USDC or USD1 — name one of those as quote, or leave it out for BNB' };
-  if (out.callback != null && !/^https:\/\/[^\s]{4,400}$/.test(String(out.callback))) return { error: 'callback must be an https:// URL' };
+  // one check for every callback (2026-12-14, the review): this one took any https:// string — a private address, one of
+  // our own hosts — where the rug watch refuses them (callbackProblem)
+  if (out.callback != null && callbackProblem(out.callback)) return { error: callbackProblem(out.callback) };
   if (out.depthBelowUsd != null && !(Number(out.depthBelowUsd) > 0)) return { error: 'depthBelowUsd must be a positive number of dollars' };
   const token = out.token.toLowerCase();
   let pair = out.pair ? String(out.pair).toLowerCase() : null;
@@ -806,7 +808,7 @@ async function resolveWatchSpec(spec) {
 async function createWatch(env, spec, payment) {
   const quoteOf = String(spec.quote || WBNB).toLowerCase();
   if (!WATCH_QUOTES.has(quoteOf)) throw new Error('this watch prices pools quoted in BNB, USDT, BUSD, USDC or USD1 — name one of those as quote, or leave it out for BNB');
-  if (spec.callback != null && !/^https:\/\/[^\s]{4,400}$/.test(String(spec.callback))) throw new Error('callback must be an https:// URL');
+  if (spec.callback != null && callbackProblem(spec.callback)) throw new Error(callbackProblem(spec.callback));
   if (spec.depthBelowUsd != null && !(Number(spec.depthBelowUsd) > 0)) throw new Error('depthBelowUsd must be a positive number of dollars');
   const id = crypto.randomUUID();
   const now = Date.now();
@@ -878,6 +880,7 @@ async function checkWatches(env) {
           // the run for everyone else on the list.
           await fetch(w.callback, {
             method: 'POST',
+            redirect: 'manual',   // the checked address is the one called, not where it points on
             headers: { 'content-type': 'application/json' },
             body: JSON.stringify({
               watch: w.id, token: w.token, pair: w.pair,
@@ -3775,7 +3778,7 @@ ${pageTail}`;
         const body = request.method === 'POST' ? await request.clone().json().catch(() => ({})) : {};
         const args = { ...Object.fromEntries([...url.searchParams].filter(([k]) => k !== 'service' && k !== 'task')),
           ...(body && typeof body.params === 'object' && body.params ? body.params : {}) };
-        const pr = await fetch('https://brainonbnb.com/mcp', { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json', 'user-agent': 'bobai-agent-answer-door/1' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: id, arguments: args } }), signal: AbortSignal.timeout(30000) }).then((r) => r.json()).catch(() => null);
+        const pr = await fetch('https://brainonbnb.com/mcp', { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json', 'user-agent': 'bobai-agent-answer-door/1', /* relayed from our worker the site would see us: the caller's own day of free scans counts (2026-12-14) */ ...(env.HIT_SECRET && request.headers.get('cf-connecting-ip') ? { 'x-hit-secret': env.HIT_SECRET, 'x-scan-quota-key': 'ip:' + request.headers.get('cf-connecting-ip') } : {}) }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: id, arguments: args } }), signal: AbortSignal.timeout(30000) }).then((r) => r.json()).catch(() => null);
         let out = null;
         try { out = pr?.result && !pr.result.isError ? (pr.result.structuredContent || JSON.parse(pr.result.content?.[0]?.text || 'null')) : null; } catch { out = null; }
         if (out) {

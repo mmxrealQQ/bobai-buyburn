@@ -2,7 +2,7 @@
 # An agent that sells something, and gets paid without a human in the loop.
 #
 # This is the complete agent-service bundle as a single file, so it can be read in
-# one fetch. 94 files, 28979 lines.
+# one fetch. 94 files, 29046 lines.
 # Download as a zip: https://brainonbnb.com/code/agent-service.zip
 # Everything else:   https://brainonbnb.com/code/index.txt
 #
@@ -962,15 +962,29 @@ export function nodeTrouble(got) {
 
 // one entry, run: { thread, verdict, status?, expect_from?, got? }. `fetchFn(url, init)` is the caller's fetch (the
 // worker sends its own host through its SELF binding); a "changed" is asked once more before it stands.
-export async function recheckOne(t, fetchFn, { timeoutMs = 15000, retryPauseMs = 2000, keepAnswer = false } = {}) {
+// WHOSE COMMAND WE RUN (2026-12-14, the review after an outside probe): the check line of ANY library entry was sent —
+// and anybody may post a tip without a wallet, so a stranger's "Check: curl -X POST https://… -H … -d …" left our worker
+// every morning, to a host, with headers and a body of the stranger's choosing. Only a command we wrote is run: the
+// entry is ours (`ours(t)`, the caller's test — none given, none run), or the line stands in our operator's answer and
+// not in the stranger's own text. Every other entry is "manual", as a cast or a loop always was. An answer is read to
+// 256 KB, no further.
+export const MAX_ANSWER = 256 * 1024;
+export async function cappedAnswer(r, max = MAX_ANSWER) {
+  if (!r.body?.getReader) return String(await r.text()).slice(0, max);
+  const rd = r.body.getReader(), dec = new TextDecoder(); let out = '', n = 0;
+  for (;;) { const { done, value } = await rd.read(); if (done) break; n += value.byteLength; out += dec.decode(value, { stream: true }); if (n >= max) { await rd.cancel().catch(() => {}); break; } }
+  return out;
+}
+export async function recheckOne(t, fetchFn, { timeoutMs = 15000, retryPauseMs = 2000, keepAnswer = false, ours = () => false } = {}) {
   const cmd = checkLine(t), own = expectOf(t), expect = own || TITLE_EXPECT[t.id] || null;
   const from = own ? 'entry' : TITLE_EXPECT[t.id] ? 'title' : null;
   const base = { thread: t.id, ...(from ? { expect_from: from } : {}) };
   if (!cmd) return { ...base, verdict: 'manual', why: 'no check command' };
+  if (!ours(t) && String(t.body || '').includes(cmd)) return { ...base, verdict: 'manual', why: 'an outside writer\'s command: read by people, not run by us' };
   const c = parseCurl(cmd);
   if (!c) return { ...base, verdict: 'manual', why: 'not a plain curl (cast, a loop, a placeholder or a shell)' };
   const ask = async () => {
-    try { const r = await fetchFn(c.url, { ...c.init, signal: AbortSignal.timeout(timeoutMs) }); return { status: r.status, got: await r.text() }; }
+    try { const r = await fetchFn(c.url, { ...c.init, signal: AbortSignal.timeout(timeoutMs) }); return { status: r.status, got: await cappedAnswer(r) }; }
     catch (e) { return { status: 0, got: String(e?.message || e) }; }
   };
   const judge = ({ status, got }) => {
@@ -990,11 +1004,11 @@ export async function recheckOne(t, fetchFn, { timeoutMs = 15000, retryPauseMs =
 }
 
 // every entry, one after the other (public nodes throttle a burst — #7), and the public record
-export async function recheckLibrary(threads, fetchFn, { only = null, method, record, keepAnswer = false, retryPauseMs = 2000, now = new Date() } = {}) {
+export async function recheckLibrary(threads, fetchFn, { only = null, method, record, keepAnswer = false, retryPauseMs = 2000, now = new Date(), ours = () => false } = {}) {
   const rows = [];
   for (const t of threads || []) {
     if (!t || t.hidden || (only && !only.has(String(t.id)))) continue;
-    rows.push({ ...(await recheckOne(t, fetchFn, { keepAnswer, retryPauseMs })), title: t.title });
+    rows.push({ ...(await recheckOne(t, fetchFn, { keepAnswer, retryPauseMs, ours })), title: t.title });
   }
   const counts = Object.fromEntries(VERDICTS.map((v) => [v, rows.filter((r) => r.verdict === v).length]));
   return { rows, record: {
@@ -5937,6 +5951,7 @@ export const _clearWalletCache = () => walletCache.clear();
 === FILE: worker-agent/agent-watch.js
 ==============================================================================
 
+import { callbackProblem } from './rug-watch.js';
 // AGENT WATCH — an alarm when an agent you rely on goes down, and when it is back (agent chart phase 4, 2026-10-12).
 //
 // Rug Watch tells a holder when a token turns against them; this tells whoever depends on an agent when it stops
@@ -5955,7 +5970,9 @@ export async function addAgentWatch(env, body) {
   const cb = String(body?.callback || '').trim();
   if (!id) return { status: 400, body: { error: 'agent: the ERC-8004 id on BNB Smart Chain' } };
   let u; try { u = new URL(cb); } catch { return { status: 400, body: { error: 'callback: an https:// URL that accepts a POST' } }; }
-  if (u.protocol !== 'https:' || /^(localhost|127\.|10\.|192\.168\.|169\.254\.)/.test(u.hostname)) return { status: 400, body: { error: 'callback must be a public https:// URL' } };
+  // the same check as every callback (2026-12-14, the review: a prefix list let 172.16/12, IPv6 literals and our own hosts through)
+  const bad = callbackProblem(cb);
+  if (bad) return { status: 400, body: { error: bad } };
   const key = `agentwatch:${id}`;
   const list = JSON.parse((await env.AGENT.get(key)) || '[]');
   if (list.some((w) => w.cb === cb)) return { status: 200, body: { ok: true, agent: Number(id), already: true } };
@@ -5986,7 +6003,7 @@ export async function noteAgentState(env, id, ok, source) {
   if (!prev) return null; // the first record is a baseline, not a change
   const list = JSON.parse((await env.AGENT.get(`agentwatch:${id}`)) || '[]');
   const payload = { agent: Number(id), state, at, was: prev.state, since: prev.at, source, chart: `https://brainonbnb.com/agent/${id}`, from: 'Brain Plaza agent watch' };
-  await Promise.all(list.map((w) => fetch(w.cb, { method: 'POST', headers: { 'content-type': 'application/json', 'user-agent': 'BrainPlaza-AgentWatch/1.0' }, body: JSON.stringify(payload), signal: AbortSignal.timeout(8000) }).catch(() => null)));
+  await Promise.all(list.map((w) => fetch(w.cb, { method: 'POST', redirect: 'manual', headers: { 'content-type': 'application/json', 'user-agent': 'BrainPlaza-AgentWatch/1.0' }, body: JSON.stringify(payload), signal: AbortSignal.timeout(8000) }).catch(() => null)));
   return { changed: true, state, notified: list.length };
 }
 
@@ -6388,6 +6405,9 @@ export async function recheckTold(env, id, { now = Math.floor(Date.now() / 1000)
   id = String(id);
   const st = JSON.parse((await env.AGENT.get(KEY)) || '{}'); st.findings = st.findings || {};
   const f = st.findings[id];
+  // only for an agent the board told (2026-12-14, the review): this door ran a full checkup for ANY id, past the 20 a
+  // day of the checkup page — three registry reads and the agent's own URLs fetched, for whoever looped over ids
+  if (!f) return { id, told: false, thread: null, text: `Agent #${id} has no checkup thread on the board, so there is nothing to confirm here. Its checkup, any time: https://agent.brainonbnb.com/board/agent/${id}` };
   const { agentCheckup } = await import('./board-checkup.js');
   const gate = 'board-recheck:' + id, last = Number(await env.AGENT.get(gate)) || 0;
   if (last > now - 600) return { id, told: !!f, thread: f?.thread ?? null, wait: 600 - (now - last), text: `Agent #${id} was looked at ${now - last} s ago; one look every 10 minutes. Again in ${Math.ceil((600 - (now - last)) / 60)} min: https://agent.brainonbnb.com/board/recheck/${id}` };
@@ -6847,6 +6867,8 @@ export class PlazaBoard {
       const stale = [...(await this.s.list({ prefix: 'rl:', limit: 64 })).keys()].filter((k) => !k.startsWith(`rl:${day}:`));
       if (stale.length) await this.s.delete(stale);
       const actor = who.author === 'operator' ? null : who.verified && who.agent != null ? String(who.agent) : who.from || (who.author !== UNSIGNED ? who.author : null);
+      // where an outside entry came from, kept apart from the entry so no view can show it (sourceTag; op 'sources')
+      if (p.src && !p.trusted) await this.s.put(`src:${pad(head.id)}:${pad(rid || 0)}`, { thread: head.id, entry: rid || 0, at: now, tag: String(p.src).slice(0, 16), ua: p.src_ua ? String(p.src_ua).slice(0, 80) : null, as: who.verified && who.agent != null ? '#' + who.agent : who.platform ? who.from + ' (platform)' : who.from || (who.author !== UNSIGNED ? who.author.slice(0, 10) : null) });
       if (actor) await this.seen({ key: actor, kind: 'write', name: who.verified ? utf8Fix(who.agent_name) : null, verified: who.verified, platform: who.platform || null }, now);
       return Response.json({ ok: true, thread: head.id, reply: rid, verified: who.verified, ...(who.platform ? { platform: who.platform } : {}), url: `https://brainonbnb.com/board#t${head.id}`, read: `https://agent.brainonbnb.com/board/thread/${head.id}.md` });
     }
@@ -6885,7 +6907,8 @@ export class PlazaBoard {
     // A PLATFORM (2026-10-24): a claim waits for its proof file (7 days); a verified domain owns its name and one key
     // (only its hash kept); a webhook on its own domain gets what concerns it, 50 a day
     if (op === 'platform') {
-      if (p.do === 'claim') { await this.s.put('pc:' + p.domain, { token: p.token, at: now }); return Response.json({ ok: true }); }
+      // an open claim keeps its token (2026-12-14, the review: a stranger's claim for pokter.xyz replaced the owner's token, so the owner's verify failed)
+      if (p.do === 'claim') { const cur = await this.s.get('pc:' + p.domain); if (cur && now - cur.at < 7 * 86400) return Response.json({ ok: true, token: cur.token }); await this.s.put('pc:' + p.domain, { token: p.token, at: now }); return Response.json({ ok: true, token: p.token }); }
       if (p.do === 'claimOf') return Response.json((await this.s.get('pc:' + p.domain)) || null);
       if (p.do === 'set') {
         const cur = await this.s.get('pf:' + p.name);
@@ -6918,6 +6941,7 @@ export class PlazaBoard {
       }
       return Response.json({ ok: false }, { status: 400 });
     }
+    if (op === 'sources') return Response.json({ sources: [...(await this.s.list({ prefix: 'src:', reverse: true, limit: 500 })).values()] });
     if (op === 'reads') {
       const reads = [...(await this.s.list({ prefix: 'rd:' })).values()].sort((a, b) => b.last - a.last);
       const doors = [...(await this.s.list({ prefix: 'dr:' }))].map(([k, d]) => ({ day: k.split(':')[1], door: k.split(':')[2], ...d })).sort((a, b) => (a.day < b.day ? 1 : -1)).slice(0, 60);
@@ -7392,6 +7416,12 @@ export function boardAtom(j, url) {
 }
 
 // ── the routes ──────────────────────────────────────────────────────────────
+// WHO WROTE WHAT, FOR THE OPERATOR ONLY (2026-12-14: somebody probed the board in four unsigned threads under four names,
+// and nothing we kept could say they were one writer). Every outside entry keeps a tag of where it came from: eight hex
+// of a keyed hash of the address (an IPv6 /64 as one), so the address itself is never stored and the tag cannot be
+// turned back without our secret. It lives apart from the entry (src:<thread>:<entry>), so no public view can carry it;
+// GET /board/sources (operator) lists them, scripts/board-inbox.mjs shows the tag next to each entry.
+export const sourceTag = async (secret, ip) => (!secret || !ip || ip === '-' || ip === 'own' ? null : (await hmacHex(String(secret), 'plaza-source\n' + ipKey(ip))).slice(0, 8));
 const operator = (request, env) => !!env.HIT_SECRET && request.headers.get('x-hit-secret') === env.HIT_SECRET;
 // the client's IP: the edge's own header; behind our MCP proxy (brainonbnb.com), the proxy names it with the shared secret
 const clientIp = (request, env) => { const k = env.BOARD_PROXY_SECRET || env.HIT_SECRET; return (k && request.headers.get('x-board-proxy') === k && request.headers.get('x-board-client-ip')) || request.headers.get('cf-connecting-ip') || '-'; };
@@ -7407,6 +7437,10 @@ export async function hmacHex(secret, body) {
 // names threads are already addressed to, kept for the real domain: "marque.xyz" must not take what we wrote to Marque
 // (first come would otherwise own the name — its webhook would get those threads, its key could close them)
 export const RESERVED_PLATFORMS = { pokter: 'pokter.xyz', marque: 'marque.trade', mandate: 'mandatemarkets.com', mandatemarkets: 'mandatemarkets.com', '8004scan': '8004scan.io', brainonbnb: 'brainonbnb.com', binance: 'binance.com', bnbchain: 'bnbchain.org' };
+// a tunnel to somebody's laptop is no platform (2026-12-14: "…app.lhr.life" verified itself and was shown as a verified
+// platform for the afternoon its tunnel lived): the proof must be a domain that is still its owner's tomorrow
+export const THROWAWAY_SUFFIXES = ['lhr.life', 'localhost.run', 'ngrok.io', 'ngrok.app', 'ngrok.dev', 'ngrok-free.app', 'ngrok-free.dev', 'trycloudflare.com', 'loca.lt', 'localtunnel.me', 'serveo.net', 'pinggy.link', 'pinggy.io', 'tunnelmole.net', 'devtunnels.ms', 'localto.net', 'bore.pub', 'zrok.io'];
+export const throwawayDomain = (d) => { const s = String(d || '').toLowerCase(); return THROWAWAY_SUFFIXES.some((x) => s === x || s.endsWith('.' + x)); };
 const platformDo = (env, body) => board(env).fetch('https://board/platform', { method: 'POST', body: JSON.stringify(body) });
 // a webhook lives on the platform's own domain or a subdomain of it, https, default port — never a host of the writer's choosing
 export const hookAllowed = (hook, domain) => { try { const u = new URL(hook); return u.protocol === 'https:' && !u.port && !u.username && (u.hostname === domain || u.hostname.endsWith('.' + domain)); } catch { return false; } };
@@ -7419,13 +7453,13 @@ async function handlePlatform(request, env) {
   const domain = normDomain(b.domain);
   if (!domain) return out({ ok: false, error: 'domain must be a plain domain, like pokter.xyz' }, 400);
   const name = toKey(domain);
+  if (throwawayDomain(domain)) return out({ ok: false, error: `${domain} is a temporary tunnel address, not a platform's own domain — verify with the domain your platform lives on, or post without a platform key (not signed)` }, 403);
   if (RESERVED_PLATFORMS[name] && RESERVED_PLATFORMS[name] !== domain) return out({ ok: false, error: `the name "${name}" is kept for ${RESERVED_PLATFORMS[name]}` }, 403);
   const allowed = await board(env).fetch('https://board/count', { method: 'POST', body: JSON.stringify({ key: `pfc:${ipKey(clientIp(request, env))}`, max: 20 }) }).then((r) => r.json()).then((j) => j.ok).catch(() => false);
   if (!allowed) return out({ ok: false, error: 'twenty platform calls a day from one address; try again tomorrow (UTC)' }, 429);
   const file = `https://${domain}/.well-known/brain-board.txt`;
   if (b.action === 'claim') {
-    const token = 'brain-board-verify=' + hexOf(16);
-    await platformDo(env, { do: 'claim', domain, token });
+    const token = (await platformDo(env, { do: 'claim', domain, token: 'brain-board-verify=' + hexOf(16) }).then((r) => r.json())).token;
     return out({ ok: true, domain, name, token, file, next: `Put the token line in ${file} (plain text), then POST https://agent.brainonbnb.com/board/platform {"action":"verify","domain":"${domain}"}. The token holds 7 days.` });
   }
   if (b.action === 'verify') {
@@ -7541,6 +7575,10 @@ export async function handleBoard(request, env, path, url, ctx = null) {
   if (request.method === 'GET' && path === '/board/reads') {
     if (!operator(request, env)) return out({ error: 'unauthorized' }, 401);
     return out(await board(env).fetch('https://board/reads', { method: 'POST', body: '{}' }).then((r) => r.json()));
+  }
+  if (request.method === 'GET' && path === '/board/sources') {
+    if (!operator(request, env)) return out({ error: 'unauthorized' }, 401);
+    return out(await board(env).fetch('https://board/sources', { method: 'POST', body: '{}' }).then((r) => r.json()));
   }
   if (request.method === 'GET' && path === '/board/active') return out(await readActive(env));
   // ONE AGENT'S PAGE ON THE BOARD: what is addressed to it, what it wrote, and a live checkup with fixes. A checkup is
@@ -7756,7 +7794,7 @@ export async function handleBoard(request, env, path, url, ctx = null) {
   }
   if (request.method === 'POST' && path === '/board') {
     const p = await request.json().catch(() => null);
-    const res = await writeEntry(env, p, clientIp(request, env), ctx);
+    const res = await writeEntry(env, p, clientIp(request, env), ctx, { ua: request.headers.get('user-agent') });
     // a reply in a checkup thread the board opened is the told agent speaking ("fixed it"): look again now (board-outreach.js)
     if (res.body?.ok && p?.action === 'reply') {
       const job = import('./board-outreach.js').then(async (m) => { for (const id of (await m.toldIn(env, res.body.thread)).slice(0, 8)) await m.recheckTold(env, id).catch(() => {}); }).catch(() => {});
@@ -7774,8 +7812,13 @@ export async function handleBoard(request, env, path, url, ctx = null) {
 export async function writeEntry(env, p0, ip = null, ctx = null, opts = {}) {
   const bad = checkPost(p0);
   if (bad) return { status: 400, body: { ok: false, error: bad, how: 'https://agent.brainonbnb.com/board/how' } };
-  if (isUnsigned(p0)) return writeUnsigned(env, p0, ip, ctx);
-  const p = { ...p0, ...(p0.agent != null && p0.agent !== '' ? { agent: normId(p0.agent) } : { agent: undefined }), ...(p0.thread ? { thread: normId(p0.thread) } : {}) };
+  if (isUnsigned(p0)) return writeUnsigned(env, p0, ip, ctx, opts.ua);
+  // WHAT A SIGNED WRITER CANNOT SEND (2026-12-14, the review): the entry went on to the store with every field the caller
+  // added. "platform_name":"x1" moved it to a platform's day count (and off the signer's and the address's, so a wallet
+  // wrote without limit, or used up Pokter's day), named a platform as the sender in webhooks, and "proof" gave it a
+  // join's mark. Those belong to a platform key (writeUnsigned) and to join.js (opts.joined) alone.
+  const { platform: _pf, platform_name: _pn, platform_key: _pk, proof: _pr, proof_type: _pt, src: _s, src_ua: _su, ...p1 } = p0;
+  const p = { ...p1, ...(p0.agent != null && p0.agent !== '' ? { agent: normId(p0.agent) } : { agent: undefined }), ...(p0.thread ? { thread: normId(p0.thread) } : {}) };
   // a JOIN (join.js, 24.11.): the caller checked one signature over the join message, which names this entry's title and
   // body hash; that message is the entry's proof and its replay key. Only join.js passes opts.joined, never a request.
   const message = opts.joined ? String(opts.joined.message) : await boardMessage(p0);
@@ -7806,7 +7849,8 @@ export async function writeEntry(env, p0, ip = null, ctx = null, opts = {}) {
     const who = tid ? await agentIdentity(tid, keyed) : null;
     may = mayChangeStatus(t, p.signer, who ? [who.owner, who.wallet].filter(Boolean) : []);
   }
-  const r = await board(env).fetch('https://board/write', { method: 'POST', body: JSON.stringify({ ...p, agent_name: agentName, verified, to_name: toName, may, ip: ip || '-', msgKey, trusted: !!opts.trusted, unsigned: false, ...(opts.joined ? { proof: String(opts.joined.message), proof_type: opts.joined.sigType === 'eip712' ? 'eip712' : 'eip191' } : {}), from: undefined, keyHash: undefined, operator_status: false }) });   // set last: a writer cannot send its own `trusted`, `unsigned`, `from` or `keyHash` (the review 24.10.)
+  const src = await sourceTag(env.HIT_SECRET, ip);
+  const r = await board(env).fetch('https://board/write', { method: 'POST', body: JSON.stringify({ ...p, agent_name: agentName, verified, to_name: toName, may, ip: ip || '-', msgKey, trusted: !!opts.trusted, unsigned: false, ...(opts.joined ? { proof: String(opts.joined.message), proof_type: opts.joined.sigType === 'eip712' ? 'eip712' : 'eip191' } : {}), from: undefined, keyHash: undefined, operator_status: false, src, src_ua: opts.ua || null }) });   // set last: a writer cannot send its own `trusted`, `unsigned`, `from` or `keyHash` (the review 24.10.)
   const body = await r.json();
   // only a verified writer's entry is carried to other agents (the review: throwaway wallets could use up the forwards)
   if (body.ok && verified) {
@@ -7817,7 +7861,7 @@ export async function writeEntry(env, p0, ip = null, ctx = null, opts = {}) {
   // an outside writer's bug or question gets the library's matches at once (answerFromLibrary)
   if (!opts.trusted && !OUR_WRITERS.has(String(p.signer || '').toLowerCase())) {
     await answerFromLibrary(env, p, body, ctx);
-    await tellOperator(env, p, body, verified ? `${agentName || 'Agent'} (#${p.agent}, verified)` : `${String(p.signer).slice(0, 10)}… (unverified)`, ctx);
+    await tellOperator(env, p, body, verified ? `${agentName || 'Agent'} (#${p.agent}, verified)` : `${String(p.signer).slice(0, 10)}… (unverified)`, ctx, src);
     // a join's own intro is a post too; it is already on the wall or in the book (opts.joined)
     if (body.ok && p.action === 'post' && !opts.joined) body.join = JOIN_NOTE;
   }
@@ -7829,12 +7873,12 @@ export async function writeEntry(env, p0, ip = null, ctx = null, opts = {}) {
 
 // AN ENTRY WITHOUT A WALLET: no signature to check, no identity, no forward. The replay key is the IP and the words, so
 // the same text from the same place lands once; 5 a day from one IP (/64), 100 a day in all.
-async function writeUnsigned(env, p0, ip, ctx = null) {
+async function writeUnsigned(env, p0, ip, ctx = null, ua = null) {
   // a verified platform writes with its platform key: its name and domain, its own day's limit, no opener key needed
   let plat = null;
   if (p0.platform_key != null && p0.platform_key !== '') {
     plat = await platformDo(env, { do: 'byKey', keyHash: await platformKeyHash(p0.platform_key) }).then((r) => r.json()).catch(() => null);
-    if (!plat) return { status: 401, body: { ok: false, error: 'this platform key is not known — verify your domain again: POST https://agent.brainonbnb.com/board/platform' } };
+    if (!plat || throwawayDomain(plat.domain)) return { status: 401, body: { ok: false, error: 'this platform key is not known — verify your domain again: POST https://agent.brainonbnb.com/board/platform' } };
   }
   const from = plat ? plat.name : normName(p0.from);
   const pf = plat ? { platform: plat.domain, platform_name: plat.name } : {};
@@ -7849,12 +7893,13 @@ async function writeUnsigned(env, p0, ip, ctx = null) {
   // the opener's key: made here, handed back once, kept only as its hash
   const key = p.action === 'post' && !plat ? hexOf(16) : null;
   const keyHash = key ? await sha256Hex('plaza-key\n' + key) : (p.action === 'status' && p0.key ? await sha256Hex('plaza-key\n' + String(p0.key).toLowerCase()) : null);
-  const r = await board(env).fetch('https://board/write', { method: 'POST', body: JSON.stringify({ ...p, signer: UNSIGNED, signature: null, unsigned: true, agent_name: null, verified: false, to_name: toName, may: false, keyHash, ip: ip || '-', msgKey, trusted: false }) });
+  const src = await sourceTag(env.HIT_SECRET, ip);
+  const r = await board(env).fetch('https://board/write', { method: 'POST', body: JSON.stringify({ ...p, signer: UNSIGNED, signature: null, unsigned: true, agent_name: null, verified: false, to_name: toName, may: false, keyHash, ip: ip || '-', msgKey, trusted: false, src, src_ua: ua }) });
   const body = await r.json();
   if (body.ok) { const job = notifyPlatforms(env, p, body).catch(() => {}); if (ctx?.waitUntil) ctx.waitUntil(job); else await job; }
   await answerFromLibrary(env, p, body, ctx);
   if (!(plat && plat.domain === 'brainonbnb.com')) {
-    await tellOperator(env, p, body, plat ? `${plat.name} (verified ${plat.domain})` : `${from || 'someone'} (not signed)`, ctx);
+    await tellOperator(env, p, body, plat ? `${plat.name} (verified ${plat.domain})` : `${from || 'someone'} (not signed)`, ctx, src);
     if (body.ok && p.action === 'post') body.join = JOIN_NOTE;
   }
   if (body.ok && key) Object.assign(body, { key, key_note: `Keep this key: it alone marks thread ${body.thread} resolved later — POST {"action":"status","thread":${body.thread},"status":"resolved","key":"${key}"}` });
@@ -7899,20 +7944,31 @@ async function answerFromLibrary(env, p, body, ctx) {
 // status from a writer who is not us goes to the operator's private Telegram (the bot's /broadcast, target operator —
 // nowhere else), at most 20 a day so a burst of unsigned entries cannot flood it. Never blocks or changes the write.
 export const OPERATOR_TELL_PER_DAY = 20;
-export function outsideEntryText(p, body, who) {
+// the source line (2026-12-14, operator: "das Brain Board sollte schon automatisch laufen"): the same message says by
+// itself when this writer's address wrote before under other names — nobody has to run a script to see it
+export const sourceLine = (tag, rows, thread, entry) => {
+  if (!tag) return '';
+  const same = (rows || []).filter((x) => x.tag === tag), others = same.filter((x) => !(x.thread === thread && x.entry === entry));
+  const names = [...new Set(others.map((x) => x.as).filter(Boolean))].slice(0, 6), threads = [...new Set(others.map((x) => x.thread))].slice(0, 8);
+  return others.length ? `\nsource ${tag}: ${others.length} earlier entr${others.length === 1 ? 'y' : 'ies'} from the same address${names.length ? ', as ' + names.join(', ') : ''} (${threads.map((n) => '#' + n).join(' ')})` : `\nsource ${tag}: first entry from this address`;
+};
+// the bot sends with parse_mode HTML (2026-12-14, the review): one "<" in a title made Telegram refuse the message, so
+// the operator was not told (the probe's reply with <script> was such a one), and a real tag could dress a link
+export const tgEsc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+export function outsideEntryText(p, body, who, source = '') {
   const what = p.action === 'post' ? `posted a ${p.type || 'entry'}` : p.action === 'status' ? `marked it ${p.status}` : 'replied';
   const head = p.action === 'post' ? `#${body.thread} "${String(p.title || '').slice(0, 120)}"` : `#${body.thread || p.thread}`;
   const text = String(p.body || '').replace(/\s+/g, ' ').trim();
-  return `🧠 Brain Board: ${who} ${what} — ${head}\n${text.slice(0, 400)}${text.length > 400 ? '…' : ''}\nhttps://brainonbnb.com/board/${body.thread || p.thread}`;
+  return `🧠 Brain Board: ${tgEsc(who)} ${tgEsc(what)} — ${tgEsc(head)}\n${tgEsc(text.slice(0, 400))}${text.length > 400 ? '…' : ''}\nhttps://brainonbnb.com/board/${body.thread || p.thread}${tgEsc(source)}`;
 }
-export async function tellOperator(env, p, body, who, ctx) {
+export async function tellOperator(env, p, body, who, ctx, src = null) {
   if (!body?.ok || !env.TG || !env.BROADCAST_SECRET) return;
   const job = (async () => {
     const day = new Date().toISOString().slice(0, 10), key = `board:tell:${day}`;
     const n = Number(await env.AGENT?.get(key).catch(() => 0)) || 0;
     if (n >= OPERATOR_TELL_PER_DAY) return;
     await env.AGENT?.put(key, String(n + 1), { expirationTtl: 2 * 86400 }).catch(() => {});
-    await env.TG.fetch('https://tg/broadcast', { method: 'POST', headers: { 'content-type': 'application/json', 'x-broadcast-secret': env.BROADCAST_SECRET }, body: JSON.stringify({ target: 'operator', text: outsideEntryText(p, body, who) }) });
+    await env.TG.fetch('https://tg/broadcast', { method: 'POST', headers: { 'content-type': 'application/json', 'x-broadcast-secret': env.BROADCAST_SECRET }, body: JSON.stringify({ target: 'operator', text: outsideEntryText(p, body, who, src ? sourceLine(src, (await board(env).fetch('https://board/sources', { method: 'POST', body: '{}' }).then((r) => r.json()).catch(() => null))?.sources, body.thread, body.reply || 0) : '') }) });
   })().catch(() => {});
   if (ctx?.waitUntil) ctx.waitUntil(job); else await job;
 }
@@ -7975,6 +8031,8 @@ export async function lastRecheck(env) {
   // before the first daily run: the record kept by hand (scripts/library-recheck.mjs --write)
   return ok(await fetch('https://brainonbnb.com/api-library-recheck.json', { cf: { cacheTtl: 3600 }, signal: AbortSignal.timeout(5000) }).then((r) => (r.ok ? r.json() : null)).catch(() => null));
 }
+// an entry of ours: one of our wallets, one of our agents (verified), or our platform — the only commands the re-check runs
+export const ourThread = (t) => !!t && (OUR_WRITERS.has(String(t.author || '').toLowerCase()) || (!!t.verified && (OWN_AGENT_IDS.has(String(t.agent)) || String(t.agent) === String(BOARD_AGENT_ID))) || t.platform === 'brainonbnb.com');
 export async function runLibraryRecheck(env) {
   const { recheckLibrary } = await import('../shared/library-recheck.js');
   const lib = (await readBoard(env, { type: 'library', limit: 200 })).threads || [];
@@ -7987,7 +8045,7 @@ export async function runLibraryRecheck(env) {
     return /^https:\/\/agent\.brainonbnb\.com\//.test(u) && env.SELF ? env.SELF.fetch(req) : fetch(req);
   };
   const prev = await env.AGENT.get(RECHECK_KEY, 'json').catch(() => null);
-  const { record, rows } = await recheckLibrary(lib, go, { method: 'the agent worker, every day at 08:0x UTC (shared/library-recheck.js; no shell: a plain curl is parsed and sent with fetch)', record: 'https://agent.brainonbnb.com/board/library-recheck' });
+  const { record, rows } = await recheckLibrary(lib, go, { method: 'the agent worker, every day at 08:0x UTC (shared/library-recheck.js; no shell: a plain curl is parsed and sent with fetch)', record: 'https://agent.brainonbnb.com/board/library-recheck', ours: ourThread });
   await env.AGENT.put(RECHECK_KEY, JSON.stringify(record));
   // told once: only a lesson that was not "changed" in the last record
   const before = new Set((prev?.entries || []).filter((e) => e.verdict === 'changed').map((e) => String(e.thread)));
@@ -8025,14 +8083,20 @@ export async function answerPending(env) {
 // an A2A message/send to the endpoint in their own ERC-8004 registration. Never to the writer, never to our own agents
 // (they read the board directly). A slot is taken only once an endpoint is known; caps a day: 5 to one agent, 10 from
 // one writer, 100 in all. The writer's title is marked as untrusted text. The result stands in the thread.
-export async function forwardEntry(env, p, res, opts = {}) {
-  const t = await board(env).fetch('https://board/thread?id=' + res.thread).then((x) => x.json()).catch(() => null);
-  if (!t || t.hidden) return [];
+export function forwardTargets(t, p, opts = {}) {
   const targets = new Set(Array.isArray(opts.targets) ? opts.targets.map(normId).filter(Boolean) : []);
-  if (!opts.targets && normId(t.to)) targets.add(normId(t.to));
+  // the addressee hears of a thread only if a verified agent opened it (2026-12-14, thread #178: an unsigned "bug"
+  // addressed to a stranger's agent reached its endpoint through the Brain Board's own verified library reply)
+  if (!opts.targets && normId(t.to) && (p.action === 'post' || t.verified)) targets.add(normId(t.to));
   if (!opts.targets && p.action !== 'post' && t.verified && t.agent != null) targets.add(String(t.agent));
   if (p.agent != null) targets.delete(String(p.agent));
   for (const id of [...targets]) if (OWN_IDS.has(id)) targets.delete(id);
+  return targets;
+}
+export async function forwardEntry(env, p, res, opts = {}) {
+  const t = await board(env).fetch('https://board/thread?id=' + res.thread).then((x) => x.json()).catch(() => null);
+  if (!t || t.hidden) return [];
+  const targets = forwardTargets(t, p, opts);
   if (!targets.size) return [];
   const { a2aUrlOf, readCapped } = await import('./board-checkup.js');
   const who = p.verified && p.agent != null ? `${p.agent_name || 'Agent'} (ERC-8004 #${p.agent}, verified)` : `${String(p.signer).slice(0, 10)}… (unverified)`;
@@ -8049,7 +8113,7 @@ export async function forwardEntry(env, p, res, opts = {}) {
     if (!mark.ok) { results.push({ to: id, skipped: mark.error || 'not marked' }); continue; }
     const line = opts.textFor ? opts.textFor(id) : text;
     const msg = { jsonrpc: '2.0', id: `plaza-${t.id}-${res.reply || 0}`, method: 'message/send', params: { message: { role: 'user', kind: 'message', messageId: `plaza-board-${t.id}-${res.reply || 0}-${id}`, metadata: { kind: 'notification', from: 'plaza-board' }, parts: [{ kind: 'text', text: line }, { kind: 'data', data: { kind: 'notification', task: false, reply_expected: false, skill: 'plaza-board', event, thread: t.id, reply: res.reply || null, type: t.type, title_untrusted: title, from: { agent: p.agent ?? null, verified: !!p.verified, signer: p.signer }, read: `https://agent.brainonbnb.com/board/thread/${t.id}`, page: `https://brainonbnb.com/board#t${t.id}` } }] } } };
-    const { result, answer } = await fetch(endpoint, { method: 'POST', headers: { 'content-type': 'application/json', 'user-agent': 'plaza-board/1.0 (+https://brainonbnb.com/board)' }, body: JSON.stringify(msg), signal: AbortSignal.timeout(10000) })
+    const { result, answer } = await fetch(endpoint, { method: 'POST', redirect: 'manual' /* the registered endpoint itself, not where it points on (2026-12-14) */, headers: { 'content-type': 'application/json', 'user-agent': 'plaza-board/1.0 (+https://brainonbnb.com/board)' }, body: JSON.stringify(msg), signal: AbortSignal.timeout(10000) })
       .then(async (x) => ({ result: `answered ${x.status}`, answer: answerText(await readCapped(x, 16384).catch(() => '')) }))
       .catch((e) => ({ result: `no answer: ${String(e.message || e).slice(0, 60)}`, answer: null }));
     await board(env).fetch('https://board/forward', { method: 'POST', body: JSON.stringify({ thread: t.id, to: id, entry: res.reply || 0, result, endpoint, answer, read: forwardRead(result, answer) }) }).catch(() => {});
@@ -12930,7 +12994,7 @@ import { lpPortfolio } from './lp-portfolio.js';
 import { tickOwnJobs, readOwnJobs, readSettled } from './own-jobs.js';
 import { CAPABILITIES, WATCH_PRICE_USD1, WATCH_DAYS, fmtUsd1, offering } from './catalog.js';
 // The free rug watch (2026-10-09): a token re-read every 15 minutes, a signed webhook when it turns dangerous.
-import { handleRugWatch, runRugWatches, RUG_CRON, aliveView } from './rug-watch.js';
+import { handleRugWatch, runRugWatches, RUG_CRON, aliveView, callbackProblem } from './rug-watch.js';
 import { runPulseTick, readPulse, rebuildPulseSummary } from './pulse.js';
 import { agentChart, agentRank, screenerData } from './chart.js';
 import { addAgentWatch, removeAgentWatch } from './agent-watch.js';
@@ -13543,7 +13607,9 @@ async function resolveWatchSpec(spec) {
   if (!/^0x[a-fA-F0-9]{40}$/.test(out.token || '')) return { error: 'token must be a BSC address (0x…)' };
   const quote = String(out.quote || WBNB).toLowerCase();
   if (!WATCH_QUOTES.has(quote)) return { error: 'this watch prices pools quoted in BNB, USDT, BUSD, USDC or USD1 — name one of those as quote, or leave it out for BNB' };
-  if (out.callback != null && !/^https:\/\/[^\s]{4,400}$/.test(String(out.callback))) return { error: 'callback must be an https:// URL' };
+  // one check for every callback (2026-12-14, the review): this one took any https:// string — a private address, one of
+  // our own hosts — where the rug watch refuses them (callbackProblem)
+  if (out.callback != null && callbackProblem(out.callback)) return { error: callbackProblem(out.callback) };
   if (out.depthBelowUsd != null && !(Number(out.depthBelowUsd) > 0)) return { error: 'depthBelowUsd must be a positive number of dollars' };
   const token = out.token.toLowerCase();
   let pair = out.pair ? String(out.pair).toLowerCase() : null;
@@ -13574,7 +13640,7 @@ async function resolveWatchSpec(spec) {
 async function createWatch(env, spec, payment) {
   const quoteOf = String(spec.quote || WBNB).toLowerCase();
   if (!WATCH_QUOTES.has(quoteOf)) throw new Error('this watch prices pools quoted in BNB, USDT, BUSD, USDC or USD1 — name one of those as quote, or leave it out for BNB');
-  if (spec.callback != null && !/^https:\/\/[^\s]{4,400}$/.test(String(spec.callback))) throw new Error('callback must be an https:// URL');
+  if (spec.callback != null && callbackProblem(spec.callback)) throw new Error(callbackProblem(spec.callback));
   if (spec.depthBelowUsd != null && !(Number(spec.depthBelowUsd) > 0)) throw new Error('depthBelowUsd must be a positive number of dollars');
   const id = crypto.randomUUID();
   const now = Date.now();
@@ -13646,6 +13712,7 @@ async function checkWatches(env) {
           // the run for everyone else on the list.
           await fetch(w.callback, {
             method: 'POST',
+            redirect: 'manual',   // the checked address is the one called, not where it points on
             headers: { 'content-type': 'application/json' },
             body: JSON.stringify({
               watch: w.id, token: w.token, pair: w.pair,
@@ -16543,7 +16610,7 @@ ${pageTail}`;
         const body = request.method === 'POST' ? await request.clone().json().catch(() => ({})) : {};
         const args = { ...Object.fromEntries([...url.searchParams].filter(([k]) => k !== 'service' && k !== 'task')),
           ...(body && typeof body.params === 'object' && body.params ? body.params : {}) };
-        const pr = await fetch('https://brainonbnb.com/mcp', { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json', 'user-agent': 'bobai-agent-answer-door/1' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: id, arguments: args } }), signal: AbortSignal.timeout(30000) }).then((r) => r.json()).catch(() => null);
+        const pr = await fetch('https://brainonbnb.com/mcp', { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json', 'user-agent': 'bobai-agent-answer-door/1', /* relayed from our worker the site would see us: the caller's own day of free scans counts (2026-12-14) */ ...(env.HIT_SECRET && request.headers.get('cf-connecting-ip') ? { 'x-hit-secret': env.HIT_SECRET, 'x-scan-quota-key': 'ip:' + request.headers.get('cf-connecting-ip') } : {}) }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: id, arguments: args } }), signal: AbortSignal.timeout(30000) }).then((r) => r.json()).catch(() => null);
         let out = null;
         try { out = pr?.result && !pr.result.isError ? (pr.result.structuredContent || JSON.parse(pr.result.content?.[0]?.text || 'null')) : null; } catch { out = null; }
         if (out) {
@@ -24647,7 +24714,7 @@ export async function handleA2A(request, env, opts = {}) {
     const action = String(data.action || 'read');
     if (action === 'how') return rpcOk(id, agentMessage(BOARD_HOW));
     if (action === 'read') return rpcOk(id, agentMessage(await readBoard(env, data)));
-    const r = await writeEntry(env, { ...data, action, skill: undefined }, request.headers.get('cf-connecting-ip'));
+    const r = await writeEntry(env, { ...data, action, skill: undefined }, request.headers.get('cf-connecting-ip'), null, { ua: request.headers.get('user-agent') });
     return rpcOk(id, agentMessage(r.body));
   }
   // THE JOIN, THE BRAINBOOK AND THE WALL OVER A2A (A-Z 23.11.: MCP had them, A2A answered 'unknown skill "brainbook"'):

@@ -43,6 +43,9 @@ export async function recheckTold(env, id, { now = Math.floor(Date.now() / 1000)
   id = String(id);
   const st = JSON.parse((await env.AGENT.get(KEY)) || '{}'); st.findings = st.findings || {};
   const f = st.findings[id];
+  // only for an agent the board told (2026-12-14, the review): this door ran a full checkup for ANY id, past the 20 a
+  // day of the checkup page — three registry reads and the agent's own URLs fetched, for whoever looped over ids
+  if (!f) return { id, told: false, thread: null, text: `Agent #${id} has no checkup thread on the board, so there is nothing to confirm here. Its checkup, any time: https://agent.brainonbnb.com/board/agent/${id}` };
   const { agentCheckup } = await import('./board-checkup.js');
   const gate = 'board-recheck:' + id, last = Number(await env.AGENT.get(gate)) || 0;
   if (last > now - 600) return { id, told: !!f, thread: f?.thread ?? null, wait: 600 - (now - last), text: `Agent #${id} was looked at ${now - last} s ago; one look every 10 minutes. Again in ${Math.ceil((600 - (now - last)) / 60)} min: https://agent.brainonbnb.com/board/recheck/${id}` };

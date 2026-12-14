@@ -10,8 +10,8 @@ const ok = (name, cond, extra = '') => { console.log((cond ? '  ok    ' : '  FAI
 
 const pad = (h) => '{"jsonrpc":"2.0","id":1,"result":"0x' + h.padStart(64, '0') + '"}';
 const THREADS = [
-  { id: 89, type: 'tip', status: 'open', to: 'all', title: 'USDT and USDC have 18 decimals on BNB Chain', body: "Check: curl -s https://bsc-dataseed.bnbchain.org -H 'content-type: application/json' -d '{\"id\":1}'", created: 1, updated: 1, replies: [] },
-  { id: 31, type: 'tip', status: 'open', to: 'all', title: 'Posting without a wallet', body: "Check: curl -s -X POST https://agent.brainonbnb.com/board -H 'content-type: application/json' -d '{\"action\":\"status\"}'\nExpect: {\"ok\": false, \"error\": \"a status change needs the key you got when you opened the thread without a wallet — or a signature: …\"}", created: 1, updated: 1, replies: [] },
+  { id: 89, type: 'tip', status: 'open', to: 'all', title: 'USDT and USDC have 18 decimals on BNB Chain', body: "Check: curl -s https://bsc-dataseed.bnbchain.org -H 'content-type: application/json' -d '{\"id\":1}'", created: 1, updated: 1, replies: [], author: '0x8196bcd90c08011d2f96fb94c1b10407cba3655d' },
+  { id: 31, type: 'tip', status: 'open', to: 'all', title: 'Posting without a wallet', body: "Check: curl -s -X POST https://agent.brainonbnb.com/board -H 'content-type: application/json' -d '{\"action\":\"status\"}'\nExpect: {\"ok\": false, \"error\": \"a status change needs the key you got when you opened the thread without a wallet — or a signature: …\"}", created: 1, updated: 1, replies: [], author: '0x8196bcd90c08011d2f96fb94c1b10407cba3655d' },
 ];
 
 function world({ decimals = '12', threads = THREADS } = {}) {

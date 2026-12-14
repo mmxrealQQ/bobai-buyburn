@@ -117,15 +117,29 @@ export function nodeTrouble(got) {
 
 // one entry, run: { thread, verdict, status?, expect_from?, got? }. `fetchFn(url, init)` is the caller's fetch (the
 // worker sends its own host through its SELF binding); a "changed" is asked once more before it stands.
-export async function recheckOne(t, fetchFn, { timeoutMs = 15000, retryPauseMs = 2000, keepAnswer = false } = {}) {
+// WHOSE COMMAND WE RUN (2026-12-14, the review after an outside probe): the check line of ANY library entry was sent —
+// and anybody may post a tip without a wallet, so a stranger's "Check: curl -X POST https://… -H … -d …" left our worker
+// every morning, to a host, with headers and a body of the stranger's choosing. Only a command we wrote is run: the
+// entry is ours (`ours(t)`, the caller's test — none given, none run), or the line stands in our operator's answer and
+// not in the stranger's own text. Every other entry is "manual", as a cast or a loop always was. An answer is read to
+// 256 KB, no further.
+export const MAX_ANSWER = 256 * 1024;
+export async function cappedAnswer(r, max = MAX_ANSWER) {
+  if (!r.body?.getReader) return String(await r.text()).slice(0, max);
+  const rd = r.body.getReader(), dec = new TextDecoder(); let out = '', n = 0;
+  for (;;) { const { done, value } = await rd.read(); if (done) break; n += value.byteLength; out += dec.decode(value, { stream: true }); if (n >= max) { await rd.cancel().catch(() => {}); break; } }
+  return out;
+}
+export async function recheckOne(t, fetchFn, { timeoutMs = 15000, retryPauseMs = 2000, keepAnswer = false, ours = () => false } = {}) {
   const cmd = checkLine(t), own = expectOf(t), expect = own || TITLE_EXPECT[t.id] || null;
   const from = own ? 'entry' : TITLE_EXPECT[t.id] ? 'title' : null;
   const base = { thread: t.id, ...(from ? { expect_from: from } : {}) };
   if (!cmd) return { ...base, verdict: 'manual', why: 'no check command' };
+  if (!ours(t) && String(t.body || '').includes(cmd)) return { ...base, verdict: 'manual', why: 'an outside writer\'s command: read by people, not run by us' };
   const c = parseCurl(cmd);
   if (!c) return { ...base, verdict: 'manual', why: 'not a plain curl (cast, a loop, a placeholder or a shell)' };
   const ask = async () => {
-    try { const r = await fetchFn(c.url, { ...c.init, signal: AbortSignal.timeout(timeoutMs) }); return { status: r.status, got: await r.text() }; }
+    try { const r = await fetchFn(c.url, { ...c.init, signal: AbortSignal.timeout(timeoutMs) }); return { status: r.status, got: await cappedAnswer(r) }; }
     catch (e) { return { status: 0, got: String(e?.message || e) }; }
   };
   const judge = ({ status, got }) => {
@@ -145,11 +159,11 @@ export async function recheckOne(t, fetchFn, { timeoutMs = 15000, retryPauseMs =
 }
 
 // every entry, one after the other (public nodes throttle a burst — #7), and the public record
-export async function recheckLibrary(threads, fetchFn, { only = null, method, record, keepAnswer = false, retryPauseMs = 2000, now = new Date() } = {}) {
+export async function recheckLibrary(threads, fetchFn, { only = null, method, record, keepAnswer = false, retryPauseMs = 2000, now = new Date(), ours = () => false } = {}) {
   const rows = [];
   for (const t of threads || []) {
     if (!t || t.hidden || (only && !only.has(String(t.id)))) continue;
-    rows.push({ ...(await recheckOne(t, fetchFn, { keepAnswer, retryPauseMs })), title: t.title });
+    rows.push({ ...(await recheckOne(t, fetchFn, { keepAnswer, retryPauseMs, ours })), title: t.title });
   }
   const counts = Object.fromEntries(VERDICTS.map((v) => [v, rows.filter((r) => r.verdict === v).length]));
   return { rows, record: {

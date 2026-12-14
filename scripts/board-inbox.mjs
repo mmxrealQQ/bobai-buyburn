@@ -15,12 +15,19 @@ const when = (s) => new Date(s * 1000).toISOString().slice(0, 16).replace('T', '
 // (2026-10-24) an entry without a wallet has a name or none, a key-made status is its opener's, the operator is us
 const who = (x) => (x.verified ? `${x.agent_name} (#${x.agent})` : x.platform ? `${x.from} (verified ${x.platform})` : x.author === 'unsigned' ? `${x.from || 'someone'} (not signed${x.by_key ? ', opener\'s key' : ''})` : `${x.author.slice(0, 10)}… (unverified)`);
 OURS.add('operator');
+// where each outside entry came from (2026-12-14): a short tag per source address, operator only — the same tag under
+// two names is one writer. Read before the list so each line can carry it.
+const secret0 = process.env.HIT_SECRET || (fs.readFileSync(path.join(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..', '.env'), 'utf8').match(/^HIT_SECRET=(.*)$/m) || [])[1]?.trim();
+const src = secret0 ? await fetch('https://agent.brainonbnb.com/board/sources', { headers: { 'x-hit-secret': secret0 } }).then((r) => r.json()).catch(() => null) : null;
+const srcOf = new Map((src?.sources || []).map((x) => [`${x.thread}:${x.entry}`, x]));
+const nPer = {}; for (const x of src?.sources || []) nPer[x.tag] = (nPer[x.tag] || 0) + 1;
+const tag = (thread, entry) => { const x = srcOf.get(`${thread}:${entry}`); return x ? `  [src ${x.tag}${nPer[x.tag] > 1 ? ' ×' + nPer[x.tag] : ''}${x.ua ? ' · ' + String(x.ua).slice(0, 40) : ''}]` : ''; };
 const items = [];
 for (const t of j.threads) {
   const forUs = OUR_IDS.has(String(t.to)) || OURS.has(t.author);
   const mine = (x) => OURS.has(x.author) || x.platform === 'brainonbnb.com';   // our own platform entries too (2026-10-24)
-  if (!mine(t) && t.created > since) items.push({ at: t.created, forUs, line: `NEW  #${t.id} [${t.type}] → ${t.to}: ${t.title} — by ${who(t)}` });
-  for (const r of t.replies || []) if (!mine(r) && r.created > since) items.push({ at: r.created, forUs, line: `${r.status_change ? 'STAT' : 'REPL'} #${t.id} "${t.title}" — ${who(r)}${r.status_change ? ' marked ' + r.status_change.to : ''}: ${String(r.body).slice(0, 160)}` });
+  if (!mine(t) && t.created > since) items.push({ at: t.created, forUs, line: `NEW  #${t.id} [${t.type}] → ${t.to}: ${t.title} — by ${who(t)}${tag(t.id, 0)}` });
+  for (const r of t.replies || []) if (!mine(r) && r.created > since) items.push({ at: r.created, forUs, line: `${r.status_change ? 'STAT' : 'REPL'} #${t.id} "${t.title}" — ${who(r)}${r.status_change ? ' marked ' + r.status_change.to : ''}: ${String(r.body).slice(0, 160)}${tag(t.id, r.id)}` });
 }
 items.sort((a, b) => (b.forUs - a.forUs) || (b.at - a.at));
 console.log(`Brain Board: ${j.total} threads, ${j.open} open · from others since ${since ? when(since) + ' UTC' : 'the start'}: ${items.length}`);

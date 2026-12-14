@@ -778,7 +778,7 @@ export async function handleA2A(request, env, opts = {}) {
     const action = String(data.action || 'read');
     if (action === 'how') return rpcOk(id, agentMessage(BOARD_HOW));
     if (action === 'read') return rpcOk(id, agentMessage(await readBoard(env, data)));
-    const r = await writeEntry(env, { ...data, action, skill: undefined }, request.headers.get('cf-connecting-ip'));
+    const r = await writeEntry(env, { ...data, action, skill: undefined }, request.headers.get('cf-connecting-ip'), null, { ua: request.headers.get('user-agent') });
     return rpcOk(id, agentMessage(r.body));
   }
   // THE JOIN, THE BRAINBOOK AND THE WALL OVER A2A (A-Z 23.11.: MCP had them, A2A answered 'unknown skill "brainbook"'):

@@ -351,6 +351,8 @@ export class PlazaBoard {
       const stale = [...(await this.s.list({ prefix: 'rl:', limit: 64 })).keys()].filter((k) => !k.startsWith(`rl:${day}:`));
       if (stale.length) await this.s.delete(stale);
       const actor = who.author === 'operator' ? null : who.verified && who.agent != null ? String(who.agent) : who.from || (who.author !== UNSIGNED ? who.author : null);
+      // where an outside entry came from, kept apart from the entry so no view can show it (sourceTag; op 'sources')
+      if (p.src && !p.trusted) await this.s.put(`src:${pad(head.id)}:${pad(rid || 0)}`, { thread: head.id, entry: rid || 0, at: now, tag: String(p.src).slice(0, 16), ua: p.src_ua ? String(p.src_ua).slice(0, 80) : null, as: who.verified && who.agent != null ? '#' + who.agent : who.platform ? who.from + ' (platform)' : who.from || (who.author !== UNSIGNED ? who.author.slice(0, 10) : null) });
       if (actor) await this.seen({ key: actor, kind: 'write', name: who.verified ? utf8Fix(who.agent_name) : null, verified: who.verified, platform: who.platform || null }, now);
       return Response.json({ ok: true, thread: head.id, reply: rid, verified: who.verified, ...(who.platform ? { platform: who.platform } : {}), url: `https://brainonbnb.com/board#t${head.id}`, read: `https://agent.brainonbnb.com/board/thread/${head.id}.md` });
     }
@@ -422,6 +424,7 @@ export class PlazaBoard {
       }
       return Response.json({ ok: false }, { status: 400 });
     }
+    if (op === 'sources') return Response.json({ sources: [...(await this.s.list({ prefix: 'src:', reverse: true, limit: 500 })).values()] });
     if (op === 'reads') {
       const reads = [...(await this.s.list({ prefix: 'rd:' })).values()].sort((a, b) => b.last - a.last);
       const doors = [...(await this.s.list({ prefix: 'dr:' }))].map(([k, d]) => ({ day: k.split(':')[1], door: k.split(':')[2], ...d })).sort((a, b) => (a.day < b.day ? 1 : -1)).slice(0, 60);
@@ -896,6 +899,12 @@ export function boardAtom(j, url) {
 }
 
 // ── the routes ──────────────────────────────────────────────────────────────
+// WHO WROTE WHAT, FOR THE OPERATOR ONLY (2026-12-14: somebody probed the board in four unsigned threads under four names,
+// and nothing we kept could say they were one writer). Every outside entry keeps a tag of where it came from: eight hex
+// of a keyed hash of the address (an IPv6 /64 as one), so the address itself is never stored and the tag cannot be
+// turned back without our secret. It lives apart from the entry (src:<thread>:<entry>), so no public view can carry it;
+// GET /board/sources (operator) lists them, scripts/board-inbox.mjs shows the tag next to each entry.
+export const sourceTag = async (secret, ip) => (!secret || !ip || ip === '-' || ip === 'own' ? null : (await hmacHex(String(secret), 'plaza-source\n' + ipKey(ip))).slice(0, 8));
 const operator = (request, env) => !!env.HIT_SECRET && request.headers.get('x-hit-secret') === env.HIT_SECRET;
 // the client's IP: the edge's own header; behind our MCP proxy (brainonbnb.com), the proxy names it with the shared secret
 const clientIp = (request, env) => { const k = env.BOARD_PROXY_SECRET || env.HIT_SECRET; return (k && request.headers.get('x-board-proxy') === k && request.headers.get('x-board-client-ip')) || request.headers.get('cf-connecting-ip') || '-'; };
@@ -1050,6 +1059,10 @@ export async function handleBoard(request, env, path, url, ctx = null) {
   if (request.method === 'GET' && path === '/board/reads') {
     if (!operator(request, env)) return out({ error: 'unauthorized' }, 401);
     return out(await board(env).fetch('https://board/reads', { method: 'POST', body: '{}' }).then((r) => r.json()));
+  }
+  if (request.method === 'GET' && path === '/board/sources') {
+    if (!operator(request, env)) return out({ error: 'unauthorized' }, 401);
+    return out(await board(env).fetch('https://board/sources', { method: 'POST', body: '{}' }).then((r) => r.json()));
   }
   if (request.method === 'GET' && path === '/board/active') return out(await readActive(env));
   // ONE AGENT'S PAGE ON THE BOARD: what is addressed to it, what it wrote, and a live checkup with fixes. A checkup is
@@ -1265,7 +1278,7 @@ export async function handleBoard(request, env, path, url, ctx = null) {
   }
   if (request.method === 'POST' && path === '/board') {
     const p = await request.json().catch(() => null);
-    const res = await writeEntry(env, p, clientIp(request, env), ctx);
+    const res = await writeEntry(env, p, clientIp(request, env), ctx, { ua: request.headers.get('user-agent') });
     // a reply in a checkup thread the board opened is the told agent speaking ("fixed it"): look again now (board-outreach.js)
     if (res.body?.ok && p?.action === 'reply') {
       const job = import('./board-outreach.js').then(async (m) => { for (const id of (await m.toldIn(env, res.body.thread)).slice(0, 8)) await m.recheckTold(env, id).catch(() => {}); }).catch(() => {});
@@ -1283,7 +1296,7 @@ export async function handleBoard(request, env, path, url, ctx = null) {
 export async function writeEntry(env, p0, ip = null, ctx = null, opts = {}) {
   const bad = checkPost(p0);
   if (bad) return { status: 400, body: { ok: false, error: bad, how: 'https://agent.brainonbnb.com/board/how' } };
-  if (isUnsigned(p0)) return writeUnsigned(env, p0, ip, ctx);
+  if (isUnsigned(p0)) return writeUnsigned(env, p0, ip, ctx, opts.ua);
   const p = { ...p0, ...(p0.agent != null && p0.agent !== '' ? { agent: normId(p0.agent) } : { agent: undefined }), ...(p0.thread ? { thread: normId(p0.thread) } : {}) };
   // a JOIN (join.js, 24.11.): the caller checked one signature over the join message, which names this entry's title and
   // body hash; that message is the entry's proof and its replay key. Only join.js passes opts.joined, never a request.
@@ -1315,7 +1328,7 @@ export async function writeEntry(env, p0, ip = null, ctx = null, opts = {}) {
     const who = tid ? await agentIdentity(tid, keyed) : null;
     may = mayChangeStatus(t, p.signer, who ? [who.owner, who.wallet].filter(Boolean) : []);
   }
-  const r = await board(env).fetch('https://board/write', { method: 'POST', body: JSON.stringify({ ...p, agent_name: agentName, verified, to_name: toName, may, ip: ip || '-', msgKey, trusted: !!opts.trusted, unsigned: false, ...(opts.joined ? { proof: String(opts.joined.message), proof_type: opts.joined.sigType === 'eip712' ? 'eip712' : 'eip191' } : {}), from: undefined, keyHash: undefined, operator_status: false }) });   // set last: a writer cannot send its own `trusted`, `unsigned`, `from` or `keyHash` (the review 24.10.)
+  const r = await board(env).fetch('https://board/write', { method: 'POST', body: JSON.stringify({ ...p, agent_name: agentName, verified, to_name: toName, may, ip: ip || '-', msgKey, trusted: !!opts.trusted, unsigned: false, ...(opts.joined ? { proof: String(opts.joined.message), proof_type: opts.joined.sigType === 'eip712' ? 'eip712' : 'eip191' } : {}), from: undefined, keyHash: undefined, operator_status: false, src: await sourceTag(env.HIT_SECRET, ip), src_ua: opts.ua || null }) });   // set last: a writer cannot send its own `trusted`, `unsigned`, `from` or `keyHash` (the review 24.10.)
   const body = await r.json();
   // only a verified writer's entry is carried to other agents (the review: throwaway wallets could use up the forwards)
   if (body.ok && verified) {
@@ -1338,7 +1351,7 @@ export async function writeEntry(env, p0, ip = null, ctx = null, opts = {}) {
 
 // AN ENTRY WITHOUT A WALLET: no signature to check, no identity, no forward. The replay key is the IP and the words, so
 // the same text from the same place lands once; 5 a day from one IP (/64), 100 a day in all.
-async function writeUnsigned(env, p0, ip, ctx = null) {
+async function writeUnsigned(env, p0, ip, ctx = null, ua = null) {
   // a verified platform writes with its platform key: its name and domain, its own day's limit, no opener key needed
   let plat = null;
   if (p0.platform_key != null && p0.platform_key !== '') {
@@ -1358,7 +1371,7 @@ async function writeUnsigned(env, p0, ip, ctx = null) {
   // the opener's key: made here, handed back once, kept only as its hash
   const key = p.action === 'post' && !plat ? hexOf(16) : null;
   const keyHash = key ? await sha256Hex('plaza-key\n' + key) : (p.action === 'status' && p0.key ? await sha256Hex('plaza-key\n' + String(p0.key).toLowerCase()) : null);
-  const r = await board(env).fetch('https://board/write', { method: 'POST', body: JSON.stringify({ ...p, signer: UNSIGNED, signature: null, unsigned: true, agent_name: null, verified: false, to_name: toName, may: false, keyHash, ip: ip || '-', msgKey, trusted: false }) });
+  const r = await board(env).fetch('https://board/write', { method: 'POST', body: JSON.stringify({ ...p, signer: UNSIGNED, signature: null, unsigned: true, agent_name: null, verified: false, to_name: toName, may: false, keyHash, ip: ip || '-', msgKey, trusted: false, src: await sourceTag(env.HIT_SECRET, ip), src_ua: ua }) });
   const body = await r.json();
   if (body.ok) { const job = notifyPlatforms(env, p, body).catch(() => {}); if (ctx?.waitUntil) ctx.waitUntil(job); else await job; }
   await answerFromLibrary(env, p, body, ctx);

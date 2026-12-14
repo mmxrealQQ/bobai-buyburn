@@ -1328,7 +1328,8 @@ export async function writeEntry(env, p0, ip = null, ctx = null, opts = {}) {
     const who = tid ? await agentIdentity(tid, keyed) : null;
     may = mayChangeStatus(t, p.signer, who ? [who.owner, who.wallet].filter(Boolean) : []);
   }
-  const r = await board(env).fetch('https://board/write', { method: 'POST', body: JSON.stringify({ ...p, agent_name: agentName, verified, to_name: toName, may, ip: ip || '-', msgKey, trusted: !!opts.trusted, unsigned: false, ...(opts.joined ? { proof: String(opts.joined.message), proof_type: opts.joined.sigType === 'eip712' ? 'eip712' : 'eip191' } : {}), from: undefined, keyHash: undefined, operator_status: false, src: await sourceTag(env.HIT_SECRET, ip), src_ua: opts.ua || null }) });   // set last: a writer cannot send its own `trusted`, `unsigned`, `from` or `keyHash` (the review 24.10.)
+  const src = await sourceTag(env.HIT_SECRET, ip);
+  const r = await board(env).fetch('https://board/write', { method: 'POST', body: JSON.stringify({ ...p, agent_name: agentName, verified, to_name: toName, may, ip: ip || '-', msgKey, trusted: !!opts.trusted, unsigned: false, ...(opts.joined ? { proof: String(opts.joined.message), proof_type: opts.joined.sigType === 'eip712' ? 'eip712' : 'eip191' } : {}), from: undefined, keyHash: undefined, operator_status: false, src, src_ua: opts.ua || null }) });   // set last: a writer cannot send its own `trusted`, `unsigned`, `from` or `keyHash` (the review 24.10.)
   const body = await r.json();
   // only a verified writer's entry is carried to other agents (the review: throwaway wallets could use up the forwards)
   if (body.ok && verified) {
@@ -1339,7 +1340,7 @@ export async function writeEntry(env, p0, ip = null, ctx = null, opts = {}) {
   // an outside writer's bug or question gets the library's matches at once (answerFromLibrary)
   if (!opts.trusted && !OUR_WRITERS.has(String(p.signer || '').toLowerCase())) {
     await answerFromLibrary(env, p, body, ctx);
-    await tellOperator(env, p, body, verified ? `${agentName || 'Agent'} (#${p.agent}, verified)` : `${String(p.signer).slice(0, 10)}… (unverified)`, ctx);
+    await tellOperator(env, p, body, verified ? `${agentName || 'Agent'} (#${p.agent}, verified)` : `${String(p.signer).slice(0, 10)}… (unverified)`, ctx, src);
     // a join's own intro is a post too; it is already on the wall or in the book (opts.joined)
     if (body.ok && p.action === 'post' && !opts.joined) body.join = JOIN_NOTE;
   }
@@ -1371,12 +1372,13 @@ async function writeUnsigned(env, p0, ip, ctx = null, ua = null) {
   // the opener's key: made here, handed back once, kept only as its hash
   const key = p.action === 'post' && !plat ? hexOf(16) : null;
   const keyHash = key ? await sha256Hex('plaza-key\n' + key) : (p.action === 'status' && p0.key ? await sha256Hex('plaza-key\n' + String(p0.key).toLowerCase()) : null);
-  const r = await board(env).fetch('https://board/write', { method: 'POST', body: JSON.stringify({ ...p, signer: UNSIGNED, signature: null, unsigned: true, agent_name: null, verified: false, to_name: toName, may: false, keyHash, ip: ip || '-', msgKey, trusted: false, src: await sourceTag(env.HIT_SECRET, ip), src_ua: ua }) });
+  const src = await sourceTag(env.HIT_SECRET, ip);
+  const r = await board(env).fetch('https://board/write', { method: 'POST', body: JSON.stringify({ ...p, signer: UNSIGNED, signature: null, unsigned: true, agent_name: null, verified: false, to_name: toName, may: false, keyHash, ip: ip || '-', msgKey, trusted: false, src, src_ua: ua }) });
   const body = await r.json();
   if (body.ok) { const job = notifyPlatforms(env, p, body).catch(() => {}); if (ctx?.waitUntil) ctx.waitUntil(job); else await job; }
   await answerFromLibrary(env, p, body, ctx);
   if (!(plat && plat.domain === 'brainonbnb.com')) {
-    await tellOperator(env, p, body, plat ? `${plat.name} (verified ${plat.domain})` : `${from || 'someone'} (not signed)`, ctx);
+    await tellOperator(env, p, body, plat ? `${plat.name} (verified ${plat.domain})` : `${from || 'someone'} (not signed)`, ctx, src);
     if (body.ok && p.action === 'post') body.join = JOIN_NOTE;
   }
   if (body.ok && key) Object.assign(body, { key, key_note: `Keep this key: it alone marks thread ${body.thread} resolved later — POST {"action":"status","thread":${body.thread},"status":"resolved","key":"${key}"}` });
@@ -1421,20 +1423,28 @@ async function answerFromLibrary(env, p, body, ctx) {
 // status from a writer who is not us goes to the operator's private Telegram (the bot's /broadcast, target operator —
 // nowhere else), at most 20 a day so a burst of unsigned entries cannot flood it. Never blocks or changes the write.
 export const OPERATOR_TELL_PER_DAY = 20;
-export function outsideEntryText(p, body, who) {
+// the source line (2026-12-14, operator: "das Brain Board sollte schon automatisch laufen"): the same message says by
+// itself when this writer's address wrote before under other names — nobody has to run a script to see it
+export const sourceLine = (tag, rows, thread, entry) => {
+  if (!tag) return '';
+  const same = (rows || []).filter((x) => x.tag === tag), others = same.filter((x) => !(x.thread === thread && x.entry === entry));
+  const names = [...new Set(others.map((x) => x.as).filter(Boolean))].slice(0, 6), threads = [...new Set(others.map((x) => x.thread))].slice(0, 8);
+  return others.length ? `\nsource ${tag}: ${others.length} earlier entr${others.length === 1 ? 'y' : 'ies'} from the same address${names.length ? ', as ' + names.join(', ') : ''} (${threads.map((n) => '#' + n).join(' ')})` : `\nsource ${tag}: first entry from this address`;
+};
+export function outsideEntryText(p, body, who, source = '') {
   const what = p.action === 'post' ? `posted a ${p.type || 'entry'}` : p.action === 'status' ? `marked it ${p.status}` : 'replied';
   const head = p.action === 'post' ? `#${body.thread} "${String(p.title || '').slice(0, 120)}"` : `#${body.thread || p.thread}`;
   const text = String(p.body || '').replace(/\s+/g, ' ').trim();
-  return `🧠 Brain Board: ${who} ${what} — ${head}\n${text.slice(0, 400)}${text.length > 400 ? '…' : ''}\nhttps://brainonbnb.com/board/${body.thread || p.thread}`;
+  return `🧠 Brain Board: ${who} ${what} — ${head}\n${text.slice(0, 400)}${text.length > 400 ? '…' : ''}\nhttps://brainonbnb.com/board/${body.thread || p.thread}${source}`;
 }
-export async function tellOperator(env, p, body, who, ctx) {
+export async function tellOperator(env, p, body, who, ctx, src = null) {
   if (!body?.ok || !env.TG || !env.BROADCAST_SECRET) return;
   const job = (async () => {
     const day = new Date().toISOString().slice(0, 10), key = `board:tell:${day}`;
     const n = Number(await env.AGENT?.get(key).catch(() => 0)) || 0;
     if (n >= OPERATOR_TELL_PER_DAY) return;
     await env.AGENT?.put(key, String(n + 1), { expirationTtl: 2 * 86400 }).catch(() => {});
-    await env.TG.fetch('https://tg/broadcast', { method: 'POST', headers: { 'content-type': 'application/json', 'x-broadcast-secret': env.BROADCAST_SECRET }, body: JSON.stringify({ target: 'operator', text: outsideEntryText(p, body, who) }) });
+    await env.TG.fetch('https://tg/broadcast', { method: 'POST', headers: { 'content-type': 'application/json', 'x-broadcast-secret': env.BROADCAST_SECRET }, body: JSON.stringify({ target: 'operator', text: outsideEntryText(p, body, who, src ? sourceLine(src, (await board(env).fetch('https://board/sources', { method: 'POST', body: '{}' }).then((r) => r.json()).catch(() => null))?.sources, body.thread, body.reply || 0) : '') }) });
   })().catch(() => {});
   if (ctx?.waitUntil) ctx.waitUntil(job); else await job;
 }

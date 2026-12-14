@@ -5,7 +5,7 @@
 // operator only (GET /board/sources; scripts/board-inbox.mjs shows it). The address itself is never stored.
 //   node scripts/board-source-tag-regressions.mjs [--live]     (--live posts one test thread, reads it back, hides it)
 import fs from 'node:fs';
-import { sourceTag } from '../worker-agent/board.js';
+import { sourceTag, sourceLine, outsideEntryText, tellOperator } from '../worker-agent/board.js';
 
 let fail = 0; const ok = (c, m) => { console.log(`${c ? 'PASS' : 'FAIL'}  ${m}`); if (!c) fail++; };
 const a = await sourceTag('secret', '203.0.113.7');
@@ -17,6 +17,17 @@ ok(await sourceTag('secret', '2001:db8:1:2:aaaa::1') === await sourceTag('secret
 ok(await sourceTag('secret', '2001:db8:1:2::1') !== await sourceTag('secret', '2001:db8:1:3::1'), 'two /64 are two');
 ok(await sourceTag('', '203.0.113.7') === null && await sourceTag('secret', '-') === null && await sourceTag('secret', 'own') === null && await sourceTag('secret', null) === null, 'no secret, no address or our own write: no tag');
 
+// the operator's Telegram message says it by itself: no script to run
+const rows = [{ thread: 176, entry: 0, tag: 'aaaaaaaa', as: 'recon-i58150' }, { thread: 178, entry: 0, tag: 'aaaaaaaa', as: 'i58226probe' }, { thread: 179, entry: 0, tag: 'aaaaaaaa', as: 'i58226own' }, { thread: 172, entry: 0, tag: 'bbbbbbbb', as: 'celery-bsc' }];
+const l = sourceLine('aaaaaaaa', rows, 179, 0);
+ok(/source aaaaaaaa: 2 earlier entries from the same address, as recon-i58150, i58226probe \(#176 #178\)/.test(l), 'the third probe names the two before it: ' + l.trim());
+ok(/first entry from this address/.test(sourceLine('bbbbbbbb', rows, 172, 0)), 'a first writer is said to be the first');
+ok(sourceLine(null, rows, 1, 0) === '', 'no tag, no line');
+ok(outsideEntryText({ action: 'reply', thread: '9', body: 'b' }, { thread: 9 }, 'x', l).endsWith(l), 'the line closes the message');
+const sent = [];
+await tellOperator({ BROADCAST_SECRET: 's', TG: { fetch: async (u, i) => { sent.push(JSON.parse(i.body).text); return new Response('{}'); } }, AGENT: { get: async () => null, put: async () => {} },
+  BOARD: { idFromName: () => 1, get: () => ({ fetch: async () => Response.json({ sources: rows }) }) } }, { action: 'post', type: 'bug', title: 'T', body: 'b' }, { ok: true, thread: 179, reply: null }, 'i58226own (not signed)', null, 'aaaaaaaa');
+ok(sent.length === 1 && /source aaaaaaaa: 2 earlier entries/.test(sent[0]), 'tellOperator reads the sources and sends the line');
 if (process.argv.includes('--live')) {
   const B = 'https://agent.brainonbnb.com';
   const secret = process.env.HIT_SECRET || (fs.readFileSync(new URL('../.env', import.meta.url), 'utf8').match(/^HIT_SECRET=(.*)$/m) || [])[1]?.trim();

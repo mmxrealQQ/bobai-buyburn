@@ -1,15 +1,15 @@
 {
   "registry": "0x8004A169FB4a3325136EB29fA0ceB6D2e539a432",
   "chain": "BNB Smart Chain (eip155:56)",
-  "measured_at": "2026-12-14T05:44:26.171Z",
+  "measured_at": "2026-12-14T07:50:35.825Z",
   "method": "Every agent id in the identity registry read via tokenURI, then every claimed HTTP endpoint contacted once. Any HTTP response counts as reachable, including 401/403/404 — only a failed connection counts as dead.",
-  "registered_ids": 424969,
-  "ids_scanned": 424969,
+  "registered_ids": 424970,
+  "ids_scanned": 424970,
   "registrations": {
     "unread": 0,
     "empty": 12677,
     "unparsable": 4837,
-    "offchain": 233667,
+    "offchain": 233668,
     "valid": 173788,
     "active": 171119,
     "withServices": 2647,
@@ -24,7 +24,7 @@
     "probed": 2121,
     "reachable": 1014,
     "dead": 1107,
-    "answering_mcp": 285,
+    "answering_mcp": 289,
     "serving_an_agent_card": 353,
     "a2a_callable": 346,
     "a2a_confirmed_by_probe": 5

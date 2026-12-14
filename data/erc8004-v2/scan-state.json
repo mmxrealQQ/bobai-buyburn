@@ -1,11 +1,11 @@
 {
-  "cursor": 424970,
-  "highestId": 424969,
+  "cursor": 424971,
+  "highestId": 424970,
   "counts": {
     "unread": 0,
     "empty": 12677,
     "unparsable": 4837,
-    "offchain": 233667,
+    "offchain": 233668,
     "valid": 173788,
     "active": 171119,
     "withServices": 2647,
@@ -16,6 +16,6 @@
     "x402": 13838
   },
   "startedAt": "2026-08-25T13:31:30.513Z",
-  "updatedAt": "2026-12-14T05:13:14.804Z",
+  "updatedAt": "2026-12-14T07:20:17.854Z",
   "pendingRetry": []
 }

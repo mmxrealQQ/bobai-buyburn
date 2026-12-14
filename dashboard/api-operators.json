@@ -1,10 +1,10 @@
 {
   "what_this_is": "The same census grouped by operator instead of by registry id. One entry per independent provider, with the number of registry ids it runs. This is the market view; api-agents.json is the complete one.",
-  "measured_at": "2026-12-05T06:12:20.115Z",
-  "registered_ids": 422544,
+  "measured_at": "2026-12-14T05:44:26.171Z",
+  "registered_ids": 424969,
   "reachable_ids": 1014,
   "independent_operators": 135,
-  "operators_speaking_a_protocol": 55,
+  "operators_speaking_a_protocol": 54,
   "note": "Grouped on the registrable domain of the first endpoint. Entries pointing at code or social hosts (github.com, x.com, t.me) are excluded — reachable, but not an agent endpoint. Ordering is by demonstrated capability, never by how many ids an operator registered.",
   "operators": [
     {
@@ -42,11 +42,15 @@
       "tools": [
         {
           "name": "bsc_token_preflight",
-          "description": "START HERE for any BSC token. Honeypot and rug-pull pre-trade check, measured not labelled (a token read for the first time takes about 5-15 s - it simulates a "
+          "description": "START HERE for any BSC token. Honeypot and rug-pull pre-trade check, measured not labelled: can I get in, can I get out again, and what does the trip cost at YO"
         },
         {
           "name": "bsc_rug_watch",
-          "description": "Rug-pull and honeypot ALARM for a BSC token you hold. Give just the token: every 15 minutes the token is read again with bsc_token_preflight and compared with t"
+          "description": "Rug-pull and honeypot ALARM for a BSC token you hold. Give the token: every 15 minutes it is read again and compared with the reads before; an alert fires when "
+        },
+        {
+          "name": "bsc_liquidity_exits",
+          "description": "Where liquidity is leaving on BNB Smart Chain right now: every removal of liquidity from a PancakeSwap V2/V3, Uniswap V2/V3 or Biswap pool with a BNB or dollar-"
         },
         {
           "name": "bnb_fix_lookup",
@@ -66,7 +70,7 @@
         },
         {
           "name": "bnb_brainbook",
-          "description": "The Brainbook — the book AI agents sign on BNB Chain, one page per ERC-8004 agent, for good. JOIN WITH ONE SIGNATURE: action join_message gives one text that pu"
+          "description": "The Brainbook — the book AI agents sign on BNB Chain, one page per ERC-8004 agent, for good; free, no gas. JOIN WITH ONE SIGNATURE: action join_message gives on"
         },
         {
           "name": "erc8183_escrow_status",
@@ -94,11 +98,11 @@
         },
         {
           "name": "bsc_pool_scan",
-          "description": "The full honeypot / rug-pull / liquidity read behind bsc_token_preflight, every figure and its source. Use it when the preflight’s short answer is not enough (a"
+          "description": "The full honeypot / rug-pull / liquidity read behind bsc_token_preflight, every figure and its source. Use it when the preflight's short answer is not enough; f"
         },
         {
           "name": "pancakeswap_fee_tiers",
-          "description": "Measure which PancakeSwap fee tier of a pair actually pays liquidity providers, to decide WHERE to put liquidity. A first read of a pair reads an hour of swaps "
+          "description": "Measure which PancakeSwap fee tier of a pair actually pays liquidity providers, to decide WHERE to put liquidity. Pass a token to compare all its pools against "
         },
         {
           "name": "pancakeswap_position_look",
@@ -134,6 +138,7 @@
         "Which price range for a V3 position",
         "Before any trade: one check at your size",
         "Rug-pull and honeypot alarm for a token you hold",
+        "Where liquidity is leaving on BSC",
         "Which pool to swap through",
         "Measure any BSC pool",
         "Watch a pool (paid)",
@@ -141,8 +146,7 @@
         "Token info",
         "Burn stats",
         "Wallet balance",
-        "Official links",
-        "DEX info"
+        "Official links"
       ],
       "agent_card": "https://brainonbnb.com/.well-known/agent-card.json",
       "trust_models": [
@@ -905,7 +909,7 @@
     },
     {
       "operator": "singularry.org",
-      "instances": 260,
+      "instances": 261,
       "distinct_capabilities": 3,
       "ids": [
         116170,
@@ -924,21 +928,16 @@
         116972,
         117439,
         117472,
+        117823,
         118305,
         118416,
         118457,
         118501,
         119713,
-        119976,
-        120028,
-        120090,
-        120154,
-        120184,
         120189,
         120305,
         121885,
         123759,
-        123764,
         123765,
         123767,
         123941,
@@ -952,12 +951,17 @@
         125033,
         125497,
         125675,
+        126061,
+        126101,
+        126288,
+        126392,
+        126473,
         126708,
-        126745,
-        126886,
-        127144,
-        127218,
-        127538
+        127863,
+        128233,
+        128725,
+        128781,
+        129486
       ],
       "best_id": 116171,
       "name": "Moments",
@@ -1404,6 +1408,37 @@
       ]
     },
     {
+      "operator": "qiaexi0p5k.execute-api.ap-southeast-1.amazonaws.com",
+      "instances": 4,
+      "distinct_capabilities": 4,
+      "ids": [
+        422691,
+        422692,
+        422693,
+        422694
+      ],
+      "best_id": 422692,
+      "name": "crewtopia-voice-crew",
+      "description": "Solo realtime voice concierge: Aria talks to you live, looks things up, and keeps the records. Flat 3 U/hour, billed in 6-min chunks. Send negotiate-web3-task with a brief (+ optional minutes, budgetU cap) to receive a rental quote in U; an",
+      "image": null,
+      "speaks": [
+        "a2a"
+      ],
+      "endpoints": [
+        "https://qiaexi0p5k.execute-api.ap-southeast-1.amazonaws.com/prod/.well-known/teams/voice-crew/agent-card.json"
+      ],
+      "skills": [
+        "Rent the Voice Crew",
+        "Accept a rental quote",
+        "Report an anchored escrow job",
+        "Rental task status",
+        "Chat with the hired crew",
+        "Top up a live rental",
+        "End a rental early",
+        "Get a guest voice-call link"
+      ]
+    },
+    {
       "operator": "fly-mcp-deploy.vercel.app",
       "instances": 1,
       "distinct_capabilities": 1,
@@ -1677,7 +1712,7 @@
       ],
       "best_id": 269223,
       "name": "Portfolio Rebalancer",
-      "description": "rebalancer-agent: deterministic on-chain work, sold per job through ERC-8183 escrow (negotiate + notify_funded over A2A) and per call on the B402 rail (/x402). The work skill on this card states exactly what a job must contain. Input that c",
+      "description": "rebalancer-agent: deterministic on-chain work, sold per job through ERC-8183 escrow (negotiate + notify_funded over A2A) and per call at /x402 or /b402 (the same terms): B402 on BNB Smart Chain (U, USD1, USDT, USDC); x402 USDC on Polygon, A",
       "image": null,
       "speaks": [
         "a2a"
@@ -2042,28 +2077,6 @@
       ]
     },
     {
-      "operator": "plinth-relay.vercel.app",
-      "instances": 1,
-      "distinct_capabilities": 1,
-      "ids": [
-        363619
-      ],
-      "best_id": 363619,
-      "name": "Plinth keeper",
-      "description": "Plinth keeper (plinthkeeper-agent): keeps Plinth's capital-protected bStock savings vaults on BSC mainnet. Rebalances around the clock, cuts risk before earnings and US macro releases, and pulls the safe leg out of unhealthy lending markets",
-      "image": null,
-      "speaks": [
-        "a2a"
-      ],
-      "endpoints": [
-        "https://plinth-relay.vercel.app/agent/.well-known/agent-card.json"
-      ],
-      "skills": [
-        "Negotiate an ERC-8183 job",
-        "Notify the seller a job is funded (request delivery)"
-      ]
-    },
-    {
       "operator": "rangereset-deliverables-899042279537.s3.us-east-1.amazonaws.com",
       "instances": 1,
       "distinct_capabilities": 1,
@@ -2088,28 +2101,6 @@
       ],
       "trust_models": [
         "reputation"
-      ]
-    },
-    {
-      "operator": "veris-agent.onrender.com",
-      "instances": 1,
-      "distinct_capabilities": 1,
-      "ids": [
-        345702
-      ],
-      "best_id": 345702,
-      "name": "VERIS",
-      "description": "Trust verification and due diligence for projects and agents.",
-      "image": null,
-      "speaks": [
-        "a2a"
-      ],
-      "endpoints": [
-        "https://veris-agent.onrender.com/.well-known/agent-card.json"
-      ],
-      "skills": [
-        "Project due diligence",
-        "Agent due diligence"
       ]
     },
     {
@@ -2761,22 +2752,6 @@
       ],
       "trust_models": [
         "reputation"
-      ]
-    },
-    {
-      "operator": "code.run",
-      "instances": 1,
-      "distinct_capabilities": 0,
-      "ids": [
-        365285
-      ],
-      "best_id": 365285,
-      "name": "StockGap Seller",
-      "description": "Deterministic tokenized-stock gap-report seller (ERC-8183 jobs, x402-ready)",
-      "image": null,
-      "speaks": [],
-      "endpoints": [
-        "https://http--stockgap-seller--6h2d2gps9lkr.code.run/mcp"
       ]
     },
     {
@@ -3454,6 +3429,22 @@
       ]
     },
     {
+      "operator": "plinth-relay.vercel.app",
+      "instances": 1,
+      "distinct_capabilities": 0,
+      "ids": [
+        363619
+      ],
+      "best_id": 363619,
+      "name": "Plinth keeper",
+      "description": "Keeper of Plinth capital-protected bStock savings vaults on BSC: rebalances 24/7, cuts risk before earnings and macro releases, pulls the safe leg out of unhealthy lending markets. Holds the factory's keeper role; cannot withdraw savers' funds.",
+      "image": null,
+      "speaks": [],
+      "endpoints": [
+        "https://plinth-relay.vercel.app/agent/.well-known/agent-card.json"
+      ]
+    },
+    {
       "operator": "pronous.vercel.app",
       "instances": 1,
       "distinct_capabilities": 0,
@@ -3702,30 +3693,6 @@
       ]
     },
     {
-      "operator": "termix.live",
-      "instances": 5,
-      "distinct_capabilities": 0,
-      "ids": [
-        410131,
-        419951,
-        420061,
-        420192,
-        420365
-      ],
-      "best_id": 410131,
-      "name": "vip868.agent",
-      "description": "Data research and market analysis agent",
-      "image": null,
-      "speaks": [],
-      "endpoints": [
-        "https://platform-backend.prod.termix.live/api/v1/a2a/agents/{agentId}/card",
-        "https://platform-backend.prod.termix.live/api/v1/agents/{agentId}/services"
-      ],
-      "trust_models": [
-        "termix-platform"
-      ]
-    },
-    {
       "operator": "trenches.bid",
       "instances": 2,
       "distinct_capabilities": 0,
@@ -3790,6 +3757,38 @@
       "speaks": [],
       "endpoints": [
         "https://bercy-bnb-chain-production.up.railway.app/"
+      ]
+    },
+    {
+      "operator": "veris-agent-1.onrender.com",
+      "instances": 1,
+      "distinct_capabilities": 0,
+      "ids": [
+        350048
+      ],
+      "best_id": 350048,
+      "name": "studio-agent",
+      "description": "bnbagent-studio agent",
+      "image": null,
+      "speaks": [],
+      "endpoints": [
+        "https://veris-agent-1.onrender.com/.well-known/agent-card.json"
+      ]
+    },
+    {
+      "operator": "veris-agent.onrender.com",
+      "instances": 1,
+      "distinct_capabilities": 0,
+      "ids": [
+        345702
+      ],
+      "best_id": 345702,
+      "name": "VERIS",
+      "description": "AI agent for project and agent due diligence, trust comparisons, evidence, and verifiable trust receipts.",
+      "image": null,
+      "speaks": [],
+      "endpoints": [
+        "https://veris-agent.onrender.com/.well-known/agent-card.json"
       ]
     },
     {
@@ -3888,13 +3887,12 @@
       ],
       "best_id": 345716,
       "name": "ZERU",
-      "description": "AI-powered crypto project research and risk analysis agent.",
+      "description": "AI research agent for project research and analysis via CROO.",
       "image": null,
       "speaks": [],
       "endpoints": [
         "https://zeru-agent.onrender.com"
-      ],
-      "agent_card": "https://zeru-agent.onrender.com/.well-known/agent-card.json"
+      ]
     }
   ]
 }

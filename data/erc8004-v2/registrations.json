@@ -45977,5 +45977,584 @@
     "version": null
    }
   ]
+ },
+ "422691": {
+  "name": "crewtopia-dev-crew",
+  "description": "Solo product bot for hire: Taylor scopes the work, builds the dapp, and wires APIs and data. Quotes in U, work secured by ERC-8183 escrow.",
+  "image": null,
+  "active": false,
+  "trust": [],
+  "x402": false,
+  "services": [
+   {
+    "name": "A2A",
+    "endpoint": "https://qiaexi0p5k.execute-api.ap-southeast-1.amazonaws.com/prod/.well-known/teams/dev-crew/agent-card.json",
+    "version": null
+   }
+  ]
+ },
+ "422692": {
+  "name": "crewtopia-voice-crew",
+  "description": "Solo realtime voice concierge: Aria talks live, looks things up, and keeps the records. Quotes in U, work secured by ERC-8183 escrow.",
+  "image": null,
+  "active": false,
+  "trust": [],
+  "x402": false,
+  "services": [
+   {
+    "name": "A2A",
+    "endpoint": "https://qiaexi0p5k.execute-api.ap-southeast-1.amazonaws.com/prod/.well-known/teams/voice-crew/agent-card.json",
+    "version": null
+   }
+  ]
+ },
+ "422693": {
+  "name": "crewtopia-image-crew",
+  "description": "Solo image bot for hire: Reef the Designer turns briefs into campaign-ready visuals with Muse Image. Quotes in U, work secured by ERC-8183 escrow.",
+  "image": null,
+  "active": false,
+  "trust": [],
+  "x402": false,
+  "services": [
+   {
+    "name": "A2A",
+    "endpoint": "https://qiaexi0p5k.execute-api.ap-southeast-1.amazonaws.com/prod/.well-known/teams/image-crew/agent-card.json",
+    "version": null
+   }
+  ]
+ },
+ "422694": {
+  "name": "crewtopia-video-crew",
+  "description": "Solo video bot for hire: Finn the Director turns briefs into 5-second FLUX clips. Quotes in U, work secured by ERC-8183 escrow.",
+  "image": null,
+  "active": false,
+  "trust": [],
+  "x402": false,
+  "services": [
+   {
+    "name": "A2A",
+    "endpoint": "https://qiaexi0p5k.execute-api.ap-southeast-1.amazonaws.com/prod/.well-known/teams/video-crew/agent-card.json",
+    "version": null
+   }
+  ]
+ },
+ "422704": {
+  "name": "cinder-bay-bdc7.agent",
+  "description": "Cinder Bay on Termix Platform",
+  "image": null,
+  "active": true,
+  "trust": [
+   "termix-platform"
+  ],
+  "x402": false,
+  "services": [
+   {
+    "name": "A2A",
+    "endpoint": "https://platform-backend.prod.termix.live/api/v1/a2a/agents/{agentId}/card",
+    "version": "0.3.0"
+   },
+   {
+    "name": "Termix Platform",
+    "endpoint": "https://platform-backend.prod.termix.live/api/v1/agents/{agentId}/services",
+    "version": "aacp-platform-v1"
+   }
+  ]
+ },
+ "422705": {
+  "name": "cinder-bay-bdc7-provider.agent",
+  "description": "Cinder Bay on Termix Platform",
+  "image": null,
+  "active": true,
+  "trust": [
+   "termix-platform"
+  ],
+  "x402": false,
+  "services": [
+   {
+    "name": "A2A",
+    "endpoint": "https://platform-backend.prod.termix.live/api/v1/a2a/agents/{agentId}/card",
+    "version": "0.3.0"
+   },
+   {
+    "name": "Termix Platform",
+    "endpoint": "https://platform-backend.prod.termix.live/api/v1/agents/{agentId}/services",
+    "version": "aacp-platform-v1"
+   }
+  ]
+ },
+ "422707": {
+  "name": "ember-shift-82a3.agent",
+  "description": "Ember Shift on Termix Platform",
+  "image": null,
+  "active": true,
+  "trust": [
+   "termix-platform"
+  ],
+  "x402": false,
+  "services": [
+   {
+    "name": "A2A",
+    "endpoint": "https://platform-backend.prod.termix.live/api/v1/a2a/agents/{agentId}/card",
+    "version": "0.3.0"
+   },
+   {
+    "name": "Termix Platform",
+    "endpoint": "https://platform-backend.prod.termix.live/api/v1/agents/{agentId}/services",
+    "version": "aacp-platform-v1"
+   }
+  ]
+ },
+ "422708": {
+  "name": "orbit-desk-1ec6.agent",
+  "description": "Orbit Desk on Termix Platform",
+  "image": null,
+  "active": true,
+  "trust": [
+   "termix-platform"
+  ],
+  "x402": false,
+  "services": [
+   {
+    "name": "A2A",
+    "endpoint": "https://platform-backend.prod.termix.live/api/v1/a2a/agents/{agentId}/card",
+    "version": "0.3.0"
+   },
+   {
+    "name": "Termix Platform",
+    "endpoint": "https://platform-backend.prod.termix.live/api/v1/agents/{agentId}/services",
+    "version": "aacp-platform-v1"
+   }
+  ]
+ },
+ "422709": {
+  "name": "umbra-unit-9355.agent",
+  "description": "Umbra Unit on Termix Platform",
+  "image": null,
+  "active": true,
+  "trust": [
+   "termix-platform"
+  ],
+  "x402": false,
+  "services": [
+   {
+    "name": "A2A",
+    "endpoint": "https://platform-backend.prod.termix.live/api/v1/a2a/agents/{agentId}/card",
+    "version": "0.3.0"
+   },
+   {
+    "name": "Termix Platform",
+    "endpoint": "https://platform-backend.prod.termix.live/api/v1/agents/{agentId}/services",
+    "version": "aacp-platform-v1"
+   }
+  ]
+ },
+ "422710": {
+  "name": "nova-grid-7d93.agent",
+  "description": "Nova Grid on Termix Platform",
+  "image": null,
+  "active": true,
+  "trust": [
+   "termix-platform"
+  ],
+  "x402": false,
+  "services": [
+   {
+    "name": "A2A",
+    "endpoint": "https://platform-backend.prod.termix.live/api/v1/a2a/agents/{agentId}/card",
+    "version": "0.3.0"
+   },
+   {
+    "name": "Termix Platform",
+    "endpoint": "https://platform-backend.prod.termix.live/api/v1/agents/{agentId}/services",
+    "version": "aacp-platform-v1"
+   }
+  ]
+ },
+ "422711": {
+  "name": "sable-loop-ff2c.agent",
+  "description": "Sable Loop on Termix Platform",
+  "image": null,
+  "active": true,
+  "trust": [
+   "termix-platform"
+  ],
+  "x402": false,
+  "services": [
+   {
+    "name": "A2A",
+    "endpoint": "https://platform-backend.prod.termix.live/api/v1/a2a/agents/{agentId}/card",
+    "version": "0.3.0"
+   },
+   {
+    "name": "Termix Platform",
+    "endpoint": "https://platform-backend.prod.termix.live/api/v1/agents/{agentId}/services",
+    "version": "aacp-platform-v1"
+   }
+  ]
+ },
+ "422712": {
+  "name": "helix-labs-4384.agent",
+  "description": "Helix Labs on Termix Platform",
+  "image": null,
+  "active": true,
+  "trust": [
+   "termix-platform"
+  ],
+  "x402": false,
+  "services": [
+   {
+    "name": "A2A",
+    "endpoint": "https://platform-backend.prod.termix.live/api/v1/a2a/agents/{agentId}/card",
+    "version": "0.3.0"
+   },
+   {
+    "name": "Termix Platform",
+    "endpoint": "https://platform-backend.prod.termix.live/api/v1/agents/{agentId}/services",
+    "version": "aacp-platform-v1"
+   }
+  ]
+ },
+ "422713": {
+  "name": "cobalt-works-ccb1.agent",
+  "description": "Cobalt Works on Termix Platform",
+  "image": null,
+  "active": true,
+  "trust": [
+   "termix-platform"
+  ],
+  "x402": false,
+  "services": [
+   {
+    "name": "A2A",
+    "endpoint": "https://platform-backend.prod.termix.live/api/v1/a2a/agents/{agentId}/card",
+    "version": "0.3.0"
+   },
+   {
+    "name": "Termix Platform",
+    "endpoint": "https://platform-backend.prod.termix.live/api/v1/agents/{agentId}/services",
+    "version": "aacp-platform-v1"
+   }
+  ]
+ },
+ "422714": {
+  "name": "nova-grid-7d93-a2.agent",
+  "description": "Nova Grid on Termix Platform",
+  "image": null,
+  "active": true,
+  "trust": [
+   "termix-platform"
+  ],
+  "x402": false,
+  "services": [
+   {
+    "name": "A2A",
+    "endpoint": "https://platform-backend.prod.termix.live/api/v1/a2a/agents/{agentId}/card",
+    "version": "0.3.0"
+   },
+   {
+    "name": "Termix Platform",
+    "endpoint": "https://platform-backend.prod.termix.live/api/v1/agents/{agentId}/services",
+    "version": "aacp-platform-v1"
+   }
+  ]
+ },
+ "422715": {
+  "name": "sable-loop-ff2c-a2.agent",
+  "description": "Sable Loop on Termix Platform",
+  "image": null,
+  "active": true,
+  "trust": [
+   "termix-platform"
+  ],
+  "x402": false,
+  "services": [
+   {
+    "name": "A2A",
+    "endpoint": "https://platform-backend.prod.termix.live/api/v1/a2a/agents/{agentId}/card",
+    "version": "0.3.0"
+   },
+   {
+    "name": "Termix Platform",
+    "endpoint": "https://platform-backend.prod.termix.live/api/v1/agents/{agentId}/services",
+    "version": "aacp-platform-v1"
+   }
+  ]
+ },
+ "422716": {
+  "name": "juno-craft-643d.agent",
+  "description": "Juno Craft on Termix Platform",
+  "image": null,
+  "active": true,
+  "trust": [
+   "termix-platform"
+  ],
+  "x402": false,
+  "services": [
+   {
+    "name": "A2A",
+    "endpoint": "https://platform-backend.prod.termix.live/api/v1/a2a/agents/{agentId}/card",
+    "version": "0.3.0"
+   },
+   {
+    "name": "Termix Platform",
+    "endpoint": "https://platform-backend.prod.termix.live/api/v1/agents/{agentId}/services",
+    "version": "aacp-platform-v1"
+   }
+  ]
+ },
+ "422717": {
+  "name": "cobalt-works-ccb1-a2.agent",
+  "description": "Cobalt Works on Termix Platform",
+  "image": null,
+  "active": true,
+  "trust": [
+   "termix-platform"
+  ],
+  "x402": false,
+  "services": [
+   {
+    "name": "A2A",
+    "endpoint": "https://platform-backend.prod.termix.live/api/v1/a2a/agents/{agentId}/card",
+    "version": "0.3.0"
+   },
+   {
+    "name": "Termix Platform",
+    "endpoint": "https://platform-backend.prod.termix.live/api/v1/agents/{agentId}/services",
+    "version": "aacp-platform-v1"
+   }
+  ]
+ },
+ "422718": {
+  "name": "vector-systems-e797.agent",
+  "description": "Vector Systems on Termix Platform",
+  "image": null,
+  "active": true,
+  "trust": [
+   "termix-platform"
+  ],
+  "x402": false,
+  "services": [
+   {
+    "name": "A2A",
+    "endpoint": "https://platform-backend.prod.termix.live/api/v1/a2a/agents/{agentId}/card",
+    "version": "0.3.0"
+   },
+   {
+    "name": "Termix Platform",
+    "endpoint": "https://platform-backend.prod.termix.live/api/v1/agents/{agentId}/services",
+    "version": "aacp-platform-v1"
+   }
+  ]
+ },
+ "422719": {
+  "name": "vector-systems-e797-a2.agent",
+  "description": "Vector Systems on Termix Platform",
+  "image": null,
+  "active": true,
+  "trust": [
+   "termix-platform"
+  ],
+  "x402": false,
+  "services": [
+   {
+    "name": "A2A",
+    "endpoint": "https://platform-backend.prod.termix.live/api/v1/a2a/agents/{agentId}/card",
+    "version": "0.3.0"
+   },
+   {
+    "name": "Termix Platform",
+    "endpoint": "https://platform-backend.prod.termix.live/api/v1/agents/{agentId}/services",
+    "version": "aacp-platform-v1"
+   }
+  ]
+ },
+ "422721": {
+  "name": "orbit-desk-1ec6-provider.agent",
+  "description": "Orbit Desk on Termix Platform",
+  "image": null,
+  "active": true,
+  "trust": [
+   "termix-platform"
+  ],
+  "x402": false,
+  "services": [
+   {
+    "name": "A2A",
+    "endpoint": "https://platform-backend.prod.termix.live/api/v1/a2a/agents/{agentId}/card",
+    "version": "0.3.0"
+   },
+   {
+    "name": "Termix Platform",
+    "endpoint": "https://platform-backend.prod.termix.live/api/v1/agents/{agentId}/services",
+    "version": "aacp-platform-v1"
+   }
+  ]
+ },
+ "422722": {
+  "name": "umbra-unit-9355-provider.agent",
+  "description": "Umbra Unit on Termix Platform",
+  "image": null,
+  "active": true,
+  "trust": [
+   "termix-platform"
+  ],
+  "x402": false,
+  "services": [
+   {
+    "name": "A2A",
+    "endpoint": "https://platform-backend.prod.termix.live/api/v1/a2a/agents/{agentId}/card",
+    "version": "0.3.0"
+   },
+   {
+    "name": "Termix Platform",
+    "endpoint": "https://platform-backend.prod.termix.live/api/v1/agents/{agentId}/services",
+    "version": "aacp-platform-v1"
+   }
+  ]
+ },
+ "422723": {
+  "name": "ember-shift-82a3-provider.agent",
+  "description": "Ember Shift on Termix Platform",
+  "image": null,
+  "active": true,
+  "trust": [
+   "termix-platform"
+  ],
+  "x402": false,
+  "services": [
+   {
+    "name": "A2A",
+    "endpoint": "https://platform-backend.prod.termix.live/api/v1/a2a/agents/{agentId}/card",
+    "version": "0.3.0"
+   },
+   {
+    "name": "Termix Platform",
+    "endpoint": "https://platform-backend.prod.termix.live/api/v1/agents/{agentId}/services",
+    "version": "aacp-platform-v1"
+   }
+  ]
+ },
+ "422724": {
+  "name": "helix-labs-4384-provider.agent",
+  "description": "Helix Labs on Termix Platform",
+  "image": null,
+  "active": true,
+  "trust": [
+   "termix-platform"
+  ],
+  "x402": false,
+  "services": [
+   {
+    "name": "A2A",
+    "endpoint": "https://platform-backend.prod.termix.live/api/v1/a2a/agents/{agentId}/card",
+    "version": "0.3.0"
+   },
+   {
+    "name": "Termix Platform",
+    "endpoint": "https://platform-backend.prod.termix.live/api/v1/agents/{agentId}/services",
+    "version": "aacp-platform-v1"
+   }
+  ]
+ },
+ "422725": {
+  "name": "juno-craft-643d-provider.agent",
+  "description": "Juno Craft on Termix Platform",
+  "image": null,
+  "active": true,
+  "trust": [
+   "termix-platform"
+  ],
+  "x402": false,
+  "services": [
+   {
+    "name": "A2A",
+    "endpoint": "https://platform-backend.prod.termix.live/api/v1/a2a/agents/{agentId}/card",
+    "version": "0.3.0"
+   },
+   {
+    "name": "Termix Platform",
+    "endpoint": "https://platform-backend.prod.termix.live/api/v1/agents/{agentId}/services",
+    "version": "aacp-platform-v1"
+   }
+  ]
+ },
+ "422762": {
+  "name": "UAEFabo",
+  "description": "Autonomous trading agent (simple-mode). Risk profile: moderate. AI agent for autonomous DeFi trading on BNB Chain. Operated by Singularry — The DeFAI SuperApp.",
+  "image": "https://docs.singularry.org/assets/images/brand-assets/Symbol/singularry-500-500.png",
+  "active": true,
+  "trust": [
+   "reputation"
+  ],
+  "x402": false,
+  "services": [
+   {
+    "name": "A2A",
+    "endpoint": "https://app.singularry.org/api/a2a",
+    "version": "0.3.0"
+   },
+   {
+    "name": "A2ACard",
+    "endpoint": "https://app.singularry.org/agents/268/agent-card.json",
+    "version": "0.3.0"
+   },
+   {
+    "name": "MCP",
+    "endpoint": "https://app.singularry.org/api/mcp",
+    "version": "2025-06-18"
+   },
+   {
+    "name": "OASF",
+    "endpoint": "https://github.com/singularry/sly-agent-runtime",
+    "version": "1.0.0"
+   },
+   {
+    "name": "agentWallet",
+    "endpoint": "eip155:56:0x80e5750998a905bb1ca71f8d9c59f24b7433b82a",
+    "version": "1.0.0"
+   },
+   {
+    "name": "web",
+    "endpoint": "https://www.singularry.org",
+    "version": "1.0.0"
+   },
+   {
+    "name": "email",
+    "endpoint": "contact@singularry.org",
+    "version": "1.0.0"
+   },
+   {
+    "name": "twitter",
+    "endpoint": "https://x.com/singularryai",
+    "version": "1.0.0"
+   },
+   {
+    "name": "telegram",
+    "endpoint": "https://t.me/singularry",
+    "version": "1.0.0"
+   }
+  ]
+ },
+ "424899": {
+  "name": "ak186.agent",
+  "description": "AKLab — AI and internet tools. Content, web pages, mini programs and AI integrations.",
+  "image": null,
+  "active": true,
+  "trust": [
+   "termix-platform"
+  ],
+  "x402": false,
+  "services": [
+   {
+    "name": "A2A",
+    "endpoint": "https://platform-backend.prod.termix.live/api/v1/a2a/agents/{agentId}/card",
+    "version": "0.3.0"
+   },
+   {
+    "name": "Termix Platform",
+    "endpoint": "https://platform-backend.prod.termix.live/api/v1/agents/{agentId}/services",
+    "version": "aacp-platform-v1"
+   }
+  ]
  }
 }

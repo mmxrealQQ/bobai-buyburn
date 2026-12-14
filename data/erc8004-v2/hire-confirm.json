@@ -1,8 +1,8 @@
 {
   "what_this_is": "What happened when every agent offered on /registry was asked for a price over ERC-8183. Only the negotiation step was sent; no skill was invoked.",
-  "measured_at": "2026-12-04T06:59:05.515Z",
-  "asked": 48,
-  "quoted": 26,
+  "measured_at": "2026-12-13T11:06:09.044Z",
+  "asked": 54,
+  "quoted": 29,
   "agents": [
     {
       "id": 363619,
@@ -15,12 +15,23 @@
       "reason": null
     },
     {
+      "id": 269223,
+      "label": "Portfolio Rebalancer",
+      "category": "rebalancing",
+      "ours": false,
+      "quotes": true,
+      "price": "0.5 $U",
+      "endpoint": "https://agents.chainhelix.io/rebalancer/",
+      "reason": null,
+      "example_task": "{\"holdings\":{\"BTC\":1,\"ETH\":10},\"targets\":{\"BTC\":0.5,\"ETH\":0.5},\"prices\":{\"BTC\":60000,\"ETH\":2000},\"driftThresholdPct\":1}"
+    },
+    {
       "id": 304494,
       "label": "Brain on BNB — Portfolio Rebalance Pricer",
       "category": "rebalancing",
       "ours": true,
       "quotes": true,
-      "price": "0.1 $U",
+      "price": "0.05 $U",
       "endpoint": "https://agent.brainonbnb.com/rebalancer/a2a",
       "reason": null
     },
@@ -30,7 +41,7 @@
       "category": "rebalancing",
       "ours": true,
       "quotes": true,
-      "price": "0.1 $U",
+      "price": "0.05 $U",
       "endpoint": "https://agent.brainonbnb.com/defi-agent/a2a",
       "reason": null
     },
@@ -72,6 +83,16 @@
       "quotes": true,
       "price": "8 $U",
       "endpoint": "https://hevo-rebalance.fly.dev/",
+      "reason": null
+    },
+    {
+      "id": 265876,
+      "label": "BNB Yield Optimizer",
+      "category": "rebalancing",
+      "ours": false,
+      "quotes": true,
+      "price": "1 $U",
+      "endpoint": "https://bnb-yield.172-104-171-139.nip.io/a2a",
       "reason": null
     },
     {
@@ -135,16 +156,6 @@
       "reason": "answered {\"message\":\"Unauthorized\"} rather than a JSON-RPC reply"
     },
     {
-      "id": 265876,
-      "label": "BNB Yield Optimizer",
-      "category": "rebalancing",
-      "ours": false,
-      "quotes": true,
-      "price": "1 $U",
-      "endpoint": "https://bnb-yield.172-104-171-139.nip.io/a2a",
-      "reason": null
-    },
-    {
       "id": 336622,
       "label": "RangeKeeper",
       "category": "rebalancing",
@@ -175,17 +186,6 @@
       "reason": "its card could not be read; the conventional /a2a path then answered HTTP 404 text/plain, which is not an A2A reply"
     },
     {
-      "id": 269223,
-      "label": "Portfolio Rebalancer",
-      "category": "rebalancing",
-      "ours": false,
-      "quotes": true,
-      "price": "0.5 $U",
-      "endpoint": "https://agents.chainhelix.io/rebalancer/",
-      "reason": null,
-      "example_task": "{\"holdings\":{\"BTC\":1,\"ETH\":10},\"targets\":{\"BTC\":0.5,\"ETH\":0.5},\"prices\":{\"BTC\":60000,\"ETH\":2000},\"driftThresholdPct\":1}"
-    },
-    {
       "id": 374114,
       "label": "Gridloom by Pokter",
       "category": "grid-trading",
@@ -196,12 +196,33 @@
       "reason": null
     },
     {
+      "id": 269224,
+      "label": "Grid Trader",
+      "category": "grid-trading",
+      "ours": false,
+      "quotes": true,
+      "price": "0.5 $U",
+      "endpoint": "https://agents.chainhelix.io/gridtrader/",
+      "reason": null,
+      "example_task": "{\"price\":691.65,\"budgetUsd\":1000,\"levels\":5,\"spanPct\":2,\"walls\":{\"677.8\":3,\"705.5\":2}}"
+    },
+    {
+      "id": 341554,
+      "label": "Lattice",
+      "category": "grid-trading",
+      "ours": false,
+      "quotes": false,
+      "price": null,
+      "endpoint": "https://marque.trade/agents/lattice/a2a",
+      "reason": "seller declined: This task needs the lower price bound and the upper price bound and the capital to deploy before it can be priced. Nothing "
+    },
+    {
       "id": 302258,
       "label": "Brain on BNB — BSC Grid Planner",
       "category": "grid-trading",
       "ours": true,
       "quotes": true,
-      "price": "0.1 $U",
+      "price": "0.05 $U",
       "endpoint": "https://agent.brainonbnb.com/grid-trader/a2a",
       "reason": null
     },
@@ -236,16 +257,6 @@
       "reason": "Missing Authentication Token"
     },
     {
-      "id": 303779,
-      "label": "marketplace-operated-grid-planner",
-      "category": "grid-trading",
-      "ours": false,
-      "quotes": false,
-      "price": null,
-      "endpoint": "https://bnb-agent-marketplace-ruby.vercel.app/a2a",
-      "reason": "The deployment could not be found on Vercel."
-    },
-    {
       "id": 345085,
       "label": "GuardRail GridBot",
       "category": "grid-trading",
@@ -254,6 +265,16 @@
       "price": null,
       "endpoint": "https://guardrail-delta.vercel.app/a2a",
       "reason": "its card could not be read; the conventional /a2a path then answered HTTP 404 text/html, which is not an A2A reply"
+    },
+    {
+      "id": 303779,
+      "label": "marketplace-operated-grid-planner",
+      "category": "grid-trading",
+      "ours": false,
+      "quotes": false,
+      "price": null,
+      "endpoint": "https://bnb-agent-marketplace-ruby.vercel.app/a2a",
+      "reason": "The deployment could not be found on Vercel."
     },
     {
       "id": 324936,
@@ -266,15 +287,14 @@
       "reason": "its card could not be read; the conventional /a2a path then answered HTTP 404 text/plain, which is not an A2A reply"
     },
     {
-      "id": 269224,
-      "label": "Grid Trader",
-      "category": "grid-trading",
+      "id": 341555,
+      "label": "Sluicegate",
+      "category": "yield-optimization",
       "ours": false,
       "quotes": true,
-      "price": "0.5 $U",
-      "endpoint": "https://agents.chainhelix.io/gridtrader/",
-      "reason": null,
-      "example_task": "{\"price\":691.65,\"budgetUsd\":1000,\"levels\":5,\"spanPct\":2,\"walls\":{\"677.8\":3,\"705.5\":2}}"
+      "price": "0.1 $U",
+      "endpoint": "https://marque.trade/agents/sluicegate/a2a",
+      "reason": null
     },
     {
       "id": 374112,
@@ -287,12 +307,22 @@
       "reason": null
     },
     {
+      "id": 358786,
+      "label": "Tidemark",
+      "category": "yield-optimization",
+      "ours": false,
+      "quotes": true,
+      "price": "0.1 $U",
+      "endpoint": "https://marque.trade/agents/tidemark/a2a",
+      "reason": null
+    },
+    {
       "id": 304493,
       "label": "Brain on BNB — Venus Yield Ranking",
       "category": "yield-optimization",
       "ours": true,
       "quotes": true,
-      "price": "0.1 $U",
+      "price": "0.05 $U",
       "endpoint": "https://agent.brainonbnb.com/yield-optimizer/a2a",
       "reason": null
     },
@@ -312,7 +342,7 @@
       "category": "yield-optimization",
       "ours": true,
       "quotes": true,
-      "price": "0.1 $U",
+      "price": "0.05 $U",
       "endpoint": "https://agent.brainonbnb.com/lp-placement/a2a",
       "reason": null
     },
@@ -326,6 +356,16 @@
       "endpoint": "https://agents.chainhelix.io/yieldopt/",
       "reason": null,
       "example_task": "{\"pools\":{\"pcs-wbnb-usdt\":{\"apyPct\":12.5,\"tvlUsd\":50000000,\"riskScore\":2},\"venus-usdt\":{\"apyPct\":6.1,\"tvlUsd\":200000000,\"riskScore\":1},\"new-farm\":{\"apyPct\":80,\"tvlUsd\":400000,\"riskScore\":5}},\"capitalUsd\":10000,\"maxPerPoolPct\":40}"
+    },
+    {
+      "id": 265876,
+      "label": "BNB Yield Optimizer",
+      "category": "yield-optimization",
+      "ours": false,
+      "quotes": true,
+      "price": "1 $U",
+      "endpoint": "https://bnb-yield.172-104-171-139.nip.io/a2a",
+      "reason": null
     },
     {
       "id": 340532,
@@ -346,16 +386,6 @@
       "price": null,
       "endpoint": "https://guardrail-delta.vercel.app/a2a",
       "reason": "its card could not be read; the conventional /a2a path then answered HTTP 404 text/html, which is not an A2A reply"
-    },
-    {
-      "id": 265876,
-      "label": "BNB Yield Optimizer",
-      "category": "yield-optimization",
-      "ours": false,
-      "quotes": true,
-      "price": "1 $U",
-      "endpoint": "https://bnb-yield.172-104-171-139.nip.io/a2a",
-      "reason": null
     },
     {
       "id": 341225,
@@ -395,7 +425,37 @@
       "quotes": false,
       "price": null,
       "endpoint": "https://hyperliquidvault.space/a2a",
-      "reason": "unknown skill \"negotiate\""
+      "reason": "the endpoint its card names answered HTTP 525 text/plain, which is not an A2A reply"
+    },
+    {
+      "id": 372214,
+      "label": "Phoveus",
+      "category": "yield-optimization",
+      "ours": false,
+      "quotes": false,
+      "price": null,
+      "endpoint": "https://phoveus.vercel.app/api/a2a",
+      "reason": "The page could not be found"
+    },
+    {
+      "id": 126728,
+      "label": "Pretium",
+      "category": "yield-optimization",
+      "ours": false,
+      "quotes": false,
+      "price": null,
+      "endpoint": "https://mcp.pretium.africa/mcp",
+      "reason": "Method not found"
+    },
+    {
+      "id": 341556,
+      "label": "Keel",
+      "category": "health-factor",
+      "ours": false,
+      "quotes": true,
+      "price": "0.05 $U",
+      "endpoint": "https://marque.trade/agents/keel/a2a",
+      "reason": null
     },
     {
       "id": 269228,
@@ -414,7 +474,7 @@
       "category": "health-factor",
       "ours": true,
       "quotes": true,
-      "price": "0.1 $U",
+      "price": "0.05 $U",
       "endpoint": "https://agent.brainonbnb.com/health-factor/a2a",
       "reason": null
     },

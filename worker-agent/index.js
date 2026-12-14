@@ -87,6 +87,7 @@ import { understand } from './understand.js';
 import { handleBoard, PlazaBoard, writeEntry, BOARD_HOW } from './board.js';
 export { PlazaBoard };
 export { ClaimLock } from './claim-lock.js';
+import { takeLock, releaseLock } from './claim-lock.js';
 import { summarize } from '../shared/job-summary.js';
 import { moneyFlow, flowLines, withArchive, ARCHIVE_KEY, capSeries, increaseIntoPosition } from '../shared/lp-flow.js';
 
@@ -1246,6 +1247,43 @@ const WATCH_TOOL = {
 // if production fails the caller has lost nothing they cannot retry with
 // support, whereas the reverse order lets a retry storm mint goods off one
 // payment. Returns { ok, tx, paid, from } or { ok:false, status, body }.
+// SEVERAL PERMITS ON ONE BALANCE (2026-12-14, the review after an outside probe). A Permit2 payment is accepted on a
+// simulation and settled by worker-lp within ten minutes. Until then the money is still in the payer's wallet, so the
+// simulation of a SECOND permit (another nonce) passes on the same coins: N signatures against one 0.05 USDC bought N
+// answers, and one settled. Now the payer's earlier payments that still wait in our queue are added up, and the wallet
+// must hold them and this one. Only 'pending' counts: a 'sent' one may have left the wallet already, and an honest
+// payer is never refused for money that is gone. A read that fails changes nothing (accepted as before). Returns the
+// reason, or null.
+export async function permit2Shortfall(env, inner, read = rpc) {
+  try {
+    const a = inner.permit2Authorization, from = String(a.from).toLowerCase(), token = String(a.permitted.token).toLowerCase(), need = BigInt(a.permitted.amount);
+    const self = QUEUE_PREFIX + permit2Id(inner);
+    const page = await env.AGENT.list({ prefix: `${QUEUE_PREFIX}permit2:${from}:`, limit: 100 });
+    let open = 0n, n = 0;
+    for (const k of page.keys) {
+      if (k.name === self) continue;   // this very payment, sent again
+      const rec = JSON.parse((await env.AGENT.get(k.name)) || 'null'), pa = rec && rec.payload && rec.payload.permit2Authorization;
+      if (!pa || rec.state !== 'pending' || String(pa.permitted.token).toLowerCase() !== token) continue;
+      open += BigInt(pa.permitted.amount); n++;
+    }
+    if (!n) return null;   // nothing waits: the simulation proved this one
+    const bal = BigInt(await read('eth_call', [{ to: token, data: '0x70a08231' + from.slice(2).padStart(64, '0') }, 'latest']));
+    return bal >= open + need ? null : `${n} earlier payment${n === 1 ? '' : 's'} from this wallet still wait${n === 1 ? 's' : ''} to be settled (within ten minutes), and its balance does not cover ${n === 1 ? 'it' : 'them'} and this one — send this again once ${n === 1 ? 'it has' : 'they have'} settled, or with more in the wallet. Nothing was charged.`;
+  } catch { return null; }
+}
+// a transfer's hash, read against our terms: USD1 first, then the second coin this resource takes (the same reading the
+// charge makes; also used before the work, sellAnswer)
+async function transferProof(env, proof, payTo, price, alt) {
+  let check = await verifyPayment(env, String(proof).trim(), payTo, price), asset = 'USD1';
+  // Not a USD1 payment at all? If a second coin is accepted for this
+  // resource, the same receipt is read again for that one.
+  if (!check.ok && alt && check.paid === 0n) {
+    const c2 = await verifyPayment(env, String(proof).trim(), payTo, alt.min, alt.asset, alt.label);
+    if (c2.ok) { check = c2; asset = alt.label; }
+    else if (c2.paid > 0n) check = c2;
+  }
+  return { check, asset };
+}
 async function chargeX402(env, { payTo, price, description, resource, proof, sold, alt = null }) {
   // THE HOLDER PASS (holder-pass.js, 2026-10-16): a wallet holding the $BOBAI line uses the paid services without paying,
   // within a daily allowance. Nothing is paid, so nothing is earned: no earn: record, the sale is claimed under its own
@@ -1289,6 +1327,8 @@ async function chargeX402(env, { payTo, price, description, resource, proof, sol
     if (bad) return { ok: false, status: 402, body: { error: 'payment not accepted', stage: 'verify', reason: bad } };
     try { await rpc('eth_call', [{ from: payTo, to: PERMIT2_PROXY, data: settleCalldata(inner) }, 'latest']); }
     catch (e) { return { ok: false, status: 402, body: { error: 'payment not accepted', stage: 'verify', reason: 'the payment would not settle: ' + String(e && e.message || e).split('\n')[0].slice(0, 200) } }; }
+    const short = await permit2Shortfall(env, inner);
+    if (short) return { ok: false, status: 402, body: { error: 'payment not accepted', stage: 'verify', reason: short } };
     tx = permit2Id(inner);
     asset = 'USDC';
     check = { ok: true, paid: BigInt(inner.permit2Authorization.permitted.amount), from: inner.permit2Authorization.from };
@@ -1302,14 +1342,7 @@ async function chargeX402(env, { payTo, price, description, resource, proof, sol
     if (seen && seen.state === 'delivered') return { ok: false, status: 402, body: { error: 'payment not accepted', reason: 'this settlement has already been used' } };
     check = { ok: true, paid: price, from: r.payer };
   } else {
-    check = await verifyPayment(env, String(proof).trim(), payTo, price);
-    // Not a USD1 payment at all? If a second coin is accepted for this
-    // resource, the same receipt is read again for that one.
-    if (!check.ok && alt && check.paid === 0n) {
-      const c2 = await verifyPayment(env, String(proof).trim(), payTo, alt.min, alt.asset, alt.label);
-      if (c2.ok) { check = c2; asset = alt.label; }
-      else if (c2.paid > 0n) check = c2;
-    }
+    ({ check, asset } = await transferProof(env, proof, payTo, price, alt));
     if (!check.ok) return { ok: false, status: 402, body: { error: 'payment not accepted', reason: check.reason } };
     tx = String(proof).trim().toLowerCase();
   }
@@ -1467,9 +1500,15 @@ async function trialAnswer(env, ctx, service, serviceId, body, trialKey) {
   }
   const lacks = missingInput(serviceId, wanted);
   if (lacks) return { status: 422, body: { error: lacks, needs: service.needs, free_answer: 'still unused — your first answer from this agent stays free; send the request again with the input added' } };
+  // ONE AT A TIME (2026-12-14, the review): the mark was read before the work and written after it, so ten requests
+  // sent together were ten free answers. One request takes the free answer; the others get the price, as a second
+  // request always did. A failed answer gives it back. A lock that cannot be asked changes nothing (as before).
+  const taker = crypto.randomUUID();
+  const lk = await takeLock(env, key, 120e3, taker).catch(() => ({ ok: true }));
+  if (!lk.ok) return null;
   let result;
   try { result = await doWork(serviceId, wanted, env); }
-  catch (e) { return { status: 422, body: { error: `could not produce the answer: ${String(e.message || e).slice(0, 200)}`, needs: service.needs, free_answer: 'still unused — try again with the input fixed' } }; }
+  catch (e) { await releaseLock(env, key, taker).catch(() => {}); return { status: 422, body: { error: `could not produce the answer: ${String(e.message || e).slice(0, 200)}`, needs: service.needs, free_answer: 'still unused — try again with the input fixed' } }; }
   await env.AGENT.put(key, new Date().toISOString(), { expirationTtl: TRIAL_TTL }).catch(() => {});
   ctx.waitUntil(bump(env, 'answer_trial'));
   return { status: 200, body: {
@@ -1617,6 +1656,23 @@ async function sellAnswer(env, ctx, payTo, serviceId, body, proof, trialKey = nu
   // a signed EIP-3009 payment is checked against our terms and its signature first (no chain, nothing changes)
   { const pp = isHolderProof(proof) ? null : parsePaymentHeader(proof), inner = pp && pp.kind === 'x402' && pp.value && pp.value.payload;
     if (isEip3009(inner)) { const pre = await precheckEip3009(inner, { payTo, price: ANSWER_PRICE }); if (!pre.ok) return { status: 402, body: { error: 'payment not accepted', stage: pre.stage, reason: pre.reason } }; } }
+  // A TRANSFER'S HASH AND A PERMIT2 PAYMENT ARE READ BEFORE THE WORK TOO (2026-12-14, the review): 64 random hex as the
+  // proof, or somebody's old transfer, ran the whole measurement and was refused only afterwards — work for nothing, as
+  // often as asked. The same reading the charge makes, nothing sent, nothing changed. "Not found" is asked again for a
+  // few seconds first: a transfer sent a moment ago confirms within a block or two (before, it had the time the work
+  // took, and was then refused with the same words). The transfer stays unused either way; the same proof pays later.
+  { const pp = isHolderProof(proof) ? null : parsePaymentHeader(proof);
+    if (pp && pp.kind === 'txhash') {
+      const altCoin = bobai ? { asset: BOBAI, min: bobai.atomic, label: 'BOBAI' } : null;
+      let pre = await transferProof(env, proof, payTo, ANSWER_PRICE, altCoin);
+      for (let i = 0; i < 3 && !pre.check.ok && /^transaction not found/.test(String(pre.check.reason || '')); i++) { await new Promise((r) => setTimeout(r, 1500)); pre = await transferProof(env, proof, payTo, ANSWER_PRICE, altCoin); }
+      if (!pre.check.ok) return { status: 402, body: { error: 'payment not accepted', reason: pre.check.reason } };
+    }
+    const p2 = pp && pp.kind === 'x402' && pp.value && pp.value.payload;
+    if (p2 && p2.permit2Authorization) {
+      const bad = permit2Mismatch(p2, dexterAccepts({ payTo, amountAtomic: ANSWER_PRICE.toString(), description, resource }));
+      if (bad) return { status: 402, body: { error: 'payment not accepted', stage: 'verify', reason: bad } };
+    } }
   let result;
   try {
     result = await doWork(serviceId, params, env);

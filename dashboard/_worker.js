@@ -1172,7 +1172,7 @@ function limitArg(v) {
 function errorAnswer(e) {
   const msg = e?.message || String(e);
   const HINTS = {
-    bad_address: 'Send a BSC address as the argument "address" — 0x followed by 40 hex characters — or a BscScan, DexScreener or PancakeSwap link containing one.',
+    bad_address: 'Send a BSC address as the argument "address" — 0x followed by 40 hex characters — or a BscScan, DexScreener or PancakeSwap link containing one. A call that works: {"address":"0x0E09FaBB73Bd3Ade0a17ECC321fD13a19e81cE82"} (CAKE).',
     bad_usd: 'Send the size as a positive number of dollars (usd; capitalUsd for pancakeswap_range_plan), e.g. 250, or leave it out for the default.',
     bad_limit: 'Send limit as a whole number from 1 to 25, or leave it out for 10.',
     is_null_address: 'The zero or the burn address is no token and no wallet anybody holds (A-Z 1 Dec: told apart from is_wallet). Send the token’s contract address instead.', is_wallet: 'No token contract at this address (a wallet, or the zero or burn address). Send the token’s contract address instead (or its pool, or a link containing one).',
@@ -1218,6 +1218,13 @@ async function runTool(rawName, args, caller = {}) {
   if (ADDRESS_TOOLS.has(name) && (args?.address == null || args.address === '')) {
     const alias = ADDRESS_ALIASES.find((k) => args?.[k] != null && args[k] !== '');
     if (alias) args = { ...args, address: args[alias] };
+  }
+  // NO ADDRESS AT ALL IS COUNTED AS SUCH (2026-12-14): 27 of 45 preflights by others in a week were refused as
+  // bad_address and only 4 carried a shape - the rest sent nothing (directory testers calling every tool bare: one
+  // of them 9 refusals in 10 calls). Same refusal as before, now seen in mcp:badaddr:empty, and its hint names a call
+  // that works
+  if (ADDRESS_TOOLS.has(name) && (args?.address == null || (typeof args.address === 'string' && args.address.trim() === ''))) {
+    throw Object.assign(new Error('Give a BSC token or pool address (0x followed by 40 hex characters), or a link containing one, as the argument "address".'), { addrShape: 'empty' });
   }
   if (ADDRESS_TOOLS.has(name) && typeof args?.address === 'string' && args.address.trim() !== '') {
     const picked = pickAddress(args.address);

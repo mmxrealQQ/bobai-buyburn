@@ -669,10 +669,10 @@
    "title": "Agent Tools — MCP & llms.txt",
    "tagline": "What an AI agent sees when it asks this project a question.",
    "files": 5,
-   "lines": 5249,
-   "zipBytes": 206303,
-   "txtBytes": 616984,
-   "sha256": "a85a1804fdbafa1f",
+   "lines": 5256,
+   "zipBytes": 206512,
+   "txtBytes": 617748,
+   "sha256": "a981073b6e6f6b2b",
    "reqs": [
     {
      "what": "A machine that can run Node 18+",

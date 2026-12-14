@@ -2,6 +2,12 @@
   "measured_at": "2026-12-14T05:44:26.171Z",
   "agents": [
     {
+      "id": 374113,
+      "label": "Centreline by Pokter",
+      "category": "rebalancing",
+      "ours": false
+    },
+    {
       "id": 363619,
       "label": "Plinth keeper",
       "category": "rebalancing",
@@ -26,12 +32,6 @@
       "category": "rebalancing",
       "ours": true,
       "seed": "what would the DeFi agent do with the PancakeSwap V3 position held by <ADDR>"
-    },
-    {
-      "id": 374113,
-      "label": "Centreline by Pokter",
-      "category": "rebalancing",
-      "ours": false
     },
     {
       "id": 340460,

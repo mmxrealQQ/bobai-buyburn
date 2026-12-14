@@ -2,7 +2,7 @@
 # An agent that sells something, and gets paid without a human in the loop.
 #
 # This is the complete agent-service bundle as a single file, so it can be read in
-# one fetch. 94 files, 28963 lines.
+# one fetch. 94 files, 28967 lines.
 # Download as a zip: https://brainonbnb.com/code/agent-service.zip
 # Everything else:   https://brainonbnb.com/code/index.txt
 #
@@ -579,9 +579,13 @@ export function personStarted(headers) {
   if (/HeadlessChrome|brainonbnb-/i.test(h('user-agent'))) return false;
   return h('sec-fetch-mode') === 'navigate' && (h('sec-fetch-user') === '?1' || (h('sec-fetch-dest') === 'iframe' && h('sec-fetch-site') === 'same-origin'));
 }
-export function buyCounter({ browser, go, person }) {
-  if (!browser) return go ? 'buygoauto' : 'buybot';   // a non-browser on the second step followed the page's link by machine
-  return (go ? 'buygo' : 'buy') + (person ? '' : 'auto');
+// THE SECOND WAY ON (2026-12-14): the step on to Binance Wallet is its own name, buygobn / buygobnauto, so the two
+// doors can be compared. Why it exists: 0xb300000b…7028d is "Binance: DEX Router" on BscScan, and it carried 44% of the
+// foreign buys measured in November and four of the day's buys on 14.12. - our buyers buy in Binance Wallet
+export function buyCounter({ browser, go, person, via }) {
+  const on = via === 'binance' ? 'buygobn' : 'buygo';
+  if (!browser) return go ? on + 'auto' : 'buybot';   // a non-browser on the second step followed the page's link by machine
+  return (go ? on : 'buy') + (person ? '' : 'auto');
 }
 
 ==============================================================================

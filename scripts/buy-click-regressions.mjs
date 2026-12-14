@@ -28,6 +28,8 @@ if (m) {
   c(buyCounter({ browser: false, go: false, person: false }) === 'buybot' && buyCounter({ browser: false, go: true, person: true }) === 'buygoauto', 'what does not claim to be a browser is never a click, even with the headers copied');
 }
 const w = fs.readFileSync(path.join(ROOT, 'dashboard', '_worker.js'), 'utf8');
-c(/count\(null, `\$\{buyCounter\(\{ browser, go, person: personStarted\(request\.headers\) \}\)\}:\$\{source\}`\)/.test(w), 'the page worker counts /buy by that rule');
+c(w.includes("count(null, `${buyCounter({ browser, go: go || bn, person: personStarted(request.headers), via: bn ? 'binance' : '' })}:${source}`)"), 'the page worker counts /buy by that rule');
+c(m && m.buyCounter({ browser: true, go: true, person: true, via: 'binance' }) === 'buygobn' && m.buyCounter({ browser: true, go: true, person: false, via: 'binance' }) === 'buygobnauto' && m.buyCounter({ browser: false, go: true, person: false, via: 'binance' }) === 'buygobnauto' && m.buyCounter({ browser: true, go: false, person: true, via: 'binance' }) === 'buy', 'the step on to Binance Wallet is counted under its own name, a person apart from a machine');
+c(/if \(bn\) return new Response\(null, \{ status: 302, headers: \{ Location: BINANCE_TARGET/.test(w) && /BINANCE_TARGET = 'https:\/\/web3\.binance\.com\/en\/token\/bsc\/0x245c386dcfed896f5c346107596141e5edcbffff'/.test(w), '… and leads to the token\'s own page in Binance Wallet');
 c(!/go \? `buygo:\$\{source\}` : `\$\{browser \? 'buy' : 'buybot'\}/.test(w), 'and no longer by the User-Agent alone');
 process.exitCode = bad ? 1 : 0;

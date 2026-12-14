@@ -669,10 +669,10 @@
    "title": "Agent Tools — MCP & llms.txt",
    "tagline": "What an AI agent sees when it asks this project a question.",
    "files": 5,
-   "lines": 5218,
-   "zipBytes": 205021,
-   "txtBytes": 612669,
-   "sha256": "49b39296ac48e96f",
+   "lines": 5224,
+   "zipBytes": 205354,
+   "txtBytes": 613815,
+   "sha256": "27e65ef8300541ed",
    "reqs": [
     {
      "what": "A machine that can run Node 18+",
@@ -704,10 +704,10 @@
    "title": "The Agent Service — x402, Broker & Census",
    "tagline": "An agent that sells something, and gets paid without a human in the loop.",
    "files": 94,
-   "lines": 28963,
-   "zipBytes": 767364,
-   "txtBytes": 2160181,
-   "sha256": "952d97b9fa7b266e",
+   "lines": 28967,
+   "zipBytes": 767574,
+   "txtBytes": 2160583,
+   "sha256": "6d1e92725f231a75",
    "reqs": [
     {
      "what": "A wallet to be paid into",

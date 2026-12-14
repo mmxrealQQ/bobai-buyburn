@@ -2,7 +2,7 @@
 # What an AI agent sees when it asks this project a question.
 #
 # This is the complete agent-tools bundle as a single file, so it can be read in
-# one fetch. 5 files, 5218 lines.
+# one fetch. 5 files, 5224 lines.
 # Download as a zip: https://brainonbnb.com/code/agent-tools.zip
 # Everything else:   https://brainonbnb.com/code/index.txt
 #
@@ -2411,6 +2411,7 @@ function openApi() {
 // Where a buy click may say it came from: the pages (scripts/deploy-dashboard.mjs buySource names them), and three
 // places that name themselves. A name outside this list is 'other', so nobody can invent lines in /stats/detail.
 const BUY_TARGET = 'https://pancakeswap.finance/swap?outputCurrency=0x245c386dcfed896f5c346107596141e5edcbffff&chain=bsc';
+const BINANCE_TARGET = 'https://web3.binance.com/en/token/bsc/0x245c386dcfed896f5c346107596141e5edcbffff';
 const BUY_SOURCES = new Set(['home', 'classic', 'token', 'faq', 'defi', 'services', 'registry', 'scanner', 'board', 'library', 'roadmap', 'whitepaper', 'pass', 'archive', 'nft', 'neu', '404', 'llms', 'skill', 'mcp', 'pop', 'pop-badge', 'pop-run', 'connect', 'terminal', 'agent']);
 // THE ALERT LADDER AS A BUY (operator, 2026-12-13: "buy every buy alert from the terminal, $100 to $2,500, nice buy to
 // kraken"): /buy?tier=<name> (or usd=<n>) fills PancakeSwap with the BNB that makes that alert. The TG alert and the
@@ -2622,7 +2623,7 @@ const SITE = {
       const from = url.searchParams.get('from') || '';
       const source = BUY_SOURCES.has(from) ? from : (from ? 'other' : 'direct');
       const prefetch = /prefetch|prerender/i.test(`${request.headers.get('sec-purpose') || ''} ${request.headers.get('purpose') || ''}`);
-      const browser = uaFamily(request.headers.get('user-agent')) === 'browser', go = url.searchParams.get('go') === '1';
+      const browser = uaFamily(request.headers.get('user-agent')) === 'browser', go = url.searchParams.get('go') === '1', bn = url.searchParams.get('go') === 'bn';
       // THE STEP BEFORE PANCAKESWAP (7.11., operator: "the way to buy"): a first buy with PancakeSwap's own slippage fails
       // on the 3% tax (measured: buy 600 bps needed), and the 6% hint lived in a tooltip no phone shows. A browser gets one
       // short page first — slippage 6%, the contract to compare, a straight word — and a button on to PancakeSwap; who
@@ -2630,7 +2631,9 @@ const SITE = {
       // HONEST SINCE 2026-12-12 (shared/buy-click.js): buy:/buygo: count only a navigation a person started in a browser
       // (Sec-Fetch-User); a browser's name without that mark is buyauto:/buygoauto: — 30 days had read the same 40-odd
       // "clicks" from every page alike, crawlers wearing a browser's User-Agent
-      if (!isOwn && !prefetch && request.method === 'GET') count(null, `${buyCounter({ browser, go, person: personStarted(request.headers) })}:${source}`);
+      if (!isOwn && !prefetch && request.method === 'GET') count(null, `${buyCounter({ browser, go: go || bn, person: personStarted(request.headers), via: bn ? 'binance' : '' })}:${source}`);
+      // the second way on (2026-12-14): Binance Wallet's own page of the token, where our measured buyers buy
+      if (bn) return new Response(null, { status: 302, headers: { Location: BINANCE_TARGET, 'Cache-Control': 'no-store' } });
       // a tier asked (the alert ladder, 2026-12-13): PancakeSwap opens with its BNB filled in; the price read failing
       // falls back to the plain swap page, never to a wrong amount
       const ask = buyAsk(url); let plan = null;
@@ -2667,8 +2670,9 @@ const SITE = {
         + '.ld a:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--c) 70%,transparent)}.ld a .li{font-size:20px}.ld a b{font:700 12px ui-monospace,Consolas,monospace;letter-spacing:.08em;color:var(--c)}.ld a small{font:600 12.5px Inter,sans-serif;color:#c9c3b6}'
         + '.ld a.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent);box-shadow:0 0 0 1px var(--c),0 6px 22px color-mix(in srgb,var(--c) 30%,transparent)}'
         + 'a.go{display:flex;align-items:center;justify-content:center;gap:8px;padding:15px;border-radius:14px;background:linear-gradient(180deg,#ffd24a,#f0b90b);color:#0b090a;font:700 17px "Space Grotesk",Inter,sans-serif;text-decoration:none;box-shadow:0 8px 26px rgba(240,185,11,.35)}a.go:hover{filter:brightness(1.06)}'
+        + 'a.bn{display:flex;align-items:center;justify-content:center;margin:10px 0 0;padding:12px;border-radius:14px;border:1px solid rgba(240,185,11,.45);color:#f0b90b;font:600 15px "Space Grotesk",Inter,sans-serif;text-decoration:none;transition:background .2s}a.bn:hover{background:rgba(240,185,11,.08)}.bnn{margin:6px 0 0;text-align:center;color:#9a938d;font-size:12px}'
         + '.steps{display:grid;gap:8px;margin:16px 0 0}.st{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;align-items:start;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.06);font-size:13.5px;color:#d9d3c6}.st i{font-style:normal;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:rgba(240,185,11,.14);color:#f0b90b;font:700 12px ui-monospace,monospace}.st b{color:#fff}'
-        + '.st>div{min-width:0}.cr{display:flex;align-items:center;gap:8px;min-width:0;margin:0 0 6px}.cr[hidden]{display:none}.cr b{flex:none;width:62px}.cr code{font-size:11.5px;letter-spacing:-.2px}.cr code{flex:1;min-width:0;display:flex;padding:5px 8px;border-radius:8px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);white-space:nowrap;overflow:hidden}.cr code .ca1{overflow:hidden;text-overflow:ellipsis;min-width:0}.cr code .ca2{flex:none}.cr button{flex:none;margin:0}.cr-n{color:#9a938d;font-size:12px}'
+        + '.st>div{min-width:0}.cr{display:flex;align-items:center;gap:8px;min-width:0;margin:0 0 6px}.cr[hidden]{display:none}.cr b{flex:none;width:62px}.cr code{font-size:11.5px;letter-spacing:-.2px}.cr code{flex:1;min-width:0;display:flex;padding:5px 8px;border-radius:8px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);white-space:nowrap;overflow:hidden}.cr code .ca1{overflow:hidden;text-overflow:ellipsis;min-width:0}.cr code .ca2{flex:none}.cr button{flex:none;margin:0}.cr:last-child{margin-bottom:0}'
         + 'code{font:500 12px ui-monospace,Consolas,monospace;color:#ffe28a}button{margin-left:6px;padding:2px 9px;border-radius:8px;border:1px solid rgba(240,185,11,.45);background:none;color:#f0b90b;font:600 12px Inter,sans-serif;cursor:pointer}'
         + '.home{display:inline-block;margin:14px 0 0;color:#9a938d;text-decoration:none;font-size:13px}'
         + 'body.in{display:block;min-height:0;background:transparent}body.in .c{margin:12px auto;border-color:rgba(240,185,11,.18)}'
@@ -2676,10 +2680,12 @@ const SITE = {
         + '<div class="top"><img src="/logo-sm.webp" alt="" width="42" height="42"><div><h1>Buy <b>$BOBAI</b></h1><p class="sub">PancakeSwap · BNB Smart Chain · pick the alert your buy makes</p></div></div>'
         + hero + ladder
         + '<a class="go" id="go" href="' + (cur ? cur.go : next) + '" target="_blank" rel="noopener">' + (show && show.bnb ? 'Buy ' + show.bnb + ' BNB on PancakeSwap ↗' : 'Open PancakeSwap ↗') + '</a>'
+        + '<a class="bn" id="bn" href="/buy?go=bn&from=' + encodeURIComponent(source) + '" target="_blank" rel="noopener">or buy in Binance Wallet ↗</a>'
+        + '<p class="bnn" id="bnn"' + (show && show.bnb ? '' : ' hidden') + '>Binance Wallet does not take the amount from here: copy it below.</p>'
         + '<div class="steps"><div class="st"><i>1</i><div><b>Slippage 6%.</b> Every buy and sell pays a 3% tax; with less the swap fails. PancakeSwap: gear icon &rarr; Slippage tolerance &rarr; 6.</div></div>'
         + '<div class="st"><i>2</i><div><div class="cr"><b>Contract</b><code title="0x245c386dcfed896f5c346107596141e5edcbffff"><span class="ca1">0x245c386dcfed896f5c346107596141e5ed</span><span class="ca2">cbffff</span></code><button type="button" id="cp">copy</button></div>'
         + '<div class="cr" id="amtw"' + (show && show.bnb ? '' : ' hidden') + '><b>Amount</b><code><span id="amt">' + (show && show.bnb ? show.bnb : '') + '</span>&nbsp;BNB</code><button type="button" id="cpa">copy</button></div>'
-        + '<div class="cr-n">Paste the amount into PancakeSwap if it is not filled in.</div></div></div>' // no note on the name BOB (operator, 2026-12-13: the symbol BOBAI is what a wallet shows)
+        + '</div></div>' // no "paste the amount" line (operator, 2026-12-14: the Amount row with its copy says it); no note on the name BOB (operator, 2026-12-13: the symbol BOBAI is what a wallet shows)
         + '<div class="st"><i>3</i><div><b>A memecoin.</b> Only put in what you can afford to lose.' + (bu ? ' BNB at $' + bu.toFixed(2) + ' (Chainlink, now); each amount carries 2% for the price moving before your swap.' : '') + '</div></div></div>'
         + '<a class="home" id="home" href="/">&larr; brainonbnb.com</a></div>'
         // no 'I know this, skip it next time' (operator, 2026-12-13): every visit sees the step, with its tier and amount
@@ -2690,7 +2696,7 @@ const SITE = {
         + 'document.querySelector(".ld").addEventListener("click",function(e){var a=e.target.closest("a[data-k]");if(!a)return;var t=T.filter(function(x){return x.k===a.dataset.k})[0];if(!t||!t.bnb)return;e.preventDefault();'
         + '[].forEach.call(document.querySelectorAll(".ld a"),function(x){x.classList.toggle("on",x===a);if(x===a)x.setAttribute("aria-current","true");else x.removeAttribute("aria-current")});'
         + 'var h=$("hero");h.style.setProperty("--c",t.c);h.removeAttribute("data-empty");$("hi").textContent=t.icon;$("hl").textContent=t.label;$("hu").textContent="$"+t.u.toLocaleString("en-US");var w=$("hbw");if(w)w.hidden=false;$("hb").textContent=t.bnb+" BNB";'
-        + '$("hp").innerHTML="Filled in on PancakeSwap for you. Lands as a <b>"+t.label+"</b> alert in the Telegram group and in the Brain Terminal.";var aw=$("amtw");if(aw){aw.hidden=false;$("amt").textContent=t.bnb}var g=$("go");g.href=t.go;g.textContent="Buy "+t.bnb+" BNB on PancakeSwap \\u2197";'
+        + '$("hp").innerHTML="Filled in on PancakeSwap for you. Lands as a <b>"+t.label+"</b> alert in the Telegram group and in the Brain Terminal.";var aw=$("amtw");if(aw){aw.hidden=false;$("amt").textContent=t.bnb}var bq=$("bnn");if(bq)bq.hidden=false;var g=$("go");g.href=t.go;g.textContent="Buy "+t.bnb+" BNB on PancakeSwap \\u2197";'
         + 'try{history.replaceState(null,"",location.pathname+"?tier="+t.k+"&from=' + encodeURIComponent(source) + '"+(location.search.indexOf("embed=1")>-1?"&embed=1":""))}catch(_){}});'
         + 'var cpy=function(b,v){navigator.clipboard.writeText(v).then(function(){b.textContent="copied";setTimeout(function(){b.textContent="copy"},1600)}).catch(function(){})};'
         + 'document.getElementById("cp").onclick=function(){cpy(this,"0x245c386dcfed896f5c346107596141e5edcbffff")};document.getElementById("cpa").onclick=function(){cpy(this,document.getElementById("amt").textContent)};</script></body></html>';

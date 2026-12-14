@@ -14,6 +14,10 @@ export function personStarted(headers) {
   const h = (n) => String((headers && typeof headers.get === 'function' ? headers.get(n) : headers?.[n]) || '').trim().toLowerCase();
   // or the Brain page's popup (2026-12-13): a person's click opens /buy in a same-origin frame - the browser sets
   // Sec-Fetch-Dest: iframe and Sec-Fetch-Site: same-origin itself (no script can), and no crawler opens our windows
+  // A HEADLESS BROWSER IS NO PERSON (2026-12-14): our own checkers drive a headless Chrome that really clicks the buy
+  // links, with the person's mark on every click - 13.12. read 382 "people", the terminal alone 137, on a day of five
+  // real buys. No person browses with HeadlessChrome, and our own callers say brainonbnb-; both stay buyauto:
+  if (/HeadlessChrome|brainonbnb-/i.test(h('user-agent'))) return false;
   return h('sec-fetch-mode') === 'navigate' && (h('sec-fetch-user') === '?1' || (h('sec-fetch-dest') === 'iframe' && h('sec-fetch-site') === 'same-origin'));
 }
 export function buyCounter({ browser, go, person }) {

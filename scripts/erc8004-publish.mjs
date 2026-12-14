@@ -46,6 +46,7 @@ import { SOLD_BY } from '../worker-agent/catalog.js';
 import { OWN_WALLETS } from '../worker-agent/own-wallets.js';
 import { SERVICE_BY_SLUG, OWN_AGENTS } from './lib/own-agents.mjs';
 import { summarize } from '../shared/job-summary.js';
+import { agentIndexFile } from '../shared/agent-index.js';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 // Same flag the scanner takes, so all halves of the census can be pointed at
@@ -499,6 +500,10 @@ fs.writeFileSync(path.join(ROOT, 'dashboard', 'api-agents.json'), JSON.stringify
   // downloads. A pointer to where the example lives is enough.
   agents: directory.map((d) => (d.example ? { ...d, example: d.example.url } : d)),
 }, null, 2) + '\n');
+
+// which agent charts a search engine may keep (2026-12-14, shared/agent-index.js): the page worker reads this one small
+// file for the robots tag of /agent/<id> AND for the sitemap, so the two say the same
+fs.writeFileSync(path.join(ROOT, 'dashboard', 'api-agent-index.json'), JSON.stringify(agentIndexFile(directory, api.measured_at)) + '\n');
 
 // ---- the page ------------------------------------------------------------
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));

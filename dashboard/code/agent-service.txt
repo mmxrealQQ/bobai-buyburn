@@ -2,7 +2,7 @@
 # An agent that sells something, and gets paid without a human in the loop.
 #
 # This is the complete agent-service bundle as a single file, so it can be read in
-# one fetch. 92 files, 28819 lines.
+# one fetch. 93 files, 28878 lines.
 # Download as a zip: https://brainonbnb.com/code/agent-service.zip
 # Everything else:   https://brainonbnb.com/code/index.txt
 #
@@ -298,6 +298,66 @@ if (process.argv.includes('--verify')) await verifyLive();
 else await generate();
 
 ==============================================================================
+=== FILE: shared/agent-index.js
+==============================================================================
+
+// WHICH AGENT CHARTS A SEARCH ENGINE MAY KEEP (2026-12-14, operator: "Ja, nur gute Seiten").
+//
+// /agent/<id> said noindex for every agent since it was built (12.10.), and on 16.11. the 873 charts left the sitemap
+// to agree with that. But a measured chart of a named, running agent is what somebody searching that agent's name
+// should find, and search is how people reach this site without anyone posting for it. So the good pages open, and
+// only those: one rule, read by the page (its robots tag) and by the sitemap (its entries), so the two cannot disagree
+// again.
+//
+// A good page, from the census record of an agent that answered (api-agents.json):
+//   - a name of its own: three letters or more, carried by no other answering agent (a farm registers one name many times)
+//   - a description of its own: 80 characters or more, its first 120 shared with no other agent (217 agents carry one
+//     template sentence, "Autonomous trading agent, simple mode …")
+//   - not a persona written about a person: names like "@handle · Ensoul" describe real people in a third party's
+//     words (317 of the 1,000 on 14.12.) — we measure them, we do not put them in front of a search engine
+//   - not an airdrop notice wearing an agent's registration
+// Everything else stays noindex, exactly as before. The list is rebuilt with every Plaza publish.
+const norm = (s) => String(s || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+const descKey = (s) => norm(s).slice(0, 120);
+
+export const INDEX_RULE = 'a name of its own (3+ letters, no other answering agent carries it), a description of its own (80+ characters, its first 120 shared with no other agent), not a persona written about a person ("@handle", "Ensoul"), not an airdrop notice';
+
+export function isPersona(name) { return /^\s*@/.test(String(name || '')) || /\bensoul\b/i.test(String(name || '')); }
+
+export function indexableAgents(agents) {
+  const list = Array.isArray(agents) ? agents : [];
+  const names = new Map(), descs = new Map();
+  for (const a of list) {
+    const n = norm(a.name), d = descKey(a.description);
+    names.set(n, (names.get(n) || 0) + 1); descs.set(d, (descs.get(d) || 0) + 1);
+  }
+  const ids = [];
+  for (const a of list) {
+    const id = Number(a.id), n = norm(a.name), desc = String(a.description || '').trim();
+    if (!Number.isInteger(id) || id < 0) continue;
+    if (n.replace(/[^\p{L}]/gu, '').length < 3 || names.get(n) !== 1) continue;
+    if (desc.length < 80 || descs.get(descKey(desc)) !== 1) continue;
+    if (isPersona(a.name)) continue;
+    if (/\bairdrop\b/i.test(a.name + ' ' + desc)) continue;
+    ids.push(id);
+  }
+  return ids.sort((x, y) => x - y);
+}
+
+// the published file: small (a few KB), read by the page worker for both the robots tag and the sitemap
+export function agentIndexFile(agents, measuredAt) {
+  const ids = indexableAgents(agents);
+  return {
+    what_this_is: 'The agent charts (brainonbnb.com/agent/<id>) a search engine may keep: the page of every other agent says noindex. Presence here is about the page having a name and a text of its own, not a rating of the agent.',
+    rule: INDEX_RULE,
+    measured_at: measuredAt || null,
+    answered: Array.isArray(agents) ? agents.length : 0,
+    count: ids.length,
+    ids,
+  };
+}
+
+==============================================================================
 === FILE: shared/agent-registrations.js
 ==============================================================================
 
@@ -513,6 +573,10 @@ export function personStarted(headers) {
   const h = (n) => String((headers && typeof headers.get === 'function' ? headers.get(n) : headers?.[n]) || '').trim().toLowerCase();
   // or the Brain page's popup (2026-12-13): a person's click opens /buy in a same-origin frame - the browser sets
   // Sec-Fetch-Dest: iframe and Sec-Fetch-Site: same-origin itself (no script can), and no crawler opens our windows
+  // A HEADLESS BROWSER IS NO PERSON (2026-12-14): our own checkers drive a headless Chrome that really clicks the buy
+  // links, with the person's mark on every click - 13.12. read 382 "people", the terminal alone 137, on a day of five
+  // real buys. No person browses with HeadlessChrome, and our own callers say brainonbnb-; both stay buyauto:
+  if (/HeadlessChrome|brainonbnb-/i.test(h('user-agent'))) return false;
   return h('sec-fetch-mode') === 'navigate' && (h('sec-fetch-user') === '?1' || (h('sec-fetch-dest') === 'iframe' && h('sec-fetch-site') === 'same-origin'));
 }
 export function buyCounter({ browser, go, person }) {

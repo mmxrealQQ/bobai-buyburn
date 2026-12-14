@@ -145,7 +145,7 @@
   }
 
   function render(c){
-    document.title=(c.name||('Agent #'+c.id))+' · Agent chart · Brain Plaza';
+    document.title=c.name?c.name+' · AI agent #'+c.id+' on BNB Chain, measured':'Agent #'+c.id+' · Agent chart · Brain Plaza';
     var t=c.jobs&&c.jobs.totals,p30=c.pulse&&c.pulse.last_30d,pz=c.plaza,q=pz&&pz.quote,initial=esc(String(c.name||'#').trim().charAt(0).toUpperCase());
     var chips=(c.speaks||[]).map(function(s){return '<span class="chip">'+esc(s.toUpperCase())+'</span>'}).join('')
       +(pz?pz.categories.filter(function(x){return !x.weak}).map(function(x){return '<span class="chip y" title="'+esc(x.evidence||'')+'">'+esc(x.label)+'</span>'}).join(''):'')

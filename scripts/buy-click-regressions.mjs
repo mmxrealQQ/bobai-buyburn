@@ -19,6 +19,10 @@ if (m) {
   // the Brain page's popup (13.12.): a person's click opens /buy in a same-origin frame, without Sec-Fetch-User
   c(personStarted({ 'sec-fetch-mode': 'navigate', 'sec-fetch-dest': 'iframe', 'sec-fetch-site': 'same-origin' }), 'the Brain page\'s popup (a same-origin frame) is a click');
   c(!personStarted({ 'sec-fetch-mode': 'navigate', 'sec-fetch-dest': 'iframe', 'sec-fetch-site': 'cross-site' }), '… a frame on another site is not');
+  // 14.12.: our own checkers (headless Chrome, real clicks) read as 382 people on 13.12.
+  c(!personStarted({ ...click, 'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/131.0.0.0 Safari/537.36' }), 'a headless Chrome that clicks is no person');
+  c(!personStarted({ ...click, 'user-agent': 'Mozilla/5.0 Chrome/131 brainonbnb-check' }) && !personStarted(new Headers({ 'sec-fetch-mode': 'navigate', 'sec-fetch-dest': 'iframe', 'sec-fetch-site': 'same-origin', 'user-agent': 'HeadlessChrome/131' })), '… nor one of our own callers, nor a headless popup');
+  c(personStarted({ ...click, 'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36' }), '… a person\'s Chrome with the same click still is');
   c(buyCounter({ browser: true, go: false, person: true }) === 'buy' && buyCounter({ browser: true, go: true, person: true }) === 'buygo', 'a person\'s click is buy, the step on to PancakeSwap buygo');
   c(buyCounter({ browser: true, go: false, person: false }) === 'buyauto' && buyCounter({ browser: true, go: true, person: false }) === 'buygoauto', 'a browser\'s name without the mark is counted apart, on both steps');
   c(buyCounter({ browser: false, go: false, person: false }) === 'buybot' && buyCounter({ browser: false, go: true, person: true }) === 'buygoauto', 'what does not claim to be a browser is never a click, even with the headers copied');

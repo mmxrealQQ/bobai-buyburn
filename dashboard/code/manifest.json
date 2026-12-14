@@ -669,10 +669,10 @@
    "title": "Agent Tools — MCP & llms.txt",
    "tagline": "What an AI agent sees when it asks this project a question.",
    "files": 5,
-   "lines": 5179,
-   "zipBytes": 203954,
-   "txtBytes": 609200,
-   "sha256": "147bbede82a8fa58",
+   "lines": 5206,
+   "zipBytes": 204735,
+   "txtBytes": 611672,
+   "sha256": "6d1df378cf2e4ff5",
    "reqs": [
     {
      "what": "A machine that can run Node 18+",
@@ -703,11 +703,11 @@
    "group": "apps",
    "title": "The Agent Service — x402, Broker & Census",
    "tagline": "An agent that sells something, and gets paid without a human in the loop.",
-   "files": 92,
-   "lines": 28819,
-   "zipBytes": 762772,
-   "txtBytes": 2150341,
-   "sha256": "b1dc6f5f4600b84a",
+   "files": 93,
+   "lines": 28878,
+   "zipBytes": 764647,
+   "txtBytes": 2154239,
+   "sha256": "7b15564288e1f369",
    "reqs": [
     {
      "what": "A wallet to be paid into",
@@ -743,6 +743,7 @@
    "paths": [
     "docs/x402-catalog.md",
     "scripts/x402-catalog-proof.mjs",
+    "shared/agent-index.js",
     "shared/agent-registrations.js",
     "shared/board-topics.js",
     "shared/buy-click.js",
@@ -841,10 +842,10 @@
    "title": "The Census — reading a whole registry",
    "tagline": "Every agent id on BNB Chain, and every job they were ever paid for.",
    "files": 7,
-   "lines": 5174,
-   "zipBytes": 118916,
-   "txtBytes": 342981,
-   "sha256": "c4a355379e0b613b",
+   "lines": 5179,
+   "zipBytes": 119048,
+   "txtBytes": 343388,
+   "sha256": "f8a54bd5666df6d1",
    "reqs": [
     {
      "what": "Node 18+ and time",

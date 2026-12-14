@@ -2403,6 +2403,20 @@ const BUY_SOURCES = new Set(['home', 'classic', 'token', 'faq', 'defi', 'service
 const BUY_TIERS = [['nice', 100, 'NICE BUY'], ['big', 150, 'BIG BUY'], ['huge', 250, 'HUGE BUY'], ['whale', 500, 'WHALE BUY'], ['thunder', 1000, 'THUNDER BUY'], ['kraken', 2500, 'KRAKEN BUY']];
 const BUY_TIER_MARGIN = 1.02;
 const buyTierOf = (usd) => [...BUY_TIERS].reverse().find((t) => usd >= t[1]) || null;
+// the agent charts a search engine may keep: one small file the Plaza publish writes (shared/agent-index.js), held in
+// the isolate for five minutes; unread = the last list read, or an empty one (every chart noindex, none in the sitemap)
+let AGENT_INDEX = null;
+async function agentIndex(env, origin) {
+  if (AGENT_INDEX && Date.now() - AGENT_INDEX.at < 300e3) return AGENT_INDEX;
+  let ids = new Set(), day = new Date().toISOString().slice(0, 10);
+  try {
+    const r = await env.ASSETS.fetch(new Request(origin + '/api-agent-index.json'));
+    const j = r.ok && (r.headers.get('content-type') || '').includes('json') ? await r.json() : null;
+    if (j && Array.isArray(j.ids)) { ids = new Set(j.ids.map(Number).filter(Number.isInteger)); if (/^\d{4}-\d\d-\d\d/.test(j.measured_at || '')) day = j.measured_at.slice(0, 10); }
+    else if (AGENT_INDEX) return AGENT_INDEX;
+  } catch { if (AGENT_INDEX) return AGENT_INDEX; }
+  return (AGENT_INDEX = { ids, day, at: Date.now() });
+}
 // the tier asked for: a name from the ladder, or dollars from 10 to 25,000; null for a plain /buy
 function buyAsk(url) {
   const name = String(url.searchParams.get('tier') || '').toLowerCase(), usd = Number(url.searchParams.get('usd'));
@@ -2987,12 +3001,15 @@ try{navigator.clipboard.writeText(l.textContent).then(function(){s.textContent='
     // agent charts (score above zero, a day of pulse, or ours) are written into the static file's marked block from the
     // live screener on every request (cached an hour); the screener down, the static block as last written stays.
     if (url.pathname === '/sitemap.xml' && request.method === 'GET') {
-      const cache = caches.default, key = new Request(url.origin + '/sitemap.xml#board-ar-noagents' + (AR_LIVE ? '1' : '0'));
+      const cache = caches.default, key = new Request(url.origin + '/sitemap.xml#board-ar-goodagents' + (AR_LIVE ? '1' : '0'));
       const hit = await cache.match(key); if (hit) return hit;
       const base = await env.ASSETS.fetch(new Request(url.origin + '/sitemap.xml', request));
       let xml = await base.text();
-      // NO AGENT CHARTS (2026-11-16, operator's choice "b"): /agent/<id> has said noindex since it was built (12.10.), so 873
-      // of them in the sitemap asked a search engine to read pages it was told not to keep — they are out of it now
+      // THE AGENT CHARTS A SEARCH ENGINE MAY KEEP (2026-12-14, operator: "Ja, nur gute Seiten"; shared/agent-index.js).
+      // On 16.11. all 873 left the sitemap because every /agent/<id> said noindex. Now the page and this list read the
+      // same file: an id is here exactly when its page carries no noindex
+      const ai = await agentIndex(env, url.origin);
+      if (ai.ids.size && xml.includes('</urlset>')) xml = xml.replace('</urlset>', () => [...ai.ids].map((id) => `  <url>\n    <loc>https://brainonbnb.com/agent/${id}</loc>\n    <lastmod>${ai.day}</lastmod>\n    <changefreq>daily</changefreq>\n    <priority>0.5</priority>\n  </url>`).join('\n') + '\n</urlset>');
 
       // every library entry, one page each (2026-10-27): the words of an error are what an agent searches for
       const lib = await boardLibrary();
@@ -3326,7 +3343,8 @@ try{navigator.clipboard.writeText(l.textContent).then(function(){s.textContent='
         const jt = c?.jobs?.totals, ours = jt && jt.paid_out_outside != null ? jt.paid_out - jt.paid_out_outside : 0;
         const jobsLine = jt ? (jt.paid_out_outside != null ? ` ${jt.paid_out_outside} escrow job${jt.paid_out_outside === 1 ? '' : 's'} paid by outside buyers${ours > 0 ? ` (+${ours} by our own wallets)` : ''}.` : ` ${jt.paid_out} paid escrow jobs on record.`) : '';
         const about = c && c.name ? `${c.name} (agent #${id} on BNB Chain).${desc ? ` ${desc}${/[.!?…]$/.test(desc) ? '' : '.'}` : ''} Evidence score ${c.evidence?.score ?? '?'} of 100.${jobsLine}` : null;
-        const named = c && c.name ? `${c.name} · measured on BNB Chain` : null;
+        const named = c && c.name ? `${c.name} · AI agent #${id} on BNB Chain, measured` : null;
+        const keep = !missing && !!about && (await agentIndex(env, url.origin)).ids.has(Number(id));
         const t = new HTMLRewriter()
           .on('title', { element(e) { if (named) e.setInnerContent(named); } })
           .on('meta[name="description"]', { element(e) { if (about) e.setAttribute('content', about); } })
@@ -3336,7 +3354,10 @@ try{navigator.clipboard.writeText(l.textContent).then(function(){s.textContent='
           .on('meta[property="og:image"]', set(img)).on('meta[name="twitter:image"]', set(img))
           .on('meta[property="og:title"]', set(title)).on('meta[name="twitter:title"]', set(title))
           .on('meta[property="og:url"]', set(`https://brainonbnb.com/agent/${id}`))
-          .on('head', { element(e) { e.append(`<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">${missing ? '' : `<link rel="alternate" type="application/json" href="https://agent.brainonbnb.com/chart/${id}">`}`, { html: true }); } })
+          // A GOOD PAGE MAY BE KEPT (2026-12-14, shared/agent-index.js): the chart of an agent with a name and a text of
+          // its own drops the noindex and names itself as the one address; every other chart says noindex as before
+          .on('meta[name="robots"]', { element(e) { if (keep) e.remove(); } })
+          .on('head', { element(e) { e.append(`<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">${missing ? '' : `<link rel="alternate" type="application/json" href="https://agent.brainonbnb.com/chart/${id}">`}${keep ? `<link rel="canonical" href="https://brainonbnb.com/agent/${id}">` : ''}`, { html: true }); } })
           .transform(r);
         return new Response(t.body, { status: missing ? 404 : t.status, headers: secureHeaders(new Headers(t.headers)) });
       }
@@ -3486,7 +3507,10 @@ function langLayer(res, enPath, search, ar, dict, embedded) {
   // /classic names / as its canonical, so its twins are those of / (2026-11-12: hreflang pointed at a non-canonical URL)
   const hrefPath = enPath === '/classic' ? '/' : enPath;
   const enUrl = 'https://brainonbnb.com' + hrefPath, arUrl = 'https://brainonbnb.com' + (hrefPath === '/' ? '/ar/' : '/ar' + hrefPath);
-  const alt = embedded ? '' : `<link rel="alternate" hreflang="en" href="${enUrl}"><link rel="alternate" hreflang="ar" href="${arUrl}"><link rel="alternate" hreflang="x-default" href="${enUrl}">`;
+  // an agent chart has no Arabic twin for a search engine (2026-12-14): its text is the agent's own English, so
+  // /ar/agent/<id> stays noindex also where the English chart is kept, and neither page names the other
+  const chart = /^\/agent\/\d+\/?$/.test(enPath);
+  const alt = embedded || chart ? '' : `<link rel="alternate" hreflang="en" href="${enUrl}"><link rel="alternate" hreflang="ar" href="${arUrl}"><link rel="alternate" hreflang="x-default" href="${enUrl}">`;
   let rw = new HTMLRewriter().on('head', { element(e) { e.prepend(LANG_HEAD + alt, { html: true }); } });
   for (const s of SWITCH_AT) rw = rw.on(s, at);
   // a header with no button to stand before (the whitepaper's: back, title, an empty right slot) takes it INSIDE that slot,
@@ -3501,6 +3525,9 @@ function langLayer(res, enPath, search, ar, dict, embedded) {
   const attr = (names) => ({ element(e) { for (const n of names) { const v = e.getAttribute(n); if (!v) continue; const t = T(decodeHtml(v)); if (t) e.setAttribute(n, t); } } });
   const pagePath = (h) => (h === '/whitepaper.pdf' ? '/whitepaper-ar.pdf' : h && h.startsWith('/') && !h.startsWith('/ar/') ? toAr(h) : h); // the whitepaper's PDF in Arabic (temp/i18n/wp-pdf.mjs prints it from /ar/whitepaper)
   const abs = (u) => u.replace(/^https:\/\/brainonbnb\.com(\/[^?#]*)/, (m, p) => { const t = toAr(p); return t === p ? m : 'https://brainonbnb.com' + t; });
+  let sawRobots = false;
+  if (chart) rw = rw.on('meta[name="robots"]', { element() { sawRobots = true; } })
+    .on('head', { element(e) { e.onEndTag((end) => { if (!sawRobots) end.before('<meta name="robots" content="noindex">', { html: true }); }); } });
   rw = rw
     .on('html', { element(e) { e.setAttribute('lang', 'ar'); e.setAttribute('data-arv', String(AR_DICT.v)); } })
     .on('head', { element(e) { e.append(`<link rel="preload" href="/i18n/ar.json?v=${AR_DICT.v}" as="fetch" crossorigin="anonymous"><link rel="stylesheet" href="/i18n/ar.css?v=${AR_V}"><script type="module" src="/i18n/ar.js?v=${AR_V}"></script>`, { html: true }); /* the dictionary fetched with the page, not after the script */ } })

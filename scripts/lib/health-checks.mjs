@@ -1259,7 +1259,7 @@ ok('Health', 'the 808.41 rule passes its own pins (dust is fine, a cent off is n
   ok('Paid', 'admin trigger needs the secret', guard?.status === 403, guard ? `got ${guard.status}` : '');
   // THE PAID RUG WATCHES RUN (A-Z 2026-12-13): a customer could pay for a watch whose cron never fires; every active
   // watch's stored last check (written at least every 6 h) must be under 7 h old — read, nothing written
-  const rw = (await getJ(`${AGENT}/rug-watch/alive`)).body;
+  const rw = (await getJson(`${AGENT}/rug-watch/alive`)).json; // getJson, the module's: getJ lives in the block above (this line threw and ended the whole run, 13.-14.12.)
   ok('Paid', 'every active rug watch was checked in the last 7 h (its cron runs)', !!rw && rw.alive === true,
     !rw ? 'no answer from /rug-watch/alive' : `${rw.active} active, ${rw.paused} paused${rw.stalest_check_hours != null ? `, stalest check ${rw.stalest_check_hours} h ago` : ''}${rw.stale ? ` — ${rw.stale} not checked for ${rw.line_hours} h` : ''}`);
 }

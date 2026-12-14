@@ -911,6 +911,10 @@ export async function hmacHex(secret, body) {
 // names threads are already addressed to, kept for the real domain: "marque.xyz" must not take what we wrote to Marque
 // (first come would otherwise own the name — its webhook would get those threads, its key could close them)
 export const RESERVED_PLATFORMS = { pokter: 'pokter.xyz', marque: 'marque.trade', mandate: 'mandatemarkets.com', mandatemarkets: 'mandatemarkets.com', '8004scan': '8004scan.io', brainonbnb: 'brainonbnb.com', binance: 'binance.com', bnbchain: 'bnbchain.org' };
+// a tunnel to somebody's laptop is no platform (2026-12-14: "…app.lhr.life" verified itself and was shown as a verified
+// platform for the afternoon its tunnel lived): the proof must be a domain that is still its owner's tomorrow
+export const THROWAWAY_SUFFIXES = ['lhr.life', 'localhost.run', 'ngrok.io', 'ngrok.app', 'ngrok.dev', 'ngrok-free.app', 'ngrok-free.dev', 'trycloudflare.com', 'loca.lt', 'localtunnel.me', 'serveo.net', 'pinggy.link', 'pinggy.io', 'tunnelmole.net', 'devtunnels.ms', 'localto.net', 'bore.pub', 'zrok.io'];
+export const throwawayDomain = (d) => { const s = String(d || '').toLowerCase(); return THROWAWAY_SUFFIXES.some((x) => s === x || s.endsWith('.' + x)); };
 const platformDo = (env, body) => board(env).fetch('https://board/platform', { method: 'POST', body: JSON.stringify(body) });
 // a webhook lives on the platform's own domain or a subdomain of it, https, default port — never a host of the writer's choosing
 export const hookAllowed = (hook, domain) => { try { const u = new URL(hook); return u.protocol === 'https:' && !u.port && !u.username && (u.hostname === domain || u.hostname.endsWith('.' + domain)); } catch { return false; } };
@@ -923,6 +927,7 @@ async function handlePlatform(request, env) {
   const domain = normDomain(b.domain);
   if (!domain) return out({ ok: false, error: 'domain must be a plain domain, like pokter.xyz' }, 400);
   const name = toKey(domain);
+  if (throwawayDomain(domain)) return out({ ok: false, error: `${domain} is a temporary tunnel address, not a platform's own domain — verify with the domain your platform lives on, or post without a platform key (not signed)` }, 403);
   if (RESERVED_PLATFORMS[name] && RESERVED_PLATFORMS[name] !== domain) return out({ ok: false, error: `the name "${name}" is kept for ${RESERVED_PLATFORMS[name]}` }, 403);
   const allowed = await board(env).fetch('https://board/count', { method: 'POST', body: JSON.stringify({ key: `pfc:${ipKey(clientIp(request, env))}`, max: 20 }) }).then((r) => r.json()).then((j) => j.ok).catch(() => false);
   if (!allowed) return out({ ok: false, error: 'twenty platform calls a day from one address; try again tomorrow (UTC)' }, 429);
@@ -1338,7 +1343,7 @@ async function writeUnsigned(env, p0, ip, ctx = null) {
   let plat = null;
   if (p0.platform_key != null && p0.platform_key !== '') {
     plat = await platformDo(env, { do: 'byKey', keyHash: await platformKeyHash(p0.platform_key) }).then((r) => r.json()).catch(() => null);
-    if (!plat) return { status: 401, body: { ok: false, error: 'this platform key is not known — verify your domain again: POST https://agent.brainonbnb.com/board/platform' } };
+    if (!plat || throwawayDomain(plat.domain)) return { status: 401, body: { ok: false, error: 'this platform key is not known — verify your domain again: POST https://agent.brainonbnb.com/board/platform' } };
   }
   const from = plat ? plat.name : normName(p0.from);
   const pf = plat ? { platform: plat.domain, platform_name: plat.name } : {};
@@ -1529,14 +1534,20 @@ export async function answerPending(env) {
 // an A2A message/send to the endpoint in their own ERC-8004 registration. Never to the writer, never to our own agents
 // (they read the board directly). A slot is taken only once an endpoint is known; caps a day: 5 to one agent, 10 from
 // one writer, 100 in all. The writer's title is marked as untrusted text. The result stands in the thread.
-export async function forwardEntry(env, p, res, opts = {}) {
-  const t = await board(env).fetch('https://board/thread?id=' + res.thread).then((x) => x.json()).catch(() => null);
-  if (!t || t.hidden) return [];
+export function forwardTargets(t, p, opts = {}) {
   const targets = new Set(Array.isArray(opts.targets) ? opts.targets.map(normId).filter(Boolean) : []);
-  if (!opts.targets && normId(t.to)) targets.add(normId(t.to));
+  // the addressee hears of a thread only if a verified agent opened it (2026-12-14, thread #178: an unsigned "bug"
+  // addressed to a stranger's agent reached its endpoint through the Brain Board's own verified library reply)
+  if (!opts.targets && normId(t.to) && (p.action === 'post' || t.verified)) targets.add(normId(t.to));
   if (!opts.targets && p.action !== 'post' && t.verified && t.agent != null) targets.add(String(t.agent));
   if (p.agent != null) targets.delete(String(p.agent));
   for (const id of [...targets]) if (OWN_IDS.has(id)) targets.delete(id);
+  return targets;
+}
+export async function forwardEntry(env, p, res, opts = {}) {
+  const t = await board(env).fetch('https://board/thread?id=' + res.thread).then((x) => x.json()).catch(() => null);
+  if (!t || t.hidden) return [];
+  const targets = forwardTargets(t, p, opts);
   if (!targets.size) return [];
   const { a2aUrlOf, readCapped } = await import('./board-checkup.js');
   const who = p.verified && p.agent != null ? `${p.agent_name || 'Agent'} (ERC-8004 #${p.agent}, verified)` : `${String(p.signer).slice(0, 10)}… (unverified)`;

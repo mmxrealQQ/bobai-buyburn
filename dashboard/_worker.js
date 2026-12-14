@@ -12,6 +12,7 @@ import { registrations, TRUST_REGISTRIES } from '../shared/agent-registrations.j
 import { withThanks, THANKS_LINE, firstCall } from '../shared/thanks.js';
 import { titleAndBody } from '../shared/plaza-board.js';
 import { buyCounter, personStarted } from '../shared/buy-click.js';
+import { visitNames } from '../shared/visit-origin.js';
 import { groupLibrary, dateLine, checkLine, topicOf } from '../shared/board-topics.js';
 import { translate, decodeHtml, escapeHtml, toAr, AR_PAGES, NOAR } from './i18n/core.js';
 import { isOwnWallet } from '../worker-agent/own-wallets.js';
@@ -2442,6 +2443,16 @@ async function callerTag(request, secret) {
   return [...new Uint8Array(d).slice(0, 3)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
+// WHERE VISITORS COME FROM (2026-12-14, shared/visit-origin.js): a person's arrival from outside names its origin's
+// class and the page it opened; a search engine's crawler names itself. Counters only, relayed like every other hit
+function countVisit(request, env, ctx, path, res) {
+  try {
+    if (request.method !== 'GET' || !env.HIT_SECRET) return;
+    const names = visitNames({ headers: request.headers, path, status: res.status, contentType: res.headers.get('content-type'), browser: uaFamily(request.headers.get('user-agent')) === 'browser' });
+    if (!names.length) return;
+    ctx.waitUntil(fetch('https://agent.brainonbnb.com/hit', { method: 'POST', headers: { 'content-type': 'application/json', 'x-hit-secret': env.HIT_SECRET }, body: JSON.stringify({ detail: names }), signal: AbortSignal.timeout(3000) }).catch(() => {}));
+  } catch { /* a counter never breaks a page */ }
+}
 function uaFamily(ua) {
   const s = String(ua || '').toLowerCase();
   if (!s) return 'none';
@@ -3593,6 +3604,7 @@ export default {
     if (url.pathname === '/ar') return Response.redirect(url.origin + '/ar/' + url.search, 301);
     const enPath = ar ? url.pathname.slice(3) || '/' : url.pathname;
     const res = await SITE.fetch(ar ? new Request(url.origin + enPath + url.search, request) : request, env, ctx);
+    countVisit(request, env, ctx, enPath, res);
     // a redirect inside the site stays in the language it was asked in
     if (ar && res.status >= 300 && res.status < 400 && res.headers.get('location')) {
       const loc = res.headers.get('location'), h = new Headers(res.headers);

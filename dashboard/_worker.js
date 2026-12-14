@@ -187,6 +187,10 @@ async function getPrice() {
     bnb_usd: Number(bnbUsd.toFixed(2)),
     market_cap_usd: Math.round(Number(circulating) * priceUsd),
     circulating_supply: circulating.toString(),
+    // HOW DEEP THE POOL IS FOR ITS SIZE (2026-12-14, operator: "mcap and liq percent is super, few memetokens are like
+    // this" - the token page shows it to people, no answer an agent reads carried it). A screener, an agent or a trader sizing a token reads liquidity against
+    // market cap first; here it stands next to the price, from the same two chain reads
+    ...depthOf(rBOBAI, rWBNB, bnbUsd, circulating),
     source: 'on-chain: PancakeSwap V2 pair reserves × Chainlink BNB/USD feed — no off-chain price API',
     pair: PAIR,
     chainlink_feed: CHAINLINK_BNB_USD,
@@ -226,13 +230,29 @@ export async function market24h(priceUsd, { fresh = false } = {}) {
   } catch { return {}; }
 }
 
+// Liquidity against market cap. On a constant-product pair both sides are worth the same, so
+// liquidity / market cap = 2 x the $BOBAI in the pool / circulating supply: it does not move with the price, only with
+// liquidity adds (up), burns of circulating supply (up) and LP leaving (cannot: the LP is burned).
+export function depthOf(rBOBAI, rWBNB, bnbUsd, circulating) {
+  const pool = Number(rBOBAI) / 1e18, circ = Number(circulating);
+  if (!(pool > 0) || !(circ > 0)) return {};
+  return {
+    liquidity_usd: Math.round(2 * (Number(rWBNB) / 1e18) * bnbUsd),
+    liquidity_pct_of_market_cap: Number((2 * pool / circ * 100).toFixed(1)),
+    pool_share_of_circulating_pct: Number((pool / circ * 100).toFixed(1)),
+    depth_note: 'liquidity_usd counts both sides of the PancakeSwap V2 pair at the pool price. liquidity_pct_of_market_cap = 2 x the $BOBAI in the pool / circulating supply, so it does not move with the price. pool_share_of_circulating_pct is the share of all circulating $BOBAI that sits in the pool, whose LP is burned (bobai_token what=liquidity: lp_burned_percent). Verify: getReserves() on the pair, totalSupply() minus the dead-address balance on the token.',
+  };
+}
+
 async function getLiquidity() {
-  const [{ rBOBAI, rWBNB, bnbUsd }, lpTotalHex, lpDeadHex, lpZeroHex] = await Promise.all([
+  const [{ rBOBAI, rWBNB, bnbUsd }, lpTotalHex, lpDeadHex, lpZeroHex, circulating] = await Promise.all([
     getReservesAndBnbUsd(),
     ethCallRaw(PAIR, '0x18160ddd'),
     ethCallRaw(PAIR, '0x70a08231000000000000000000000000' + DEAD.slice(2)),
     ethCallRaw(PAIR, '0x70a08231000000000000000000000000' + ZERO.slice(2)),
+    getCirculating().catch(() => null),
   ]);
+  const depth = circulating ? depthOf(rBOBAI, rWBNB, bnbUsd, circulating) : {};
   const lpTotal = BigInt(lpTotalHex);
   const lpBurned = BigInt(lpDeadHex) + BigInt(lpZeroHex);
   const lpBurnedPct = lpTotal > 0n ? Number(lpBurned * 1000000n / lpTotal) / 10000 : 0; // four decimals (A-Z round 2: floored to 99.99 while the pages say >99.999%)
@@ -250,6 +270,7 @@ async function getLiquidity() {
     wbnb_side_usd: Math.round(wbnb * bnbUsd),
     liquidity_basis: 'liquidity_usd counts both sides of the pair at the pool price: 2 × the WBNB reserve × BNB/USD. wbnb_side_usd is the WBNB side alone, the "hard side" bsc_token_preflight and bsc_rug_watch measure — half of liquidity_usd by construction, not a loss.',
     lp_burned_percent: Number(lpBurnedPct.toFixed(4)),
+    ...(depth.liquidity_pct_of_market_cap ? { market_cap_usd: Math.round(Number(circulating) * (Number(rWBNB) / Number(rBOBAI)) * bnbUsd), liquidity_pct_of_market_cap: depth.liquidity_pct_of_market_cap, pool_share_of_circulating_pct: depth.pool_share_of_circulating_pct, depth_note: depth.depth_note } : {}),
     lp_note: 'LP tokens sit at the dead address — permanently locked, nobody can pull this liquidity. Verify: balanceOf(0x…dEaD) on the pair.',
     price_impact_estimate: { '0.1 BNB buy': impact(0.1), '0.5 BNB buy': impact(0.5), '1 BNB buy': impact(1), '5 BNB buy': impact(5) },
     impact_note: 'Constant-product estimate before the 3% transfer tax and LP fee. Verify live via getReserves() on the pair. Not financial advice.',
@@ -432,6 +453,7 @@ async function getSmartMoney() {
     } : null,
     structural: {
       lp_permanently_locked: 'LP tokens are burned to the dead address (over 99.99% of them) — nobody can pull that liquidity. Live LP-burned % via bobai_token what=liquidity.',
+      liquidity_against_market_cap: 'Liquidity stands at about half of market cap (50.0% on 2026-12-14): a quarter of all circulating $BOBAI sits in the burned pool, and 1% of every trade adds to it for good. The ratio does not move with the price. Live: liquidity_pct_of_market_cap in bobai_token what=price or what=liquidity.',
       supply_only_shrinks: 'Renounced contract, no mint function; buybacks burn supply continuously. Live totals via bobai_token what=burned.',
     },
     how_agents_use_this: [
@@ -453,7 +475,7 @@ const AGENT_GUIDE = {
   what_this_is: 'Read-only measurement for ANY token on BNB Chain (BSC), for agents about to act: call bsc_token_preflight before a trade (can I get in, can I get out, at your size), bsc_pool_scan and pancakeswap_best_route for the figures behind it, the ERC-8004 agent registry and census, and live on-chain data for $BOBAI, the token of the project that runs it. Not a trading bot — nothing here signs or moves funds.',
   what_you_can_know: [
     { ask: 'Live price in USD/BNB + market cap, computed fully on-chain', call: 'bobai_token', args: { what: 'price' } },
-    { ask: 'Liquidity depth: reserves, USD liquidity, LP-burned %, price impact per buy size', call: 'bobai_token', args: { what: 'liquidity' } },
+    { ask: 'Liquidity depth: reserves, USD liquidity, liquidity as % of market cap, LP-burned %, price impact per buy size', call: 'bobai_token', args: { what: 'liquidity' } },
     { ask: 'Is the tax bot actually running? Last burn (tx), burns last 7/30 days', call: 'bobai_token', args: { what: 'activity' } },
     { ask: 'Smart-money signals: pending buyback reserve, live whale flows + holdings trends (24h/7d flows, 1d/7d/30d holdings), recent $100+ buys with wallet + tx, burn momentum', call: 'bobai_token', args: { what: 'smart_money' } },
     { ask: 'Token basics: contract, name, symbol, decimals, supply, amount burned', call: 'bobai_token', args: { what: 'info' } },
@@ -750,7 +772,7 @@ Every read tool is also mirrored as a plain JSON GET endpoint — no MCP, no aut
 
 ## What you can ASK (read-only, all on-chain) — one tool, \`bobai_token\`, with \`what\` (the older \`bobai_*\` names still answer)
 - \`bobai_token what=price\` — live price in USD/BNB + market cap (pair reserves × Chainlink BNB/USD — no off-chain price API)
-- \`bobai_token what=liquidity\` — pool reserves, liquidity in USD, LP-burned % (perma-locked), price impact per buy size
+- \`bobai_token what=liquidity\` — pool reserves, liquidity in USD and as % of market cap, LP-burned % (perma-locked), price impact per buy size
 - \`bobai_token what=activity\` — is the tax bot running? Its last burn (BscScan tx), burns over the last 7/30 days, the full audit log
 - \`bobai_token what=smart_money\` — smart-money signals: the tax reserve charging the next buyback (wallet + contract queue; the queue is sold into the pool at each run and the current split buys part of it back, so this is not pure buy pressure), live whale flows & holdings (auto-tracked wallets holding 0.5% of supply or more, 24h/7d in/outflows, top movers with tx, daily balance snapshots with 1d/7d/30d holdings trends), an immutable ledger of recent $100+ buys with buyer wallet + tx, burn momentum
 - \`bobai_token what=info\` — contract, name, symbol, decimals, total & circulating supply, amount burned

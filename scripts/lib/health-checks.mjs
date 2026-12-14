@@ -687,6 +687,11 @@ ok('Health', 'the 808.41 rule passes its own pins (dust is fine, a cent off is n
   const p = await getJson(`${SITE}/api/price`);
   const price = p.json?.price_usd;
   ok('Token', 'price endpoint returns a live price', typeof price === 'number' && price > 0, price ? `$${price}` : '');
+  // WE SAY "ABOUT HALF" (2026-12-14: llms.txt, the token facts and the token page say liquidity stands at about half of
+  // market cap). The figure is 2 x the pool's $BOBAI / circulating supply; under 45% or over 55% the sentence is no
+  // longer true and has to be rewritten, and the price answer must carry the figure at all
+  const depth = p.json?.liquidity_pct_of_market_cap;
+  ok('Token', 'liquidity is about half of market cap, as our texts say (45-55%)', typeof depth === 'number' && depth >= 45 && depth <= 55, typeof depth === 'number' ? `${depth}% · pool holds ${p.json.pool_share_of_circulating_pct}% of circulating` : 'the price answer carries no liquidity_pct_of_market_cap');
 
   const l = await getJson(`${SITE}/api/liquidity`);
   const liq = l.json?.liquidity_usd ?? l.json?.liquidityUsd;

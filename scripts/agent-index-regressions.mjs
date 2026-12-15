@@ -11,7 +11,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { indexableAgents, isPersona } from '../shared/agent-index.js';
+import { indexableAgents, isPersona, saysSomething } from '../shared/agent-index.js';
+import { agentFacts } from '../shared/agent-facts.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 let bad = 0; const c = (ok, t) => { if (!ok) bad++; console.log((ok ? 'PASS ' : 'FAIL ') + t); };
@@ -31,10 +32,24 @@ if (!process.argv.includes('--live')) {
     { id: 8, name: 'Cuanairdrop', description: 'Free Airdrop. Early airdrop information, tutorials, sharing with friends and help in on airdrops of every chain there is.' },
     { id: 9, name: '42', description: long('A number') },                                                // no letters
     { id: 10, name: 'Fee Tier Placement', description: long('Fee Tier Placement') },
+    { id: 11, name: 'BASICAI', description: 'BASICAI'.repeat(12) },                                      // its name twelve times, no text
+    { id: 12, name: 'biuai', description: Array(20).fill('biuai').join('\n\n') },
   ];
   const ids = indexableAgents(A);
   c(ids.join() === '1,10', `only the agents with a name and a text of their own are kept (got ${ids.join() || 'none'})`);
   c(isPersona('@henok · Ensoul') && isPersona('Ensoul Guide') && !isPersona('Brain on BNB — DeFi Agent') && !isPersona('mail@agent'), 'a persona written about a person is told from an agent');
+  c(!saysSomething('BASICAI'.repeat(12)) && !saysSomething('') && saysSomething('Watches a team multisig and reports every outflow, new signer and threshold change.'), 'a name written twelve times is no description; a sentence is');
+
+  // ---- what we measured stands in the page's HTML, not only in its script (2026-12-15) ----
+  const rec = { owner: '0x536075ae050de6f438f5b9fd22eee123b532080e', speaks: ['mcp', '<b>x</b>'], tools: [1, 2], skills: [],
+    pulse: { since: '2026-10-12', last_30d: { days_measured: 30, uptime_pct: 100, median_ms: 462 } }, state: { state: 'up', at: '2026-10-18T11:15:41.936Z' },
+    evidence: { score: 40, parts: [{ part: 'uptime', max: 40, points: 40, basis: '100% of 30 measured days' }, { part: 'delivers paid work', max: 30, points: 0, basis: 'no funded escrow job on record' }] } };
+  const f = agentFacts(rec).join(' | ');
+  c(/answered on 100% of 30 measured days \(30-day window\), in 462 ms at the median\. We ask once a day, since 2026-10-12\./.test(f), 'the pulse is said as a sentence with its days, its median and its start');
+  c(/Now: up, since 2026-10-18\./.test(f) && /uptime 40 of 40 \(100% of 30 measured days\); delivers paid work 0 of 30 \(no funded escrow job on record\)/.test(f), 'the state and the score part by part, each with its basis');
+  c(/Speaks MCP and names 2 tools\./.test(f) && !f.includes('<b>') && /owned by 0x5360…080e\./.test(f), 'what it speaks (an outside value that is no protocol name is left out) and who owns it');
+  c(agentFacts(null).length === 0 && agentFacts({ name: 'x' }).length === 0 && agentFacts({ pulse: { last_30d: { days_measured: 0, uptime_pct: null } }, state: { state: 'unknown' } }).length === 0, 'a record without measurements says nothing rather than a guess');
+  c(/import \{ agentFacts \} from '\.\.\/shared\/agent-facts\.js';/.test(read('dashboard/_worker.js')) && /agentFacts\(c\)\.map\(\(f\) => `<br>\$\{escapeHtml\(f\)\}`\)/.test(read('dashboard/_worker.js')), 'the page worker writes those sentences into the page, escaped');
   c(indexableAgents(null).length === 0 && indexableAgents([{ id: 'x', name: 'Good Name', description: long('x') }]).length === 0, 'no list, or an id that is no number: nothing kept');
 
   // ---- the worker reads one list for both ----
@@ -66,6 +81,7 @@ if (!process.argv.includes('--live')) {
     const p = await get(`/agent/${id}`);
     c(p.status === 200 && !/<meta name="robots"/.test(p.text) && p.text.includes(`<link rel="canonical" href="${SITE}/agent/${id}">`), `/agent/${id} (kept): 200, no noindex, canonical to itself`);
     c(new RegExp(`<title>[^<]{3,} · AI agent #${id} on BNB Chain, measured</title>`).test(p.text) && !/Reading this agent from the chain/.test(p.text), `/agent/${id} carries its own title and text in the HTML`);
+    c(/<p[^>]*id="loading"[^>]*>[^]*?<br>[^<]*(Daily pulse: it answered on|The score, part by part:)[^]*?<\/p>/.test(p.text), `/agent/${id} carries what we measured in the HTML (pulse or score, as sentences)`);
   }
   const others = census.agents.map((a) => Number(a.id)).filter((id) => !kept.has(id));
   for (const id of pick(others, 4)) {

@@ -9,7 +9,7 @@
 // A good page, from the census record of an agent that answered (api-agents.json):
 //   - a name of its own: three letters or more, carried by no other answering agent (a farm registers one name many times)
 //   - a description of its own: 80 characters or more, its first 120 shared with no other agent (217 agents carry one
-//     template sentence, "Autonomous trading agent, simple mode …")
+//     template sentence, "Autonomous trading agent, simple mode …"), and five different words or more in it
 //   - not a persona written about a person: names like "@handle · Ensoul" describe real people in a third party's
 //     words (317 of the 1,000 on 14.12.) — we measure them, we do not put them in front of a search engine
 //   - not an airdrop notice wearing an agent's registration
@@ -17,7 +17,14 @@
 const norm = (s) => String(s || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 const descKey = (s) => norm(s).slice(0, 120);
 
-export const INDEX_RULE = 'a name of its own (3+ letters, no other answering agent carries it), a description of its own (80+ characters, its first 120 shared with no other agent), not a persona written about a person ("@handle", "Ensoul"), not an airdrop notice';
+export const INDEX_RULE = 'a name of its own (3+ letters, no other answering agent carries it), a description of its own (80+ characters, five different words or more, its first 120 shared with no other agent), not a persona written about a person ("@handle", "Ensoul"), not an airdrop notice';
+
+// A TEXT THAT SAYS SOMETHING (2026-12-15): 13 of the 216 kept charts carried the agent's name written twenty times
+// ("BASICAIBASICAIBASICAI…") — 80 characters, shared with no other agent, and nothing to read. A description is one
+// only with five different words in it; the shortest real ones measured that day had ten.
+export function saysSomething(desc) {
+  return new Set(String(desc || '').toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((w) => w.length >= 2)).size >= 5;
+}
 
 export function isPersona(name) { return /^\s*@/.test(String(name || '')) || /\bensoul\b/i.test(String(name || '')); }
 
@@ -34,6 +41,7 @@ export function indexableAgents(agents) {
     if (!Number.isInteger(id) || id < 0) continue;
     if (n.replace(/[^\p{L}]/gu, '').length < 3 || names.get(n) !== 1) continue;
     if (desc.length < 80 || descs.get(descKey(desc)) !== 1) continue;
+    if (!saysSomething(desc)) continue;
     if (isPersona(a.name)) continue;
     if (/\bairdrop\b/i.test(a.name + ' ' + desc)) continue;
     ids.push(id);

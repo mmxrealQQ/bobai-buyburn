@@ -13,6 +13,7 @@ import { withThanks, THANKS_LINE, firstCall } from '../shared/thanks.js';
 import { titleAndBody } from '../shared/plaza-board.js';
 import { buyCounter, personStarted } from '../shared/buy-click.js';
 import { visitNames } from '../shared/visit-origin.js';
+import { agentFacts } from '../shared/agent-facts.js';
 import { groupLibrary, dateLine, checkLine, topicOf } from '../shared/board-topics.js';
 import { translate, decodeHtml, escapeHtml, toAr, AR_PAGES, NOAR } from './i18n/core.js';
 import { isOwnWallet } from '../worker-agent/own-wallets.js';
@@ -3402,7 +3403,9 @@ try{navigator.clipboard.writeText(l.textContent).then(function(){s.textContent='
           .on('meta[name="description"]', { element(e) { if (about) e.setAttribute('content', about); } })
           // the full record named where a reader without a browser finds it (2026-11-18, a stranger test of Brain Plaza: "the
           // data is at /chart/<id> but nothing points an agent there"); the agent's own words stay text, the link is ours
-          .on('#loading', { element(e) { if (about) { e.setInnerContent(about); e.append(` <a href="https://agent.brainonbnb.com/chart/${id}">The full record as JSON →</a>`, { html: true }); } } })
+          // WHAT WE MEASURED, IN THE PAGE ITSELF (2026-12-15, shared/agent-facts.js): the pulse, the score part by part and
+          // the registration as sentences under the agent's own words, for the reader whose script does not run
+          .on('#loading', { element(e) { if (about) { e.setInnerContent(about); e.append(` <a href="https://agent.brainonbnb.com/chart/${id}">The full record as JSON →</a>${agentFacts(c).map((f) => `<br>${escapeHtml(f)}`).join('')}`, { html: true }); } } })
           .on('meta[property="og:image"]', set(img)).on('meta[name="twitter:image"]', set(img))
           .on('meta[property="og:title"]', set(title)).on('meta[name="twitter:title"]', set(title))
           .on('meta[property="og:url"]', set(`https://brainonbnb.com/agent/${id}`))

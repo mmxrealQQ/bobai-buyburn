@@ -669,10 +669,10 @@
    "title": "Agent Tools — MCP & llms.txt",
    "tagline": "What an AI agent sees when it asks this project a question.",
    "files": 5,
-   "lines": 5262,
-   "zipBytes": 206798,
-   "txtBytes": 618448,
-   "sha256": "28245bc95f2fb50e",
+   "lines": 5265,
+   "zipBytes": 206922,
+   "txtBytes": 618801,
+   "sha256": "72d5e79f73179917",
    "reqs": [
     {
      "what": "A machine that can run Node 18+",
@@ -703,11 +703,11 @@
    "group": "apps",
    "title": "The Agent Service — x402, Broker & Census",
    "tagline": "An agent that sells something, and gets paid without a human in the loop.",
-   "files": 94,
-   "lines": 29102,
-   "zipBytes": 772402,
-   "txtBytes": 2174892,
-   "sha256": "999c107b02b587b5",
+   "files": 95,
+   "lines": 29200,
+   "zipBytes": 775617,
+   "txtBytes": 2183050,
+   "sha256": "236a8353636b332d",
    "reqs": [
     {
      "what": "A wallet to be paid into",
@@ -743,6 +743,7 @@
    "paths": [
     "docs/x402-catalog.md",
     "scripts/x402-catalog-proof.mjs",
+    "shared/agent-facts.js",
     "shared/agent-index.js",
     "shared/agent-registrations.js",
     "shared/board-topics.js",

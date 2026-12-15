@@ -326,7 +326,7 @@ export function agentFacts(c) {
   const st = c.state;
   if (st && (st.state === 'up' || st.state === 'down')) out.push(`Now: ${st.state}${st.at ? `, since ${day(st.at)}` : ''}.`);
   const parts = c.evidence && Array.isArray(c.evidence.parts) ? c.evidence.parts.filter((x) => x && x.part && x.max > 0) : [];
-  if (parts.length) out.push(`The score, part by part: ${parts.map((x) => `${x.part} ${x.points} of ${x.max}${x.basis ? ` (${x.basis})` : ''}`).join('; ')}.`);
+  if (parts.length) out.push(`The score, part by part: ${parts.map((x) => `${x.part} ${x.points} of ${x.max}${x.basis ? `, ${x.basis}` : ''}`).join('; ')}.`);
   const speaks = Array.isArray(c.speaks) ? c.speaks.filter((s) => typeof s === 'string' && /^[a-z0-9 .-]{1,12}$/i.test(s)) : [];
   const nT = Array.isArray(c.tools) ? c.tools.length : 0, nS = Array.isArray(c.skills) ? c.skills.length : 0;
   if (speaks.length || nT || nS) {

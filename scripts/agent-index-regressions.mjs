@@ -46,7 +46,7 @@ if (!process.argv.includes('--live')) {
     evidence: { score: 40, parts: [{ part: 'uptime', max: 40, points: 40, basis: '100% of 30 measured days' }, { part: 'delivers paid work', max: 30, points: 0, basis: 'no funded escrow job on record' }] } };
   const f = agentFacts(rec).join(' | ');
   c(/answered on 100% of 30 measured days \(30-day window\), in 462 ms at the median\. We ask once a day, since 2026-10-12\./.test(f), 'the pulse is said as a sentence with its days, its median and its start');
-  c(/Now: up, since 2026-10-18\./.test(f) && /uptime 40 of 40 \(100% of 30 measured days\); delivers paid work 0 of 30 \(no funded escrow job on record\)/.test(f), 'the state and the score part by part, each with its basis');
+  c(/Now: up, since 2026-10-18\./.test(f) && /uptime 40 of 40, 100% of 30 measured days; delivers paid work 0 of 30, no funded escrow job on record\./.test(f), 'the state and the score part by part, each with its basis');
   c(/Speaks MCP and names 2 tools\./.test(f) && !f.includes('<b>') && /owned by 0x5360…080e\./.test(f), 'what it speaks (an outside value that is no protocol name is left out) and who owns it');
   c(agentFacts(null).length === 0 && agentFacts({ name: 'x' }).length === 0 && agentFacts({ pulse: { last_30d: { days_measured: 0, uptime_pct: null } }, state: { state: 'unknown' } }).length === 0, 'a record without measurements says nothing rather than a guess');
   c(/import \{ agentFacts \} from '\.\.\/shared\/agent-facts\.js';/.test(read('dashboard/_worker.js')) && /agentFacts\(c\)\.map\(\(f\) => `<br>\$\{escapeHtml\(f\)\}`\)/.test(read('dashboard/_worker.js')), 'the page worker writes those sentences into the page, escaped');
@@ -58,7 +58,8 @@ if (!process.argv.includes('--live')) {
   c(/const keep = !missing && !!about && \(await agentIndex\(env, url\.origin\)\)\.ids\.has\(Number\(id\)\);/.test(w), 'a chart is kept only when the list names it, the registry holds it and its text was read');
   c(/\.on\('meta\[name="robots"\]', \{ element\(e\) \{ if \(keep\) e\.remove\(\); \} \}\)/.test(w), '… and only then loses its noindex');
   c(/keep \? `<link rel="canonical" href="https:\/\/brainonbnb\.com\/agent\/\$\{id\}">` : ''/.test(w), '… and names itself as the one address');
-  c(/const ai = await agentIndex\(env, url\.origin\);[\s\S]{0,200}<loc>https:\/\/brainonbnb\.com\/agent\/\$\{id\}<\/loc>/.test(w), 'the sitemap takes its agent charts from the same list');
+  c(/const ai = await agentIndex\(env, url\.origin\);[\s\S]{0,900}<loc>https:\/\/brainonbnb\.com\/agent\/\$\{id\}<\/loc>/.test(w), 'the sitemap takes its agent charts from the same list');
+  c(/const ai = await agentIndex\(env, url\.origin\);\s+const cache = caches\.default, key = new Request\(url\.origin \+ '\/sitemap\.xml#[^']+' \+ \(AR_LIVE \? '1' : '0'\) \+ '-' \+ ai\.sig\);/.test(w) && /sig: `\$\{ids\.size\}\.\$\{day\}\.\$\{sum\}`/.test(w), 'the kept copy of the sitemap is filed under the list it was built from (a changed list is a new sitemap at once, not an hour later)');
   c(!/<loc>https:\/\/brainonbnb\.com\/agent\//.test(read('dashboard/sitemap.xml')), 'the sitemap FILE carries no agent chart (a second, stale list)');
   c(/status: missing \? 404 : t\.status/.test(w), '/agent/<unknown id> is a 404, not a kept page');
 

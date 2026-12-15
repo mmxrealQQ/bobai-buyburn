@@ -2,7 +2,7 @@
 # What an AI agent sees when it asks this project a question.
 #
 # This is the complete agent-tools bundle as a single file, so it can be read in
-# one fetch. 5 files, 5265 lines.
+# one fetch. 5 files, 5270 lines.
 # Download as a zip: https://brainonbnb.com/code/agent-tools.zip
 # Everything else:   https://brainonbnb.com/code/index.txt
 #
@@ -2467,7 +2467,9 @@ async function agentIndex(env, origin) {
     if (j && Array.isArray(j.ids)) { ids = new Set(j.ids.map(Number).filter(Number.isInteger)); if (/^\d{4}-\d\d-\d\d/.test(j.measured_at || '')) day = j.measured_at.slice(0, 10); }
     else if (AGENT_INDEX) return AGENT_INDEX;
   } catch { if (AGENT_INDEX) return AGENT_INDEX; }
-  return (AGENT_INDEX = { ids, day, at: Date.now() });
+  // sig: which list this is (its size, its day and a sum over its ids), so a copy built from it can be told from the next
+  let sum = 0; for (const id of ids) sum = (sum * 31 + id) % 2147483647;
+  return (AGENT_INDEX = { ids, day, sig: `${ids.size}.${day}.${sum}`, at: Date.now() });
 }
 // the tier asked for: a name from the ladder, or dollars from 10 to 25,000; null for a plain /buy
 function buyAsk(url) {
@@ -3070,14 +3072,17 @@ try{navigator.clipboard.writeText(l.textContent).then(function(){s.textContent='
     // agent charts (score above zero, a day of pulse, or ours) are written into the static file's marked block from the
     // live screener on every request (cached an hour); the screener down, the static block as last written stays.
     if (url.pathname === '/sitemap.xml' && request.method === 'GET') {
-      const cache = caches.default, key = new Request(url.origin + '/sitemap.xml#board-ar-goodagents' + (AR_LIVE ? '1' : '0'));
+      // THE KEPT COPY BELONGS TO ONE LIST (2026-12-15): the sitemap is kept an hour, the page reads the list every five
+      // minutes — after the list changed (13 charts closed that day, and every Plaza publish changes it) the sitemap named
+      // charts whose pages already said noindex, for up to an hour. The copy is now filed under the list it was built from.
+      const ai = await agentIndex(env, url.origin);
+      const cache = caches.default, key = new Request(url.origin + '/sitemap.xml#board-ar-goodagents' + (AR_LIVE ? '1' : '0') + '-' + ai.sig);
       const hit = await cache.match(key); if (hit) return hit;
       const base = await env.ASSETS.fetch(new Request(url.origin + '/sitemap.xml', request));
       let xml = await base.text();
       // THE AGENT CHARTS A SEARCH ENGINE MAY KEEP (2026-12-14, operator: "Ja, nur gute Seiten"; shared/agent-index.js).
       // On 16.11. all 873 left the sitemap because every /agent/<id> said noindex. Now the page and this list read the
       // same file: an id is here exactly when its page carries no noindex
-      const ai = await agentIndex(env, url.origin);
       if (ai.ids.size && xml.includes('</urlset>')) xml = xml.replace('</urlset>', () => [...ai.ids].map((id) => `  <url>\n    <loc>https://brainonbnb.com/agent/${id}</loc>\n    <lastmod>${ai.day}</lastmod>\n    <changefreq>daily</changefreq>\n    <priority>0.5</priority>\n  </url>`).join('\n') + '\n</urlset>');
 
       // every library entry, one page each (2026-10-27): the words of an error are what an agent searches for

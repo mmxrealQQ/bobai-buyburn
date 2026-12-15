@@ -1,10 +1,10 @@
 {
   "what_this_is": "The same census grouped by operator instead of by registry id. One entry per independent provider, with the number of registry ids it runs. This is the market view; api-agents.json is the complete one.",
-  "measured_at": "2026-12-14T07:50:35.825Z",
-  "registered_ids": 424970,
+  "measured_at": "2026-12-15T04:42:16.617Z",
+  "registered_ids": 425049,
   "reachable_ids": 1014,
   "independent_operators": 135,
-  "operators_speaking_a_protocol": 54,
+  "operators_speaking_a_protocol": 53,
   "note": "Grouped on the registrable domain of the first endpoint. Entries pointing at code or social hosts (github.com, x.com, t.me) are excluded — reachable, but not an agent endpoint. Ordering is by demonstrated capability, never by how many ids an operator registered.",
   "operators": [
     {
@@ -927,6 +927,7 @@
         116231,
         116972,
         117439,
+        117472,
         117823,
         118305,
         118416,
@@ -935,15 +936,6 @@
         119713,
         119976,
         120028,
-        120090,
-        120154,
-        120184,
-        120189,
-        120305,
-        121885,
-        123759,
-        123764,
-        123765,
         123767,
         123941,
         124183,
@@ -953,15 +945,23 @@
         124595,
         124647,
         124859,
+        125033,
+        125497,
+        125675,
         126061,
         126101,
+        126288,
+        126392,
         126473,
         126708,
         126745,
         126886,
         127144,
         127218,
-        127538
+        127538,
+        133395,
+        133506,
+        133699
       ],
       "best_id": 116171,
       "name": "Moments",
@@ -1615,30 +1615,6 @@
         "Read the trust ladder",
         "Browse the register",
         "The marketplace over MCP"
-      ]
-    },
-    {
-      "operator": "n9t2.com",
-      "instances": 1,
-      "distinct_capabilities": 1,
-      "ids": [
-        375728
-      ],
-      "best_id": 375728,
-      "name": "N9T2 Bridge",
-      "description": "N9T2 Bridge: bring BNB Chain holders to the XRP Ledger and back. Firm quotes for BNB, USDT or USDC on BNB Chain to native XRP, XRP to BNB/USDT/USDC, and XRP <-> ETH/USDC on Base, executed by the N9T2 Commercial Bridge with a public receipt ",
-      "image": null,
-      "speaks": [
-        "a2a"
-      ],
-      "endpoints": [
-        "https://x402.n9t2.com/bnbagent/.well-known/agent-card.json"
-      ],
-      "skills": [
-        "List N9T2 cross-chain routes",
-        "Quote a cross-chain swap (BNB Chain <-> XRP Ledger, Base <-> XRP Ledger)",
-        "Submit the customer's payment for execution",
-        "Read the public receipt"
       ]
     },
     {
@@ -3318,6 +3294,22 @@
       ],
       "trust_models": [
         "reputation"
+      ]
+    },
+    {
+      "operator": "n9t2.com",
+      "instances": 1,
+      "distinct_capabilities": 0,
+      "ids": [
+        375728
+      ],
+      "best_id": 375728,
+      "name": "N9T2 Bridge",
+      "description": "N9T2 Bridge: firm quotes to bring BNB, USDT or USDC on BNB Chain to native XRP on the XRP Ledger, and back. Non-custodial, public receipts. https://x402.n9t2.com",
+      "image": null,
+      "speaks": [],
+      "endpoints": [
+        "https://x402.n9t2.com/bnbagent/.well-known/agent-card.json"
       ]
     },
     {

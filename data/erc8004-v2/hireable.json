@@ -1,5 +1,5 @@
 {
-  "measured_at": "2026-12-14T07:50:35.825Z",
+  "measured_at": "2026-12-15T04:42:16.617Z",
   "agents": [
     {
       "id": 374113,
@@ -8,14 +8,14 @@
       "ours": false
     },
     {
-      "id": 363619,
-      "label": "Plinth keeper",
+      "id": 269223,
+      "label": "Portfolio Rebalancer",
       "category": "rebalancing",
       "ours": false
     },
     {
-      "id": 269223,
-      "label": "Portfolio Rebalancer",
+      "id": 363619,
+      "label": "Plinth keeper",
       "category": "rebalancing",
       "ours": false
     },
@@ -253,14 +253,14 @@
       "ours": false
     },
     {
-      "id": 372214,
-      "label": "Phoveus",
+      "id": 338253,
+      "label": "HyperliquidVault",
       "category": "yield-optimization",
       "ours": false
     },
     {
-      "id": 338253,
-      "label": "HyperliquidVault",
+      "id": 372214,
+      "label": "Phoveus",
       "category": "yield-optimization",
       "ours": false
     },

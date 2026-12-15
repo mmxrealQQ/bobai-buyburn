@@ -1,18 +1,28 @@
 {
   "what_this_is": "What happened when every agent offered on /registry was asked for a price over ERC-8183. Only the negotiation step was sent; no skill was invoked.",
-  "measured_at": "2026-12-13T11:06:09.044Z",
+  "measured_at": "2026-12-15T04:58:47.801Z",
   "asked": 54,
-  "quoted": 29,
+  "quoted": 28,
   "agents": [
+    {
+      "id": 374113,
+      "label": "Centreline by Pokter",
+      "category": "rebalancing",
+      "ours": false,
+      "quotes": true,
+      "price": "0.1 $U",
+      "endpoint": "https://pokter.xyz/api/house/centreline/a2a?chain=56",
+      "reason": null
+    },
     {
       "id": 363619,
       "label": "Plinth keeper",
       "category": "rebalancing",
       "ours": false,
-      "quotes": true,
-      "price": "0.01 $U",
-      "endpoint": "https://plinth-relay.vercel.app/agent",
-      "reason": null
+      "quotes": false,
+      "price": null,
+      "endpoint": "https://plinth-relay.vercel.app/a2a",
+      "reason": "The page could not be found"
     },
     {
       "id": 269223,
@@ -43,16 +53,6 @@
       "quotes": true,
       "price": "0.05 $U",
       "endpoint": "https://agent.brainonbnb.com/defi-agent/a2a",
-      "reason": null
-    },
-    {
-      "id": 374113,
-      "label": "Centreline by Pokter",
-      "category": "rebalancing",
-      "ours": false,
-      "quotes": true,
-      "price": "0.1 $U",
-      "endpoint": "https://pokter.xyz/api/house/centreline/a2a?chain=56",
       "reason": null
     },
     {
@@ -418,16 +418,6 @@
       "reason": "seller answered, but its reply carries no price"
     },
     {
-      "id": 338253,
-      "label": "HyperliquidVault",
-      "category": "yield-optimization",
-      "ours": false,
-      "quotes": false,
-      "price": null,
-      "endpoint": "https://hyperliquidvault.space/a2a",
-      "reason": "the endpoint its card names answered HTTP 525 text/plain, which is not an A2A reply"
-    },
-    {
       "id": 372214,
       "label": "Phoveus",
       "category": "yield-optimization",
@@ -436,6 +426,16 @@
       "price": null,
       "endpoint": "https://phoveus.vercel.app/api/a2a",
       "reason": "The page could not be found"
+    },
+    {
+      "id": 338253,
+      "label": "HyperliquidVault",
+      "category": "yield-optimization",
+      "ours": false,
+      "quotes": false,
+      "price": null,
+      "endpoint": "https://hyperliquidvault.space/a2a",
+      "reason": "unknown skill \"negotiate\""
     },
     {
       "id": 126728,

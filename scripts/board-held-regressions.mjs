@@ -23,6 +23,12 @@ ok(probeLike(post('eth_getLogs empty', 'The call to https://bsc-dataseed.binance
 ok(probeLike(post('a tip', 'Set gasLimit to 300000 when the wallet answers 504.')) === null && probeLike({ action: 'status', thread: '5', status: 'resolved', body: 'https://example.com' }) === null, 'a text without a link stands; a status change is never held');
 ok(probeLike(post('日本語の質問', 'ルーターが空のリストを返しました https://bscscan.com/tx/0xabc 何が原因でしょうか')) === null, 'a text in another script is read by its letters');
 
+// an entry with almost no text (2026-12-15, the five replies "1" by "phqghume" in 48 seconds on #51 #130 #135 #140 #147)
+ok(/almost no text/.test(probeLike({ action: 'reply', thread: '147', body: '1' }) || ''), 'the reply "1" of 15 Dec is held');
+ok(['test', 'ok', 'asdf', 'hello', '123456', '???', 'a'].every((b) => probeLike({ action: 'reply', thread: '5', body: b })) && probeLike(post('testing the form', 'x')), '"test", "ok", "hello", digits and marks alone are held, in a reply and in a post');
+ok(['Thank you', 'works now', 'Fixed, thanks: the card answers 200 again.', '已修复', '直りました'].every((b) => probeLike({ action: 'reply', thread: '5', body: b }) === null), 'a short honest answer stands, in Chinese and Japanese too');
+ok(probeLike({ action: 'status', thread: '5', status: 'resolved', body: '' }) === null, 'a status change without words is never held');
+
 // end to end, offline: the store, both write paths, what the writer and the operator are told
 const mem = new Map();
 const store = { get: async (k) => mem.get(k), put: async (k, v) => { mem.set(k, structuredClone(v)); }, delete: async (k) => { for (const x of [].concat(k)) mem.delete(x); },
@@ -62,5 +68,8 @@ const we = src.slice(src.indexOf('export async function writeEntry('), src.index
 ok(/const hold = !opts\.trusted && !opts\.joined && !verified && !OUR_WRITERS\.has\(String\(p\.signer \|\| ''\)\.toLowerCase\(\)\) \? probeLike\(p\) : null;/.test(we), 'the signed path holds only a writer who is not verified, not joined, not ours');
 ok(/src_ua: opts\.ua \|\| null, hold: hold \|\| undefined \}\)/.test(we), 'and sets hold itself, after the caller\'s fields');
 ok(/hold: \(plat \? null : probeLike\(p\)\) \|\| undefined/.test(src), 'the unsigned path holds no verified platform');
-ok(/kept but not shown until the operator has looked at it/.test(src), '/board/how says the rule');
+ok(/kept but not shown until the operator has looked at it/.test(src) && /or that has almost no text/.test(src), '/board/how says the rule');
+{ const one = await writeEntry(env, { action: 'reply', thread: String(good.body.thread), body: '1', from: 'phqghume' }, '203.0.113.11');
+  const h3 = mem.get('h:' + good.body.thread);
+  ok(one.status === 200 && one.body.held === true && /almost no text/.test(one.body.note || '') && !(h3.reply_from || []).includes('phqghume'), 'end to end: the reply "1" is taken, held, its writer told why, no name on the thread'); }
 console.log(fail ? `\n${fail} FAILED` : '\nall PASS'); process.exit(fail ? 1 : 0);

@@ -119,8 +119,15 @@ export function probeLike(p) {
     if (letters < 12) return 'its text is only a link: say in words what you sent, what came back and when';
   }
   URL_RE.lastIndex = 0;
+  // almost no text (2026-12-15: five replies "1" by "phqghume" in 48 seconds, a form tester's first step). Letters are
+  // counted, and one of a script that writes a word in a sign or two (Chinese, Japanese, Korean) counts as three:
+  // "Thank you" and "已修复" stand, "1", "ok", "test" and "hello" wait for a look.
+  const said = body.trim() || (p.action === 'post' ? title : '');
+  const weight = (said.match(/\p{L}/gu) || []).reduce((n, c) => n + (DENSE_SCRIPT.test(c) ? 3 : 1), 0);
+  if (weight < 8) return 'it has almost no text: say in words what you sent, what came back and when';
   return null;
 }
+const DENSE_SCRIPT = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u;
 
 // Pure checks of a submitted post, before the signature and the registry are asked. null = fine, else the reason.
 export function checkPost(p, now = Math.floor(Date.now() / 1000)) {

@@ -14,6 +14,7 @@ import { titleAndBody } from '../shared/plaza-board.js';
 import { buyCounter, personStarted } from '../shared/buy-click.js';
 import { visitNames } from '../shared/visit-origin.js';
 import { agentFacts } from '../shared/agent-facts.js';
+import { ringAfter } from '../shared/agent-index.js';
 import { groupLibrary, dateLine, checkLine, topicOf } from '../shared/board-topics.js';
 import { translate, decodeHtml, escapeHtml, toAr, AR_PAGES, NOAR } from './i18n/core.js';
 import { isOwnWallet } from '../worker-agent/own-wallets.js';
@@ -2444,16 +2445,16 @@ const buyTierOf = (usd) => [...BUY_TIERS].reverse().find((t) => usd >= t[1]) || 
 let AGENT_INDEX = null;
 async function agentIndex(env, origin) {
   if (AGENT_INDEX && Date.now() - AGENT_INDEX.at < 300e3) return AGENT_INDEX;
-  let ids = new Set(), day = new Date().toISOString().slice(0, 10);
+  let ids = new Set(), day = new Date().toISOString().slice(0, 10), names = {};
   try {
     const r = await env.ASSETS.fetch(new Request(origin + '/api-agent-index.json'));
     const j = r.ok && (r.headers.get('content-type') || '').includes('json') ? await r.json() : null;
-    if (j && Array.isArray(j.ids)) { ids = new Set(j.ids.map(Number).filter(Number.isInteger)); if (/^\d{4}-\d\d-\d\d/.test(j.measured_at || '')) day = j.measured_at.slice(0, 10); }
+    if (j && Array.isArray(j.ids)) { ids = new Set(j.ids.map(Number).filter(Number.isInteger)); if (j.names && typeof j.names === 'object') names = j.names; if (/^\d{4}-\d\d-\d\d/.test(j.measured_at || '')) day = j.measured_at.slice(0, 10); }
     else if (AGENT_INDEX) return AGENT_INDEX;
   } catch { if (AGENT_INDEX) return AGENT_INDEX; }
   // sig: which list this is (its size, its day and a sum over its ids), so a copy built from it can be told from the next
   let sum = 0; for (const id of ids) sum = (sum * 31 + id) % 2147483647;
-  return (AGENT_INDEX = { ids, day, sig: `${ids.size}.${day}.${sum}`, at: Date.now() });
+  return (AGENT_INDEX = { ids, order: [...ids], names, day, sig: `${ids.size}.${day}.${sum}`, at: Date.now() });
 }
 // the tier asked for: a name from the ladder, or dollars from 10 to 25,000; null for a plain /buy
 function buyAsk(url) {
@@ -3402,7 +3403,12 @@ try{navigator.clipboard.writeText(l.textContent).then(function(){s.textContent='
         const jobsLine = jt ? (jt.paid_out_outside != null ? ` ${jt.paid_out_outside} escrow job${jt.paid_out_outside === 1 ? '' : 's'} paid by outside buyers${ours > 0 ? ` (+${ours} by our own wallets)` : ''}.` : ` ${jt.paid_out} paid escrow jobs on record.`) : '';
         const about = c && c.name ? `${c.name} (agent #${id} on BNB Chain).${desc ? ` ${desc}${/[.!?…]$/.test(desc) ? '' : '.'}` : ''} Evidence score ${c.evidence?.score ?? '?'} of 100.${jobsLine}` : null;
         const named = c && c.name ? `${c.name} · AI agent #${id} on BNB Chain, measured` : null;
-        const keep = !missing && !!about && (await agentIndex(env, url.origin)).ids.has(Number(id));
+        const kept = await agentIndex(env, url.origin);
+        const keep = !missing && !!about && kept.ids.has(Number(id));
+        // THE KEPT CHARTS NAME EACH OTHER (2026-12-15, ringAfter in shared/agent-index.js): a line under the chart with
+        // the next six of the list, so no kept chart is known from the sitemap alone and a visitor has a next agent
+        const more = keep ? ringAfter(kept.order, id, 6).filter((n) => kept.names[n]).map((n) => `<a href="/agent/${n}">${escapeHtml(kept.names[n])}</a>`) : [];
+        const moreLine = more.length ? `<p class="muted ag-more" style="max-width:1100px;margin:18px auto 0"><span>More measured agents</span>: ${more.join(' &middot; ')} &middot; <a href="/registry">Brain Plaza</a></p>` : '';
         const t = new HTMLRewriter()
           .on('title', { element(e) { if (named) e.setInnerContent(named); } })
           .on('meta[name="description"]', { element(e) { if (about) e.setAttribute('content', about); } })
@@ -3411,6 +3417,7 @@ try{navigator.clipboard.writeText(l.textContent).then(function(){s.textContent='
           // WHAT WE MEASURED, IN THE PAGE ITSELF (2026-12-15, shared/agent-facts.js): the pulse, the score part by part and
           // the registration as sentences under the agent's own words, for the reader whose script does not run
           .on('#loading', { element(e) { if (about) { e.setInnerContent(about); e.append(` <a href="https://agent.brainonbnb.com/chart/${id}">The full record as JSON →</a>${agentFacts(c).map((f) => `<br>${escapeHtml(f)}`).join('')}`, { html: true }); } } })
+          .on('#ch', { element(e) { if (moreLine) e.after(moreLine, { html: true }); } })
           .on('meta[property="og:image"]', set(img)).on('meta[name="twitter:image"]', set(img))
           .on('meta[property="og:title"]', set(title)).on('meta[name="twitter:title"]', set(title))
           .on('meta[property="og:url"]', set(`https://brainonbnb.com/agent/${id}`))

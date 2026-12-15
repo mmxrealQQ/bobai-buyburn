@@ -11,7 +11,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { indexableAgents, isPersona, saysSomething } from '../shared/agent-index.js';
+import { indexableAgents, isPersona, saysSomething, ringAfter, agentIndexFile } from '../shared/agent-index.js';
 import { agentFacts } from '../shared/agent-facts.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -55,7 +55,16 @@ if (!process.argv.includes('--live')) {
   // ---- the worker reads one list for both ----
   const w = read('dashboard/_worker.js'), html = read('dashboard/agent.html');
   c(/<meta name="robots" content="noindex">/.test(html), 'agent.html says noindex by itself (a page the worker did not open stays closed)');
-  c(/const keep = !missing && !!about && \(await agentIndex\(env, url\.origin\)\)\.ids\.has\(Number\(id\)\);/.test(w), 'a chart is kept only when the list names it, the registry holds it and its text was read');
+  c(/const kept = await agentIndex\(env, url\.origin\);\s+const keep = !missing && !!about && kept\.ids\.has\(Number\(id\)\);/.test(w), 'a chart is kept only when the list names it, the registry holds it and its text was read');
+
+  // ---- the kept charts name each other (2026-12-15: 142 of 203 were linked from no page at all) ----
+  const ring = [3, 5, 8, 13, 21, 34, 55, 89], inbound = new Map();
+  for (const id of ring) for (const n of ringAfter(ring, id, 6)) inbound.set(n, (inbound.get(n) || 0) + 1);
+  c(ringAfter(ring, 55, 3).join() === '89,3,5' && ring.every((id) => inbound.get(id) === 6 && !ringAfter(ring, id, 6).includes(id)), 'each kept chart names the next six of the list, round in a ring: six links out, six in, never itself');
+  c(ringAfter(ring, 4, 6).length === 0 && ringAfter([7], 7, 6).length === 0 && ringAfter([1, 2, 3], '2', 6).join() === '3,1', 'a chart outside the list names none; a short list is not walked twice');
+  const fileOf = agentIndexFile(A, '2026-12-15T00:00:00Z');
+  c(Object.keys(fileOf.names).join() === fileOf.ids.join() && fileOf.names[1] === 'Health Monitor', 'the published list carries the name of every kept chart, and of no other');
+  c(/const more = keep \? ringAfter\(kept\.order, id, 6\)\.filter\(\(n\) => kept\.names\[n\]\)\.map\(\(n\) => `<a href="\/agent\/\$\{n\}">\$\{escapeHtml\(kept\.names\[n\]\)\}<\/a>`\) : \[\];/.test(w) && /\.on\('#ch', \{ element\(e\) \{ if \(moreLine\) e\.after\(moreLine, \{ html: true \}\); \} \}\)/.test(w), 'the page worker writes that line under a kept chart only, the names escaped');
   c(/\.on\('meta\[name="robots"\]', \{ element\(e\) \{ if \(keep\) e\.remove\(\); \} \}\)/.test(w), '… and only then loses its noindex');
   c(/keep \? `<link rel="canonical" href="https:\/\/brainonbnb\.com\/agent\/\$\{id\}">` : ''/.test(w), '… and names itself as the one address');
   c(/const ai = await agentIndex\(env, url\.origin\);[\s\S]{0,900}<loc>https:\/\/brainonbnb\.com\/agent\/\$\{id\}<\/loc>/.test(w), 'the sitemap takes its agent charts from the same list');
@@ -84,9 +93,19 @@ if (!process.argv.includes('--live')) {
     c(new RegExp(`<title>[^<]{3,} · AI agent #${id} on BNB Chain, measured</title>`).test(p.text) && !/Reading this agent from the chain/.test(p.text), `/agent/${id} carries its own title and text in the HTML`);
     c(/<p[^>]*id="loading"[^>]*>[^]*?<br>[^<]*(Daily pulse: it answered on|The score, part by part:)[^]*?<\/p>/.test(p.text), `/agent/${id} carries what we measured in the HTML (pulse or score, as sentences)`);
   }
+  // every kept chart is named by another kept chart: walk the whole ring once through four pages' lines and the list
+  const linkedFrom = new Map();
+  for (const id of pick(idx.ids, 4)) {
+    const p = await get(`/agent/${id}`), line = (p.text.match(/<p class="muted ag-more"[^>]*>[^]*?<\/p>/) || [''])[0];
+    const to = [...line.matchAll(/href="\/agent\/(\d+)"/g)].map((m) => Number(m[1]));
+    c(to.length === 6 && to.join() === ringAfter(idx.ids, id, 6).join() && to.every((n) => kept.has(n)) && /href="\/registry"/.test(line), `/agent/${id} names the next six kept charts and Brain Plaza (${to.length} links)`);
+  }
+  for (const id of idx.ids) for (const n of ringAfter(idx.ids, id, 6)) linkedFrom.set(n, (linkedFrom.get(n) || 0) + 1);
+  c(idx.ids.every((id) => linkedFrom.get(id) === 6) && idx.names && idx.ids.every((id) => typeof idx.names[id] === 'string' && idx.names[id].length >= 3), `no kept chart is known from the sitemap alone: each of the ${idx.ids.length} is named by six others, by its name`);
   const others = census.agents.map((a) => Number(a.id)).filter((id) => !kept.has(id));
   for (const id of pick(others, 4)) {
     const p = await get(`/agent/${id}`);
+    c(!/ag-more/.test(p.text), `/agent/${id} (not kept) carries no such line`);
     c(/<meta name="robots" content="noindex">/.test(p.text) && !/rel="canonical"/.test(p.text) && !inMap.has(id), `/agent/${id} (not kept): noindex, no canonical, not in the sitemap`);
   }
   const gone = await get('/agent/999999999');

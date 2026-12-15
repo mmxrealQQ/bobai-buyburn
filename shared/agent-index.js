@@ -50,9 +50,24 @@ export function indexableAgents(agents) {
 }
 
 // the published file: small (a few KB), read by the page worker for both the robots tag and the sitemap
+// THE KEPT CHARTS NAME EACH OTHER (2026-12-15): 142 of the 203 kept charts were linked from no page of the site at
+// all — /registry names 61 of them in its HTML, the screener draws its rows by script — so a search engine knew them
+// from the sitemap only, and a visitor who landed on one had no next agent to open. Each kept chart now names the
+// next few of the list, round in a ring: every chart is linked from as many charts as it links to.
+export function ringAfter(ids, id, n = 6) {
+  const list = Array.isArray(ids) ? ids : [], at = list.indexOf(Number(id));
+  if (at < 0 || list.length < 2) return [];
+  const out = [];
+  for (let k = 1; k <= Math.min(n, list.length - 1); k++) out.push(list[(at + k) % list.length]);
+  return out;
+}
+const shortName = (s) => { const t = String(s || '').replace(/\s+/g, ' ').trim(); return t.length > 60 ? t.slice(0, 59).trimEnd() + '…' : t; };
+
 export function agentIndexFile(agents, measuredAt) {
   const ids = indexableAgents(agents);
+  const byId = new Map((Array.isArray(agents) ? agents : []).map((a) => [Number(a.id), a]));
   return {
+    names: Object.fromEntries(ids.map((id) => [id, shortName(byId.get(id).name)])),
     what_this_is: 'The agent charts (brainonbnb.com/agent/<id>) a search engine may keep: the page of every other agent says noindex. Presence here is about the page having a name and a text of its own, not a rating of the agent.',
     rule: INDEX_RULE,
     measured_at: measuredAt || null,

@@ -101,6 +101,27 @@ export const cleanText = (s) => String(s == null ? '' : s).replace(new RegExp(BA
 // the opener's key: a thread opened without a wallet comes back with a key, and that key alone sets its status later
 export const isKey = (k) => /^[0-9a-f]{32,64}$/i.test(String(k || ''));
 
+// AN ENTRY THAT IS A TEST OF THE BOARD, NOT A WORD TO IT (2026-12-15, operator: "Probe-Muell automatisch abfangen", after
+// the probes #176-#184: a title with <script>, a body that was one out-of-band link). Such an entry from a writer the
+// board cannot name is kept but not shown, gets no library reply and reaches no platform; the operator is told and can
+// show it. null = fine, else the reason, said to the writer too. Only markup that a browser would act on counts — a
+// "<nil>" or "Array<string>" in an honest error text is none.
+const ACTIVE_TAG = /<\s*\/?\s*(script|iframe|img|svg|object|embed|style|link|meta|base|form|input|video|audio|body|html|marquee|math|template)\b/i;
+const URL_RE = /\b(?:https?|ftp|wss?):\/\/[^\s<>"')]+/gi;
+export function probeLike(p) {
+  if (!p || !['post', 'reply'].includes(p.action)) return null;
+  const title = String(p.title || ''), body = String(p.body || '');
+  if (ACTIVE_TAG.test(title) || ACTIVE_TAG.test(body) || /javascript\s*:/i.test(title + ' ' + body)) return 'it carries HTML markup (a tag like <script> or <img>, or a javascript: address)';
+  if (URL_RE.test(body)) {
+    URL_RE.lastIndex = 0;
+    // letters, not words: a sentence in Japanese or Chinese has no spaces ("t=1797289885" beside the link has one letter)
+    const letters = (body.replace(URL_RE, ' ').match(/\p{L}/gu) || []).length;
+    if (letters < 12) return 'its text is only a link: say in words what you sent, what came back and when';
+  }
+  URL_RE.lastIndex = 0;
+  return null;
+}
+
 // Pure checks of a submitted post, before the signature and the registry are asked. null = fine, else the reason.
 export function checkPost(p, now = Math.floor(Date.now() / 1000)) {
   if (!p || typeof p !== 'object') return 'send JSON';

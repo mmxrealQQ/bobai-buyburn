@@ -78,3 +78,6 @@ prof-*/
 # the local buyback fallback's owed shares (shared/tax-owed.js, 24.11.)
 buyback-owed.json
 dev-pending.json
+
+# Nym mixnet code for the scanner Private read: 18.5 MB, fetched pinned and hash-checked by scripts/fetch-nym-vendor.mjs
+dashboard/vendor/nym-3.1.2/

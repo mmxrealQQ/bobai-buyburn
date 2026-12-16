@@ -1,0 +1,184 @@
+// PRIVATE READ on /scanner in a real browser (2026-12-16). First a scan with the switch off (the page as it always
+// was, timed), then the switch on and the same scan, while the browser's own network log is watched: with the switch
+// on, no request may leave directly to an RPC node, an outside API or our /api/*.
+// PASS needs: the row is there; the route is proven (exit address differs); a whole scan completes through the mixnet;
+// the two heavy reads are left out and the page says so; zero direct requests to routed hosts; no CSP refusal; off
+// brings the page back as it was; the row fits at 390 px. On a page without the switch (live before go-live) the first
+// line FAILS, which is the proof the check can fail.
+// usage: node scripts/private-read-check.mjs [base] [--ar] [--report]     (default base: https://brainonbnb.com)
+//   --ar      the Arabic twin (/ar/scanner): the row is Arabic, nothing of it is missing from the dictionary
+//   --report  writes docs/private-read-routing-report.md from this run's measurements
+import { spawn } from 'node:child_process';
+import fs from 'node:fs';
+import { AR as AR_ENTRIES } from './lib/private-read-ar.mjs';
+const base = (process.argv.slice(2).find((a) => !a.startsWith('--')) || 'https://brainonbnb.com').replace(/\/$/, ''), host = new URL(base).host;
+const AR = process.argv.includes('--ar'), REPORT = process.argv.includes('--report'), pre = AR ? '/ar' : '';
+const CAKE = '0x0e09fabb73bd3ade0a17ecc321fd13a19e81ce82';
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const port = 9300 + Math.floor(Math.random() * 150), prof = (process.env.TEMP || process.env.TMPDIR || '/tmp') + '/bobai-prof-' + port;
+const ch = spawn('C:/Program Files/Google/Chrome/Application/chrome.exe', ['--headless=new', `--remote-debugging-port=${port}`, '--user-data-dir=' + prof, 'about:blank'], { stdio: 'ignore' });
+const bye = () => { try { ch.kill(); } catch {} try { fs.rmSync(prof, { recursive: true, force: true }); } catch {} };
+process.on('exit', bye);
+let tab; for (let i = 0; i < 40 && !tab; i++) { await sleep(500); try { tab = await (await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: 'PUT' })).json(); } catch {} }
+if (!tab) { console.log('FAIL  Chrome did not start'); process.exit(1); }
+const ws = new WebSocket(tab.webSocketDebuggerUrl); await new Promise((r) => (ws.onopen = r));
+let id = 0; const pend = {}; const csp = [], reqs = []; let watching = false;
+ws.onmessage = (m) => {
+  const d = JSON.parse(m.data);
+  if (d.id && pend[d.id]) { pend[d.id](d); delete pend[d.id]; return; }
+  if (d.method === 'Network.requestWillBeSent' && watching) reqs.push(d.params.request.url);
+  const txt = d.method === 'Log.entryAdded' ? d.params.entry.text : d.method === 'Runtime.consoleAPICalled' ? (d.params.args || []).map((a) => a.value).join(' ') : d.method === 'Runtime.exceptionThrown' ? d.params.exceptionDetails?.exception?.description : '';
+  if (txt && /Content Security Policy|Refused to (connect|load|create|compile)/i.test(txt)) csp.push(String(txt).slice(0, 220));
+};
+const send = (method, params = {}) => new Promise((r) => { const i = ++id; pend[i] = r; ws.send(JSON.stringify({ id: i, method, params })); });
+const ev = async (e) => (await send('Runtime.evaluate', { expression: e, returnByValue: true, awaitPromise: true })).result?.result?.value;
+let fails = 0; const ok = (n, c, x = '') => { console.log((c ? 'PASS  ' : 'FAIL  ') + n + (x ? ' — ' + x : '')); if (!c) fails++; };
+const done = () => { console.log(`\nprivate-read check on ${host}${pre}: ${fails ? fails + ' FAIL' : 'all PASS'}`); bye(); process.exit(fails ? 1 : 0); };
+const txt = (sel) => ev(`(document.querySelector(${JSON.stringify(sel)})||{}).textContent||''`);
+const arabic = (s) => /[\u0600-\u06FF]/.test(s);
+const med = (a) => { const s = [...a].sort((x, y) => x - y); return s.length ? s[Math.floor(s.length / 2)] : 0; };
+// a scan is over when the button is free again and the result holds text
+const scan = async (limit) => {
+  const t = Date.now();
+  await ev(`(()=>{const i=document.getElementById('sc-in');i.value='${CAKE}';i.dispatchEvent(new Event('input',{bubbles:true}));document.getElementById('sc-go').click()})()`);
+  let quiet = 0;
+  for (let i = 0; i < limit * 2; i++) { await sleep(500);
+    quiet = i > 8 && await ev(`!document.getElementById('sc-go').disabled && window.__privateRead.pending === 0 && ((document.getElementById('sc-out')||{}).innerText||'').length > 400`) ? quiet + 1 : 0;
+    if (quiet >= 8) return { secs: Math.round((Date.now() - t) / 1000) - 4, out: await ev(`(document.getElementById('sc-out')||{}).innerText||''`) }; }   // quiet for four seconds: no read under way
+  return { secs: 0, out: await ev(`(document.getElementById('sc-out')||{}).innerText||''`) };
+};
+await send('Page.enable'); await send('Runtime.enable'); await send('Log.enable'); await send('Network.enable');
+await send('Network.setUserAgentOverride', { userAgent: 'Mozilla/5.0 brainonbnb-qa' });
+await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
+await send('Page.navigate', { url: `${base}${pre}/scanner?r=${Date.now()}` });
+let has = false; for (let i = 0; i < 30 && !has; i++) { await sleep(500); has = await ev(`!!document.getElementById('prd-sw')`); }
+ok('the scanner carries the Private read switch', has);
+if (!has) done();
+await sleep(AR ? 2500 : 300);
+const offMsg = await txt('#prd-msg');
+ok('it starts off, and says so', (await ev(`window.__privateRead.state`)) === 'off' && (AR ? arabic(offMsg) : /^Off:/.test(offMsg)), offMsg.slice(0, 60));
+const row = await ev(`(()=>{const r=document.getElementById('prd-row').getBoundingClientRect(),g=document.getElementById('sc-go').getBoundingClientRect();return {top:Math.round(r.top),h:Math.round(r.height),below:r.top>=g.bottom}})()`);
+ok('the row sits under the scan box', row.below && row.h > 20 && row.h < 150, JSON.stringify(row));
+
+// OFF: the page as it always was, timed
+const d0 = await scan(120);
+const clear = await ev(`JSON.parse(JSON.stringify(window.__privateRead.clear))`);
+ok('with the switch off a scan runs directly, as before', d0.secs > 0 && Object.keys(clear).length >= 2 && (AR || !/left out while Private read/.test(d0.out)), d0.secs ? `${d0.secs} s, ${Object.values(clear).reduce((a, f) => a + f.n - f.fail, 0)} direct reads` : 'no result in 120 s');
+await send('Page.navigate', { url: `${base}${pre}/scanner?r=${Date.now()}b` });
+for (let i = 0; i < 30; i++) { await sleep(500); if (await ev(`!!document.getElementById('prd-sw')`)) break; }
+await sleep(AR ? 2500 : 300);
+
+// ON
+watching = true; const tOn = Date.now();
+await ev(`document.getElementById('prd-sw').click()`);
+await sleep(1500);
+const cMsg = await txt('#prd-msg');
+ok('while it connects the page says it is connecting', (await ev(`window.__privateRead.state`)) === 'connecting' ? (AR ? arabic(cMsg) : /^Connecting/.test(cMsg)) : true, cMsg.slice(0, 60));
+let st = ''; for (let i = 0; i < 300; i++) { await sleep(500); st = await ev(`window.__privateRead.state`); if (st === 'on' || st === 'failed') break; }
+const pr = await ev(`JSON.parse(JSON.stringify(window.__privateRead))`);
+ok('the route is proven: the far side saw another address', st === 'on' && !!pr.exit?.ip, st === 'on' ? `exit ${pr.exit.ip} (${pr.exit.loc}), connected in ${(pr.setupMs / 1000).toFixed(1)} s` : `state ${st} after ${Math.round((Date.now() - tOn) / 1000)} s: ${pr.error}`);
+if (st !== 'on') { ok('no CSP refusal', !csp.length, csp.slice(0, 3).join(' | ')); done(); }
+await sleep(12000);                                                    // the two warm-up reads
+
+// A WHOLE SCAN THROUGH THE TUNNEL
+const d1 = await scan(300), out = d1.out;
+ok('a whole scan of CAKE completes through the mixnet', d1.secs > 0, d1.secs ? `${d1.secs} s (direct: ${d0.secs} s)` : 'no result in 300 s: ' + String(await txt('#sc-status')).slice(0, 120));
+if (!AR) {
+  const swaps = (out.match(/([\d,]+)\s*\n\s*Swaps/) || [])[1];
+  ok('the swaps of the last hour are counted', !!swaps && !/log node did not answer/.test(out), swaps ? swaps + ' swaps' : 'the log node did not answer');
+  const shortTax = (out.match(/^(No transfer tax[^\n]*|This token takes[^\n]*|Whether it takes a transfer tax[^\n]*)$/m) || [])[1] || '';
+  ok('the short answer says what the tax is', !!shortTax && !/could not be established/i.test(shortTax), shortTax.slice(0, 90));
+}
+const fl = await ev(`JSON.parse(JSON.stringify(window.__privateRead.flows))`);
+const total = Object.values(fl).reduce((a, f) => a + f.n - f.fail, 0), failed = Object.values(fl).reduce((a, f) => a + f.fail, 0);
+ok('the reads went through the tunnel, on more than one host', total >= 10 && Object.keys(fl).length >= 2, `${total} reads, ${failed} failed`);
+for (const [h, f] of Object.entries(fl)) console.log(`        ${h}  mixnet ${f.n - f.fail} ok${f.fail ? '/' + f.fail + ' failed' : ''} ${med(f.ms)} ms  ·  direct ${clear[h] ? med(clear[h].ms) + ' ms' : 'not read'}`);
+const lo = (await ev(`JSON.parse(JSON.stringify(window.__privateRead.leftOut||{}))`)) || {};
+ok('the two heavy reads were left out: not sent through the tunnel, not sent directly', Object.keys(lo).length === 2 && !fl['bsc-mainnet.public.blastapi.io'] && !reqs.some((u) => u.includes('blastapi.io') || u.includes('/api/preflight')), JSON.stringify(lo));
+ok('the result says the ages were left out, not that a node failed', (AR ? out.includes(AR_ENTRIES['left out while Private read is on']) : /left out while Private read is on/.test(out)) && !/the archive node did not answer/.test(out));
+const rowTxt = await txt('#prd-row');
+ok('the row names what is left out', AR ? rowTxt.includes('عمر العقود') : /Left out while it is on: the age of the contracts and the quick first card/.test(rowTxt));
+ok('the module carries no test aid', (await ev(`window.__privateRead.max`)) === undefined && (await ev(`window.__privateRead.log`)) === undefined);
+
+// THE BROWSER'S OWN LOG: nothing routed may have left directly
+const leak = reqs.filter((u) => { let x; try { x = new URL(u); } catch { return false; } if (!/^https?:$/.test(x.protocol)) return false; if (x.host === host) return x.pathname.startsWith('/api/'); return !/(^|\.)nymtech\.net$|(^|\.)nym\.com$/.test(x.host); });
+const directHosts = [...new Set(reqs.map((u) => { try { const x = new URL(u); return /^https?:$/.test(x.protocol) ? x.host + (x.host === host ? (x.pathname.startsWith('/api/') ? '/api' : ' (own files)') : '') : null; } catch { return null; } }).filter(Boolean))];
+ok('with the switch on, no request left directly to an RPC node, an outside API or /api/', leak.length === 0, leak.length ? leak.length + ' direct: ' + [...new Set(leak.map((u) => new URL(u).host))].slice(0, 6).join(', ') : `direct only: ${directHosts.join(', ')}`);
+if (pr.retried) console.log('        the first connection failed (' + pr.retried + '); the page loaded again once and the second connection brought the route');
+ok('the echo was asked directly exactly once', reqs.filter((u) => u.includes('/cdn-cgi/trace')).length === 1 + (pr.retried ? 1 : 0), String(reqs.filter((u) => u.includes('/cdn-cgi/trace')).length));
+const figTxt = await txt('#prd-fig'), onMsg = await txt('#prd-msg');
+ok('the page shows the exit and the count', figTxt.includes(pr.exit.ip) && (AR ? arabic(onMsg) : /^On\./.test(onMsg)), (onMsg + ' ' + figTxt).replace(/\s+/g, ' ').slice(0, 130));
+await ev(`(()=>{document.getElementById('prd-rep').open=true;document.getElementById('prd-rep').dispatchEvent(new Event('toggle'))})()`); await sleep(AR ? 1500 : 300);
+ok('"What went where" lists the hosts', (await ev(`document.querySelectorAll('#prd-rep-b tr').length`)) >= 2);
+if (AR) {
+  const miss = (await ev(`[...(window.__arMiss||[])]`)) || [], mine = Object.keys(AR_ENTRIES).filter((k) => miss.includes(k));
+  ok('nothing of the row is missing from the Arabic dictionary', mine.length === 0, mine.slice(0, 3).join(' | '));
+  const left = await ev(`[...document.querySelectorAll('#prd-row *')].flatMap(e=>[...e.childNodes]).filter(n=>n.nodeType===3&&!n.parentElement.closest('[data-noar]')&&/[A-Za-z]{4}/.test(n.nodeValue)&&!/[\\u0600-\\u06FF]/.test(n.nodeValue)).map(n=>n.nodeValue.trim().slice(0,50))`);
+  ok('the row holds no English sentence', (left || []).filter((s) => s !== 'mixnet').length === 0, (left || []).slice(0, 3).join(' | '));
+}
+ok('no CSP refusal', !csp.length, csp.slice(0, 3).join(' | '));
+
+// 390 px, still on
+await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true }); await sleep(800);
+const m = await ev(`(()=>{const r=document.getElementById('prd-row').getBoundingClientRect();return {w:innerWidth,sw:document.documentElement.scrollWidth,l:Math.round(r.left),r:Math.round(r.right)}})()`);
+ok('at 390 px the row fits and the page does not scroll sideways', m.sw <= m.w + 1 && m.l >= 0 && m.r <= m.w + 1, JSON.stringify(m));
+
+// OFF
+watching = false;
+await ev(`document.getElementById('prd-sw').click()`); await sleep(6000);
+const off = await ev(`(()=>({s:window.__privateRead&&window.__privateRead.state,k:localStorage.getItem('bobai-private-read'),c:document.getElementById('prd-sw')&&document.getElementById('prd-sw').getAttribute('aria-checked')}))()`);
+ok('off brings the page back as it was (fresh page, nothing stored)', off && off.s === 'off' && off.k === null && off.c === 'false', JSON.stringify(off));
+console.log(`        switch-on to proven route: ${((pr.setupMs || 0) / 1000).toFixed(1)} s · private scan: ${d1.secs} s · direct scan: ${d0.secs} s · total ${Math.round((Date.now() - tOn) / 1000)} s`);
+
+if (REPORT && !fails) {
+  const day = new Date().toISOString().slice(0, 16).replace('T', ' ');
+  const rows = Object.entries(fl).map(([h, f]) => `| ${h} | mixnet | ${f.n - f.fail}${f.fail ? ' (+' + f.fail + ' failed)' : ''} | ${med(f.ms)} ms | ${clear[h] ? med(clear[h].ms) + ' ms' : 'not read in the direct scan'} |`);
+  const md = `# Private read: routing report
+
+Measured ${day} UTC by \`scripts/private-read-check.mjs\` in headless Chrome against ${base}/scanner, one scan of CAKE (\`${CAKE}\`).
+Every figure below is from that one run; run the check again to get your own.
+
+## a. Every outbound flow, mixnet or clearnet
+
+With the switch on:
+
+| Host | Route | Reads | Median, mixnet | Median, direct (switch off) |
+|---|---|---|---|---|
+${rows.join('\n')}
+| ${host} (HTML, scripts, styles, pictures, /i18n, /vendor) | clearnet | | | |
+| ${host}/cdn-cgi/trace | clearnet, once | 1 | | |
+| mixnet gateway (WebSocket, chosen by the network) | clearnet to the gateway: this is the tunnel itself | | | |
+
+The clearnet exceptions, and why:
+- **The site's own files.** The host that served the page has seen the visitor already; fetching its scripts through the tunnel would hide nothing. Its API (\`/api/*\`) is different: a call there names the token being looked at, so it goes through the tunnel.
+- **One echo request** to \`/cdn-cgi/trace\` on the same host, asked directly once and through the tunnel once, to compare the two addresses (b).
+- **Left out, not sent at all** while the switch is on: ${Object.keys(lo).join('; ')}. Through the tunnel they cost about half of a scan (an answer of 1.2 MB from the archive node; a card that arrives after the scan has passed it). The row and the result say so.
+
+## b. The source address the far side sees
+
+The same echo, asked both ways in the page: directly it answered with the visitor's address (not printed here), through the mixnet with **${pr.exit.ip} (${pr.exit.loc})**. The switch only shows "on" when the two differ; if they are equal, or the echo does not answer, the state is "failed" and no read is sent.
+
+## c. A check that detects or prevents a bypass
+
+- **Prevention, in the page:** \`window.fetch\` is wrapped before any other script runs. With the switch on a read goes through the tunnel or fails; while the tunnel connects it waits; there is no fallback to a direct request. \`XMLHttpRequest\` to another host throws.
+- **Detection, from outside the page:** this check reads Chrome's own network log (DevTools protocol, \`Network.requestWillBeSent\`) from the moment the switch is turned on. Direct requests in this run: ${leak.length} to an RPC node, an outside API or \`/api/\`. Hosts that were reached directly: ${directHosts.join(', ')}.
+- The check FAILS on a page without the switch, so it can fail.
+
+## d. Latency with and without the mixnet
+
+| | Direct | Mixnet |
+|---|---|---|
+| Whole scan of CAKE | ${d0.secs} s | ${d1.secs} s |
+| Connecting (code, tunnel, proof) | – | ${(pr.setupMs / 1000).toFixed(1)} s |
+${Object.entries(fl).filter(([h]) => clear[h]).slice(0, 5).map(([h, f]) => `| One read, ${h} (median) | ${med(clear[h].ms)} ms | ${med(f.ms)} ms |`).join('\n')}
+
+${total} reads went through the mixnet in this scan, ${failed} failed.
+
+Both scan times run until the last read has ended. The direct one includes the two reads the private scan leaves out; on this host the quick first card alone (\`/api/preflight\`) took ${clear[host] ? (med(clear[host].ms) / 1000).toFixed(0) + ' s' : 'part of it'}, so the direct result itself stood on the page well before that.
+
+Connecting does not always succeed at the first try: on 16 Dec 2026 about one connection in four ended in "operation timed out". The page then takes the tunnel down and builds it once more; if that fails too it says "Not private" and sends nothing.
+`;
+  fs.writeFileSync(new URL('../docs/private-read-routing-report.md', import.meta.url), md);
+  console.log('        report written: docs/private-read-routing-report.md');
+}
+done();

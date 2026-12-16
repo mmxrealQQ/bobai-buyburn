@@ -328,11 +328,11 @@
    "group": "apps",
    "title": "Pool Scanner",
    "tagline": "Reads any BNB Chain pool, the measurement in your browser.",
-   "files": 6,
-   "lines": 8234,
-   "zipBytes": 191029,
-   "txtBytes": 568556,
-   "sha256": "e97ad4e1f4322265",
+   "files": 7,
+   "lines": 8401,
+   "zipBytes": 197085,
+   "txtBytes": 582966,
+   "sha256": "64ba377c0f704e71",
    "reqs": [
     {
      "what": "A static host",
@@ -352,6 +352,7 @@
    ],
    "paths": [
     "dashboard/scanner-chain.js",
+    "dashboard/scanner-private.js",
     "dashboard/scanner-scan.js",
     "dashboard/scanner.html",
     "dashboard/scanner.js",

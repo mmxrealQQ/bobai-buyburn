@@ -125,3 +125,15 @@
 
 /scanner-chain.js
   Cache-Control: public, max-age=604800, must-revalidate
+
+# THE SCANNER'S OWN POLICY (2026-12-16): Private read (scanner-private.js) runs Nym's mixnet tunnel in the page.
+# It is the site policy above plus three things, and only here: WebAssembly may compile, a worker may start from a
+# blob, and wss: connections are allowed (the mixnet names its gateways at run time) with Nym's API. The "!" line
+# takes the site policy off first, or the browser would enforce both. Written by scripts/lib/private-read-csp.mjs;
+# scripts/private-read-regressions.mjs fails when the two policies drift apart.
+/scanner
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'unsafe-inline' https://cdn.jsdelivr.net/npm/@noble/ https://cdn.jsdelivr.net/npm/@supabase/ https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/ https://cdn.jsdelivr.net/npm/twemoji@14.0.2/; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self' wss: https://validator.nymtech.net https://bobai-xmas.bobbuildonbnb.workers.dev https://bobai-tg-bot.bobbuildonbnb.workers.dev https://bobai-nft-meta.bobbuildonbnb.workers.dev https://bsc-dataseed.binance.org https://api.binance.com https://api.geckoterminal.com https://api.gopluslabs.io https://api.dexscreener.com https://bsc.publicnode.com https://bsc-rpc.publicnode.com https://bsc.api.pocket.network https://rpc-bsc.48.club https://bsc-dataseed1.defibit.io https://bsc-mainnet.public.blastapi.io https://1rpc.io https://logs.brainonbnb.com https://agent.brainonbnb.com https://aerffjhdsbxpvuulkryr.supabase.co; media-src 'self' blob:; font-src 'self' data:; frame-src 'self' https://bobai-xmas.bobbuildonbnb.workers.dev; frame-ancestors 'self'; worker-src 'self' blob:
+/scanner.html
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'unsafe-inline' https://cdn.jsdelivr.net/npm/@noble/ https://cdn.jsdelivr.net/npm/@supabase/ https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/ https://cdn.jsdelivr.net/npm/twemoji@14.0.2/; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self' wss: https://validator.nymtech.net https://bobai-xmas.bobbuildonbnb.workers.dev https://bobai-tg-bot.bobbuildonbnb.workers.dev https://bobai-nft-meta.bobbuildonbnb.workers.dev https://bsc-dataseed.binance.org https://api.binance.com https://api.geckoterminal.com https://api.gopluslabs.io https://api.dexscreener.com https://bsc.publicnode.com https://bsc-rpc.publicnode.com https://bsc.api.pocket.network https://rpc-bsc.48.club https://bsc-dataseed1.defibit.io https://bsc-mainnet.public.blastapi.io https://1rpc.io https://logs.brainonbnb.com https://agent.brainonbnb.com https://aerffjhdsbxpvuulkryr.supabase.co; media-src 'self' blob:; font-src 'self' data:; frame-src 'self' https://bobai-xmas.bobbuildonbnb.workers.dev; frame-ancestors 'self'; worker-src 'self' blob:

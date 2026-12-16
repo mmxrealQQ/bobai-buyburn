@@ -253,7 +253,7 @@ opinion on the contract — the bundle carries that worker code too (2026-11-22:
     // the same measurement without a browser, and it is what the installable
     // skill and the MCP tool both run. Leaving it out would make the bundle a
     // copy of the page rather than of the thing.
-    entries: ['dashboard/scanner.html', 'dashboard/scanner.js', 'dashboard/scanner-chain.js', 'dashboard/scanner-scan.js', 'dashboard/tier-scan.js', 'dashboard/styles.css'],
+    entries: ['dashboard/scanner.html', 'dashboard/scanner.js', 'dashboard/scanner-private.js', 'dashboard/scanner-chain.js', 'dashboard/scanner-scan.js', 'dashboard/tier-scan.js', 'dashboard/styles.css'],
   },
   {
     group: 'apps',

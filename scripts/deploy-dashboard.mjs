@@ -27,6 +27,7 @@ import crypto from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import esbuild from 'esbuild';
+import { nymVendorProblems } from './fetch-nym-vendor.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 // BESIDE dashboard/, not under temp/: _worker.js imports '../shared/...', and a
@@ -286,6 +287,9 @@ async function main() {
   const count = (d) => fs.readdirSync(d, { withFileTypes: true }).reduce((s, e) => s + (e.isDirectory() ? count(path.join(d, e.name)) : 1), 0);
   if (count(SRC) !== count(OUT)) problems.push(`the build holds ${count(OUT)} files, dashboard/ ${count(SRC)}`);
   for (const must of ['_worker.js', '_routes.json', '_headers', '_redirects', 'index.html']) if (!fs.existsSync(path.join(OUT, must))) problems.push(`${must} is missing from the build`);
+  // THE MIXNET CODE IS THE PINNED ONE (2026-12-16): the scanner's Private read loads it from /vendor/nym-3.1.2/. It is
+  // not in the repo (18.5 MB); the build must hold the three files in exactly the hashes scripts/fetch-nym-vendor.mjs names.
+  problems.push(...nymVendorProblems(path.join(OUT, 'vendor', 'nym-3.1.2')));
   // THE BUILDER SHEET UNDER A FOLDER ONLY THE BUILD KNOWS (security review 2026-11-21): as static /builder/ it was served
   // without the password through "//builder/" and encoded spellings. Its name lives in dashboard/builder/.dir (gitignored
   // like the whole folder; made once, at random), the folder is renamed in the build and the name written into the built

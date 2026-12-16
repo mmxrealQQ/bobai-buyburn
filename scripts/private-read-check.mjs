@@ -176,7 +176,7 @@ ${total} reads went through the mixnet in this scan, ${failed} failed.
 
 Both scan times run until the last read has ended. The direct one includes the two reads the private scan leaves out; on this host the quick first card alone (\`/api/preflight\`) took ${clear[host] ? (med(clear[host].ms) / 1000).toFixed(0) + ' s' : 'part of it'}, so the direct result itself stood on the page well before that.
 
-Connecting does not always succeed at the first try: on 16 Dec 2026 about one connection in four ended in "operation timed out". The page then takes the tunnel down and builds it once more; if that fails too it says "Not private" and sends nothing.
+Connecting does not always succeed at the first try: on 16 Dec 2026 about one connection in four ended in "operation timed out". The tunnel can be set up once per page, so the page then loads again, once, and connects anew with the switch still on; if that fails too it says "Not private" and sends nothing.
 `;
   fs.writeFileSync(new URL('../docs/private-read-routing-report.md', import.meta.url), md);
   console.log('        report written: docs/private-read-routing-report.md');

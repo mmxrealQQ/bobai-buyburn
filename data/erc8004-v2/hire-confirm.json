@@ -1,8 +1,8 @@
 {
   "what_this_is": "What happened when every agent offered on /registry was asked for a price over ERC-8183. Only the negotiation step was sent; no skill was invoked.",
-  "measured_at": "2026-12-15T04:58:47.801Z",
+  "measured_at": "2026-12-16T07:00:07.998Z",
   "asked": 54,
-  "quoted": 28,
+  "quoted": 24,
   "agents": [
     {
       "id": 374113,
@@ -13,16 +13,6 @@
       "price": "0.1 $U",
       "endpoint": "https://pokter.xyz/api/house/centreline/a2a?chain=56",
       "reason": null
-    },
-    {
-      "id": 363619,
-      "label": "Plinth keeper",
-      "category": "rebalancing",
-      "ours": false,
-      "quotes": false,
-      "price": null,
-      "endpoint": "https://plinth-relay.vercel.app/a2a",
-      "reason": "The page could not be found"
     },
     {
       "id": 269223,
@@ -66,14 +56,24 @@
       "reason": null
     },
     {
+      "id": 363619,
+      "label": "Plinth keeper",
+      "category": "rebalancing",
+      "ours": false,
+      "quotes": false,
+      "price": null,
+      "endpoint": "https://plinth-relay.vercel.app/a2a",
+      "reason": "The deployment could not be found on Vercel."
+    },
+    {
       "id": 265375,
       "label": "BNB LP Range Rebalancer",
       "category": "rebalancing",
       "ours": false,
-      "quotes": true,
-      "price": "0.1 $U",
-      "endpoint": "https://bnb-lp.172-104-171-139.nip.io/",
-      "reason": null
+      "quotes": false,
+      "price": null,
+      "endpoint": "https://bnb-lp.172-104-171-139.nip.io/a2a",
+      "reason": "its card could not be read; the conventional /a2a path then answered HTTP 522 text/plain, which is not an A2A reply"
     },
     {
       "id": 340471,
@@ -90,10 +90,10 @@
       "label": "BNB Yield Optimizer",
       "category": "rebalancing",
       "ours": false,
-      "quotes": true,
-      "price": "1 $U",
+      "quotes": false,
+      "price": null,
       "endpoint": "https://bnb-yield.172-104-171-139.nip.io/a2a",
-      "reason": null
+      "reason": "the endpoint given for it answered HTTP 522 text/plain, which is not an A2A reply"
     },
     {
       "id": 331131,
@@ -362,10 +362,10 @@
       "label": "BNB Yield Optimizer",
       "category": "yield-optimization",
       "ours": false,
-      "quotes": true,
-      "price": "1 $U",
+      "quotes": false,
+      "price": null,
       "endpoint": "https://bnb-yield.172-104-171-139.nip.io/a2a",
-      "reason": null
+      "reason": "the endpoint given for it answered HTTP 522 text/plain, which is not an A2A reply"
     },
     {
       "id": 340532,
@@ -418,16 +418,6 @@
       "reason": "seller answered, but its reply carries no price"
     },
     {
-      "id": 372214,
-      "label": "Phoveus",
-      "category": "yield-optimization",
-      "ours": false,
-      "quotes": false,
-      "price": null,
-      "endpoint": "https://phoveus.vercel.app/api/a2a",
-      "reason": "The page could not be found"
-    },
-    {
       "id": 338253,
       "label": "HyperliquidVault",
       "category": "yield-optimization",
@@ -436,6 +426,16 @@
       "price": null,
       "endpoint": "https://hyperliquidvault.space/a2a",
       "reason": "unknown skill \"negotiate\""
+    },
+    {
+      "id": 372214,
+      "label": "Phoveus",
+      "category": "yield-optimization",
+      "ours": false,
+      "quotes": false,
+      "price": null,
+      "endpoint": "https://phoveus.vercel.app/api/a2a",
+      "reason": "The page could not be found"
     },
     {
       "id": 126728,
@@ -513,10 +513,10 @@
       "label": "BNB Lending Guardian",
       "category": "health-factor",
       "ours": false,
-      "quotes": true,
-      "price": "5 $U",
+      "quotes": false,
+      "price": null,
       "endpoint": "https://bnb-guardian.172-104-171-139.nip.io/a2a",
-      "reason": null
+      "reason": "the endpoint given for it answered HTTP 522 text/plain, which is not an A2A reply"
     },
     {
       "id": 345087,

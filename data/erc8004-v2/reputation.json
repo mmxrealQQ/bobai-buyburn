@@ -3,7 +3,7 @@
  "contract": "0x8004BAa17C55a88189AE136b182e5fdA19dE9b63",
  "identity_registry": "0x8004A169FB4a3325136EB29fA0ceB6D2e539a432",
  "chain": "eip155:56",
- "measured_at": "2026-12-15T04:49:37.147Z",
+ "measured_at": "2026-12-16T06:42:46.906Z",
  "population": {
   "asked": 1014,
   "source": "every agent that answered in the last scan, plus everything hireable here"
@@ -1021,8 +1021,8 @@
    "attestations": 3,
    "agents": 3,
    "tags": [
-    "starred",
-    "grid-trading"
+    "grid-trading",
+    "starred"
    ]
   },
   {
@@ -338635,192 +338635,6 @@
    }
   },
   {
-   "id": 341553,
-   "name": "Bound",
-   "clients": [
-    "0x5aC2448FC79Ef8d33710b1Bced5AEff90138b452",
-    "0x4bfD3f9c81a743F852Fb424FD487A1c53d7786D5",
-    "0x317C5DddfE27D7d9bAaf41f2AD38E9B83B40f99D",
-    "0x0d8c9Ad8eebB6879fefA218f0799219BcAAbE999",
-    "0xDa53362d304D7970Db19547C52208a35C6D83C8a",
-    "0xbFAA69233741924eD5b9d5DAA9B4Bf7B84567F0A",
-    "0x73809F69916FcF7Ddc5BB1315fBdf96A569a5963",
-    "0xb833C2Ee1d6Cee3933A8Ab525Cc4a1C8f812a6e2"
-   ],
-   "feedback": [
-    {
-     "client": "0x5aC2448FC79Ef8d33710b1Bced5AEff90138b452",
-     "index": 1,
-     "value": 100,
-     "decimals": 0,
-     "tag1": "starred",
-     "tag2": "marque:rebalancing",
-     "revoked": false,
-     "number": 100,
-     "unit": ""
-    },
-    {
-     "client": "0x4bfD3f9c81a743F852Fb424FD487A1c53d7786D5",
-     "index": 1,
-     "value": 100,
-     "decimals": 0,
-     "tag1": "starred",
-     "tag2": "marque:rebalancing",
-     "revoked": false,
-     "number": 100,
-     "unit": ""
-    },
-    {
-     "client": "0x317C5DddfE27D7d9bAaf41f2AD38E9B83B40f99D",
-     "index": 1,
-     "value": 100,
-     "decimals": 0,
-     "tag1": "starred",
-     "tag2": "marque:rebalancing",
-     "revoked": false,
-     "number": 100,
-     "unit": ""
-    },
-    {
-     "client": "0x0d8c9Ad8eebB6879fefA218f0799219BcAAbE999",
-     "index": 1,
-     "value": 100,
-     "decimals": 0,
-     "tag1": "starred",
-     "tag2": "marque:rebalancing",
-     "revoked": false,
-     "number": 100,
-     "unit": ""
-    },
-    {
-     "client": "0x0d8c9Ad8eebB6879fefA218f0799219BcAAbE999",
-     "index": 2,
-     "value": 100,
-     "decimals": 0,
-     "tag1": "starred",
-     "tag2": "marque:rebalancing",
-     "revoked": false,
-     "number": 100,
-     "unit": ""
-    },
-    {
-     "client": "0x0d8c9Ad8eebB6879fefA218f0799219BcAAbE999",
-     "index": 3,
-     "value": 100,
-     "decimals": 0,
-     "tag1": "starred",
-     "tag2": "marque:rebalancing",
-     "revoked": false,
-     "number": 100,
-     "unit": ""
-    },
-    {
-     "client": "0xDa53362d304D7970Db19547C52208a35C6D83C8a",
-     "index": 1,
-     "value": 100,
-     "decimals": 0,
-     "tag1": "starred",
-     "tag2": "marque:rebalancing",
-     "revoked": false,
-     "number": 100,
-     "unit": ""
-    },
-    {
-     "client": "0xbFAA69233741924eD5b9d5DAA9B4Bf7B84567F0A",
-     "index": 1,
-     "value": 100,
-     "decimals": 0,
-     "tag1": "starred",
-     "tag2": "marque:rebalancing",
-     "revoked": false,
-     "number": 100,
-     "unit": ""
-    },
-    {
-     "client": "0x73809F69916FcF7Ddc5BB1315fBdf96A569a5963",
-     "index": 1,
-     "value": 100,
-     "decimals": 0,
-     "tag1": "starred",
-     "tag2": "marque:rebalancing",
-     "revoked": false,
-     "number": 100,
-     "unit": ""
-    },
-    {
-     "client": "0xb833C2Ee1d6Cee3933A8Ab525Cc4a1C8f812a6e2",
-     "index": 1,
-     "value": 100,
-     "decimals": 0,
-     "tag1": "starred",
-     "tag2": "marque:rebalancing",
-     "revoked": false,
-     "number": 100,
-     "unit": ""
-    }
-   ],
-   "latest": {
-    "starred": [
-     {
-      "client": "0x0d8c9Ad8eebB6879fefA218f0799219BcAAbE999",
-      "value": 100,
-      "unit": "",
-      "window": "marque:rebalancing",
-      "index": 3
-     },
-     {
-      "client": "0x317C5DddfE27D7d9bAaf41f2AD38E9B83B40f99D",
-      "value": 100,
-      "unit": "",
-      "window": "marque:rebalancing",
-      "index": 1
-     },
-     {
-      "client": "0x4bfD3f9c81a743F852Fb424FD487A1c53d7786D5",
-      "value": 100,
-      "unit": "",
-      "window": "marque:rebalancing",
-      "index": 1
-     },
-     {
-      "client": "0x5aC2448FC79Ef8d33710b1Bced5AEff90138b452",
-      "value": 100,
-      "unit": "",
-      "window": "marque:rebalancing",
-      "index": 1
-     },
-     {
-      "client": "0x73809F69916FcF7Ddc5BB1315fBdf96A569a5963",
-      "value": 100,
-      "unit": "",
-      "window": "marque:rebalancing",
-      "index": 1
-     },
-     {
-      "client": "0xb833C2Ee1d6Cee3933A8Ab525Cc4a1C8f812a6e2",
-      "value": 100,
-      "unit": "",
-      "window": "marque:rebalancing",
-      "index": 1
-     },
-     {
-      "client": "0xbFAA69233741924eD5b9d5DAA9B4Bf7B84567F0A",
-      "value": 100,
-      "unit": "",
-      "window": "marque:rebalancing",
-      "index": 1
-     },
-     {
-      "client": "0xDa53362d304D7970Db19547C52208a35C6D83C8a",
-      "value": 100,
-      "unit": "",
-      "window": "marque:rebalancing",
-      "index": 1
-     }
-    ]
-   }
-  },
-  {
    "id": 341554,
    "name": "Lattice",
    "clients": [
@@ -339003,6 +338817,192 @@
       "value": 100,
       "unit": "",
       "window": "mandatemarkets",
+      "index": 1
+     }
+    ]
+   }
+  },
+  {
+   "id": 341553,
+   "name": "Bound",
+   "clients": [
+    "0x5aC2448FC79Ef8d33710b1Bced5AEff90138b452",
+    "0x4bfD3f9c81a743F852Fb424FD487A1c53d7786D5",
+    "0x317C5DddfE27D7d9bAaf41f2AD38E9B83B40f99D",
+    "0x0d8c9Ad8eebB6879fefA218f0799219BcAAbE999",
+    "0xDa53362d304D7970Db19547C52208a35C6D83C8a",
+    "0xbFAA69233741924eD5b9d5DAA9B4Bf7B84567F0A",
+    "0x73809F69916FcF7Ddc5BB1315fBdf96A569a5963",
+    "0xb833C2Ee1d6Cee3933A8Ab525Cc4a1C8f812a6e2"
+   ],
+   "feedback": [
+    {
+     "client": "0x5aC2448FC79Ef8d33710b1Bced5AEff90138b452",
+     "index": 1,
+     "value": 100,
+     "decimals": 0,
+     "tag1": "starred",
+     "tag2": "marque:rebalancing",
+     "revoked": false,
+     "number": 100,
+     "unit": ""
+    },
+    {
+     "client": "0x4bfD3f9c81a743F852Fb424FD487A1c53d7786D5",
+     "index": 1,
+     "value": 100,
+     "decimals": 0,
+     "tag1": "starred",
+     "tag2": "marque:rebalancing",
+     "revoked": false,
+     "number": 100,
+     "unit": ""
+    },
+    {
+     "client": "0x317C5DddfE27D7d9bAaf41f2AD38E9B83B40f99D",
+     "index": 1,
+     "value": 100,
+     "decimals": 0,
+     "tag1": "starred",
+     "tag2": "marque:rebalancing",
+     "revoked": false,
+     "number": 100,
+     "unit": ""
+    },
+    {
+     "client": "0x0d8c9Ad8eebB6879fefA218f0799219BcAAbE999",
+     "index": 1,
+     "value": 100,
+     "decimals": 0,
+     "tag1": "starred",
+     "tag2": "marque:rebalancing",
+     "revoked": false,
+     "number": 100,
+     "unit": ""
+    },
+    {
+     "client": "0x0d8c9Ad8eebB6879fefA218f0799219BcAAbE999",
+     "index": 2,
+     "value": 100,
+     "decimals": 0,
+     "tag1": "starred",
+     "tag2": "marque:rebalancing",
+     "revoked": false,
+     "number": 100,
+     "unit": ""
+    },
+    {
+     "client": "0x0d8c9Ad8eebB6879fefA218f0799219BcAAbE999",
+     "index": 3,
+     "value": 100,
+     "decimals": 0,
+     "tag1": "starred",
+     "tag2": "marque:rebalancing",
+     "revoked": false,
+     "number": 100,
+     "unit": ""
+    },
+    {
+     "client": "0xDa53362d304D7970Db19547C52208a35C6D83C8a",
+     "index": 1,
+     "value": 100,
+     "decimals": 0,
+     "tag1": "starred",
+     "tag2": "marque:rebalancing",
+     "revoked": false,
+     "number": 100,
+     "unit": ""
+    },
+    {
+     "client": "0xbFAA69233741924eD5b9d5DAA9B4Bf7B84567F0A",
+     "index": 1,
+     "value": 100,
+     "decimals": 0,
+     "tag1": "starred",
+     "tag2": "marque:rebalancing",
+     "revoked": false,
+     "number": 100,
+     "unit": ""
+    },
+    {
+     "client": "0x73809F69916FcF7Ddc5BB1315fBdf96A569a5963",
+     "index": 1,
+     "value": 100,
+     "decimals": 0,
+     "tag1": "starred",
+     "tag2": "marque:rebalancing",
+     "revoked": false,
+     "number": 100,
+     "unit": ""
+    },
+    {
+     "client": "0xb833C2Ee1d6Cee3933A8Ab525Cc4a1C8f812a6e2",
+     "index": 1,
+     "value": 100,
+     "decimals": 0,
+     "tag1": "starred",
+     "tag2": "marque:rebalancing",
+     "revoked": false,
+     "number": 100,
+     "unit": ""
+    }
+   ],
+   "latest": {
+    "starred": [
+     {
+      "client": "0x0d8c9Ad8eebB6879fefA218f0799219BcAAbE999",
+      "value": 100,
+      "unit": "",
+      "window": "marque:rebalancing",
+      "index": 3
+     },
+     {
+      "client": "0x317C5DddfE27D7d9bAaf41f2AD38E9B83B40f99D",
+      "value": 100,
+      "unit": "",
+      "window": "marque:rebalancing",
+      "index": 1
+     },
+     {
+      "client": "0x4bfD3f9c81a743F852Fb424FD487A1c53d7786D5",
+      "value": 100,
+      "unit": "",
+      "window": "marque:rebalancing",
+      "index": 1
+     },
+     {
+      "client": "0x5aC2448FC79Ef8d33710b1Bced5AEff90138b452",
+      "value": 100,
+      "unit": "",
+      "window": "marque:rebalancing",
+      "index": 1
+     },
+     {
+      "client": "0x73809F69916FcF7Ddc5BB1315fBdf96A569a5963",
+      "value": 100,
+      "unit": "",
+      "window": "marque:rebalancing",
+      "index": 1
+     },
+     {
+      "client": "0xb833C2Ee1d6Cee3933A8Ab525Cc4a1C8f812a6e2",
+      "value": 100,
+      "unit": "",
+      "window": "marque:rebalancing",
+      "index": 1
+     },
+     {
+      "client": "0xbFAA69233741924eD5b9d5DAA9B4Bf7B84567F0A",
+      "value": 100,
+      "unit": "",
+      "window": "marque:rebalancing",
+      "index": 1
+     },
+     {
+      "client": "0xDa53362d304D7970Db19547C52208a35C6D83C8a",
+      "value": 100,
+      "unit": "",
+      "window": "marque:rebalancing",
       "index": 1
      }
     ]
@@ -342076,90 +342076,6 @@
    }
   },
   {
-   "id": 265876,
-   "name": "BNB Yield Optimizer",
-   "clients": [
-    "0xc7F5cdC8dd028E0b9aF2cA9d3891F135b23f4B92"
-   ],
-   "feedback": [
-    {
-     "client": "0xc7F5cdC8dd028E0b9aF2cA9d3891F135b23f4B92",
-     "index": 1,
-     "value": 9583,
-     "decimals": 2,
-     "tag1": "uptime",
-     "tag2": "2d",
-     "revoked": false,
-     "number": 95.83,
-     "unit": "%"
-    },
-    {
-     "client": "0xc7F5cdC8dd028E0b9aF2cA9d3891F135b23f4B92",
-     "index": 2,
-     "value": 9732,
-     "decimals": 2,
-     "tag1": "uptime",
-     "tag2": "5d",
-     "revoked": false,
-     "number": 97.32,
-     "unit": "%"
-    },
-    {
-     "client": "0xc7F5cdC8dd028E0b9aF2cA9d3891F135b23f4B92",
-     "index": 3,
-     "value": 322,
-     "decimals": 0,
-     "tag1": "responseTime",
-     "tag2": "5d",
-     "revoked": false,
-     "number": 322,
-     "unit": "ms"
-    },
-    {
-     "client": "0xc7F5cdC8dd028E0b9aF2cA9d3891F135b23f4B92",
-     "index": 4,
-     "value": 9810,
-     "decimals": 2,
-     "tag1": "uptime",
-     "tag2": "9d",
-     "revoked": false,
-     "number": 98.1,
-     "unit": "%"
-    },
-    {
-     "client": "0xc7F5cdC8dd028E0b9aF2cA9d3891F135b23f4B92",
-     "index": 5,
-     "value": 305,
-     "decimals": 0,
-     "tag1": "responseTime",
-     "tag2": "9d",
-     "revoked": false,
-     "number": 305,
-     "unit": "ms"
-    }
-   ],
-   "latest": {
-    "uptime": [
-     {
-      "client": "0xc7F5cdC8dd028E0b9aF2cA9d3891F135b23f4B92",
-      "value": 98.1,
-      "unit": "%",
-      "window": "9d",
-      "index": 4
-     }
-    ],
-    "responseTime": [
-     {
-      "client": "0xc7F5cdC8dd028E0b9aF2cA9d3891F135b23f4B92",
-      "value": 305,
-      "unit": "ms",
-      "window": "9d",
-      "index": 5
-     }
-    ]
-   }
-  },
-  {
    "id": 266933,
    "name": "BNB Lending Guardian",
    "clients": [
@@ -342236,6 +342152,90 @@
      {
       "client": "0xc7F5cdC8dd028E0b9aF2cA9d3891F135b23f4B92",
       "value": 237,
+      "unit": "ms",
+      "window": "9d",
+      "index": 5
+     }
+    ]
+   }
+  },
+  {
+   "id": 265876,
+   "name": "BNB Yield Optimizer",
+   "clients": [
+    "0xc7F5cdC8dd028E0b9aF2cA9d3891F135b23f4B92"
+   ],
+   "feedback": [
+    {
+     "client": "0xc7F5cdC8dd028E0b9aF2cA9d3891F135b23f4B92",
+     "index": 1,
+     "value": 9583,
+     "decimals": 2,
+     "tag1": "uptime",
+     "tag2": "2d",
+     "revoked": false,
+     "number": 95.83,
+     "unit": "%"
+    },
+    {
+     "client": "0xc7F5cdC8dd028E0b9aF2cA9d3891F135b23f4B92",
+     "index": 2,
+     "value": 9732,
+     "decimals": 2,
+     "tag1": "uptime",
+     "tag2": "5d",
+     "revoked": false,
+     "number": 97.32,
+     "unit": "%"
+    },
+    {
+     "client": "0xc7F5cdC8dd028E0b9aF2cA9d3891F135b23f4B92",
+     "index": 3,
+     "value": 322,
+     "decimals": 0,
+     "tag1": "responseTime",
+     "tag2": "5d",
+     "revoked": false,
+     "number": 322,
+     "unit": "ms"
+    },
+    {
+     "client": "0xc7F5cdC8dd028E0b9aF2cA9d3891F135b23f4B92",
+     "index": 4,
+     "value": 9810,
+     "decimals": 2,
+     "tag1": "uptime",
+     "tag2": "9d",
+     "revoked": false,
+     "number": 98.1,
+     "unit": "%"
+    },
+    {
+     "client": "0xc7F5cdC8dd028E0b9aF2cA9d3891F135b23f4B92",
+     "index": 5,
+     "value": 305,
+     "decimals": 0,
+     "tag1": "responseTime",
+     "tag2": "9d",
+     "revoked": false,
+     "number": 305,
+     "unit": "ms"
+    }
+   ],
+   "latest": {
+    "uptime": [
+     {
+      "client": "0xc7F5cdC8dd028E0b9aF2cA9d3891F135b23f4B92",
+      "value": 98.1,
+      "unit": "%",
+      "window": "9d",
+      "index": 4
+     }
+    ],
+    "responseTime": [
+     {
+      "client": "0xc7F5cdC8dd028E0b9aF2cA9d3891F135b23f4B92",
+      "value": 305,
       "unit": "ms",
       "window": "9d",
       "index": 5
@@ -344476,6 +344476,37 @@
    }
   },
   {
+   "id": 14,
+   "name": "BTCAI",
+   "clients": [
+    "0x397558E5D63a894934362E5c3C33Ab5d0170c228"
+   ],
+   "feedback": [
+    {
+     "client": "0x397558E5D63a894934362E5c3C33Ab5d0170c228",
+     "index": 1,
+     "value": 100,
+     "decimals": 0,
+     "tag1": "get top 1 rank >",
+     "tag2": "t.me/agent_bldr",
+     "revoked": false,
+     "number": 100,
+     "unit": ""
+    }
+   ],
+   "latest": {
+    "get top 1 rank >": [
+     {
+      "client": "0x397558E5D63a894934362E5c3C33Ab5d0170c228",
+      "value": 100,
+      "unit": "",
+      "window": "t.me/agent_bldr",
+      "index": 1
+     }
+    ]
+   }
+  },
+  {
    "id": 7,
    "name": "NAMEAI",
    "clients": [
@@ -344538,8 +344569,8 @@
    }
   },
   {
-   "id": 14,
-   "name": "BTCAI",
+   "id": 16,
+   "name": "AGENTAI",
    "clients": [
     "0x397558E5D63a894934362E5c3C33Ab5d0170c228"
    ],
@@ -344569,8 +344600,8 @@
    }
   },
   {
-   "id": 16,
-   "name": "AGENTAI",
+   "id": 18,
+   "name": "TIMEAI",
    "clients": [
     "0x397558E5D63a894934362E5c3C33Ab5d0170c228"
    ],
@@ -344662,68 +344693,6 @@
    }
   },
   {
-   "id": 18,
-   "name": "TIMEAI",
-   "clients": [
-    "0x397558E5D63a894934362E5c3C33Ab5d0170c228"
-   ],
-   "feedback": [
-    {
-     "client": "0x397558E5D63a894934362E5c3C33Ab5d0170c228",
-     "index": 1,
-     "value": 100,
-     "decimals": 0,
-     "tag1": "get top 1 rank >",
-     "tag2": "t.me/agent_bldr",
-     "revoked": false,
-     "number": 100,
-     "unit": ""
-    }
-   ],
-   "latest": {
-    "get top 1 rank >": [
-     {
-      "client": "0x397558E5D63a894934362E5c3C33Ab5d0170c228",
-      "value": 100,
-      "unit": "",
-      "window": "t.me/agent_bldr",
-      "index": 1
-     }
-    ]
-   }
-  },
-  {
-   "id": 22,
-   "name": "DAAI",
-   "clients": [
-    "0x397558E5D63a894934362E5c3C33Ab5d0170c228"
-   ],
-   "feedback": [
-    {
-     "client": "0x397558E5D63a894934362E5c3C33Ab5d0170c228",
-     "index": 1,
-     "value": 100,
-     "decimals": 0,
-     "tag1": "get top 1 rank >",
-     "tag2": "t.me/agent_bldr",
-     "revoked": false,
-     "number": 100,
-     "unit": ""
-    }
-   ],
-   "latest": {
-    "get top 1 rank >": [
-     {
-      "client": "0x397558E5D63a894934362E5c3C33Ab5d0170c228",
-      "value": 100,
-      "unit": "",
-      "window": "t.me/agent_bldr",
-      "index": 1
-     }
-    ]
-   }
-  },
-  {
    "id": 90,
    "name": "oai",
    "clients": [
@@ -344757,6 +344726,37 @@
   {
    "id": 93,
    "name": "proai",
+   "clients": [
+    "0x397558E5D63a894934362E5c3C33Ab5d0170c228"
+   ],
+   "feedback": [
+    {
+     "client": "0x397558E5D63a894934362E5c3C33Ab5d0170c228",
+     "index": 1,
+     "value": 100,
+     "decimals": 0,
+     "tag1": "get top 1 rank >",
+     "tag2": "t.me/agent_bldr",
+     "revoked": false,
+     "number": 100,
+     "unit": ""
+    }
+   ],
+   "latest": {
+    "get top 1 rank >": [
+     {
+      "client": "0x397558E5D63a894934362E5c3C33Ab5d0170c228",
+      "value": 100,
+      "unit": "",
+      "window": "t.me/agent_bldr",
+      "index": 1
+     }
+    ]
+   }
+  },
+  {
+   "id": 22,
+   "name": "DAAI",
    "clients": [
     "0x397558E5D63a894934362E5c3C33Ab5d0170c228"
    ],
@@ -345034,8 +345034,8 @@
    }
   },
   {
-   "id": 125,
-   "name": "NANAAI",
+   "id": 124,
+   "name": "ANAAI",
    "clients": [
     "0x397558E5D63a894934362E5c3C33Ab5d0170c228"
    ],
@@ -345065,8 +345065,8 @@
    }
   },
   {
-   "id": 124,
-   "name": "ANAAI",
+   "id": 125,
+   "name": "NANAAI",
    "clients": [
     "0x397558E5D63a894934362E5c3C33Ab5d0170c228"
    ],
@@ -345158,8 +345158,8 @@
    }
   },
   {
-   "id": 129,
-   "name": "AGENTSAI",
+   "id": 128,
+   "name": "TWO1AI",
    "clients": [
     "0x397558E5D63a894934362E5c3C33Ab5d0170c228"
    ],
@@ -345189,8 +345189,8 @@
    }
   },
   {
-   "id": 128,
-   "name": "TWO1AI",
+   "id": 129,
+   "name": "AGENTSAI",
    "clients": [
     "0x397558E5D63a894934362E5c3C33Ab5d0170c228"
    ],
@@ -345251,8 +345251,8 @@
    }
   },
   {
-   "id": 251,
-   "name": "UUUAI5",
+   "id": 131,
+   "name": "AgentLISA",
    "clients": [
     "0x397558E5D63a894934362E5c3C33Ab5d0170c228"
    ],
@@ -345282,8 +345282,8 @@
    }
   },
   {
-   "id": 131,
-   "name": "AgentLISA",
+   "id": 251,
+   "name": "UUUAI5",
    "clients": [
     "0x397558E5D63a894934362E5c3C33Ab5d0170c228"
    ],
@@ -345344,8 +345344,8 @@
    }
   },
   {
-   "id": 254,
-   "name": "Ninja",
+   "id": 253,
+   "name": "UUUAI3",
    "clients": [
     "0x397558E5D63a894934362E5c3C33Ab5d0170c228"
    ],
@@ -345375,8 +345375,8 @@
    }
   },
   {
-   "id": 253,
-   "name": "UUUAI3",
+   "id": 254,
+   "name": "Ninja",
    "clients": [
     "0x397558E5D63a894934362E5c3C33Ab5d0170c228"
    ],

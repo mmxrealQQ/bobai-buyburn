@@ -1,5 +1,5 @@
 {
-  "measured_at": "2026-12-15T04:42:16.617Z",
+  "measured_at": "2026-12-16T06:35:10.158Z",
   "agents": [
     {
       "id": 374113,
@@ -10,12 +10,6 @@
     {
       "id": 269223,
       "label": "Portfolio Rebalancer",
-      "category": "rebalancing",
-      "ours": false
-    },
-    {
-      "id": 363619,
-      "label": "Plinth keeper",
       "category": "rebalancing",
       "ours": false
     },
@@ -40,6 +34,12 @@
       "ours": false
     },
     {
+      "id": 363619,
+      "label": "Plinth keeper",
+      "category": "rebalancing",
+      "ours": false
+    },
+    {
       "id": 265375,
       "label": "BNB LP Range Rebalancer",
       "category": "rebalancing",
@@ -52,12 +52,6 @@
       "ours": false
     },
     {
-      "id": 265876,
-      "label": "BNB Yield Optimizer",
-      "category": "rebalancing",
-      "ours": false
-    },
-    {
       "id": 331131,
       "label": "LatticeLatch",
       "category": "rebalancing",
@@ -66,6 +60,12 @@
     {
       "id": 324818,
       "label": "RangeReset",
+      "category": "rebalancing",
+      "ours": false
+    },
+    {
+      "id": 265876,
+      "label": "BNB Yield Optimizer",
       "category": "rebalancing",
       "ours": false
     },
@@ -217,14 +217,14 @@
       "ours": false
     },
     {
-      "id": 265876,
-      "label": "BNB Yield Optimizer",
+      "id": 340532,
+      "label": "Hevo Yield",
       "category": "yield-optimization",
       "ours": false
     },
     {
-      "id": 340532,
-      "label": "Hevo Yield",
+      "id": 265876,
+      "label": "BNB Yield Optimizer",
       "category": "yield-optimization",
       "ours": false
     },

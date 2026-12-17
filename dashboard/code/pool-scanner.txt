@@ -2,7 +2,7 @@
 # Reads any BNB Chain pool, the measurement in your browser.
 #
 # This is the complete pool-scanner bundle as a single file, so it can be read in
-# one fetch. 7 files, 8401 lines.
+# one fetch. 7 files, 8443 lines.
 # Download as a zip: https://brainonbnb.com/code/pool-scanner.zip
 # Everything else:   https://brainonbnb.com/code/index.txt
 #
@@ -2823,10 +2823,20 @@ export async function readFlow({token,pair,kind,tokenIs0,activity,holders,custod
 //   - THE EXCEPTIONS ARE NAMED. Files of this site itself (scripts, styles, pictures, /i18n) load directly: the host
 //     that served the page has seen the visitor already. The echo above is asked directly once, on purpose.
 //   - The tunnel code (18 MB, WebAssembly) loads only when the switch is turned on, never with the page.
+//   - MORE THAN ONE TUNNEL, NO RELOAD (2026-12-17). A tunnel is one worker with its own WebAssembly, and a page can
+//     hold several: each import of the tunnel module under another query is another instance. So a tunnel that does
+//     not come up no longer costs a page reload. One starts at once; if it is neither up nor down after HEDGE_MS a
+//     second starts beside it; one that fails is replaced, up to MAX_TUNNELS in all. The first to PROVE its route is
+//     the one the page reads through, the others are closed. After BUDGET_MS without a proven route the page says so,
+//     with the reason the tunnel gave, and offers one button to try again. Measured that day: six of six connections
+//     failed, every one at the exit ("connecting to IPR … timed out"), and the page then waited 2 x 130 s to say so.
 // Every new class and id carries the prefix prd-.
-const KEY = 'bobai-private-read', RETRY = 'bobai-private-read-retry', VENDOR = '/vendor/nym-3.1.2/mix-fetch.js', WAIT_MS = 90000;
+const KEY = 'bobai-private-read', TUNNEL = '/vendor/nym-3.1.2/mix-tunnel.js', REQUEST = '/vendor/nym-3.1.2/request.js', WAIT_MS = 90000;
+const HEDGE_MS = 25000, BUDGET_MS = 90000, MAX_TUNNELS = 3;
+// an exit that does not answer is left after 8 s per protocol version (about 17 s), and the tunnel tries the next
+const TUNNEL_OPTS = { iprAttemptTimeoutMs: 8000, iprMaxAttempts: 5 };
 const direct = window.fetch.bind(window);
-const PR = window.__privateRead = { state: 'off', exit: null, flows: {}, clear: {}, blocked: 0, pending: 0, setupMs: null, error: null };
+const PR = window.__privateRead = { state: 'off', exit: null, flows: {}, clear: {}, blocked: 0, pending: 0, setupMs: null, error: null, why: null, tunnels: 0 };
 let want = false; try { want = localStorage.getItem(KEY) === '1'; } catch { /* no storage: off */ }
 let ready = null, mixFetch = null, paint = () => {};
 
@@ -2876,43 +2886,65 @@ XMLHttpRequest.prototype.open = function (m, url, ...rest) {
 };
 
 const traceOf = (t) => ({ ip: (/^ip=(.+)$/m.exec(t) || [])[1] || '', loc: (/^loc=(.+)$/m.exec(t) || [])[1] || '' });
-function connect() {
-  PR.state = 'connecting'; PR.error = null; PR.exit = null; paint();
-  const t0 = performance.now();
-  ready = (async () => {
-    const m = await import(VENDOR);
-    const echo = location.origin + '/cdn-cgi/trace';
-    const mine = await direct(echo, { cache: 'no-store' }).then((r) => r.text()).then(traceOf);
-    await m.setupMixTunnel();
-    const far = await m.mixFetch(echo, { signal: AbortSignal.timeout(WAIT_MS) }).then((r) => r.text()).then(traceOf);
-    mixFetch = m.mixFetch;
+// ONE TUNNEL, brought up and PROVEN: its own instance of the tunnel module (the query makes it one), the echo asked
+// through it, and only an address that differs from the visitor's counts. Resolves to the tunnel's fetch.
+let serial = 0;
+async function tunnel(echo, mine) {
+  const [m, q] = await Promise.all([import(TUNNEL + '?i=' + Date.now().toString(36) + '-' + (++serial)), import(REQUEST)]);
+  const tun = await m.getMixTunnel();
+  const close = () => { try { Promise.resolve(tun.disconnectMixTunnel()).catch(() => {}); } catch { /* it never came up */ } };
+  // fetch() as the tunnel package itself builds it (mix-fetch.js), on this instance instead of the shared one
+  const fetchVia = (input, init) => { const signal = q.pickSignal(input, init); if (signal) signal.throwIfAborted();
+    return q.withSignal((async () => { const rq = await q.toMixRequest(input, init); if (signal) signal.throwIfAborted(); return q.toResponse(await tun.mixFetch(rq.url, rq.init)); })(), signal); };
+  try {
+    await tun.setupMixTunnel({ ...TUNNEL_OPTS });
+    const far = await fetchVia(echo, { signal: AbortSignal.timeout(WAIT_MS) }).then((r) => r.text()).then(traceOf);
     if (!far.ip || !mine.ip) throw new Error('the echo did not answer, so the route is not proven');
     if (far.ip === mine.ip) throw new Error('the far side still saw your own address');
-    PR.exit = { ip: far.ip, loc: far.loc };
-    PR.setupMs = Math.round(performance.now() - t0);
+    return { fetch: fetchVia, exit: far, close };
+  } catch (e) { close(); throw e; }
+}
+// why it did not come up, in the three cases the page can tell apart
+const whyOf = (msg) => /insufficient to route/i.test(msg) ? 'noroute' : /timed out|no exit/i.test(msg) ? 'noexit' : 'other';
+let round = 0;
+function connect() {
+  PR.state = 'connecting'; PR.error = null; PR.why = null; PR.exit = null; PR.tunnels = 0; mixFetch = null; paint();
+  const t0 = performance.now(), mine_ = ++round;
+  ready = (async () => {
+    const echo = location.origin + '/cdn-cgi/trace';
+    const mine = await direct(echo, { cache: 'no-store' }).then((r) => r.text()).then(traceOf);
+    return new Promise((resolve, reject) => {
+      let live = 0, over = false, last = '';
+      const end = (fn, v) => { if (over) return; over = true; clearTimeout(hedge); clearTimeout(budget); fn(v); };
+      const start = () => {
+        if (over || PR.tunnels >= MAX_TUNNELS) return;
+        PR.tunnels++; live++; paint();
+        tunnel(echo, mine).then((t) => { if (over) t.close(); else end(resolve, t); },   // a tunnel that comes up after the race is closed, not kept
+          (e) => { live--; last = String(e && e.message || e); if (over) return; if (PR.tunnels < MAX_TUNNELS) start(); else if (live === 0) end(reject, new Error(last)); });
+      };
+      const hedge = setTimeout(start, HEDGE_MS);
+      const budget = setTimeout(() => end(reject, new Error(last || 'no exit answered in time')), BUDGET_MS);
+      start();
+    });
   })();
-  ready.then(() => {
-    try { sessionStorage.removeItem(RETRY); } catch { /* no storage */ }
+  ready.then((t) => {
+    if (mine_ !== round) { t.close(); return; }                         // a later try has taken over
+    mixFetch = t.fetch; PR.exit = { ip: t.exit.ip, loc: t.exit.loc }; PR.setupMs = Math.round(performance.now() - t0);
     PR.state = 'on'; paint();
     // the first read to a host costs about ten seconds (name, connection, TLS, all inside the tunnel): pay it now
     const warm = (href, init, host) => through(href, init, host, false).catch(() => {});
     warm('https://bsc.publicnode.com', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"jsonrpc":"2.0","id":1,"method":"eth_blockNumber","params":[]}' }, 'bsc.publicnode.com');
     warm('https://api.gopluslabs.io/api/v1/supported_chains', undefined, 'api.gopluslabs.io');
   }, (e) => {
-    // ONE MORE TRY, ON A FRESH PAGE (measured 2026-12-16: about one connection in four ends in "operation timed out",
-    // the gateway or the exit the network picked did not answer). The tunnel can be set up once per page, so a second
-    // try in the same page is refused by the tunnel code itself. The page loads again, once, and connects anew; the
-    // switch stays on, so nothing is read directly in between. A second failure is shown as it is.
-    let again = false; try { again = !sessionStorage.getItem(RETRY); if (again) sessionStorage.setItem(RETRY, String(e && e.message || e).slice(0, 80)); } catch { /* no storage: no second try */ }
-    if (again) { location.reload(); return; }
-    PR.state = 'failed'; PR.error = String(e && e.message || e).slice(0, 160); paint();
+    if (mine_ !== round) return;
+    // shown as it is: nothing was sent directly, and nothing is tried behind the visitor's back. "Try again" starts
+    // fresh tunnels in this same page.
+    PR.state = 'failed'; PR.error = String(e && e.message || e).slice(0, 160); PR.why = whyOf(PR.error); paint();
   });
   return ready;
 }
-try { PR.retried = sessionStorage.getItem(RETRY) || null; } catch { PR.retried = null; }
 function turn(on) {
   if (on === want) return;
-  try { sessionStorage.removeItem(RETRY); } catch { /* no storage */ }   // a hand on the switch starts the count anew
   try { on ? localStorage.setItem(KEY, '1') : localStorage.removeItem(KEY); } catch { /* the choice lasts for this visit only */ }
   // off needs a fresh page: reads already waiting belong to the tunnel, and the tunnel is one per page
   if (!on) { want = false; if (PR.state !== 'off') { location.reload(); return; } paint(); return; }
@@ -2930,6 +2962,8 @@ const CSS = `.prd-row{display:flex;align-items:flex-start;gap:10px;margin:14px a
 .prd-txt{min-width:0}.prd-txt b{color:var(--text);font-weight:600}
 .prd-st{display:block;margin-top:2px;min-height:1.5em}
 .prd-st.prd-on{color:#3fe09a}.prd-st.prd-wait{color:var(--gold)}.prd-st.prd-bad{color:#ff8f6b}
+.prd-again{margin:0 0 0 4px;padding:1px 9px;border-radius:8px;border:1px solid var(--gold);background:none;color:var(--gold);font:inherit;font-weight:600;cursor:pointer}.prd-again[hidden]{display:none}
+.prd-again:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .prd-rep{margin-top:4px}.prd-rep summary{cursor:pointer;color:var(--muted)}
 .prd-rep table{border-collapse:collapse;margin-top:6px;font-size:.68rem}.prd-rep td{padding:2px 12px 2px 0;white-space:nowrap}
 .prd-rep p{margin:6px 0 0}`;
@@ -2941,23 +2975,31 @@ function mount() {
   row.innerHTML = '<button class="prd-sw" id="prd-sw" type="button" role="switch" aria-checked="false" aria-labelledby="prd-name"></button>'
     // WORDS AND FIGURES APART (the Arabic twin): every sentence is a text of its own that the dictionary knows whole;
     // what changes (an address, a count, a time, a host) stands in a [data-noar] piece beside it.
-    + '<div class="prd-txt"><b id="prd-name">Private read</b> <span>Send this page&rsquo;s reads through the Nym mixnet, so the RPC nodes see a mixnet exit and not your address. Connecting takes up to a minute and a scan two to three minutes. Left out while it is on: the age of the contracts and the quick first card.</span>'
-    + '<span class="prd-st" id="prd-st" role="status" aria-live="polite"><span id="prd-msg"></span> <span id="prd-fig"></span></span>'
+    + '<div class="prd-txt"><b id="prd-name">Private read</b> <span>Send this page&rsquo;s reads through the Nym mixnet, so the RPC nodes see a mixnet exit and not your address. Connecting takes up to a minute and a half and a scan two to three minutes. Left out while it is on: the age of the contracts and the quick first card.</span>'
+    + '<span class="prd-st" id="prd-st" role="status" aria-live="polite"><span id="prd-msg"></span> <span id="prd-fig"></span> <button class="prd-again" id="prd-again" type="button" hidden>Try again</button></span>'
     + '<details class="prd-rep" id="prd-rep" hidden><summary>What went where</summary><div id="prd-rep-b"></div></details></div>';
   anchor.parentNode.insertBefore(row, anchor.nextSibling);
   const sw = row.querySelector('#prd-sw'), stEl = row.querySelector('#prd-st'), msg = row.querySelector('#prd-msg'), fig = row.querySelector('#prd-fig'), rep = row.querySelector('#prd-rep'), repB = row.querySelector('#prd-rep-b');
+  const again = row.querySelector('#prd-again');
   sw.addEventListener('click', () => turn(!want));
+  again.addEventListener('click', () => { if (want && PR.state === 'failed') connect(); });
+  // the failed line names the reason the tunnel gave, in the three cases the page can tell apart
   const SAY = { off: 'Off: reads go directly, as always.', connecting: 'Connecting to the mixnet. Reads wait until the route is proven.',
-    failed: 'Not private: the tunnel did not come up. Nothing was sent directly. Switch off to read directly.', on: 'On. The far side sees a mixnet exit, not you.' };
+    failed: 'Not private: the tunnel did not come up. Nothing was sent directly. Switch off to read directly.',
+    'failed-noexit': 'Not private: no exit of the mixnet answered in time. Nothing was sent directly. Switch off to read directly.',
+    'failed-noroute': 'Not private: the mixnet reports it cannot route right now. Nothing was sent directly. Switch off to read directly.',
+    on: 'On. The far side sees a mixnet exit, not you.' };
   const n = (v) => `<span data-noar>${esc(v)}</span>`;
   let t0 = 0, tick = null, shown = '';
   paint = () => {
     const s = PR.state, hosts = Object.entries(PR.flows), reads = hosts.reduce((a, [, f]) => a + f.n - f.fail, 0), all = hosts.flatMap(([, f]) => f.ms), med = median(all);
+    const line = s === 'failed' && SAY['failed-' + PR.why] ? 'failed-' + PR.why : s;
     sw.setAttribute('aria-checked', String(want));
     stEl.className = 'prd-st' + (s === 'on' ? ' prd-on' : s === 'connecting' ? ' prd-wait' : s === 'failed' ? ' prd-bad' : '');
     if (s === 'connecting') { if (!tick) { t0 = performance.now(); tick = setInterval(paint, 1000); } } else if (tick) { clearInterval(tick); tick = null; }
-    if (shown !== s) { msg.textContent = SAY[s]; shown = s; if (s === 'failed') console.warn('private read:', PR.error); }
-    fig.innerHTML = s === 'connecting' ? n(Math.round((performance.now() - t0) / 1000) + ' s')
+    if (shown !== line) { msg.textContent = SAY[line]; shown = line; if (s === 'failed') console.warn('private read:', PR.error); }
+    again.hidden = s !== 'failed';
+    fig.innerHTML = s === 'connecting' ? n(Math.round((performance.now() - t0) / 1000) + ' s') + (PR.tunnels > 1 ? ` &middot; <span>Tunnels</span> ${n(PR.tunnels)}` : '')
       : s === 'on' ? `<span>Exit</span> ${n(PR.exit.ip + (PR.exit.loc ? ' (' + PR.exit.loc + ')' : ''))} &middot; <span>Reads</span> ${n(reads)}${med != null ? ` &middot; <span>Each</span> ${n((med / 1000).toFixed(1) + ' s')}` : ''}` : '';
     rep.hidden = s !== 'on';
     if (s === 'on' && rep.open) repB.innerHTML = '<table>' + (hosts.length ? hosts.map(([h, f]) => `<tr><td data-noar>${esc(h)}</td><td>mixnet</td><td data-noar>${f.n - f.fail}${f.fail ? ' + ' + f.fail + ' ✕' : ''}</td><td data-noar>${median(f.ms) != null ? (median(f.ms) / 1000).toFixed(1) + ' s' : ''}</td></tr>`).join('') : '<tr><td>No read yet: scan a token.</td></tr>') + '</table>'
@@ -4471,7 +4513,7 @@ export async function scan(input, env, timing = null) {
 </div></footer>
 </div>
 <!-- Bump both ?v= when editing: the files are cached for a week. -->
-<script src="scanner-private.js?v=3" type="module"></script>
+<script src="scanner-private.js?v=4" type="module"></script>
 <script src="scanner.js?v=97" type="module"></script>
 </body>
 </html>

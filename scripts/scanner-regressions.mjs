@@ -24,6 +24,7 @@ const w = (n) => BigInt(n).toString(16).padStart(64, '0');
 const topicOf = (a) => '0x' + '0'.repeat(24) + a.slice(2).toLowerCase();
 const A = (c) => '0x' + c.repeat(40);
 let chain = { head: 1000000, balances: {}, code: {}, logs: [] };
+const codeAsked = [];   // every address asked "is there code here" through codeSizeCall (2026-12-17)
 globalThis.fetch = async (url, init) => {
   // GoPlus, DexScreener and the other GETs have no answer in this chain (2026-10-09: scan() is asked here too).
   if (!init?.body) return { ok: false, json: async () => null };
@@ -32,7 +33,15 @@ globalThis.fetch = async (url, init) => {
     const [p0, p1] = q.params || [];
     let result = null;
     if (q.method === 'eth_blockNumber') result = '0x' + chain.head.toString(16);
-    else if (q.method === 'eth_call') {
+    else if (q.method === 'eth_call' && !p0.to) {
+      // the code-size question (2026-12-17, codeSizeCall): creation code that returns EXTCODESIZE of one address, as a
+      // node answers it — the size in one word, 0 for a wallet
+      const m = /^0x73([0-9a-f]{40})3b60005260206000f3$/.exec(p0.data || '');
+      if (!m) return { jsonrpc: '2.0', id: q.id, error: { code: 3, message: 'execution reverted' } };
+      const a = '0x' + m[1], born = chain.code[a], at = p1 === 'latest' ? chain.head : parseInt(p1, 16);
+      codeAsked.push(a);
+      result = '0x' + w(born != null && at >= born ? BigInt(((chain.bytecode?.[a] ?? '0x6080').length - 2) / 2) : 0n);
+    } else if (q.method === 'eth_call') {
       const to = p0.to.toLowerCase(), who = ('0x' + p0.data.slice(-40)).toLowerCase();
       // A fixed answer per contract and selector (2026-10-09, the control read): a word, or a revert.
       const fixed = chain.answers?.[to + ':' + p0.data.slice(0, 10)];
@@ -269,6 +278,19 @@ ok('V3 signed amounts: token out is a buy, token in is a sell', act.buys === 1 &
   e = null; try { await R.swapRoute(C20, { usd: 250 }); } catch (x) { e = x; }
   ok('swapRoute(): the same, code cas20_not_created', e?.code === 'cas20_not_created', String(e?.headline || e));
   chain.answers = {}; chain.code = {};
+}
+
+// ---- CONTRACT OR WALLET, IN ONE WORD (2026-12-17) -------------------------------
+// lpCustody and readFlow asked eth_getCode for up to 24 addresses to learn a yes or no, and were sent every contract's
+// whole code: 263 KB of a scan's 590 KB. They ask the size now (an eth_call without `to`, codeSizeCall).
+{
+  const call = C.codeSizeCall('0x0E09FaBB73Bd3Ade0a17ECC321fD13a19e81cE82');
+  ok('codeSizeCall(): an eth_call without `to`, the address lowercased inside nine instructions', call.method === 'eth_call' && call.params[0].to === undefined && call.params[0].data === '0x730e09fabb73bd3ade0a17ecc321fd13a19e81ce823b60005260206000f3' && call.params[1] === 'latest', JSON.stringify(call));
+  ok('hasCode(): a size above zero is a contract, zero a wallet', C.hasCode('0x' + w(7285)) === true && C.hasCode('0x' + w(0)) === false);
+  ok('hasCode(): anything that is not one word is "not known", never a guess', C.hasCode('0x') === null && C.hasCode(undefined) === null && C.hasCode(null) === null && C.hasCode('0x6080') === null && C.hasCode({ error: 1 }) === null);
+  ok('the custody and flow reads above asked the size, address by address', codeAsked.length >= 2 && codeAsked.every((a) => /^0x[0-9a-f]{40}$/.test(a)), codeAsked.length + ' asked');
+  const src = (await import('node:fs')).readFileSync(new URL('../dashboard/scanner-chain.js', import.meta.url), 'utf8');
+  ok('no read asks the whole code of a list of addresses at the latest block any more', !/\.map\(a=>\(\{method:'eth_getCode',params:\[a,'latest'\]\}\)\),RPCS/.test(src) && !/\.\.\.codeList\.map\(a=>\(\{method:'eth_getCode'/.test(src) && (src.match(/\.map\(codeSizeCall\)/g) || []).length === 2);
 }
 
 console.log(fails ? `\n${fails} FAILED` : '\nscanner: all pins hold');

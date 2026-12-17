@@ -23,6 +23,8 @@ const KEY = 'bobai-private-read', TUNNEL = '/vendor/nym-3.1.2/mix-tunnel.js', RE
 const HEDGE_MS = 25000, BUDGET_MS = 90000, MAX_TUNNELS = 3;
 // an exit that does not answer is left after 8 s per protocol version (about 17 s), and the tunnel tries the next
 const TUNNEL_OPTS = { iprAttemptTimeoutMs: 8000, iprMaxAttempts: 5 };
+// the three RPC nodes a scan reads (scanner-chain.js: RPCS[0], RPCS[1], LOGS_RPCS[0]); their connections are opened at connect
+const WARM_RPC = ['bsc.publicnode.com', 'bsc-rpc.publicnode.com', 'bsc.api.pocket.network'];
 const direct = window.fetch.bind(window);
 const PR = window.__privateRead = { state: 'off', exit: null, flows: {}, clear: {}, blocked: 0, pending: 0, setupMs: null, error: null, why: null, tunnels: 0 };
 let want = false; try { want = localStorage.getItem(KEY) === '1'; } catch { /* no storage: off */ }
@@ -32,17 +34,29 @@ const ownFile = (u) => u.origin === location.origin && !u.pathname.startsWith('/
 const note = (book, host, ms, ok) => { const f = book[host] ||= { n: 0, fail: 0, ms: [] }; f.n++; if (!ok) f.fail++; else if (f.ms.push(ms) > 200) f.ms.shift(); };
 const median = (a) => { if (!a.length) return null; const s = [...a].sort((x, y) => x - y); return s[Math.floor(s.length / 2)]; };
 
-// No limit on reads travelling together: measured 2026-12-16 with none, 4 and 8 at a time, a scan took the same.
+// ONE READ AT A TIME TO EACH HOST (measured 2026-12-17, twelve reads to one RPC node through one tunnel): one after
+// another they take about 0.6 s each on the connection that is open; four sent at once take 0.6 s, 2.5 s, 2.1 s and
+// 3.7 s, eight at once 4 to 11 s each. The tunnel gives every read that finds the connection busy a connection of
+// its own, with its own handshake through the mixnet, and does not keep it. So reads to the same host wait their
+// turn here; reads to different hosts still travel side by side. A scan made the same reads faster this way than
+// sent together. (Leaving out the mixnet's own delays and cover traffic was measured too: 0.53 s, 0.66 s and 0.61 s
+// a read, no gain, so both stay on.)
+const lane = {};
 async function through(href, init, host, count = true) {
   await ready;                                                        // rejects if the tunnel is down: the read fails, it never goes direct
-  const t = performance.now(); PR.pending++;
-  try {
-    const i = { ...(init || {}) }; i.signal = AbortSignal.timeout(WAIT_MS);   // the page's own 7-20 s limits are for direct reads
-    const r = await mixFetch(href, i);
-    if (count) { note(PR.flows, host, Math.round(performance.now() - t), true); paint(); }
-    return r;
-  } catch (e) { if (count) { note(PR.flows, host, 0, false); paint(); } throw e; }
-  finally { PR.pending--; }
+  PR.pending++;
+  const turn = (lane[host] || Promise.resolve()).then(async () => {
+    await ready;                                                      // "Try again" may have brought another tunnel in the meantime
+    const t = performance.now();
+    try {
+      const i = { ...(init || {}) }; i.signal = AbortSignal.timeout(WAIT_MS);   // the page's own 7-20 s limits are for direct reads; the wait for a turn is not counted
+      const r = await mixFetch(href, i);
+      if (count) { note(PR.flows, host, Math.round(performance.now() - t), true); paint(); }
+      return r;
+    } catch (e) { if (count) { note(PR.flows, host, 0, false); paint(); } throw e; }
+  });
+  lane[host] = turn.then(() => {}, () => {});                         // the next read goes on whether this one was answered or not
+  try { return await turn; } finally { PR.pending--; }
 }
 // with the switch off a read goes as it always did; only its time is kept, so the two ways can be set side by side
 const timed = (host, p) => { const t = performance.now(); PR.pending++; p.then(() => { PR.pending--; note(PR.clear, host, Math.round(performance.now() - t), true); }, () => { PR.pending--; note(PR.clear, host, 0, false); }); return p; };
@@ -78,7 +92,10 @@ const traceOf = (t) => ({ ip: (/^ip=(.+)$/m.exec(t) || [])[1] || '', loc: (/^loc
 // through it, and only an address that differs from the visitor's counts. Resolves to the tunnel's fetch.
 let serial = 0;
 async function tunnel(echo, mine) {
-  const [m, q] = await Promise.all([import(TUNNEL + '?i=' + Date.now().toString(36) + '-' + (++serial)), import(REQUEST)]);
+  // the query is a plain count, 1, 2, 3 … from each page load on: another instance in this page, and the SAME address
+  // on the next visit, so the browser keeps the 18 MB it has loaded. (Until 17.12. evening it carried the time, and
+  // every turn of the switch loaded the tunnel code again.)
+  const [m, q] = await Promise.all([import(TUNNEL + '?i=' + (++serial)), import(REQUEST)]);
   const tun = await m.getMixTunnel();
   const close = () => { try { Promise.resolve(tun.disconnectMixTunnel()).catch(() => {}); } catch { /* it never came up */ } };
   // fetch() as the tunnel package itself builds it (mix-fetch.js), on this instance instead of the shared one
@@ -121,8 +138,13 @@ function connect() {
     PR.state = 'on'; paint();
     // the first read to a host costs about ten seconds (name, connection, TLS, all inside the tunnel): pay it now
     const warm = (href, init, host) => through(href, init, host, false).catch(() => {});
-    warm('https://bsc.publicnode.com', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"jsonrpc":"2.0","id":1,"method":"eth_blockNumber","params":[]}' }, 'bsc.publicnode.com');
+    // EVERY HOST A SCAN READS, not two of them (measured 2026-12-17 in a scan's own timeline: the first read to the log
+    // node took 6.9 s, to the second RPC node 23 s, to the pool index 6.5 s, each in the middle of the scan). The
+    // reads name no token: a block number, a list of chains, an index page of the zero address.
+    const head = { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"jsonrpc":"2.0","id":1,"method":"eth_blockNumber","params":[]}' };
+    for (const h of WARM_RPC) warm('https://' + h, head, h);
     warm('https://api.gopluslabs.io/api/v1/supported_chains', undefined, 'api.gopluslabs.io');
+    warm('https://api.dexscreener.com/latest/dex/tokens/0x0000000000000000000000000000000000000000', undefined, 'api.dexscreener.com');
   }, (e) => {
     if (mine_ !== round) return;
     // shown as it is: nothing was sent directly, and nothing is tried behind the visitor's back. "Try again" starts

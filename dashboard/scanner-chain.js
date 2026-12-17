@@ -2220,6 +2220,16 @@ export const KNOWN_HOLDERS={
 };
 export const knownHolder=a=>{const k=KNOWN_HOLDERS[String(a||'').toLowerCase()];return k?{kind:k[0],name:k[1]}:null};
 
+// IS THERE CODE AT AN ADDRESS, ASKED IN 32 BYTES (2026-12-17). Two reads of a scan asked eth_getCode for up to 24
+// addresses only to learn "a contract or a wallet", and got every contract's whole code back for it: 200 KB and 63 KB
+// of a scan's 590 KB, measured that day, 10 to 19 s of a scan read through the mixnet. An eth_call without a `to` runs
+// the bytes it is given as creation code and returns what they return, so these nine instructions
+//   PUSH20 <address>  EXTCODESIZE  PUSH1 0  MSTORE  PUSH1 32  PUSH1 0  RETURN
+// answer with the size of the code at the address, one word. Asked of all five endpoints that day (CAKE: 7,285 bytes,
+// the burn address: 0). The answer is read by hasCode(): true, false, or null when it is not one word — never a guess.
+export const codeSizeCall=a=>({method:'eth_call',params:[{data:'0x73'+String(a).toLowerCase().replace(/^0x/,'').padStart(40,'0')+'3b60005260206000f3'},'latest']});
+export const hasCode=r=>typeof r==='string'&&/^0x[0-9a-fA-F]{64}$/.test(r)?!/^0x0{64}$/.test(r):null;
+
 // A batch of mixed methods, one endpoint after another until one answers EVERY
 // entry — an archive refusal arrives per entry, so a partial answer moves on
 // like a refused one. null when none does; never a quiet half.
@@ -2364,11 +2374,11 @@ export async function lpCustody({pair,lpTot,feeTo=null,gp=null,head}){
   const list=[...cands].filter(Boolean).slice(0,24);
   const [bals,codes]=await Promise.all([
     rpcBatch(list.map(a=>call(pair,balOf(a)))),
-    rawBatch(list.map(a=>({method:'eth_getCode',params:[a,'latest']})),RPCS).catch(()=>null),
+    rawBatch(list.map(codeSizeCall),RPCS).catch(()=>null),   // contract or wallet, one word each (hasCode)
   ]);
   const gpLocked=new Set((gp&&Array.isArray(gp.lp_holders)?gp.lp_holders:[]).filter(h=>String(h&&h.is_locked)==='1'&&addr(h.address)).map(h=>h.address.toLowerCase()));
   const rows=list.map((a,i)=>{
-    const k=knownHolder(a),code=codes?!!(codes[i]&&codes[i]!=='0x'):null;
+    const k=knownHolder(a),code=codes?hasCode(codes[i]):null;
     const kind=k&&k.kind==='burn'?'burned':a===feeTo?'exchange_fee':k&&k.kind==='locker'?'locked'
       :gpLocked.has(a)&&code?'locked':k&&k.kind==='staking'?'farm':code===null?'unclassified':code?'contract':'wallet';
     return {address:a,pct:Number(hx(bals[i]))/1e18/lpTot*100,kind,
@@ -2687,10 +2697,11 @@ export async function readFlow({token,pair,kind,tokenIs0,activity,holders,custod
   const codeList=[...new Set([...cands,...hopSellers.slice(0,4).map(r=>r.address),...topSellers.map(r=>r.address),...sellerRows.slice(0,3).map(r=>r.address)])].slice(0,24-balList.length);
   const got=await rawBatch([
     ...balList.map(a=>({method:'eth_call',params:[{to:token,data:balOf(a)},'latest']})),
-    ...codeList.map(a=>({method:'eth_getCode',params:[a,'latest']})),
+    ...codeList.map(codeSizeCall),
   ],RPCS,25).catch(()=>null);
   const bal=new Map(),code=new Map();
-  if(got){balList.forEach((a,i)=>bal.set(a,hx(got[i])));codeList.forEach((a,i)=>code.set(a,!!(got[balList.length+i]&&got[balList.length+i]!=='0x')))}
+  // an answer that is not one word leaves the address out of the map: isContract() then says null, "not known"
+  if(got){balList.forEach((a,i)=>bal.set(a,hx(got[i])));codeList.forEach((a,i)=>{const c=hasCode(got[balList.length+i]);if(c!==null)code.set(a,c)})}
   const tokN=v=>Number(v)/Math.pow(10,tokDec);
   // A balance above the whole supply is not a holding, it is a contract that answers what it likes: RAYCAT's
   // deployer read 2^256 minus a little (an underflowed balance — it can sell without limit), and printed as a

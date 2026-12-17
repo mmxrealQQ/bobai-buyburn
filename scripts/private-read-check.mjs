@@ -2,7 +2,8 @@
 // was, timed), then the switch on and the same scan, while the browser's own network log is watched: with the switch
 // on, no request may leave directly to an RPC node, an outside API or our /api/*.
 // PASS needs: the row is there; the route is proven (exit address differs); a whole scan completes through the mixnet;
-// the two heavy reads are left out and the page says so; zero direct requests to routed hosts; no CSP refusal; off
+// one read is left out (the quick first card) and the page says so, the age of the contracts is read through the
+// tunnel from the archive node (since 17.12.); zero direct requests to routed hosts; no CSP refusal; off
 // brings the page back as it was; the row fits at 390 px. On a page without the switch (live before go-live) the first
 // line FAILS, which is the proof the check can fail.
 // usage: node scripts/private-read-check.mjs [base] [--ar] [--report]     (default base: https://brainonbnb.com)
@@ -107,10 +108,13 @@ const total = Object.values(fl).reduce((a, f) => a + f.n - f.fail, 0), failed = 
 ok('the reads went through the tunnel, on more than one host', total >= 10 && Object.keys(fl).length >= 2, `${total} reads, ${failed} failed`);
 for (const [h, f] of Object.entries(fl)) console.log(`        ${h}  mixnet ${f.n - f.fail} ok${f.fail ? '/' + f.fail + ' failed' : ''} ${med(f.ms)} ms  ·  direct ${clear[h] ? med(clear[h].ms) + ' ms' : 'not read'}`);
 const lo = (await ev(`JSON.parse(JSON.stringify(window.__privateRead.leftOut||{}))`)) || {};
-ok('the two heavy reads were left out: not sent through the tunnel, not sent directly', Object.keys(lo).length === 2 && !fl['bsc-mainnet.public.blastapi.io'] && !reqs.some((u) => u.includes('blastapi.io') || u.includes('/api/preflight')), JSON.stringify(lo));
-ok('the result says the ages were left out, not that a node failed', (AR ? out.includes(AR_ENTRIES['left out while Private read is on']) : /left out while Private read is on/.test(out)) && !/the archive node did not answer/.test(out));
+ok('one read is left out, the quick first card: not sent through the tunnel, not sent directly', Object.keys(lo).join() === 'the quick first card' && !reqs.some((u) => u.includes('/api/preflight')), JSON.stringify(lo));
+// THE AGE OF THE CONTRACTS IS READ AGAIN (17.12.): two words a block from the archive node, through the tunnel
+const arch = fl['bsc-mainnet.public.blastapi.io'];
+ok('the age of the contracts is read through the tunnel, from the archive node, and never directly', !!arch && arch.n - arch.fail >= 1 && !reqs.some((u) => u.includes('blastapi.io')), arch ? `${arch.n - arch.fail} reads, median ${med(arch.ms)} ms${arch.fail ? ', ' + arch.fail + ' failed' : ''}` : 'the archive node was not read');
+ok('the result carries the ages: no "left out", no "the archive node did not answer"', !/left out while Private read is on/.test(out) && !/the archive node did not answer/.test(out) && !(AR && out.includes('تُرك أثناء تشغيل القراءة الخاصة')));
 const rowTxt = await txt('#prd-row');
-ok('the row names what is left out', AR ? rowTxt.includes('عمر العقود') : /Left out while it is on: the age of the contracts and the quick first card/.test(rowTxt));
+ok('the row names the one read that is left out', AR ? rowTxt.includes('البطاقة السريعة الأولى') && !rowTxt.includes('عمر العقود') : /Left out while it is on: the quick first card\./.test(rowTxt) && !/age of the contracts/.test(rowTxt));
 ok('the module carries no test aid', (await ev(`window.__privateRead.max`)) === undefined && (await ev(`window.__privateRead.log`)) === undefined);
 
 // THE BROWSER'S OWN LOG: nothing routed may have left directly
@@ -166,7 +170,7 @@ ${rows.join('\n')}
 The clearnet exceptions, and why:
 - **The site's own files.** The host that served the page has seen the visitor already; fetching its scripts through the tunnel would hide nothing. Its API (\`/api/*\`) is different: a call there names the token being looked at, so it goes through the tunnel.
 - **One echo request** to \`/cdn-cgi/trace\` on the same host, asked directly once and through the tunnel once, to compare the two addresses (b).
-- **Left out, not sent at all** while the switch is on: ${Object.keys(lo).join('; ')}. Through the tunnel they cost about half of a scan (an answer of 1.2 MB from the archive node; a card that arrives after the scan has passed it). The row and the result say so.
+- **Left out, not sent at all** while the switch is on: ${Object.keys(lo).join('; ')}. It is a preview the scan itself replaces, and through the tunnel it arrives after the scan has passed it (36 to 44 s measured). The row says so. Everything the scan's answer is made of is read through the mixnet, the age of the contracts included: until 17 Dec that read was left out as well (the archive node answered 1.2 MB); it now asks "is there code at this address at this block, and when was the block" in two words a block.
 
 ## b. The source address the far side sees
 

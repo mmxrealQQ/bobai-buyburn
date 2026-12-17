@@ -2229,6 +2229,15 @@ export const knownHolder=a=>{const k=KNOWN_HOLDERS[String(a||'').toLowerCase()];
 // the burn address: 0). The answer is read by hasCode(): true, false, or null when it is not one word — never a guess.
 export const codeSizeCall=a=>({method:'eth_call',params:[{data:'0x73'+String(a).toLowerCase().replace(/^0x/,'').padStart(40,'0')+'3b60005260206000f3'},'latest']});
 export const hasCode=r=>typeof r==='string'&&/^0x[0-9a-fA-F]{64}$/.test(r)?!/^0x0{64}$/.test(r):null;
+// THE SAME QUESTION AT AN OLD BLOCK, WITH THE BLOCK'S TIME (2026-12-17, contractAges): "was there code at this address
+// at block b, and when was b". The ages read asked eth_getCode at up to 23 + 30 + 30 blocks an address and a header
+// for each block: every contract's whole code again and again, 1.2 MB in one answer (4 MB of a direct scan of CAKE),
+// which a scan read through the mixnet had to leave out. Thirteen instructions answer both in two words:
+//   PUSH20 <address>  EXTCODESIZE  PUSH1 0  MSTORE  TIMESTAMP  PUSH1 32  MSTORE  PUSH1 64  PUSH1 0  RETURN
+// Asked of the archive endpoint that day (CAKE at block 65,536: 0; at 1,048,576: 7,285 bytes). codeAt() reads the
+// answer: {has, time} or null when it is not two words.
+export const codeAtCall=(a,block)=>({method:'eth_call',params:[{data:'0x73'+String(a).toLowerCase().replace(/^0x/,'').padStart(40,'0')+'3b6000524260205260406000f3'},block]});
+export const codeAt=r=>typeof r==='string'&&/^0x[0-9a-fA-F]{128}$/.test(r)?{has:!/^0{64}$/.test(r.slice(2,66)),time:parseInt(r.slice(66),16)}:null;
 
 // A batch of mixed methods, one endpoint after another until one answers EVERY
 // entry — an archive refusal arrives per entry, so a partial answer moves on
@@ -2441,14 +2450,19 @@ export async function contractAges(addrs){
       // yet fails the whole batch.
       if(round===0){bs.push(head-5);for(let k=6;k<=27;k++)bs.push(head-2**k)}
       else{const n=Math.min(30,s.hi-s.lo-1);for(let i=1;i<=n;i++)bs.push(s.lo+Math.round((s.hi-s.lo)*i/(n+1)))}
-      for(const b of new Set(bs.filter(b=>b>s.lo&&b<s.hi))){reqs.push({method:'eth_getCode',params:[s.a,'0x'+b.toString(16)]});who.push([s,b]);blocks.add(b)}
+      // one question a block: is there code, and when was the block (codeAtCall, two words back, no header asked)
+      for(const b of new Set(bs.filter(b=>b>s.lo&&b<s.hi))){reqs.push(codeAtCall(s.a,'0x'+b.toString(16)));who.push([s,b]);blocks.add(b)}
     }
-    const hdr=[...blocks].filter(b=>!ts.has(b));
-    const out=await rawBatch([...reqs,...hdr.map(b=>({method:'eth_getBlockByNumber',params:['0x'+b.toString(16),false]}))],ARCHIVE_RPCS,200);
+    // A REFUSED ROUND IS ASKED ONCE MORE (2026-12-17): the archive endpoint refused the second round of the fourth scan
+    // in a row, the search stopped on the first round's bracket (33 million blocks wide) and dated BOBAI three months
+    // late. One pause and one more try; a second refusal ends the search as before, with what is known.
+    let out=await rawBatch(reqs,ARCHIVE_RPCS,200);
+    if(!out){await sleep(900);out=await rawBatch(reqs,ARCHIVE_RPCS,200)}
     if(!out)break;
-    hdr.forEach((b,i)=>{const h=out[reqs.length+i];if(h&&h.timestamp)ts.set(b,parseInt(h.timestamp,16))});
+    const got=out.map(codeAt);
+    who.forEach(([,b],i)=>{if(got[i]&&got[i].time>0)ts.set(b,got[i].time)});
     for(const s of open){
-      const seen=who.map((w,i)=>[w,out[i]]).filter(([w])=>w[0]===s).map(([w,c])=>[w[1],!!(c&&c!=='0x')]);
+      const seen=who.map((w,i)=>[w,got[i]]).filter(([w])=>w[0]===s).map(([w,c])=>[w[1],!!(c&&c.has)]);
       const firstWith=Math.min(s.hi,...seen.filter(([,has])=>has).map(([b])=>b));
       s.hi=firstWith;
       s.lo=Math.max(s.lo,...seen.filter(([b,has])=>!has&&b<firstWith).map(([b])=>b));

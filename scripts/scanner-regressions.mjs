@@ -25,9 +25,14 @@ const topicOf = (a) => '0x' + '0'.repeat(24) + a.slice(2).toLowerCase();
 const A = (c) => '0x' + c.repeat(40);
 let chain = { head: 1000000, balances: {}, code: {}, logs: [] };
 const codeAsked = [];   // every address asked "is there code here" through codeSizeCall (2026-12-17)
+const agesAsked = [];   // every [address, block] asked through codeAtCall (2026-12-17)
+let wholeCodeAsked = 0; // eth_getCode at an OLD block: the ages read must not ask it any more
+let archiveRefuses = 0, archiveRefused = 0;
 globalThis.fetch = async (url, init) => {
   // GoPlus, DexScreener and the other GETs have no answer in this chain (2026-10-09: scan() is asked here too).
   if (!init?.body) return { ok: false, json: async () => null };
+  // the archive endpoint refusing a request, as many times as a test says (2026-12-17)
+  if (archiveRefuses > 0 && String(url).includes('blastapi')) { archiveRefuses--; archiveRefused++; return { ok: false, status: 429, json: async () => ({ error: 'rate limit' }), text: async () => 'rate limit' }; }
   const body = JSON.parse(init.body);
   const one = (q) => {
     const [p0, p1] = q.params || [];
@@ -36,6 +41,13 @@ globalThis.fetch = async (url, init) => {
     else if (q.method === 'eth_call' && !p0.to) {
       // the code-size question (2026-12-17, codeSizeCall): creation code that returns EXTCODESIZE of one address, as a
       // node answers it — the size in one word, 0 for a wallet
+      // … and the same question at an old block with the block's time (2026-12-17, codeAtCall): two words
+      const m2 = /^0x73([0-9a-f]{40})3b6000524260205260406000f3$/.exec(p0.data || '');
+      if (m2) {
+        const a2 = '0x' + m2[1], born2 = chain.code[a2], at2 = p1 === 'latest' ? chain.head : parseInt(p1, 16);
+        agesAsked.push([a2, at2]);
+        return { jsonrpc: '2.0', id: q.id, result: '0x' + w(born2 != null && at2 >= born2 ? BigInt(((chain.bytecode?.[a2] ?? '0x6080').length - 2) / 2) : 0n) + w(Math.round(1.7e9 + at2)) };
+      }
       const m = /^0x73([0-9a-f]{40})3b60005260206000f3$/.exec(p0.data || '');
       if (!m) return { jsonrpc: '2.0', id: q.id, error: { code: 3, message: 'execution reverted' } };
       const a = '0x' + m[1], born = chain.code[a], at = p1 === 'latest' ? chain.head : parseInt(p1, 16);
@@ -49,6 +61,7 @@ globalThis.fetch = async (url, init) => {
       result = fixed ?? '0x' + w(p0.data.startsWith('0x70a08231') ? (chain.balances[to]?.[who] ?? 0n) : 0n);
     } else if (q.method === 'eth_getStorageAt') result = chain.storage?.[p0.toLowerCase() + ':' + p1] ?? '0x' + w(0);
     else if (q.method === 'eth_getCode') {
+      if (p1 !== 'latest') wholeCodeAsked++;
       const born = chain.code[p0.toLowerCase()];
       const at = p1 === 'latest' ? chain.head : parseInt(p1, 16);
       result = born != null && at >= born ? (chain.bytecode?.[p0.toLowerCase()] ?? '0x6080') : '0x';
@@ -118,6 +131,18 @@ ok('a contract 900 blocks old is dated to within 20 blocks, at or after its real
 const oldAge = chain.head - 123457;
 ok('… one from far back to within 0.2% of its age (three rounds), never before its birth', ages[A('b')] && ages[A('b')].createdBlock >= 123457 && ages[A('b')].createdBlock - 123457 <= oldAge * 0.002 && ages[A('b')].createdAfterBlock < 123457, JSON.stringify(ages[A('b')]));
 ok('… and an address with no code at all is not dated at all (null — never "born this minute")', ages[A('c')] === null, JSON.stringify(ages[A('c')]));
+
+// A REFUSED ROUND IS ASKED ONCE MORE (2026-12-17: the archive endpoint refused the second round of the fourth scan in
+// a row, and BOBAI was dated three months late from the first round's bracket)
+{
+  archiveRefuses = 1; archiveRefused = 0;
+  const again = await C.contractAges([A('a')]);
+  ok('the archive refuses one request: it is asked once more, and the contract is dated as closely as before', archiveRefused === 1 && again[A('a')] && again[A('a')].createdBlock >= 999100 && again[A('a')].createdBlock - 999100 <= 20, archiveRefused + ' refused, ' + JSON.stringify(again[A('a')]));
+  archiveRefuses = 2; archiveRefused = 0;
+  const none = await C.contractAges([A('a')]);
+  ok('… it refuses twice in a row: the search ends, and the address is "not read" (null), never dated from nothing', archiveRefused === 2 && none[A('a')] === null, archiveRefused + ' refused, ' + JSON.stringify(none[A('a')]));
+  archiveRefuses = 0;
+}
 
 // ---- I2: activityFromSwaps -----------------------------------------------------
 const E18 = 10n ** 18n;
@@ -291,6 +316,20 @@ ok('V3 signed amounts: token out is a buy, token in is a sell', act.buys === 1 &
   ok('the custody and flow reads above asked the size, address by address', codeAsked.length >= 2 && codeAsked.every((a) => /^0x[0-9a-f]{40}$/.test(a)), codeAsked.length + ' asked');
   const src = (await import('node:fs')).readFileSync(new URL('../dashboard/scanner-chain.js', import.meta.url), 'utf8');
   ok('no read asks the whole code of a list of addresses at the latest block any more', !/\.map\(a=>\(\{method:'eth_getCode',params:\[a,'latest'\]\}\)\),RPCS/.test(src) && !/\.\.\.codeList\.map\(a=>\(\{method:'eth_getCode'/.test(src) && (src.match(/\.map\(codeSizeCall\)/g) || []).length === 2);
+}
+
+// ---- HOW OLD, IN TWO WORDS A BLOCK (2026-12-17) -----------------------------------
+// contractAges asked eth_getCode at up to 83 blocks an address plus a header for each: 1.2 MB in one answer, the read a
+// scan through the mixnet had to leave out. It asks codeAtCall now: is there code, and when was the block.
+{
+  const q = C.codeAtCall('0x0E09FaBB73Bd3Ade0a17ECC321fD13a19e81cE82', '0x100000');
+  ok('codeAtCall(): an eth_call without `to` at the block asked, thirteen instructions around the lowercased address', q.method === 'eth_call' && q.params[0].to === undefined && q.params[0].data === '0x730e09fabb73bd3ade0a17ecc321fd13a19e81ce823b6000524260205260406000f3' && q.params[1] === '0x100000', JSON.stringify(q));
+  const r = C.codeAt('0x' + w(7285) + w(1600000000)), z = C.codeAt('0x' + w(0) + w(1600000000));
+  ok('codeAt(): two words, the code size and the time of the block', r && r.has === true && r.time === 1600000000 && z && z.has === false && z.time === 1600000000);
+  ok('codeAt(): anything that is not two words is null, never a guess', C.codeAt('0x') === null && C.codeAt('0x' + w(1)) === null && C.codeAt(undefined) === null && C.codeAt({}) === null);
+  ok('the ages read above asked that question, block by block, and no whole code at an old block', agesAsked.length >= 20 && wholeCodeAsked === 0, agesAsked.length + ' asked, ' + wholeCodeAsked + ' whole codes');
+  const src2 = (await import('node:fs')).readFileSync(new URL('../dashboard/scanner-chain.js', import.meta.url), 'utf8'), body = src2.slice(src2.indexOf('export async function contractAges'), src2.indexOf('export function activityFromSwaps'));
+  ok('contractAges asks neither eth_getCode nor a block header any more', body.length > 500 && !/eth_getCode|eth_getBlockByNumber/.test(body) && /codeAtCall\(/.test(body));
 }
 
 console.log(fails ? `\n${fails} FAILED` : '\nscanner: all pins hold');

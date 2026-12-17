@@ -2,7 +2,7 @@
 # Reads any BNB Chain pool, the measurement in your browser.
 #
 # This is the complete pool-scanner bundle as a single file, so it can be read in
-# one fetch. 7 files, 8566 lines.
+# one fetch. 7 files, 8575 lines.
 # Download as a zip: https://brainonbnb.com/code/pool-scanner.zip
 # Everything else:   https://brainonbnb.com/code/index.txt
 #
@@ -2245,6 +2245,15 @@ export const knownHolder=a=>{const k=KNOWN_HOLDERS[String(a||'').toLowerCase()];
 // the burn address: 0). The answer is read by hasCode(): true, false, or null when it is not one word — never a guess.
 export const codeSizeCall=a=>({method:'eth_call',params:[{data:'0x73'+String(a).toLowerCase().replace(/^0x/,'').padStart(40,'0')+'3b60005260206000f3'},'latest']});
 export const hasCode=r=>typeof r==='string'&&/^0x[0-9a-fA-F]{64}$/.test(r)?!/^0x0{64}$/.test(r):null;
+// THE SAME QUESTION AT AN OLD BLOCK, WITH THE BLOCK'S TIME (2026-12-17, contractAges): "was there code at this address
+// at block b, and when was b". The ages read asked eth_getCode at up to 23 + 30 + 30 blocks an address and a header
+// for each block: every contract's whole code again and again, 1.2 MB in one answer (4 MB of a direct scan of CAKE),
+// which a scan read through the mixnet had to leave out. Thirteen instructions answer both in two words:
+//   PUSH20 <address>  EXTCODESIZE  PUSH1 0  MSTORE  TIMESTAMP  PUSH1 32  MSTORE  PUSH1 64  PUSH1 0  RETURN
+// Asked of the archive endpoint that day (CAKE at block 65,536: 0; at 1,048,576: 7,285 bytes). codeAt() reads the
+// answer: {has, time} or null when it is not two words.
+export const codeAtCall=(a,block)=>({method:'eth_call',params:[{data:'0x73'+String(a).toLowerCase().replace(/^0x/,'').padStart(40,'0')+'3b6000524260205260406000f3'},block]});
+export const codeAt=r=>typeof r==='string'&&/^0x[0-9a-fA-F]{128}$/.test(r)?{has:!/^0{64}$/.test(r.slice(2,66)),time:parseInt(r.slice(66),16)}:null;
 
 // A batch of mixed methods, one endpoint after another until one answers EVERY
 // entry — an archive refusal arrives per entry, so a partial answer moves on
@@ -2457,14 +2466,19 @@ export async function contractAges(addrs){
       // yet fails the whole batch.
       if(round===0){bs.push(head-5);for(let k=6;k<=27;k++)bs.push(head-2**k)}
       else{const n=Math.min(30,s.hi-s.lo-1);for(let i=1;i<=n;i++)bs.push(s.lo+Math.round((s.hi-s.lo)*i/(n+1)))}
-      for(const b of new Set(bs.filter(b=>b>s.lo&&b<s.hi))){reqs.push({method:'eth_getCode',params:[s.a,'0x'+b.toString(16)]});who.push([s,b]);blocks.add(b)}
+      // one question a block: is there code, and when was the block (codeAtCall, two words back, no header asked)
+      for(const b of new Set(bs.filter(b=>b>s.lo&&b<s.hi))){reqs.push(codeAtCall(s.a,'0x'+b.toString(16)));who.push([s,b]);blocks.add(b)}
     }
-    const hdr=[...blocks].filter(b=>!ts.has(b));
-    const out=await rawBatch([...reqs,...hdr.map(b=>({method:'eth_getBlockByNumber',params:['0x'+b.toString(16),false]}))],ARCHIVE_RPCS,200);
+    // A REFUSED ROUND IS ASKED ONCE MORE (2026-12-17): the archive endpoint refused the second round of the fourth scan
+    // in a row, the search stopped on the first round's bracket (33 million blocks wide) and dated BOBAI three months
+    // late. One pause and one more try; a second refusal ends the search as before, with what is known.
+    let out=await rawBatch(reqs,ARCHIVE_RPCS,200);
+    if(!out){await sleep(900);out=await rawBatch(reqs,ARCHIVE_RPCS,200)}
     if(!out)break;
-    hdr.forEach((b,i)=>{const h=out[reqs.length+i];if(h&&h.timestamp)ts.set(b,parseInt(h.timestamp,16))});
+    const got=out.map(codeAt);
+    who.forEach(([,b],i)=>{if(got[i]&&got[i].time>0)ts.set(b,got[i].time)});
     for(const s of open){
-      const seen=who.map((w,i)=>[w,out[i]]).filter(([w])=>w[0]===s).map(([w,c])=>[w[1],!!(c&&c!=='0x')]);
+      const seen=who.map((w,i)=>[w,got[i]]).filter(([w])=>w[0]===s).map(([w,c])=>[w[1],!!(c&&c.has)]);
       const firstWith=Math.min(s.hi,...seen.filter(([,has])=>has).map(([b])=>b));
       s.hi=firstWith;
       s.lo=Math.max(s.lo,...seen.filter(([b,has])=>!has&&b<firstWith).map(([b])=>b));
@@ -2847,7 +2861,7 @@ const HEDGE_MS = 25000, BUDGET_MS = 90000, MAX_TUNNELS = 3;
 // an exit that does not answer is left after 8 s per protocol version (about 17 s), and the tunnel tries the next
 const TUNNEL_OPTS = { iprAttemptTimeoutMs: 8000, iprMaxAttempts: 5 };
 // the three RPC nodes a scan reads (scanner-chain.js: RPCS[0], RPCS[1], LOGS_RPCS[0]); their connections are opened at connect
-const WARM_RPC = ['bsc.publicnode.com', 'bsc-rpc.publicnode.com', 'bsc.api.pocket.network'];
+const WARM_RPC = ['bsc.publicnode.com', 'bsc-rpc.publicnode.com', 'bsc.api.pocket.network', 'bsc-mainnet.public.blastapi.io'];
 const direct = window.fetch.bind(window);
 const PR = window.__privateRead = { state: 'off', exit: null, flows: {}, clear: {}, blocked: 0, pending: 0, setupMs: null, error: null, why: null, tunnels: 0 };
 let want = false; try { want = localStorage.getItem(KEY) === '1'; } catch { /* no storage: off */ }
@@ -2941,12 +2955,14 @@ async function through(href, init, host, count = true) {
 // with the switch off a read goes as it always did; only its time is kept, so the two ways can be set side by side
 const timed = (host, p) => { const t = performance.now(); PR.pending++; p.then(() => { PR.pending--; note(PR.clear, host, Math.round(performance.now() - t), true); }, () => { PR.pending--; note(PR.clear, host, 0, false); }); return p; };
 
-// LEFT OUT WHILE PRIVATE (measured 2026-12-16): two reads cost about half of a private scan and are not needed for
-// its answer. They are refused here at once, never sent directly, and the row names them.
-//   - the archive node: the age of each contract, one answer of 1.2 MB (67 s), its retry another 90 s
-//   - /api/preflight: the quick first card; through the tunnel it arrives after 44 s, when the scan has passed it
+// LEFT OUT WHILE PRIVATE: ONE READ, and it is no part of the scan's answer. It is refused here at once, never sent
+// directly, and the row names it.
+//   - /api/preflight: the quick first card, a preview the scan itself replaces. Through the tunnel it arrived after
+//     44 s (16.12.) and 36 s (17.12.), when the scan had passed it.
+// Until 17.12. the age of the contracts was left out too: the archive node answered 1.2 MB (67 s, its retry another
+// 90 s). The chain layer asks that in two words a block now (scanner-chain.js, codeAtCall): three reads, 28 KB and
+// 8.5 s through the tunnel, measured that day, beside the scan's other reads. So it is read like everything else.
 const LEFT_OUT = [
-  { name: 'the age of the contracts', test: (u) => u.host === 'bsc-mainnet.public.blastapi.io' },
   { name: 'the quick first card', test: (u) => u.origin === location.origin && u.pathname === '/api/preflight' },
 ];
 PR.leftOut = {};
@@ -3096,7 +3112,7 @@ function mount() {
   row.innerHTML = '<button class="prd-sw" id="prd-sw" type="button" role="switch" aria-checked="false" aria-labelledby="prd-name"></button>'
     // WORDS AND FIGURES APART (the Arabic twin): every sentence is a text of its own that the dictionary knows whole;
     // what changes (an address, a count, a time, a host) stands in a [data-noar] piece beside it.
-    + '<div class="prd-txt"><b id="prd-name">Private read</b> <span>Send this page&rsquo;s reads through the Nym mixnet, so the RPC nodes see a mixnet exit and not your address. Connecting takes up to a minute and a half and a scan two to three minutes. Left out while it is on: the age of the contracts and the quick first card.</span>'
+    + '<div class="prd-txt"><b id="prd-name">Private read</b> <span>Send this page&rsquo;s reads through the Nym mixnet, so the RPC nodes see a mixnet exit and not your address. Connecting takes up to a minute and a half and a scan two to three minutes. Left out while it is on: the quick first card.</span>'
     + '<span class="prd-st" id="prd-st" role="status" aria-live="polite"><span id="prd-msg"></span> <span id="prd-fig"></span> <button class="prd-again" id="prd-again" type="button" hidden>Try again</button></span>'
     + '<details class="prd-rep" id="prd-rep" hidden><summary>What went where</summary><div id="prd-rep-b"></div></details></div>';
   anchor.parentNode.insertBefore(row, anchor.nextSibling);
@@ -3131,15 +3147,8 @@ function mount() {
   rep.addEventListener('toggle', () => paint());
   paint();
 }
-// THE RESULT SAYS WHY (2026-12-16): the scanner prints "the archive node did not answer" where an age is missing.
-// While private read is on that is not what happened: the node was never asked. The line is put right as it appears.
-// The watcher is set up at once, before any other script's: on /ar/ the line must be put right while it is still
-// English, so the dictionary then finds the right sentence.
-{
-  const fix = () => { if (!want) return; const box = document.getElementById('sc-out'); if (!box) return;
-    const w = document.createTreeWalker(box, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) if (n.nodeValue.includes('the archive node did not answer')) n.nodeValue = n.nodeValue.replace('the archive node did not answer', () => 'left out while Private read is on'); };
-  new MutationObserver(fix).observe(document.documentElement, { childList: true, subtree: true, characterData: true });
-}
+// (Until 17.12. a watcher put the result's line "the archive node did not answer" right while private read was on:
+// the node had not been asked. It is asked now, so when that line appears it is what happened.)
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();
 
 ==============================================================================
@@ -4636,8 +4645,8 @@ export async function scan(input, env, timing = null) {
 </div></footer>
 </div>
 <!-- Bump both ?v= when editing: the files are cached for a week. -->
-<script src="scanner-private.js?v=8" type="module"></script>
-<script src="scanner.js?v=98" type="module"></script>
+<script src="scanner-private.js?v=9" type="module"></script>
+<script src="scanner.js?v=99" type="module"></script>
 </body>
 </html>
 
@@ -4662,7 +4671,7 @@ import {RPC,GOPLUS,V2FACTORY,WBNB,BNB_PAIR,DEAD,NULLA,QUOTES,V2_FEE,STEPS,SEL as
   ladderV2,onePctV2,ladderV3,onePctV3,ladderInf,onePctInf,infinityFind,infinityPool,infReachUsd,INF_CL_QUOTER,
   measureTax,venues,measureVenues,FACTORIES,simulateRoundTrip,
   curveInfo,curveLadder,curveFeed,FOURMEME_MANAGER,decOf,
-  readHolders,lpCustody,contractAges,readActivity,readFlow,knownHolder} from './scanner-chain.js?v=43';
+  readHolders,lpCustody,contractAges,readActivity,readFlow,knownHolder} from './scanner-chain.js?v=44';
 
 const $=id=>document.getElementById(id);
 const NF={};const nf=(n,d=0)=>(NF[d]||(NF[d]=new Intl.NumberFormat('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}))).format(Number(n)); // one formatter per decimal count, kept: toLocaleString built a new one on every call (35x slower, 2026-10-06), same output

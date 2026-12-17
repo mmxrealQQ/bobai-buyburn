@@ -24,7 +24,7 @@ const HEDGE_MS = 25000, BUDGET_MS = 90000, MAX_TUNNELS = 3;
 // an exit that does not answer is left after 8 s per protocol version (about 17 s), and the tunnel tries the next
 const TUNNEL_OPTS = { iprAttemptTimeoutMs: 8000, iprMaxAttempts: 5 };
 // the three RPC nodes a scan reads (scanner-chain.js: RPCS[0], RPCS[1], LOGS_RPCS[0]); their connections are opened at connect
-const WARM_RPC = ['bsc.publicnode.com', 'bsc-rpc.publicnode.com', 'bsc.api.pocket.network'];
+const WARM_RPC = ['bsc.publicnode.com', 'bsc-rpc.publicnode.com', 'bsc.api.pocket.network', 'bsc-mainnet.public.blastapi.io'];
 const direct = window.fetch.bind(window);
 const PR = window.__privateRead = { state: 'off', exit: null, flows: {}, clear: {}, blocked: 0, pending: 0, setupMs: null, error: null, why: null, tunnels: 0 };
 let want = false; try { want = localStorage.getItem(KEY) === '1'; } catch { /* no storage: off */ }
@@ -118,12 +118,14 @@ async function through(href, init, host, count = true) {
 // with the switch off a read goes as it always did; only its time is kept, so the two ways can be set side by side
 const timed = (host, p) => { const t = performance.now(); PR.pending++; p.then(() => { PR.pending--; note(PR.clear, host, Math.round(performance.now() - t), true); }, () => { PR.pending--; note(PR.clear, host, 0, false); }); return p; };
 
-// LEFT OUT WHILE PRIVATE (measured 2026-12-16): two reads cost about half of a private scan and are not needed for
-// its answer. They are refused here at once, never sent directly, and the row names them.
-//   - the archive node: the age of each contract, one answer of 1.2 MB (67 s), its retry another 90 s
-//   - /api/preflight: the quick first card; through the tunnel it arrives after 44 s, when the scan has passed it
+// LEFT OUT WHILE PRIVATE: ONE READ, and it is no part of the scan's answer. It is refused here at once, never sent
+// directly, and the row names it.
+//   - /api/preflight: the quick first card, a preview the scan itself replaces. Through the tunnel it arrived after
+//     44 s (16.12.) and 36 s (17.12.), when the scan had passed it.
+// Until 17.12. the age of the contracts was left out too: the archive node answered 1.2 MB (67 s, its retry another
+// 90 s). The chain layer asks that in two words a block now (scanner-chain.js, codeAtCall): three reads, 28 KB and
+// 8.5 s through the tunnel, measured that day, beside the scan's other reads. So it is read like everything else.
 const LEFT_OUT = [
-  { name: 'the age of the contracts', test: (u) => u.host === 'bsc-mainnet.public.blastapi.io' },
   { name: 'the quick first card', test: (u) => u.origin === location.origin && u.pathname === '/api/preflight' },
 ];
 PR.leftOut = {};
@@ -273,7 +275,7 @@ function mount() {
   row.innerHTML = '<button class="prd-sw" id="prd-sw" type="button" role="switch" aria-checked="false" aria-labelledby="prd-name"></button>'
     // WORDS AND FIGURES APART (the Arabic twin): every sentence is a text of its own that the dictionary knows whole;
     // what changes (an address, a count, a time, a host) stands in a [data-noar] piece beside it.
-    + '<div class="prd-txt"><b id="prd-name">Private read</b> <span>Send this page&rsquo;s reads through the Nym mixnet, so the RPC nodes see a mixnet exit and not your address. Connecting takes up to a minute and a half and a scan two to three minutes. Left out while it is on: the age of the contracts and the quick first card.</span>'
+    + '<div class="prd-txt"><b id="prd-name">Private read</b> <span>Send this page&rsquo;s reads through the Nym mixnet, so the RPC nodes see a mixnet exit and not your address. Connecting takes up to a minute and a half and a scan two to three minutes. Left out while it is on: the quick first card.</span>'
     + '<span class="prd-st" id="prd-st" role="status" aria-live="polite"><span id="prd-msg"></span> <span id="prd-fig"></span> <button class="prd-again" id="prd-again" type="button" hidden>Try again</button></span>'
     + '<details class="prd-rep" id="prd-rep" hidden><summary>What went where</summary><div id="prd-rep-b"></div></details></div>';
   anchor.parentNode.insertBefore(row, anchor.nextSibling);
@@ -308,13 +310,6 @@ function mount() {
   rep.addEventListener('toggle', () => paint());
   paint();
 }
-// THE RESULT SAYS WHY (2026-12-16): the scanner prints "the archive node did not answer" where an age is missing.
-// While private read is on that is not what happened: the node was never asked. The line is put right as it appears.
-// The watcher is set up at once, before any other script's: on /ar/ the line must be put right while it is still
-// English, so the dictionary then finds the right sentence.
-{
-  const fix = () => { if (!want) return; const box = document.getElementById('sc-out'); if (!box) return;
-    const w = document.createTreeWalker(box, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) if (n.nodeValue.includes('the archive node did not answer')) n.nodeValue = n.nodeValue.replace('the archive node did not answer', () => 'left out while Private read is on'); };
-  new MutationObserver(fix).observe(document.documentElement, { childList: true, subtree: true, characterData: true });
-}
+// (Until 17.12. a watcher put the result's line "the archive node did not answer" right while private read was on:
+// the node had not been asked. It is asked now, so when that line appears it is what happened.)
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();

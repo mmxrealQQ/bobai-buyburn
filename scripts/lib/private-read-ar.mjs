@@ -2,8 +2,8 @@
 // Used by overlay.mjs for the preview build; at go-live the same entries go into dashboard/i18n/ar.json (v + 1).
 export const AR = {
   'Private read': 'قراءة خاصة',
-  'Send this page’s reads through the Nym mixnet, so the RPC nodes see a mixnet exit and not your address. Connecting takes up to a minute and a half and a scan two to three minutes. Left out while it is on: the age of the contracts and the quick first card.':
-    'أرسل قراءات هذه الصفحة عبر شبكة Nym mixnet، فترى عُقد RPC مخرجًا من الشبكة لا عنوانك. الاتصال يستغرق حتى دقيقة ونصف والفحص دقيقتين إلى ثلاث دقائق. يُترك أثناء التشغيل: عمر العقود والبطاقة السريعة الأولى.',
+  'Send this page’s reads through the Nym mixnet, so the RPC nodes see a mixnet exit and not your address. Connecting takes up to a minute and a half and a scan two to three minutes. Left out while it is on: the quick first card.':
+    'أرسل قراءات هذه الصفحة عبر شبكة Nym mixnet، فترى عُقد RPC مخرجًا من الشبكة لا عنوانك. الاتصال يستغرق حتى دقيقة ونصف والفحص دقيقتين إلى ثلاث دقائق. يُترك أثناء التشغيل: البطاقة السريعة الأولى.',
   'Off: reads go directly, as always.': 'متوقف: القراءات تذهب مباشرة كالمعتاد.',
   'Connecting to the mixnet. Reads wait until the route is proven.': 'جارٍ الاتصال بشبكة mixnet. القراءات تنتظر حتى يثبت المسار.',
   'Not private: the tunnel did not come up. Nothing was sent directly. Switch off to read directly.': 'غير خاص: لم يكتمل النفق. لم يُرسل شيء مباشرة. أوقف المفتاح للقراءة مباشرة.',
@@ -20,5 +20,4 @@ export const AR = {
   'Direct, on purpose: this site’s own files and one echo request that proves the exit address differs from yours.': 'مباشرة عن قصد: ملفات هذا الموقع نفسه وطلب صدى واحد يثبت أن عنوان المخرج يختلف عن عنوانك.',
   'Try again': 'حاول مرة أخرى',
   'Tunnels': 'الأنفاق',
-  'left out while Private read is on': 'تُرك أثناء تشغيل القراءة الخاصة',
 };

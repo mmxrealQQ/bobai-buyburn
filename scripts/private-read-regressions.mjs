@@ -193,7 +193,10 @@ is('1 switch on, tunnel down: a read to an RPC node and to /api/ is refused, and
 is('1b switch off: the same reads go directly (so pin 1 can fail)', off.rpc === 'answered' && off.api === 'answered' && off.sent.some((u) => u.includes('publicnode')) && off.sent.some((u) => u.includes('/api/best-route')), JSON.stringify(off.sent));
 // (the echo is asked only once the tunnel code has loaded, which it cannot here: the browser check counts it)
 is('2 this site\'s own files go directly in both states, and with the switch off no echo is asked', on.own === 'answered' && off.own === 'answered' && on.sent.includes('/i18n/ar.json') && off.sent.filter((u) => u.includes('/cdn-cgi/trace')).length === 0, JSON.stringify(on.sent));
-is('3 switch on: the archive node and the quick card are refused at once and counted; off: they go as always', /left out/.test(on.heavy1) && /left out/.test(on.heavy2) && Object.keys(on.leftOut).length === 2 && off.heavy1 === 'answered' && off.heavy2 === 'answered', JSON.stringify({ on: [on.heavy1, on.heavy2], off: [off.heavy1, off.heavy2] }));
+// (until 17.12. the archive node was left out too; its read is two words a block now and goes through the tunnel like
+// any other: with the tunnel down it is refused as a read, not as "left out")
+is('3 switch on: the quick card alone is left out, refused at once and counted; the archive node is a read like any other; off: both go as always', /left out/.test(on.heavy2) && Object.keys(on.leftOut).join() === 'the quick first card' && /^refused/.test(on.heavy1) && !/left out/.test(on.heavy1) && !on.sent.some((u) => u.includes('blastapi')) && off.heavy1 === 'answered' && off.heavy2 === 'answered', JSON.stringify({ on: [on.heavy1, on.heavy2], leftOut: on.leftOut, off: [off.heavy1, off.heavy2] }));
+is('3c the module watches the result for no line any more, and the row names one read', !/MutationObserver|createTreeWalker/.test(src) && src.includes('Left out while it is on: the quick first card.') && !src.includes('the age of the contracts and'));
 is('3b switch on: an XMLHttpRequest to another host stops; off: it opens', on.xhr === 'stopped' && off.xhr === 'opened', on.xhr + ' / ' + off.xhr);
 
 // THE POLICY
@@ -210,7 +213,7 @@ const html = fs.readFileSync(D('scanner.html'), 'utf8'), a = html.indexOf('scann
 is('7 scanner.html loads the door before the scanner', a > 0 && b > 0 && a < b);
 is('8 the module carries no test aid and no CDN', !/prdmax|PR\.log|cdn\.|unpkg|jsdelivr|__fake/.test(src) && src.includes("TUNNEL = '/vendor/nym-3.1.2/mix-tunnel.js', REQUEST = '/vendor/nym-3.1.2/request.js'") && src.includes('HEDGE_MS = 25000, BUDGET_MS = 90000, MAX_TUNNELS = 3'));
 { const dict = JSON.parse(fs.readFileSync(D('i18n/ar.json'), 'utf8')).t, missing = Object.keys(AR).filter((k) => dict[k] !== AR[k]);
-  const shown = Object.keys(AR).filter((k) => k !== 'left out while Private read is on' && !src.includes(k.replace(/’/g, '&rsquo;')) && !src.includes(k));
+  const shown = Object.keys(AR).filter((k) => !src.includes(k.replace(/’/g, '&rsquo;')) && !src.includes(k));
   is('9 every sentence of the row is in the Arabic dictionary, and every entry is a sentence the module shows', missing.length === 0 && shown.length === 0, 'missing: ' + missing.slice(0, 2).join(' | ') + ' · not shown: ' + shown.slice(0, 2).join(' | ')); }
 
 // THE MIXNET CODE

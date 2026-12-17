@@ -22,10 +22,11 @@ process.on('exit', bye);
 let tab; for (let i = 0; i < 40 && !tab; i++) { await sleep(500); try { tab = await (await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: 'PUT' })).json(); } catch {} }
 if (!tab) { console.log('FAIL  Chrome did not start'); process.exit(1); }
 const ws = new WebSocket(tab.webSocketDebuggerUrl); await new Promise((r) => (ws.onopen = r));
-let id = 0; const pend = {}; const csp = [], reqs = []; let watching = false;
+let id = 0; const pend = {}; const csp = [], reqs = []; let watching = false, loads = 0;
 ws.onmessage = (m) => {
   const d = JSON.parse(m.data);
   if (d.id && pend[d.id]) { pend[d.id](d); delete pend[d.id]; return; }
+  if (d.method === 'Page.frameNavigated' && watching && !d.params.frame.parentId) loads++;   // the page itself loading again
   if (d.method === 'Network.requestWillBeSent' && watching) reqs.push(d.params.request.url);
   const txt = d.method === 'Log.entryAdded' ? d.params.entry.text : d.method === 'Runtime.consoleAPICalled' ? (d.params.args || []).map((a) => a.value).join(' ') : d.method === 'Runtime.exceptionThrown' ? d.params.exceptionDetails?.exception?.description : '';
   if (txt && /Content Security Policy|Refused to (connect|load|create|compile)/i.test(txt)) csp.push(String(txt).slice(0, 220));
@@ -69,7 +70,7 @@ for (let i = 0; i < 30; i++) { await sleep(500); if (await ev(`!!document.getEle
 await sleep(AR ? 2500 : 300);
 
 // ON
-watching = true; const tOn = Date.now();
+watching = true; loads = 0; const tOn = Date.now();
 await ev(`document.getElementById('prd-sw').click()`);
 await sleep(1500);
 const cMsg = await txt('#prd-msg');
@@ -77,7 +78,19 @@ ok('while it connects the page says it is connecting', (await ev(`window.__priva
 let st = ''; for (let i = 0; i < 300; i++) { await sleep(500); st = await ev(`window.__privateRead.state`); if (st === 'on' || st === 'failed') break; }
 const pr = await ev(`JSON.parse(JSON.stringify(window.__privateRead))`);
 ok('the route is proven: the far side saw another address', st === 'on' && !!pr.exit?.ip, st === 'on' ? `exit ${pr.exit.ip} (${pr.exit.loc}), connected in ${(pr.setupMs / 1000).toFixed(1)} s` : `state ${st} after ${Math.round((Date.now() - tOn) / 1000)} s: ${pr.error}`);
-if (st !== 'on') { ok('no CSP refusal', !csp.length, csp.slice(0, 3).join(' | ')); done(); }
+if (st !== 'on') {
+  // THE DAY THE MIXNET DOES NOT ROUTE (17.12.2026: six of six connections failed at the exit). The route is not proven,
+  // so the check fails above; what the page does then is checked all the same: it says so within its set time, names
+  // the reason, offers "Try again", has not loaded again, and nothing left directly.
+  const secs = Math.round((Date.now() - tOn) / 1000), fMsg = await txt('#prd-msg');
+  ok('a failed connection is shown within the set time (90 s, and the tunnel code to load)', st === 'failed' && secs <= 125, `${st} after ${secs} s, ${pr.tunnels} tunnel(s): ${pr.error}`);
+  ok('the line names the reason and says nothing was sent directly', AR ? arabic(fMsg) : /^Not private: (no exit of the mixnet answered in time|the mixnet reports it cannot route right now|the tunnel did not come up)\. Nothing was sent directly\./.test(fMsg), fMsg.slice(0, 110));
+  ok('"Try again" is offered', await ev(`(()=>{const b=document.getElementById('prd-again');return !!b&&!b.hidden&&b.getBoundingClientRect().width>20})()`));
+  ok('the page did not load again', loads === 0, loads + ' load(s) after the switch was turned on');
+  const leakF = reqs.filter((u) => { let x; try { x = new URL(u); } catch { return false; } if (!/^https?:$/.test(x.protocol)) return false; if (x.host === host) return x.pathname.startsWith('/api/'); return !/(^|\.)nymtech\.net$|(^|\.)nym\.com$/.test(x.host); });
+  ok('nothing left directly to an RPC node, an outside API or /api/', leakF.length === 0, leakF.slice(0, 3).join(', '));
+  ok('no CSP refusal', !csp.length, csp.slice(0, 3).join(' | ')); done();
+}
 await sleep(12000);                                                    // the two warm-up reads
 
 // A WHOLE SCAN THROUGH THE TUNNEL
@@ -104,8 +117,9 @@ ok('the module carries no test aid', (await ev(`window.__privateRead.max`)) === 
 const leak = reqs.filter((u) => { let x; try { x = new URL(u); } catch { return false; } if (!/^https?:$/.test(x.protocol)) return false; if (x.host === host) return x.pathname.startsWith('/api/'); return !/(^|\.)nymtech\.net$|(^|\.)nym\.com$/.test(x.host); });
 const directHosts = [...new Set(reqs.map((u) => { try { const x = new URL(u); return /^https?:$/.test(x.protocol) ? x.host + (x.host === host ? (x.pathname.startsWith('/api/') ? '/api' : ' (own files)') : '') : null; } catch { return null; } }).filter(Boolean))];
 ok('with the switch on, no request left directly to an RPC node, an outside API or /api/', leak.length === 0, leak.length ? leak.length + ' direct: ' + [...new Set(leak.map((u) => new URL(u).host))].slice(0, 6).join(', ') : `direct only: ${directHosts.join(', ')}`);
-if (pr.retried) console.log('        the first connection failed (' + pr.retried + '); the page loaded again once and the second connection brought the route');
-ok('the echo was asked directly exactly once', reqs.filter((u) => u.includes('/cdn-cgi/trace')).length === 1 + (pr.retried ? 1 : 0), String(reqs.filter((u) => u.includes('/cdn-cgi/trace')).length));
+if (pr.tunnels > 1) console.log(`        ${pr.tunnels} tunnels were started; the first to prove its route carries the reads`);
+ok('the page did not load again to connect', loads === 0, loads + ' load(s) after the switch was turned on');
+ok('the echo was asked directly exactly once', reqs.filter((u) => u.includes('/cdn-cgi/trace')).length === 1, String(reqs.filter((u) => u.includes('/cdn-cgi/trace')).length));
 const figTxt = await txt('#prd-fig'), onMsg = await txt('#prd-msg');
 ok('the page shows the exit and the count', figTxt.includes(pr.exit.ip) && (AR ? arabic(onMsg) : /^On\./.test(onMsg)), (onMsg + ' ' + figTxt).replace(/\s+/g, ' ').slice(0, 130));
 await ev(`(()=>{document.getElementById('prd-rep').open=true;document.getElementById('prd-rep').dispatchEvent(new Event('toggle'))})()`); await sleep(AR ? 1500 : 300);
@@ -176,7 +190,7 @@ ${total} reads went through the mixnet in this scan, ${failed} failed.
 
 Both scan times run until the last read has ended. The direct one includes the two reads the private scan leaves out; on this host the quick first card alone (\`/api/preflight\`) took ${clear[host] ? (med(clear[host].ms) / 1000).toFixed(0) + ' s' : 'part of it'}, so the direct result itself stood on the page well before that.
 
-Connecting does not always succeed at the first try: on 16 Dec 2026 about one connection in four ended in "operation timed out". The tunnel can be set up once per page, so the page then loads again, once, and connects anew with the switch still on; if that fails too it says "Not private" and sends nothing.
+Connecting does not always succeed at the first try: on 16 Dec 2026 about one connection in four ended in "operation timed out", and on 17 Dec six of six, each at the exit. The page can hold more than one tunnel, each its own worker, so it needs no reload: a tunnel that is neither up nor down after 25 s gets a second beside it, one that fails is replaced (three in all), and the first to prove its route carries the reads; the others are closed. Each tunnel leaves an exit that does not answer after about 17 s and tries the next. Without a proven route after 90 s the page says "Not private" with the reason the tunnel gave, sends nothing, and offers "Try again". In this run ${pr.tunnels} tunnel${pr.tunnels === 1 ? ' was' : 's were'} started.
 `;
   fs.writeFileSync(new URL('../docs/private-read-routing-report.md', import.meta.url), md);
   console.log('        report written: docs/private-read-routing-report.md');

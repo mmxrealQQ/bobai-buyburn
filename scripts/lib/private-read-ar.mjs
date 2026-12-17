@@ -2,11 +2,13 @@
 // Used by overlay.mjs for the preview build; at go-live the same entries go into dashboard/i18n/ar.json (v + 1).
 export const AR = {
   'Private read': 'قراءة خاصة',
-  'Send this page’s reads through the Nym mixnet, so the RPC nodes see a mixnet exit and not your address. Connecting takes up to a minute and a scan two to three minutes. Left out while it is on: the age of the contracts and the quick first card.':
-    'أرسل قراءات هذه الصفحة عبر شبكة Nym mixnet، فترى عُقد RPC مخرجًا من الشبكة لا عنوانك. الاتصال يستغرق حتى دقيقة والفحص دقيقتين إلى ثلاث دقائق. يُترك أثناء التشغيل: عمر العقود والبطاقة السريعة الأولى.',
+  'Send this page’s reads through the Nym mixnet, so the RPC nodes see a mixnet exit and not your address. Connecting takes up to a minute and a half and a scan two to three minutes. Left out while it is on: the age of the contracts and the quick first card.':
+    'أرسل قراءات هذه الصفحة عبر شبكة Nym mixnet، فترى عُقد RPC مخرجًا من الشبكة لا عنوانك. الاتصال يستغرق حتى دقيقة ونصف والفحص دقيقتين إلى ثلاث دقائق. يُترك أثناء التشغيل: عمر العقود والبطاقة السريعة الأولى.',
   'Off: reads go directly, as always.': 'متوقف: القراءات تذهب مباشرة كالمعتاد.',
   'Connecting to the mixnet. Reads wait until the route is proven.': 'جارٍ الاتصال بشبكة mixnet. القراءات تنتظر حتى يثبت المسار.',
   'Not private: the tunnel did not come up. Nothing was sent directly. Switch off to read directly.': 'غير خاص: لم يكتمل النفق. لم يُرسل شيء مباشرة. أوقف المفتاح للقراءة مباشرة.',
+  'Not private: no exit of the mixnet answered in time. Nothing was sent directly. Switch off to read directly.': 'غير خاص: لم يُجب أي مخرج من شبكة mixnet في الوقت المحدد. لم يُرسل شيء مباشرة. أوقف المفتاح للقراءة مباشرة.',
+  'Not private: the mixnet reports it cannot route right now. Nothing was sent directly. Switch off to read directly.': 'غير خاص: شبكة mixnet تفيد بأنها لا تستطيع التوجيه الآن. لم يُرسل شيء مباشرة. أوقف المفتاح للقراءة مباشرة.',
   'On. The far side sees a mixnet exit, not you.': 'يعمل. الطرف الآخر يرى مخرج الشبكة، لا أنت.',
   'Exit': 'المخرج',
   'Reads': 'القراءات',
@@ -15,5 +17,7 @@ export const AR = {
   'mixnet': 'mixnet',
   'No read yet: scan a token.': 'لا قراءة بعد: افحص توكنًا.',
   'Direct, on purpose: this site’s own files and one echo request that proves the exit address differs from yours.': 'مباشرة عن قصد: ملفات هذا الموقع نفسه وطلب صدى واحد يثبت أن عنوان المخرج يختلف عن عنوانك.',
+  'Try again': 'حاول مرة أخرى',
+  'Tunnels': 'الأنفاق',
   'left out while Private read is on': 'تُرك أثناء تشغيل القراءة الخاصة',
 };

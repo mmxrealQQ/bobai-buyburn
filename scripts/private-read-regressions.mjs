@@ -40,13 +40,77 @@ async function door(on, session) {
   let xhr = 'opened'; try { new g.XMLHttpRequest().open('GET', 'https://api.gopluslabs.io/x'); } catch { xhr = 'stopped'; }
   return { rpc, api, own, heavy1, heavy2, xhr, sent, reloads, state: g.window.__privateRead.state, leftOut: g.window.__privateRead.leftOut };
 }
-// ONE MORE TRY ON A FRESH PAGE (2026-12-16, found on live: a second setupMixTunnel in the same page is refused by the
-// tunnel code, "can only be called once per WASM module instance"): the first failure reloads the page once and sends
-// nothing directly; a failure on the reloaded page is shown as failed, with no further reload.
-{ const first = await door(true, {}), second = await door(true, { 'bobai-private-read-retry': 'operation timed out' });
-  const leak = (r) => r.sent.filter((u) => /publicnode|blastapi|gopluslabs|\/api\//.test(u)).length;
-  is('1c the first failed connection reloads the page once, the second is shown as failed; neither sends a read directly', first.reloads === 1 && first.state === 'connecting' && second.reloads === 0 && second.state === 'failed' && leak(first) === 0 && leak(second) === 0, JSON.stringify({ first: [first.reloads, first.state], second: [second.reloads, second.state] }));
-  is('1d the tunnel is set up once per page: the module calls setupMixTunnel in one place', src.split('setupMixTunnel(').length === 2); }
+// MORE THAN ONE TUNNEL, NO RELOAD (2026-12-17: six of six connections failed that day, each at the exit, and the page
+// waited 2 x 130 s through a reload to say so). The module is run against stand-in tunnels that come up, fail or hang
+// as a plan says; the two waits are shortened in the copy. What must hold: the first tunnel to PROVE its route carries
+// the reads; a slow one gets a second beside it; a failed one is replaced; never more than three; a tunnel that comes
+// up after the race is closed; without a proven route the page says why, sends nothing directly and never reloads;
+// "Try again" starts fresh tunnels in the same page.
+const FAKE_TUNNEL = `const n = (globalThis.__fake.n += 1), plan = globalThis.__fake.plan[n - 1] || { hang: true };
+export const getMixTunnel = async () => ({
+  setupMixTunnel: (opts) => new Promise((res, rej) => { globalThis.__fake.opts.push(opts); if (plan.hang) return; setTimeout(() => (plan.err ? rej(new Error(plan.err)) : res()), plan.ms || 10); }),
+  mixFetch: async (url) => { globalThis.__fake.via.push([n, String(url)]); return 'ip=' + (plan.sameIp ? '203.0.113.9' : '198.51.100.' + n) + '\\nloc=T' + n + '\\n'; },
+  disconnectMixTunnel: async () => { globalThis.__fake.closed.push(n); },
+});`;
+const FAKE_REQUEST = `export const pickSignal = (input, init) => init && init.signal;
+export const toMixRequest = async (input, init) => ({ url: String(input && input.url ? input.url : input), init: { method: (init && init.method) || 'GET' } });
+export const toResponse = (raw) => new Response(raw);
+export const withSignal = (work) => work;`;
+const el = () => { const kids = {}, e = { style: {}, kids, hidden: false, textContent: '', innerHTML: '', className: '', open: false, on: {},
+  setAttribute() {}, getAttribute: () => null, appendChild() {}, insertBefore() {}, addEventListener(t, f) { e.on[t] = f; }, querySelector: (s) => (kids[s] ||= el()) }; e.parentNode = e; return e; };
+async function race(plan, { hedge = 60, budget = 500, waitMs = 2500 } = {}) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'prd-race-')), g = globalThis, direct = [];
+  fs.writeFileSync(path.join(dir, 'tunnel.mjs'), FAKE_TUNNEL); fs.writeFileSync(path.join(dir, 'request.mjs'), FAKE_REQUEST);
+  g.__fake = { n: 0, plan, opts: [], via: [], closed: [] };
+  let reloads = 0; const row = el(), anchor = el();
+  delete g.sessionStorage;
+  g.window = { fetch: async (u) => { direct.push(String(u && u.url ? u.url : u)); return new Response('ip=203.0.113.9\nloc=XX\n'); } };
+  g.location = { origin: 'https://site.test', href: 'https://site.test/scanner', host: 'site.test', search: '', reload() { reloads++; } };
+  g.localStorage = { getItem: () => '1', setItem() {}, removeItem() {} };
+  g.XMLHttpRequest = class { open() {} }; g.MutationObserver = class { observe() {} };
+  g.document = { readyState: 'complete', documentElement: {}, head: el(), createElement: (t) => (t === 'div' ? row : el()), getElementById: (i) => (i === 'sc-status' ? anchor : null) };
+  const copy = src.replace("TUNNEL = '/vendor/nym-3.1.2/mix-tunnel.js'", () => 'TUNNEL = ' + JSON.stringify(pathToFileURL(path.join(dir, 'tunnel.mjs')).href))
+    .replace("REQUEST = '/vendor/nym-3.1.2/request.js'", () => 'REQUEST = ' + JSON.stringify(pathToFileURL(path.join(dir, 'request.mjs')).href))
+    .replace('HEDGE_MS = 25000, BUDGET_MS = 90000', () => `HEDGE_MS = ${hedge}, BUDGET_MS = ${budget}`);
+  const file = path.join(dir, 'module.mjs'); fs.writeFileSync(file, copy);
+  const changed = copy !== src && copy.includes(`HEDGE_MS = ${hedge}, BUDGET_MS = ${budget}`) && !copy.includes('/vendor/');
+  await import(pathToFileURL(file).href);
+  const PR = g.window.__privateRead, f = g.window.fetch, msg = () => row.querySelector('#prd-msg').textContent;
+  const settled = async () => { const t = Date.now(); while (PR.state === 'connecting' && Date.now() - t < waitMs) await new Promise((r) => setTimeout(r, 10)); return Date.now() - t; };
+  const read = async () => { try { await f('https://bsc.publicnode.com', { method: 'POST', body: '{}' }); return 'tunnel ' + (g.__fake.via.filter((v) => v[1].includes('publicnode')).pop() || ['?'])[0]; } catch (e) { return 'refused: ' + String(e && e.message || e).slice(0, 50); } };
+  const snap = async () => ({ state: PR.state, why: PR.why, error: PR.error, tunnels: PR.tunnels, exit: PR.exit && PR.exit.ip, msg: msg(), againHidden: row.querySelector('#prd-again').hidden, read: await read(),
+    closed: [...g.__fake.closed], opts: g.__fake.opts.slice(), started: g.__fake.n, reloads, echoDirect: direct.filter((u) => u.includes('/cdn-cgi/trace')).length, leaked: direct.filter((u) => /publicnode|gopluslabs|\/api\//.test(u)).length });
+  const ms = await settled(), first = await snap();
+  return { changed, ms, ...first, again: async () => { row.querySelector('#prd-again').on.click(); await new Promise((r) => setTimeout(r, 5)); const during = PR.state; await settled(); return { during, ...(await snap()) }; },
+    later: async (wait) => { await new Promise((r) => setTimeout(r, wait)); return snap(); }, done: () => fs.rmSync(dir, { recursive: true, force: true }) };
+}
+{ const a = await race([{ ms: 30 }]);
+  is('1c one tunnel comes up and proves its route: it carries the reads, and the echo was asked directly once', a.changed && a.state === 'on' && a.tunnels === 1 && a.exit === '198.51.100.1' && a.read === 'tunnel 1' && a.echoDirect === 1 && a.leaked === 0 && a.reloads === 0, JSON.stringify(a));
+  is('1d the tunnel is told to leave an exit that does not answer and try the next', a.opts[0] && a.opts[0].iprAttemptTimeoutMs === 8000 && a.opts[0].iprMaxAttempts === 5, JSON.stringify(a.opts));
+  a.done();
+  const b = await race([{ hang: true }, { ms: 30 }], { hedge: 60 });
+  is('1e a first tunnel that is neither up nor down gets a second beside it, and the second carries the reads', b.state === 'on' && b.tunnels === 2 && b.read === 'tunnel 2' && b.exit === '198.51.100.2' && b.ms >= 55 && b.reloads === 0, JSON.stringify(b));
+  b.done();
+  const c = await race([{ err: 'operation timed out', ms: 20 }, { ms: 20 }], { hedge: 400 });
+  is('1f a tunnel that fails is replaced at once, without waiting and without a reload', c.state === 'on' && c.tunnels === 2 && c.read === 'tunnel 2' && c.ms < 300 && c.reloads === 0, JSON.stringify(c));
+  c.done();
+  const d = await race([{ ms: 250 }, { ms: 20 }], { hedge: 50 });
+  const dl = await d.later(350);
+  is('1g a tunnel that comes up after the race is closed, and the reads stay on the winner', d.state === 'on' && d.read === 'tunnel 2' && dl.closed.includes(1) && dl.read === 'tunnel 2' && dl.exit === '198.51.100.2', JSON.stringify(dl));
+  d.done();
+  const topo = 'tunnel error: client start error: the current network topology seem to be insufficient to route any packets through';
+  const e = await race([{ err: topo, ms: 15 }, { err: topo, ms: 15 }, { err: topo, ms: 15 }, { ms: 15 }]);
+  is('1h three tunnels failed: the page says the mixnet cannot route, sends nothing directly, never reloads, and starts no fourth by itself', e.state === 'failed' && e.why === 'noroute' && /cannot route right now/.test(e.msg) && e.tunnels === 3 && e.started === 3 && /^refused/.test(e.read) && e.leaked === 0 && e.reloads === 0 && e.againHidden === false, JSON.stringify(e));
+  const e2 = await e.again();
+  is('1i "Try again" starts a fresh tunnel in the same page, and it carries the reads', e2.during === 'connecting' && e2.state === 'on' && e2.read === 'tunnel 4' && e2.started === 4 && e2.reloads === 0 && e2.againHidden === true && e2.echoDirect === 2 && e2.leaked === 0, JSON.stringify(e2));
+  e.done();
+  const h = await race([{ hang: true }, { hang: true }, { hang: true }], { hedge: 40, budget: 200 });
+  is('1j no tunnel answers: after the set time the page says no exit answered, and a read is refused', h.state === 'failed' && h.why === 'noexit' && /no exit of the mixnet answered in time/.test(h.msg) && h.tunnels === 2 && h.ms >= 180 && h.ms < 900 && /^refused/.test(h.read) && h.leaked === 0, JSON.stringify(h));
+  h.done();
+  const s = await race([{ sameIp: true, ms: 10 }, { sameIp: true, ms: 10 }, { sameIp: true, ms: 10 }]);
+  is('1k a tunnel whose far side still sees the visitor\'s own address never counts as up, and is closed', s.state === 'failed' && s.why === 'other' && /the tunnel did not come up/.test(s.msg) && s.closed.length === 3 && /^refused/.test(s.read), JSON.stringify(s));
+  s.done();
+  is('1l the module holds no page reload for a failed connection, and sets a tunnel up in one place', !/sessionStorage|bobai-private-read-retry/.test(src) && src.split('setupMixTunnel(').length === 2 && src.split('location.reload()').length === 2 && /if \(!on\) \{ want = false; if \(PR\.state !== 'off'\) \{ location\.reload\(\)/.test(src)); }
 const on = await door(true), off = await door(false);
 const leaked = on.sent.filter((u) => /publicnode|blastapi|gopluslabs|\/api\//.test(u));
 is('1 switch on, tunnel down: a read to an RPC node and to /api/ is refused, and nothing of it is sent directly', /^refused/.test(on.rpc) && /^refused/.test(on.api) && leaked.length === 0 && on.state === 'failed', JSON.stringify({ rpc: on.rpc, api: on.api, leaked, state: on.state }));
@@ -68,7 +132,7 @@ is('4b the policy block takes the site policy off first ("! Content-Security-Pol
 // THE PAGE AND THE MODULE
 const html = fs.readFileSync(D('scanner.html'), 'utf8'), a = html.indexOf('scanner-private.js?v='), b = html.search(/<script src="scanner\.js\?v=/);
 is('7 scanner.html loads the door before the scanner', a > 0 && b > 0 && a < b);
-is('8 the module carries no test aid and no CDN', !/prdmax|PR\.log|cdn\.|unpkg|jsdelivr/.test(src) && src.includes("VENDOR = '/vendor/nym-3.1.2/mix-fetch.js'"));
+is('8 the module carries no test aid and no CDN', !/prdmax|PR\.log|cdn\.|unpkg|jsdelivr|__fake/.test(src) && src.includes("TUNNEL = '/vendor/nym-3.1.2/mix-tunnel.js', REQUEST = '/vendor/nym-3.1.2/request.js'") && src.includes('HEDGE_MS = 25000, BUDGET_MS = 90000, MAX_TUNNELS = 3'));
 { const dict = JSON.parse(fs.readFileSync(D('i18n/ar.json'), 'utf8')).t, missing = Object.keys(AR).filter((k) => dict[k] !== AR[k]);
   const shown = Object.keys(AR).filter((k) => k !== 'left out while Private read is on' && !src.includes(k.replace(/’/g, '&rsquo;')) && !src.includes(k));
   is('9 every sentence of the row is in the Arabic dictionary, and every entry is a sentence the module shows', missing.length === 0 && shown.length === 0, 'missing: ' + missing.slice(0, 2).join(' | ') + ' · not shown: ' + shown.slice(0, 2).join(' | ')); }

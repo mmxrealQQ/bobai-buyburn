@@ -1,6 +1,6 @@
 # Private read: routing report
 
-Measured 2026-12-17 16:40 UTC by `scripts/private-read-check.mjs` in headless Chrome against https://brainonbnb.com/scanner, one scan of CAKE (`0x0e09fabb73bd3ade0a17ecc321fd13a19e81ce82`).
+Measured 2026-12-17 17:15 UTC by `scripts/private-read-check.mjs` in headless Chrome against https://brainonbnb.com/scanner, one scan of CAKE (`0x0e09fabb73bd3ade0a17ecc321fd13a19e81ce82`).
 Every figure below is from that one run; run the check again to get your own.
 
 ## a. Every outbound flow, mixnet or clearnet
@@ -9,13 +9,13 @@ With the switch on:
 
 | Host | Route | Reads | Median, mixnet | Median, direct (switch off) |
 |---|---|---|---|---|
-| bsc.publicnode.com | mixnet | 48 | 2261 ms | 41 ms |
-| api.gopluslabs.io | mixnet | 1 | 1182 ms | 352 ms |
-| api.dexscreener.com | mixnet | 1 | 1936 ms | 279 ms |
-| bsc.api.pocket.network | mixnet | 7 (+1 failed) | 2046 ms | 61 ms |
-| bsc-rpc.publicnode.com | mixnet | 5 | 2797 ms | 294 ms |
-| bsc-mainnet.public.blastapi.io | mixnet | 3 | 4244 ms | 153 ms |
-| brainonbnb.com | mixnet | 1 | 3385 ms | 3455 ms |
+| bsc.publicnode.com | mixnet | 57 | 2131 ms | 38 ms |
+| api.gopluslabs.io | mixnet | 1 | 824 ms | 382 ms |
+| api.dexscreener.com | mixnet | 1 | 1784 ms | 316 ms |
+| bsc.api.pocket.network | mixnet | 4 (+2 failed) | 3874 ms | 56 ms |
+| bsc-rpc.publicnode.com | mixnet | 4 | 4081 ms | 205 ms |
+| bsc-mainnet.public.blastapi.io | mixnet | 3 | 3310 ms | 154 ms |
+| brainonbnb.com | mixnet | 1 | 2356 ms | 2945 ms |
 | brainonbnb.com (HTML, scripts, styles, pictures, /i18n, /vendor) | clearnet | | | |
 | brainonbnb.com/cdn-cgi/trace | clearnet, once | 1 | | |
 | mixnet gateway (WebSocket, chosen by the network) | clearnet to the gateway: this is the tunnel itself | | | |
@@ -27,7 +27,7 @@ The clearnet exceptions, and why:
 
 ## b. The source address the far side sees
 
-The same echo, asked both ways in the page: directly it answered with the visitor's address (not printed here), through the mixnet with **213.183.63.230 (BG)**. The switch only shows "on" when the two differ; if they are equal, or the echo does not answer, the state is "failed" and no read is sent.
+The same echo, asked both ways in the page: directly it answered with the visitor's address (not printed here), through the mixnet with **188.93.140.71 (SE)**. The switch only shows "on" when the two differ; if they are equal, or the echo does not answer, the state is "failed" and no read is sent.
 
 ## c. A check that detects or prevents a bypass
 
@@ -39,15 +39,15 @@ The same echo, asked both ways in the page: directly it answered with the visito
 
 | | Direct | Mixnet |
 |---|---|---|
-| Whole scan of CAKE | 6 s | 140 s |
-| Connecting (code, tunnel, proof) | – | 23.2 s |
-| One read, bsc.publicnode.com (median) | 41 ms | 2261 ms |
-| One read, api.gopluslabs.io (median) | 352 ms | 1182 ms |
-| One read, api.dexscreener.com (median) | 279 ms | 1936 ms |
-| One read, bsc.api.pocket.network (median) | 61 ms | 2046 ms |
-| One read, bsc-rpc.publicnode.com (median) | 294 ms | 2797 ms |
+| Whole scan of CAKE | 5 s | 179 s |
+| Connecting (code, tunnel, proof) | – | 20.9 s |
+| One read, bsc.publicnode.com (median) | 38 ms | 2131 ms |
+| One read, api.gopluslabs.io (median) | 382 ms | 824 ms |
+| One read, api.dexscreener.com (median) | 316 ms | 1784 ms |
+| One read, bsc.api.pocket.network (median) | 56 ms | 3874 ms |
+| One read, bsc-rpc.publicnode.com (median) | 205 ms | 4081 ms |
 
-66 reads went through the mixnet in this scan, 1 failed.
+71 reads went through the mixnet in this scan, 2 failed.
 
 Both scan times run until the last read has ended. The direct one includes the two reads the private scan leaves out; on this host the quick first card alone (`/api/preflight`) took 3 s, so the direct result itself stood on the page well before that.
 

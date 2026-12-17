@@ -266,7 +266,9 @@ const CSS = `.prd-row{display:flex;align-items:flex-start;gap:10px;margin:14px a
 .prd-again:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .prd-rep{margin-top:4px}.prd-rep summary{cursor:pointer;color:var(--muted)}
 .prd-rep table{border-collapse:collapse;margin-top:6px;font-size:.68rem}.prd-rep td{padding:2px 12px 2px 0;white-space:nowrap}
-.prd-rep p{margin:6px 0 0}`;
+.prd-rep table.prd-kv td:first-child{white-space:normal}.prd-rep p{margin:6px 0 0}.prd-rep a{color:var(--gold)}.prd-rep .prd-warn{color:#ff8f6b}
+.prd-rep table.prd-hosts{width:100%}.prd-rep table.prd-hosts td{padding-right:8px}.prd-rep table.prd-hosts td:first-child{white-space:normal;word-break:break-all}
+.prd-days{margin-left:6px}.prd-days i{display:inline-block;width:8px;height:8px;margin:0 2px 0 0;border-radius:2px;background:#3fe09a}.prd-days i.prd-no{background:#ff8f6b}`;
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 function mount() {
   const anchor = document.getElementById('sc-status'); if (!anchor || document.getElementById('prd-row')) return;
@@ -277,7 +279,11 @@ function mount() {
     // what changes (an address, a count, a time, a host) stands in a [data-noar] piece beside it.
     + '<div class="prd-txt"><b id="prd-name">Private read</b> <span>Send this page&rsquo;s reads through the Nym mixnet, so the RPC nodes see a mixnet exit and not your address. Connecting takes up to a minute and a half and a scan two to three minutes. Left out while it is on: the quick first card.</span>'
     + '<span class="prd-st" id="prd-st" role="status" aria-live="polite"><span id="prd-msg"></span> <span id="prd-fig"></span> <button class="prd-again" id="prd-again" type="button" hidden>Try again</button></span>'
-    + '<details class="prd-rep" id="prd-rep" hidden><summary>What went where</summary><div id="prd-rep-b"></div></details></div>';
+    + '<details class="prd-rep" id="prd-rep" hidden><summary>What went where</summary><div id="prd-rep-b"></div></details>'
+    // MEASURED EVERY DAY (2026-12-17): one real run of this page through the mixnet a day, watched from outside the page
+    // (scripts/private-read-daily.mjs writes /api-private-read.json). Shown with the switch off too: it is the proof a
+    // reader can look at before turning anything on. Loaded when it is opened, from this site's own file.
+    + '<details class="prd-rep" id="prd-day"><summary>Measured every day</summary><div id="prd-day-b"></div></details></div>';
   anchor.parentNode.insertBefore(row, anchor.nextSibling);
   const sw = row.querySelector('#prd-sw'), stEl = row.querySelector('#prd-st'), msg = row.querySelector('#prd-msg'), fig = row.querySelector('#prd-fig'), rep = row.querySelector('#prd-rep'), repB = row.querySelector('#prd-rep-b');
   const again = row.querySelector('#prd-again');
@@ -304,10 +310,40 @@ function mount() {
     fig.innerHTML = s === 'connecting' ? n(Math.round((performance.now() - t0) / 1000) + ' s') + (PR.tunnels > 1 ? ` &middot; <span>Tunnels</span> ${n(PR.tunnels)}` : '')
       : s === 'on' ? `<span>Exit</span> ${n(PR.exit.ip + (PR.exit.loc ? ' (' + PR.exit.loc + ')' : ''))} &middot; <span>Reads</span> ${n(reads)}${med != null ? ` &middot; <span>Each</span> ${n((med / 1000).toFixed(1) + ' s')}` : ''}${PR.swaps ? ` &middot; <span>Tunnels</span> ${n(1 + PR.swaps)}` : ''}` : '';
     rep.hidden = s !== 'on';
-    if (s === 'on' && rep.open) repB.innerHTML = '<table>' + (hosts.length ? hosts.map(([h, f]) => `<tr><td data-noar>${esc(h)}</td><td>mixnet</td><td data-noar>${f.n - f.fail}${f.fail ? ' + ' + f.fail + ' ✕' : ''}</td><td data-noar>${median(f.ms) != null ? (median(f.ms) / 1000).toFixed(1) + ' s' : ''}</td></tr>`).join('') : '<tr><td>No read yet: scan a token.</td></tr>') + '</table>'
+    if (s === 'on' && rep.open) repB.innerHTML = '<table class="prd-hosts">' + (hosts.length ? hosts.map(([h, f]) => `<tr><td data-noar>${esc(h)}</td><td>mixnet</td><td data-noar>${f.n - f.fail}${f.fail ? ' + ' + f.fail + ' ✕' : ''}</td><td data-noar>${median(f.ms) != null ? (median(f.ms) / 1000).toFixed(1) + ' s' : ''}</td></tr>`).join('') : '<tr><td>No read yet: scan a token.</td></tr>') + '</table>'
       + '<p>Direct, on purpose: this site&rsquo;s own files and one echo request that proves the exit address differs from yours.</p>';
   };
   rep.addEventListener('toggle', () => paint());
+  // the daily report: every sentence a text of its own for the dictionary, every figure in a [data-noar] piece
+  const day = row.querySelector('#prd-day'), dayB = row.querySelector('#prd-day-b'); let asked = false;
+  const when = (iso) => String(iso || '').slice(0, 10) + ' ' + String(iso || '').slice(11, 16) + ' UTC';
+  // a date keeps its own direction inside an Arabic sentence (17.12.: "2026-12-17 17:11 UTC" read "UTC 17:11 17-12-2026" on /ar/)
+  const nl = (v) => `<span data-noar dir="ltr">${esc(v)}</span>`;
+  const line = (label, value) => `<tr><td>${label}</td><td data-noar>${esc(value)}</td></tr>`;
+  const daily = (d) => {
+    const l = d && d.latest, g = d && d.last_good, hist = (d && d.history) || [];
+    if (!l) return '<p>No run has been measured yet.</p>';
+    let h = '';
+    if (!l.connected) h += `<p class="prd-warn"><span>The last run found no route through the mixnet. The page said so and sent nothing directly.</span> ${nl(when(l.measured_at))}</p>`;
+    else if (!l.ok) h += `<p class="prd-warn"><span>The last run connected, but one of its checks did not pass.</span> ${nl(when(l.measured_at))}</p>`;
+    if (g) {
+      const b = g.bypass_test || {};
+      h += `<p><span>One whole scan of this page through the mixnet, watched from outside the page:</span> ${nl(when(g.measured_at))}</p><table class="prd-kv">`
+        + line('Connected in', g.connect_s + ' s') + line('The scan, through the mixnet', g.private_scan_s + ' s') + line('The same scan, direct', g.direct_scan_s + ' s')
+        + line('Reads through the mixnet', g.reads + (g.failed ? ' + ' + g.failed + ' ✕' : ''))
+        + line('Requests that left directly to a node or an API', g.direct_requests_to_routed_hosts)
+        + line('A direct request tried on purpose: stopped by the page', b.xhr_to_rpc_node === 'stopped' ? '✓' : '✕')
+        + line('A request sent around the guard on purpose: seen by the detector', b.beacon_around_the_guard_seen_by_detector === 1 ? '✓' : '✕')
+        + '</table><table class="prd-hosts"><tr><td>Host</td><td>Reads</td><td>mixnet</td><td>Direct</td></tr>'
+        + (g.hosts || []).map((x) => `<tr><td data-noar>${esc(x.host)}</td><td data-noar>${esc(x.reads)}${x.failed ? ' + ' + esc(x.failed) + ' ✕' : ''}</td><td data-noar>${x.median_ms != null ? (x.median_ms / 1000).toFixed(1) + ' s' : ''}</td><td data-noar>${x.direct_median_ms != null ? (x.direct_median_ms / 1000).toFixed(2) + ' s' : ''}</td></tr>`).join('') + '</table>';
+    }
+    if (hist.length) h += `<p><span>Days on which every check passed:</span> ${n(hist.filter((x) => x.ok).length + ' / ' + hist.length)} <span class="prd-days" data-noar>${hist.map((x) => `<i class="${x.ok ? '' : 'prd-no'}" title="${esc(x.day)}"></i>`).join('')}</span></p>`;
+    return h + '<p><a href="/api-private-read.json">The figures as data</a></p>';
+  };
+  day.addEventListener('toggle', () => {
+    if (!day.open || asked) return; asked = true;
+    direct('/api-private-read.json', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((d) => { dayB.innerHTML = daily(d); }, () => { dayB.innerHTML = daily(null); });
+  });
   paint();
 }
 // (Until 17.12. a watcher put the result's line "the archive node did not answer" right while private read was on:

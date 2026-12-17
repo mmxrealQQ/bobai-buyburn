@@ -329,10 +329,10 @@
    "title": "Pool Scanner",
    "tagline": "Reads any BNB Chain pool, the measurement in your browser.",
    "files": 7,
-   "lines": 8575,
-   "zipBytes": 201998,
-   "txtBytes": 597279,
-   "sha256": "1374731bfc647ca6",
+   "lines": 8611,
+   "zipBytes": 203246,
+   "txtBytes": 601345,
+   "sha256": "36d4d80de0d58394",
    "reqs": [
     {
      "what": "A static host",

@@ -14,6 +14,10 @@ import fs from 'node:fs';
 import { AR as AR_ENTRIES } from './lib/private-read-ar.mjs';
 const base = (process.argv.slice(2).find((a) => !a.startsWith('--')) || 'https://brainonbnb.com').replace(/\/$/, ''), host = new URL(base).host;
 const AR = process.argv.includes('--ar'), REPORT = process.argv.includes('--report'), pre = AR ? '/ar' : '';
+// --json=<file>: what this run measured, as data, written whether the run passed or not (the daily report reads it:
+// scripts/private-read-daily.mjs). A day the mixnet does not route is a result too.
+const JSON_OUT = (process.argv.find((a) => a.startsWith('--json=')) || '').slice(7) || null;
+const J = { measured_at: new Date().toISOString(), base, page: pre + '/scanner', ok: false, connected: false, failed_checks: [] };
 const CAKE = '0x0e09fabb73bd3ade0a17ecc321fd13a19e81ce82';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const port = 9300 + Math.floor(Math.random() * 150), prof = (process.env.TEMP || process.env.TMPDIR || '/tmp') + '/bobai-prof-' + port;
@@ -34,8 +38,10 @@ ws.onmessage = (m) => {
 };
 const send = (method, params = {}) => new Promise((r) => { const i = ++id; pend[i] = r; ws.send(JSON.stringify({ id: i, method, params })); });
 const ev = async (e) => (await send('Runtime.evaluate', { expression: e, returnByValue: true, awaitPromise: true })).result?.result?.value;
-let fails = 0; const ok = (n, c, x = '') => { console.log((c ? 'PASS  ' : 'FAIL  ') + n + (x ? ' — ' + x : '')); if (!c) fails++; };
-const done = () => { console.log(`\nprivate-read check on ${host}${pre}: ${fails ? fails + ' FAIL' : 'all PASS'}`); bye(); process.exit(fails ? 1 : 0); };
+let fails = 0; const ok = (n, c, x = '') => { console.log((c ? 'PASS  ' : 'FAIL  ') + n + (x ? ' — ' + x : '')); if (!c) { fails++; J.failed_checks.push(n.slice(0, 90)); } };
+const done = () => { console.log(`\nprivate-read check on ${host}${pre}: ${fails ? fails + ' FAIL' : 'all PASS'}`);
+  if (JSON_OUT) { J.ok = fails === 0; try { fs.writeFileSync(JSON_OUT, JSON.stringify(J, null, 1)); } catch (e) { console.log('        the data file was not written: ' + e.message); } }
+  bye(); process.exit(fails ? 1 : 0); };
 const txt = (sel) => ev(`(document.querySelector(${JSON.stringify(sel)})||{}).textContent||''`);
 const arabic = (s) => /[\u0600-\u06FF]/.test(s);
 const med = (a) => { const s = [...a].sort((x, y) => x - y); return s.length ? s[Math.floor(s.length / 2)] : 0; };
@@ -84,6 +90,7 @@ if (st !== 'on') {
   // so the check fails above; what the page does then is checked all the same: it says so within its set time, names
   // the reason, offers "Try again", has not loaded again, and nothing left directly.
   const secs = Math.round((Date.now() - tOn) / 1000), fMsg = await txt('#prd-msg');
+  Object.assign(J, { connected: false, state: st, said_after_s: secs, tunnels: pr.tunnels || 0, why: pr.why || null, error: String(pr.error || '').slice(0, 160), line: fMsg.slice(0, 160) });
   ok('a failed connection is shown within the set time (90 s, and the tunnel code to load)', st === 'failed' && secs <= 125, `${st} after ${secs} s, ${pr.tunnels} tunnel(s): ${pr.error}`);
   ok('the line names the reason and says nothing was sent directly', AR ? arabic(fMsg) : /^Not private: (no exit of the mixnet answered in time|the mixnet reports it cannot route right now|the tunnel did not come up)\. Nothing was sent directly\./.test(fMsg), fMsg.slice(0, 110));
   ok('"Try again" is offered', await ev(`(()=>{const b=document.getElementById('prd-again');return !!b&&!b.hidden&&b.getBoundingClientRect().width>20})()`));
@@ -124,10 +131,37 @@ ok('with the switch on, no request left directly to an RPC node, an outside API 
 if (pr.tunnels > 1) console.log(`        ${pr.tunnels} tunnels were started; the first to prove its route carries the reads`);
 ok('the page did not load again to connect', loads === 0, loads + ' load(s) after the switch was turned on');
 ok('the echo was asked directly exactly once', reqs.filter((u) => u.includes('/cdn-cgi/trace')).length === 1, String(reqs.filter((u) => u.includes('/cdn-cgi/trace')).length));
+// A BYPASS, TRIED ON PURPOSE (2026-12-17): a check that has only ever seen "0 direct requests" could be blind. Two
+// attempts with the switch still on. An XMLHttpRequest to an RPC node: the page's own guard must stop it. And one
+// request sent AROUND the guard (a beacon, which the guard does not see) to an RPC node, marked as this test and naming
+// no token: it does leave directly, and the detector above, Chrome's own network log, must show exactly that one.
+const MARK = 'private-read-deliberate-bypass-test';
+const blockedBefore = await ev(`window.__privateRead.blocked`);
+const xhr = await ev(`(()=>{ try { const x = new XMLHttpRequest(); x.open('POST', 'https://bsc.publicnode.com/?${MARK}'); return 'opened'; } catch (e) { return 'stopped'; } })()`);
+ok('a direct request tried on purpose (XMLHttpRequest to an RPC node) is stopped by the page and counted', xhr === 'stopped' && (await ev(`window.__privateRead.blocked`)) === blockedBefore + 1 && !reqs.some((u) => u.includes(MARK)), xhr);
+const seenBefore = reqs.length;
+await ev(`navigator.sendBeacon('https://bsc.publicnode.com/?${MARK}', '')`); await sleep(2500);
+const caught = reqs.slice(seenBefore).filter((u) => u.includes(MARK));
+ok('a request sent around the guard on purpose (a beacon to an RPC node) is seen by the detector: it can fail', caught.length === 1, caught.length + ' seen in the browser\'s network log');
+Object.assign(J, { connected: true, connect_ms: pr.setupMs, exit: pr.exit, tunnels: pr.tunnels, private_scan_s: d1.secs, direct_scan_s: d0.secs, reads: total, failed, left_out: Object.keys(lo),
+  hosts: Object.entries(fl).map(([h, f]) => ({ host: h === host ? h + '/api' : h, route: 'mixnet', reads: f.n - f.fail, failed: f.fail, median_ms: med(f.ms), direct_median_ms: clear[h] ? med(clear[h].ms) : null })),
+  direct_requests_to_routed_hosts: leak.length, echo_asked_directly: reqs.filter((u) => u.includes('/cdn-cgi/trace')).length, page_loads_to_connect: loads,
+  bypass_test: { xhr_to_rpc_node: xhr, beacon_around_the_guard_seen_by_detector: caught.length } });
 const figTxt = await txt('#prd-fig'), onMsg = await txt('#prd-msg');
 ok('the page shows the exit and the count', figTxt.includes(pr.exit.ip) && (AR ? arabic(onMsg) : /^On\./.test(onMsg)), (onMsg + ' ' + figTxt).replace(/\s+/g, ' ').slice(0, 130));
 await ev(`(()=>{document.getElementById('prd-rep').open=true;document.getElementById('prd-rep').dispatchEvent(new Event('toggle'))})()`); await sleep(AR ? 1500 : 300);
 ok('"What went where" lists the hosts', (await ev(`document.querySelectorAll('#prd-rep-b tr').length`)) >= 2);
+// MEASURED EVERY DAY (2026-12-17): the block under the switch shows the last whole run the daily check wrote
+const dayThere = await ev(`!!document.getElementById('prd-day')`);
+ok('the row carries the daily report', dayThere);
+if (dayThere) {
+  await ev(`(()=>{const d=document.getElementById('prd-day');d.open=true;d.dispatchEvent(new Event('toggle'))})()`); await sleep(AR ? 3000 : 1500);
+  const dTxt = (await txt('#prd-day-b')).replace(/\s+/g, ' ');
+  ok('it shows a measured run: the connect time, the scan both ways, the direct requests and the two bypasses tried on purpose', /\d+(\.\d+)? s/.test(dTxt) && /UTC/.test(dTxt) && (AR ? arabic(dTxt)
+    : /Connected in/.test(dTxt) && /The scan, through the mixnet/.test(dTxt) && /Requests that left directly to a node or an API/.test(dTxt) && /stopped by the page/.test(dTxt) && /seen by the detector/.test(dTxt)), dTxt.slice(0, 150));
+  ok('… the hosts it read, and one mark for each day measured', (await ev(`document.querySelectorAll('#prd-day-b table')[1] ? document.querySelectorAll('#prd-day-b table')[1].rows.length : 0`)) >= 3 && (await ev(`document.querySelectorAll('#prd-day-b .prd-days i').length`)) >= 1);
+  ok('the report was loaded from this site\'s own file, directly', reqs.some((u) => u.includes('/api-private-read.json')));
+}
 if (AR) {
   const miss = (await ev(`[...(window.__arMiss||[])]`)) || [], mine = Object.keys(AR_ENTRIES).filter((k) => miss.includes(k));
   ok('nothing of the row is missing from the Arabic dictionary', mine.length === 0, mine.slice(0, 3).join(' | '));
@@ -139,6 +173,10 @@ ok('no CSP refusal', !csp.length, csp.slice(0, 3).join(' | '));
 // 390 px, still on
 await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true }); await sleep(800);
 const m = await ev(`(()=>{const r=document.getElementById('prd-row').getBoundingClientRect();return {w:innerWidth,sw:document.documentElement.scrollWidth,l:Math.round(r.left),r:Math.round(r.right)}})()`);
+// a table wider than the row is cut off at the row's edge without the page scrolling: 17.12. the daily block's last
+// column ("Direct") was cut at 390 px, seen only on a screenshot. Every table and every cell must end inside the row.
+const cut = await ev(`(()=>{const r=document.getElementById('prd-row').getBoundingClientRect();return [...document.querySelectorAll('#prd-row table, #prd-row td')].filter(e=>e.getBoundingClientRect().width>0&&e.getBoundingClientRect().right>r.right+1).length})()`);
+ok('at 390 px no table of the row is cut off at its edge', cut === 0, cut + ' table(s) or cell(s) end outside the row');
 ok('at 390 px the row fits and the page does not scroll sideways', m.sw <= m.w + 1 && m.l >= 0 && m.r <= m.w + 1, JSON.stringify(m));
 
 // OFF

@@ -28,6 +28,10 @@ const STEPS = [
   // the ReputationRegistry too (2026-11-19: /api-reputation.json was 25 days old — it only ever ran by hand). Optional: a
   // failed read keeps the last full file (the scan refuses a narrow run itself) and the chain goes on
   ['reputation', 'node', ['scripts/erc8004-reputation-scan.mjs', '--all'], { optional: true }],
+  // Private read's routing report too (2026-12-17): one real run of the scanner through the Nym mixnet a day, written
+  // to dashboard/api-private-read.json, which the scanner shows under its switch. Optional: a day the mixnet does not
+  // route is written as that (the script itself never fails); a check that could not run leaves the file as it was
+  ['private read report', 'node', ['scripts/private-read-daily.mjs'], { optional: true }],
   ['publish', 'node', ['scripts/erc8004-publish.mjs', '--dir', 'erc8004-v2']],
   // the source mirror too (2026-12-12, operator: "ja"): git clone https://brainonbnb.com/source.git stood at 6 Dec on
   // 11 Dec — it only ever ran by hand. Built and packed before the deploy that ships it. Optional: a refused build

@@ -31,6 +31,8 @@ await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, dev
 await send('Page.navigate', { url: `${base}/scanner?r=${Date.now()}` });
 let has = false; for (let i = 0; i < 30 && !has; i++) { await sleep(500); has = await ev(`!!document.getElementById('prd-sw')`); }
 if (!has) { ok('the scanner carries the Private read switch', false); done(); }
+// every worker the page starts from here on is remembered, so that the tunnel's can be ended below
+await ev(`(()=>{ const W = window.Worker; window.__workers = []; window.Worker = class extends W { constructor(...a) { super(...a); window.__workers.push(this); } }; })()`);
 watching = true;
 await ev(`document.getElementById('prd-sw').click()`);
 let st = ''; for (let i = 0; i < 300; i++) { await sleep(500); st = await ev(`window.__privateRead.state`); if (st === 'on' || st === 'failed') break; }
@@ -38,18 +40,24 @@ const pr = await ev(`JSON.parse(JSON.stringify(window.__privateRead))`);
 ok('the route is proven (the mixnet routes today)', st === 'on' && !!pr.exit?.ip, st === 'on' ? `exit ${pr.exit.ip} (${pr.exit.loc})` : `${st}: ${pr.error}`);
 if (st !== 'on') done();
 for (let i = 0; i < 80; i++) { await sleep(500); if ((await ev(`window.__privateRead.pending`)) === 0) break; }   // the warm-up reads
-const rpc = `fetch('https://bsc.publicnode.com', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"jsonrpc":"2.0","id":1,"method":"eth_blockNumber","params":[]}' }).then((r) => r.json()).then((j) => j.result, (e) => 'ERR ' + e.message)`;
-ok('a read goes through the first tunnel', /^0x[0-9a-f]+$/.test(String(await ev(rpc))));
-// THE TUNNEL DIES: every worker of the page is closed from outside (the tunnel is one of them; a loser of the race may be another)
-const workers = (await list()).filter((t) => t.type === 'worker' || t.type === 'shared_worker');
-for (const w of workers) await fetch(`http://127.0.0.1:${port}/json/close/${w.id}`).catch(() => {});
-ok('the tunnel\'s worker was there, and is closed', workers.length >= 1, workers.length + ' worker(s) closed');
+// Any answer of the far side counts, also a refusal: on 17.12. one RPC node sent a mixnet exit "Your access…" instead
+// of a block number. What is checked here is that the read is CARRIED, not what the node thinks of the exit.
+const rpc = `fetch('https://bsc.publicnode.com', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"jsonrpc":"2.0","id":1,"method":"eth_blockNumber","params":[]}' }).then((r) => 'HTTP ' + r.status, (e) => 'ERR ' + e.message)`;
+const first = String(await ev(rpc));
+ok('a read goes through the first tunnel', /^HTTP \d+$/.test(first), first);
+// THE TUNNEL DIES: the page ends the worker that IS the tunnel (and any other worker started so far: a loser of the
+// race may be one). From outside it cannot be done: the worker's target does not answer the DevTools protocol
+// (/json/close, self.close(), a network cut were all tried on 17.12. and the tunnel went on answering), because its
+// thread is the tunnel's. The page's own Worker.terminate() ends it at once. A worker started later, the spare, is
+// not in the list and is not touched.
+const ended = await ev(`(()=>{ const w = window.__workers || []; w.forEach((x) => x.terminate()); const n = w.length; window.__workers = []; return n; })()`);
+ok('the tunnel\'s worker was there, and is ended', ended >= 1, ended + ' worker(s) ended');
 const t0 = Date.now();
 await ev(`window.__late = 'waiting'; (${rpc}).then((v) => { window.__late = String(v); }); 0`);
 let late = 'waiting', sawSwap = '';
 for (let i = 0; i < 400 && late === 'waiting'; i++) { await sleep(500); late = await ev(`window.__late`); if (!sawSwap && await ev(`!!window.__privateRead.swapping`)) sawSwap = await ev(`document.getElementById('prd-msg').textContent`); }
 const secs = Math.round((Date.now() - t0) / 1000), pr2 = await ev(`JSON.parse(JSON.stringify(window.__privateRead))`);
-ok('the read made after the tunnel died is answered all the same', /^0x[0-9a-f]+$/.test(late), `${late} after ${secs} s`);
+ok('the read made after the tunnel died is answered all the same', /^HTTP \d+$/.test(late), `${late} after ${secs} s`);
 ok('through another tunnel that proved its route, in the same page', pr2.state === 'on' && pr2.swaps === 1 && !!pr2.exit?.ip && loads === 0, `exit ${pr2.exit?.ip} (${pr2.exit?.loc}), swaps ${pr2.swaps}, ${pr2.tunnels} tunnels in all, ${loads} load(s)`);
 ok('while it connected the row said so', /The tunnel stopped answering\. Connecting another one/.test(sawSwap), sawSwap.slice(0, 90));
 ok('the row shows the second tunnel', /Tunnels\s*2/.test((await ev(`document.getElementById('prd-fig').textContent`)) || ''), (await ev(`document.getElementById('prd-fig').textContent`) || '').replace(/\s+/g, ' ').slice(0, 110));

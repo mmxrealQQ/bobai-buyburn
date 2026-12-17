@@ -317,7 +317,7 @@ part outside the file is the score table.`,
        alt: 'put the insert behind your own endpoint, or add an upper bound, if the board is meant to be competitive'},
     ],
     run: ['open index.html'],
-    entries: ['dashboard/game/index.html', 'game/bobai_scores_setup.sql'],
+    entries: ['dashboard/game/index.html', 'game/bobai_scores_setup.sql', 'game/bobai_scores_harden.sql'],
   },
   {
     group: 'apps',

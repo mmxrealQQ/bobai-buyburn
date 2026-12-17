@@ -364,7 +364,7 @@ body{background:var(--bg);color:#fff;font-family:'Segoe UI',system-ui,sans-serif
     <div class="go-stickers" id="endStickers"></div>
     <div class="go-new-high hidden" id="newHigh">NEW HIGHSCORE!</div>
 
-    <input type="text" id="playerName" placeholder="Enter your name" maxlength="42" class="name-input" style="display:none" autocomplete="name">
+    <input type="text" id="playerName" placeholder="Enter your name" maxlength="24" class="name-input" style="display:none" autocomplete="name">
     <div id="rankDisplay"></div>
     <button class="popup-btn primary" id="saveScoreBtn" onclick="handleSaveScore()" style="display:none">SAVE SCORE</button>
     <button class="popup-btn share" id="shareScoreBtn" onclick="shareScore()" style="display:none">SHARE SCORE</button>
@@ -393,7 +393,7 @@ body{background:var(--bg);color:#fff;font-family:'Segoe UI',system-ui,sans-serif
 </div>
 
 <!-- External libs -->
-<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js" integrity="sha384-ZZ1pncU3bQe8y31yfZdMFdSpttDoPmOZg2wguVK9almUodir1PghgT0eY7Mrty8H" crossorigin="anonymous"></script>
 
 <!-- Supabase + Highscore + Share -->
 <script>
@@ -428,9 +428,12 @@ async function loadHighscores() {
       dbSelect('created_at=gte.' + monthStart + '&order=score.desc&limit=30'),
       dbSelect('order=score.desc&limit=50')
     ]);
-    highscores.daily = d.map((e, i) => ({ rank: i+1, name: e.name, score: e.score }));
-    highscores.monthly = m.map((e, i) => ({ rank: i+1, name: e.name, score: e.score }));
-    highscores.alltime = a.map((e, i) => ({ rank: i+1, name: e.name, score: e.score }));
+    // A NAME WITH MARKUP TAKES NO PLACE ON THE BOARD (2026-12-17): on 4.12. someone wrote names like an img tag with a
+    // script into this table. They were shown as harmless text (the escape below), but they stood in the daily list.
+    const clean = (rows) => (Array.isArray(rows) ? rows : []).filter((e) => e && !/[<>]/.test(String(e.name || '')) && Number.isFinite(Number(e.score))).map((e, i) => ({ rank: i+1, name: e.name, score: Number(e.score) }));
+    highscores.daily = clean(d);
+    highscores.monthly = clean(m);
+    highscores.alltime = clean(a);
   } catch (e) { console.error('Load highscores:', e); }
   renderAllHighscores();
 }
@@ -484,9 +487,11 @@ async function checkIfScoreQualifies(score) {
 }
 
 async function saveScore(name, score) {
-  if (!name?.trim()) return false;
+  // the name as the board shows it: no angle brackets, at most 24 characters (the table refuses the rest itself)
+  name = String(name || '').replace(/[<>]/g, '').trim().slice(0, 24);
+  if (!name) return false;
   try {
-    const res = await fetch(API, {method: 'POST', headers: {...HEADERS, 'Prefer': 'return=representation'}, body: JSON.stringify([{name: name.trim(), score}])});
+    const res = await fetch(API, {method: 'POST', headers: {...HEADERS, 'Prefer': 'return=minimal'}, body: JSON.stringify([{name, score}])});
     if (!res.ok) { const err = await res.json().catch(() => ({})); showToast('DB: ' + (err.message || res.status)); return false; }
     await loadHighscores();
     return true;

@@ -240,7 +240,7 @@ txt: https://brainonbnb.com/code/worldcup-tipgame.txt
 Burn & Add Liq — Browser Game
 -----------------------------
 One HTML file. Jump, burn, dodge the dumps.
-2 files, 1201 lines
+3 files, 1268 lines
 needs:
   - A static host
       ours: Cloudflare Pages

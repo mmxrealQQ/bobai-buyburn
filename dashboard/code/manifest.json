@@ -490,11 +490,11 @@
    "group": "apps",
    "title": "Burn & Add Liq — Browser Game",
    "tagline": "One HTML file. Jump, burn, dodge the dumps.",
-   "files": 2,
-   "lines": 1201,
-   "zipBytes": 20794,
-   "txtBytes": 70519,
-   "sha256": "fc0d7a97d24714a1",
+   "files": 3,
+   "lines": 1268,
+   "zipBytes": 23090,
+   "txtBytes": 75564,
+   "sha256": "352c70147095b791",
    "reqs": [
     {
      "what": "A static host",
@@ -514,6 +514,7 @@
    ],
    "paths": [
     "dashboard/game/index.html",
+    "game/bobai_scores_harden.sql",
     "game/bobai_scores_setup.sql"
    ]
   },

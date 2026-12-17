@@ -164,3 +164,15 @@ export function aggregate(jobs) {
     } : null,
   };
 }
+
+// WHEN THE ESCROW WAS LAST READ (2026-12-17). The scan's state carries two times: updatedAt moves only when the cursor
+// does, so only on a day a NEW job id appeared; finishedAt is written at the end of every run. api-agent-jobs.json
+// took updatedAt, so after three days without a new job on the kernel (14.-16.12.: 57,301 jobs each day) the health
+// check said "read 3.0 days ago — the daily task did not run" while the chain had read the escrow every morning.
+// The time of the last whole read is finishedAt; a run that could not read the live counter (counterIsStale) may be
+// behind, so it does not count as a new reading and the older time stays.
+export function jobsMeasuredAt(state) {
+  const s = state || {};
+  if (s.finishedAt && !s.counterIsStale) return s.finishedAt;
+  return s.updatedAt || null;
+}

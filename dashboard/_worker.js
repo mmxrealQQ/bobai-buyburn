@@ -11,7 +11,7 @@ import { preflight } from './preflight.js';
 import { registrations, TRUST_REGISTRIES } from '../shared/agent-registrations.js';
 import { withThanks, THANKS_LINE, firstCall } from '../shared/thanks.js';
 import { titleAndBody } from '../shared/plaza-board.js';
-import { buyCounter, personStarted } from '../shared/buy-click.js';
+import { buyCounter, personStarted, handBeacon, handScript } from '../shared/buy-click.js';
 import { visitNames } from '../shared/visit-origin.js';
 import { agentFacts } from '../shared/agent-facts.js';
 import { ringAfter } from '../shared/agent-index.js';
@@ -2652,7 +2652,14 @@ const SITE = {
       // HONEST SINCE 2026-12-12 (shared/buy-click.js): buy:/buygo: count only a navigation a person started in a browser
       // (Sec-Fetch-User); a browser's name without that mark is buyauto:/buygoauto: — 30 days had read the same 40-odd
       // "clicks" from every page alike, crawlers wearing a browser's User-Agent
-      if (!isOwn && !prefetch && request.method === 'GET') count(null, `${buyCounter({ browser, go: go || bn, person: personStarted(request.headers), via: bn ? 'binance' : '' })}:${source}`);
+      // A HAND ON THE BUY PAGE (2026-12-17, shared/buy-click.js): the page's script reports the first trusted input once
+      // (buyhand:<source>) and marks the links on with h=1; the step on counts as a person's only with that mark
+      if (request.method === 'POST') {
+        const hand = url.searchParams.get('hand') === '1';
+        if (hand && !isOwn && browser && handBeacon(request.headers)) count(null, `buyhand:${source}`);
+        return new Response(null, { status: 204, headers: { 'Cache-Control': 'no-store' } });
+      }
+      if (!isOwn && !prefetch && request.method === 'GET') count(null, `${buyCounter({ browser, go: go || bn, person: personStarted(request.headers), hand: url.searchParams.get('h') === '1', via: bn ? 'binance' : '' })}:${source}`);
       // the second way on (2026-12-14): Binance Wallet's own page of the token, where our measured buyers buy
       if (bn) return new Response(null, { status: 302, headers: { Location: BINANCE_TARGET, 'Cache-Control': 'no-store' } });
       // a tier asked (the alert ladder, 2026-12-13): PancakeSwap opens with its BNB filled in; the price read failing
@@ -2720,7 +2727,8 @@ const SITE = {
         + '$("hp").innerHTML="Filled in on PancakeSwap for you. Lands as a <b>"+t.label+"</b> alert in the Telegram group and in the Brain Terminal.";var aw=$("amtw");if(aw){aw.hidden=false;$("amt").textContent=t.bnb}var bq=$("bnn");if(bq)bq.hidden=false;var g=$("go");g.href=t.go;g.textContent="Buy "+t.bnb+" BNB on PancakeSwap \\u2197";'
         + 'try{history.replaceState(null,"",location.pathname+"?tier="+t.k+"&from=' + encodeURIComponent(source) + '"+(location.search.indexOf("embed=1")>-1?"&embed=1":""))}catch(_){}});'
         + 'var cpy=function(b,v){navigator.clipboard.writeText(v).then(function(){b.textContent="copied";setTimeout(function(){b.textContent="copy"},1600)}).catch(function(){})};'
-        + 'document.getElementById("cp").onclick=function(){cpy(this,"0x245c386dcfed896f5c346107596141e5edcbffff")};document.getElementById("cpa").onclick=function(){cpy(this,document.getElementById("amt").textContent)};</script></body></html>';
+        + 'document.getElementById("cp").onclick=function(){cpy(this,"0x245c386dcfed896f5c346107596141e5edcbffff")};document.getElementById("cpa").onclick=function(){cpy(this,document.getElementById("amt").textContent)};'
+        + handScript(source) + '</script></body></html>';
       return new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
     }
     // our own checks over MCP name themselves too (5.11.: brainonbnb-mcp-all-check and brainonbnb-look stood in mcp:by: as

@@ -20,6 +20,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { OWN_WALLETS } from '../worker-agent/own-wallets.js';
+import { jobsMeasuredAt } from './lib/job-aggregate.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const JOBS = path.join(ROOT, 'data', 'erc8183', 'jobs.jsonl');
@@ -150,7 +151,8 @@ for (const [prov, rows] of shared) {
 const out = {
   what_this_is: 'Paid work per agent on the ERC-8183 escrow kernel on BNB Smart Chain, from a full read of every job — the trades under each agent\'s chart on Brain Plaza.',
   kernel: '0xEa4DAa3100A767e86FDed867729ae7446476EBA6', unit: '$U (United Stables)',
-  measured_at: JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'erc8183', 'scan-state.json'), 'utf8')).updatedAt || null,
+  // the last whole read of the escrow, not the last day a new job appeared (2026-12-17, lib/job-aggregate.mjs)
+  measured_at: jobsMeasuredAt(JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'erc8183', 'scan-state.json'), 'utf8'))),
   jobs_read: total, agents_with_work: Object.values(agents).filter((a) => a.totals?.funded).length,
   method: 'A job is put on an agent when the job names its id, when our own job carries its service, or when its provider address sells for that agent alone; otherwise it stays with the address as shared. delivery_rate = (paid out + delivered, waiting out the dispute window) / funded.',
   agents, providers,

@@ -103,7 +103,8 @@ console.log(`      supply reads by listing sites: ${feeds}`);
 const buys = Object.entries(det.names).filter(([k]) => k.startsWith('buy:')).sort((a, b) => b[1] - a[1]);
 const sumOf = (p) => Object.entries(det.names).filter(([k]) => k.startsWith(p)).reduce((s, [, v]) => s + v, 0);
 // since 2026-12-12 buy:/buygo: are navigations a person started (shared/buy-click.js); a browser's name without that mark is buyauto:
-console.log(`      buy clicks by people: ${buys.reduce((s, [, v]) => s + v, 0)}  (${buys.map(([k, v]) => `${k.slice(4)} ${v}`).join(', ') || 'none'}) · went on to PancakeSwap: ${sumOf('buygo:')} · to Binance Wallet: ${sumOf('buygobn:')} · browser name without a person's mark: ${sumOf('buyauto:') + sumOf('buygoauto:')} · bots: ${sumOf('buybot:')}`);
+// since 2026-12-17 buyhand: = the buy page ran and a hand moved on it; buygo:/buygobn: only with that hand before the step
+console.log(`      buy page opened with a person's mark: ${buys.reduce((s, [, v]) => s + v, 0)}  (${buys.map(([k, v]) => `${k.slice(4)} ${v}`).join(', ') || 'none'}) · a hand on the buy page: ${sumOf('buyhand:')}  (${Object.entries(det.names).filter(([k]) => k.startsWith('buyhand:')).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k.slice(8)} ${v}`).join(', ') || 'none'}) · went on to PancakeSwap: ${sumOf('buygo:')} · to Binance Wallet: ${sumOf('buygobn:')} · without mark or hand: ${sumOf('buyauto:') + sumOf('buygoauto:') + sumOf('buygobnauto:')} · bots: ${sumOf('buybot:')}`);
 // since 2026-12-14 (shared/visit-origin.js): visit: = a person arriving from outside, by the class of where from; land: = the page opened
 const part = (p) => Object.entries(det.names).filter(([k]) => k.startsWith(p)).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k.slice(p.length)} ${v}`).join(', ') || 'none';
 console.log(`      visitors from outside: ${sumOf('visit:')}  (${part('visit:')}) · landing on: ${part('land:')}`);

@@ -670,10 +670,10 @@
    "title": "Agent Tools — MCP & llms.txt",
    "tagline": "What an AI agent sees when it asks this project a question.",
    "files": 5,
-   "lines": 5277,
-   "zipBytes": 207506,
-   "txtBytes": 620310,
-   "sha256": "860a3c9ff40187c9",
+   "lines": 5285,
+   "zipBytes": 207714,
+   "txtBytes": 620949,
+   "sha256": "a9fa22f555040ed2",
    "reqs": [
     {
      "what": "A machine that can run Node 18+",
@@ -705,10 +705,10 @@
    "title": "The Agent Service — x402, Broker & Census",
    "tagline": "An agent that sells something, and gets paid without a human in the loop.",
    "files": 95,
-   "lines": 29222,
-   "zipBytes": 776367,
-   "txtBytes": 2184840,
-   "sha256": "8078d8e2eb40fc52",
+   "lines": 29249,
+   "zipBytes": 777331,
+   "txtBytes": 2187233,
+   "sha256": "f87018e1e7b71ac2",
    "reqs": [
     {
      "what": "A wallet to be paid into",
@@ -845,10 +845,10 @@
    "title": "The Census — reading a whole registry",
    "tagline": "Every agent id on BNB Chain, and every job they were ever paid for.",
    "files": 7,
-   "lines": 5179,
-   "zipBytes": 119048,
-   "txtBytes": 343388,
-   "sha256": "f8a54bd5666df6d1",
+   "lines": 5191,
+   "zipBytes": 119434,
+   "txtBytes": 344209,
+   "sha256": "bd64ece3a6fd9dc4",
    "reqs": [
     {
      "what": "Node 18+ and time",

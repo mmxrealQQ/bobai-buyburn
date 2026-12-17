@@ -1,7 +1,7 @@
 ---
 name: bsc-pool-depth
 description: Measure what a trade on BNB Smart Chain actually costs before placing it — real pool depth, price impact per trade size, and the transfer tax read off executed trades, not a label. A honeypot / rug-pull pre-trade check (measured, not a certificate) answers at your size: what stops the trade (the sell does not go through, nothing quotes), what to weigh, entry, exit, tax and depth. Also compares the PancakeSwap fee tiers a pair lives in (V2 0.25%, V3 0.01/0.05/0.25/1.00%) by the fees each pool actually paid per dollar of capital in it, and per dollar standing within 2% of the price. And it replays candidate V3 price ranges against real swaps. Any BEP-20 token or pool. Use when asked whether a token is a honeypot, whether it is liquid enough to trade, whether it can be sold again, what slippage to expect, how big a position a pool can absorb, why a swap quote looks worse than the headline price, which fee tier and which price range to provide liquidity in, or which PancakeSwap route a swap should take.
-version: 1.5.2
+version: 1.6.0
 license: MIT
 metadata:
   author: brainonbnb
@@ -222,6 +222,45 @@ loss, the tax is taken either way.
 It does not use the word "safe" and is not a certificate. It cannot see an owner
 who has not acted yet, a proxy that has not been upgraded yet, or a blacklist
 you are not on today, and `cannot_see` says so in every answer.
+
+## Private read: the same answers, through the Nym mixnet
+
+Every script above reads public RPC nodes and two indexes. Each of those reads
+tells the far side two things together: the address of the machine you run on,
+and which token you are looking at right now. `private.mjs` runs the same
+script with every read sent through the [Nym](https://nym.com) mixnet, so the
+far side sees a mixnet exit and not you.
+
+```bash
+npm install @nymproject/mix-fetch@3.1.2      # once; Nym's own package, 45 MB, Node 22+
+node scripts/private.mjs scan <token-or-pool-address>
+node scripts/private.mjs preflight <token-or-pool-address> --usd 250
+node scripts/private.mjs route <token-or-pool-address> --usd 250
+```
+
+The script's answer is unchanged, on stdout. What it guarantees:
+
+- **Fail closed.** `fetch` is replaced before the script is loaded. A read goes
+  through the tunnel or it does not go. If the package is missing, the tunnel
+  does not come up, or the route cannot be proven, the script is not started
+  and the exit code is `3`. There is no fallback to a direct request.
+- **Proof before the first read.** The same echo is asked directly and through
+  the tunnel; the script runs only if the far side saw another address. That
+  echo is the one direct request, on purpose (`--echo=<url>` to use your own).
+- **A tunnel that dies is replaced.** A read that fails or gets no answer for
+  30 s has the tunnel asked for its echo; if that is not answered either,
+  another tunnel is brought up, proven, and the read sent again.
+- **What went where.** On exit, one line of JSON on stderr: the exit address,
+  every host read with its count and median time, and every outbound
+  connection the process opened. A connection straight to a host that was read
+  through the tunnel is named as a leak and the exit code is `4`.
+
+It is slower, and it says so: a read costs about 0.5 to 2 s instead of
+milliseconds, a whole scan one to three minutes. It hides the network address,
+not the question: the RPC node still sees which contract is read, it no longer
+sees who asks. In Node the tunnel asks Nym's own directory for its gateways
+directly while it comes up; that request names no token and is listed in the
+report.
 
 ## What this does not do
 

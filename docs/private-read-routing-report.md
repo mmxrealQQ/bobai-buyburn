@@ -1,6 +1,6 @@
 # Private read: routing report
 
-Measured 2026-12-17 12:16 UTC by `scripts/private-read-check.mjs` in headless Chrome against https://brainonbnb.com/scanner, one scan of CAKE (`0x0e09fabb73bd3ade0a17ecc321fd13a19e81ce82`).
+Measured 2026-12-17 15:54 UTC by `scripts/private-read-check.mjs` in headless Chrome against https://brainonbnb.com/scanner, one scan of CAKE (`0x0e09fabb73bd3ade0a17ecc321fd13a19e81ce82`).
 Every figure below is from that one run; run the check again to get your own.
 
 ## a. Every outbound flow, mixnet or clearnet
@@ -9,12 +9,12 @@ With the switch on:
 
 | Host | Route | Reads | Median, mixnet | Median, direct (switch off) |
 |---|---|---|---|---|
-| bsc.publicnode.com | mixnet | 57 | 1233 ms | 36 ms |
-| api.gopluslabs.io | mixnet | 1 | 788 ms | 324 ms |
-| api.dexscreener.com | mixnet | 1 | 5026 ms | 288 ms |
-| bsc.api.pocket.network | mixnet | 6 | 939 ms | 57 ms |
-| bsc-rpc.publicnode.com | mixnet | 4 | 1897 ms | 770 ms |
-| brainonbnb.com | mixnet | 1 | 2001 ms | 4820 ms |
+| bsc.publicnode.com | mixnet | 54 | 1027 ms | 37 ms |
+| api.gopluslabs.io | mixnet | 1 | 742 ms | 341 ms |
+| api.dexscreener.com | mixnet | 1 | 1173 ms | 221 ms |
+| bsc.api.pocket.network | mixnet | 6 | 626 ms | 59 ms |
+| bsc-rpc.publicnode.com | mixnet | 4 | 1995 ms | 292 ms |
+| brainonbnb.com | mixnet | 1 | 1613 ms | 4883 ms |
 | brainonbnb.com (HTML, scripts, styles, pictures, /i18n, /vendor) | clearnet | | | |
 | brainonbnb.com/cdn-cgi/trace | clearnet, once | 1 | | |
 | mixnet gateway (WebSocket, chosen by the network) | clearnet to the gateway: this is the tunnel itself | | | |
@@ -26,7 +26,7 @@ The clearnet exceptions, and why:
 
 ## b. The source address the far side sees
 
-The same echo, asked both ways in the page: directly it answered with the visitor's address (not printed here), through the mixnet with **149.50.102.53 (PL)**. The switch only shows "on" when the two differ; if they are equal, or the echo does not answer, the state is "failed" and no read is sent.
+The same echo, asked both ways in the page: directly it answered with the visitor's address (not printed here), through the mixnet with **152.53.84.57 (DE)**. The switch only shows "on" when the two differ; if they are equal, or the echo does not answer, the state is "failed" and no read is sent.
 
 ## c. A check that detects or prevents a bypass
 
@@ -38,16 +38,16 @@ The same echo, asked both ways in the page: directly it answered with the visito
 
 | | Direct | Mixnet |
 |---|---|---|
-| Whole scan of CAKE | 6 s | 116 s |
-| Connecting (code, tunnel, proof) | – | 10.5 s |
-| One read, bsc.publicnode.com (median) | 36 ms | 1233 ms |
-| One read, api.gopluslabs.io (median) | 324 ms | 788 ms |
-| One read, api.dexscreener.com (median) | 288 ms | 5026 ms |
-| One read, bsc.api.pocket.network (median) | 57 ms | 939 ms |
-| One read, bsc-rpc.publicnode.com (median) | 770 ms | 1897 ms |
+| Whole scan of CAKE | 5 s | 82 s |
+| Connecting (code, tunnel, proof) | – | 13.6 s |
+| One read, bsc.publicnode.com (median) | 37 ms | 1027 ms |
+| One read, api.gopluslabs.io (median) | 341 ms | 742 ms |
+| One read, api.dexscreener.com (median) | 221 ms | 1173 ms |
+| One read, bsc.api.pocket.network (median) | 59 ms | 626 ms |
+| One read, bsc-rpc.publicnode.com (median) | 292 ms | 1995 ms |
 
-70 reads went through the mixnet in this scan, 0 failed.
+67 reads went through the mixnet in this scan, 0 failed.
 
 Both scan times run until the last read has ended. The direct one includes the two reads the private scan leaves out; on this host the quick first card alone (`/api/preflight`) took 5 s, so the direct result itself stood on the page well before that.
 
-Connecting does not always succeed at the first try: on 16 Dec 2026 about one connection in four ended in "operation timed out", and on 17 Dec six of six, each at the exit. The page can hold more than one tunnel, each its own worker, so it needs no reload: a tunnel that is neither up nor down after 25 s gets a second beside it, one that fails is replaced (three in all), and the first to prove its route carries the reads; the others are closed. Each tunnel leaves an exit that does not answer after about 17 s and tries the next. Without a proven route after 90 s the page says "Not private" with the reason the tunnel gave, sends nothing, and offers "Try again". In this run 1 tunnel was started.
+Connecting does not always succeed at the first try: on 16 Dec 2026 about one connection in four ended in "operation timed out", and on 17 Dec six of six, each at the exit. The page can hold more than one tunnel, each its own worker, so it needs no reload: a tunnel that is neither up nor down after 25 s gets a second beside it, one that fails is replaced (three in all), and the first to prove its route carries the reads; the others are closed. Each tunnel leaves an exit that does not answer after about 17 s and tries the next. Without a proven route after 90 s the page says "Not private" with the reason the tunnel gave, sends nothing, and offers "Try again". A tunnel can also die in the middle of a scan: a read that fails, or has no answer after 30 s, has the tunnel asked for its echo; if that is not answered either, another tunnel is brought up and proven like the first, and the reads that were waiting are sent again through it (every read of the page asks and changes nothing, so a second sending is safe). Each tunnel comes to its gateway under a name of its own, so two tunnels of one page, or of two tabs, are not taken for one client. In this run 1 tunnel was started.

@@ -2,7 +2,7 @@
 # Reads any BNB Chain pool, the measurement in your browser.
 #
 # This is the complete pool-scanner bundle as a single file, so it can be read in
-# one fetch. 7 files, 8476 lines.
+# one fetch. 7 files, 8566 lines.
 # Download as a zip: https://brainonbnb.com/code/pool-scanner.zip
 # Everything else:   https://brainonbnb.com/code/index.txt
 #
@@ -2851,7 +2851,10 @@ const WARM_RPC = ['bsc.publicnode.com', 'bsc-rpc.publicnode.com', 'bsc.api.pocke
 const direct = window.fetch.bind(window);
 const PR = window.__privateRead = { state: 'off', exit: null, flows: {}, clear: {}, blocked: 0, pending: 0, setupMs: null, error: null, why: null, tunnels: 0 };
 let want = false; try { want = localStorage.getItem(KEY) === '1'; } catch { /* no storage: off */ }
-let ready = null, mixFetch = null, paint = () => {};
+let ready = null, main = null, mineAddr = null, paint = () => {};
+// a read with no answer after SLOW_MS has the tunnel asked whether it lives (PROBE_MS for the echo); at most
+// MAX_SPARES tunnels are brought up in place of one that died, in the life of a page
+const SLOW_MS = 30000, PROBE_MS = 10000, MAX_SPARES = 3;
 
 const ownFile = (u) => u.origin === location.origin && !u.pathname.startsWith('/api/');
 const note = (book, host, ms, ok) => { const f = book[host] ||= { n: 0, fail: 0, ms: [] }; f.n++; if (!ok) f.fail++; else if (f.ms.push(ms) > 200) f.ms.shift(); };
@@ -2865,6 +2868,61 @@ const median = (a) => { if (!a.length) return null; const s = [...a].sort((x, y)
 // sent together. (Leaving out the mixnet's own delays and cover traffic was measured too: 0.53 s, 0.66 s and 0.61 s
 // a read, no gain, so both stay on.)
 const lane = {};
+// A TUNNEL THAT STOPS ANSWERING IN THE MIDDLE OF A SCAN (seen 2026-12-17: after 26 reads every read ran into its 90 s
+// limit, "IO error: connect attempt timed out", and the scan never ended). A read that fails, or has no answer after
+// SLOW_MS, first asks the tunnel the one thing it has answered before: the echo. An answer means the tunnel lives and
+// the far side is slow or down, and nothing changes: the read waits on, or fails as it would have. No answer means
+// the tunnel is gone: another one is brought up and PROVEN like the first (spare, below), and the read is sent again
+// through it. Every read of this page asks and changes nothing, so sending one twice is safe. Never directly.
+async function alive(t) {
+  try { return !!traceOf(await (await t.fetch(location.origin + '/cdn-cgi/trace', { signal: AbortSignal.timeout(PROBE_MS) })).text()).ip; } catch { return false; }
+}
+async function carried(href, init) {
+  for (let n = 0; ; n++) {
+    await ready;                                                      // a new connection ("Try again") is waited for; a failed one refuses the read
+    const t = main; let slow = null, gone = false;
+    if (!t) throw new Error('private read has no tunnel');
+    const p = t.fetch(href, { ...(init || {}), signal: AbortSignal.timeout(WAIT_MS) });   // the page's own 7-20 s limits are for direct reads; the wait for a turn is not counted
+    p.catch(() => {});                                                // it may lose the race below; that is no unhandled error
+    try {
+      const first = await Promise.race([p.then((r) => ({ r })), t.gone.then(() => 'gone'), new Promise((res) => { slow = setTimeout(() => res('slow'), SLOW_MS); })]);
+      if (first === 'gone') throw new Error('the tunnel was replaced');
+      if (first !== 'slow') return first.r;
+      if (await alive(t)) { const late = await Promise.race([p.then((r) => ({ r })), t.gone.then(() => 'gone')]); if (late !== 'gone') return late.r; throw new Error('the tunnel was replaced'); }
+      gone = true; throw new Error('the tunnel stopped answering');
+    } catch (e) {
+      if (n >= 2) throw e;                                            // two other tunnels have not carried it either
+      if (main === t) { if (!gone && await alive(t)) throw e; await spare(t); }   // spare() rejects when no other tunnel comes up
+    } finally { clearTimeout(slow); }
+  }
+}
+// THE SPARE: one for all the reads that are waiting, never one each. It is brought up with the same proof as the
+// first tunnel, takes over, and the dead one is closed. At most MAX_SPARES in the life of a page; when none comes up
+// the switch shows "Not private" as after a failed connection, and the reads fail. They are never sent directly.
+let swapping = null, spares = 0;
+function spare(dead) {
+  if (main !== dead) return Promise.resolve();                        // another read has brought one up already
+  if (!swapping) swapping = (async () => {
+    PR.swapping = true; paint();
+    try {
+      let t = null, last = null;
+      for (let i = 0; i < 2 && !t && spares < MAX_SPARES; i++) {
+        spares++; PR.tunnels++; paint();
+        let late = false; const up = tunnel(location.origin + '/cdn-cgi/trace', mineAddr);
+        up.then((x) => { if (late) x.close(); }, () => {});          // one that comes up after its time is closed, not kept
+        try { t = await Promise.race([up, new Promise((_, rej) => setTimeout(() => rej(new Error('no exit answered in time')), BUDGET_MS))]); } catch (e) { late = true; last = e; }
+      }
+      if (!t) throw last || new Error('no exit answered in time');
+      main = t; PR.exit = { ip: t.exit.ip, loc: t.exit.loc }; PR.swaps = (PR.swaps || 0) + 1;
+      dead.retire(); warmAll();
+    } catch (e) {
+      PR.state = 'failed'; PR.error = String(e && e.message || e).slice(0, 160); PR.why = whyOf(PR.error);
+      ready = Promise.reject(e); ready.catch(() => {}); dead.retire();
+      throw e;
+    } finally { PR.swapping = false; swapping = null; paint(); }
+  })();
+  return swapping;
+}
 async function through(href, init, host, count = true) {
   await ready;                                                        // rejects if the tunnel is down: the read fails, it never goes direct
   PR.pending++;
@@ -2872,8 +2930,7 @@ async function through(href, init, host, count = true) {
     await ready;                                                      // "Try again" may have brought another tunnel in the meantime
     const t = performance.now();
     try {
-      const i = { ...(init || {}) }; i.signal = AbortSignal.timeout(WAIT_MS);   // the page's own 7-20 s limits are for direct reads; the wait for a turn is not counted
-      const r = await mixFetch(href, i);
+      const r = await carried(href, init);
       if (count) { note(PR.flows, host, Math.round(performance.now() - t), true); paint(); }
       return r;
     } catch (e) { if (count) { note(PR.flows, host, 0, false); paint(); } throw e; }
@@ -2914,33 +2971,72 @@ const traceOf = (t) => ({ ip: (/^ip=(.+)$/m.exec(t) || [])[1] || '', loc: (/^loc
 // ONE TUNNEL, brought up and PROVEN: its own instance of the tunnel module (the query makes it one), the echo asked
 // through it, and only an address that differs from the visitor's counts. Resolves to the tunnel's fetch.
 let serial = 0;
+// the lowest free number of twelve; where the browser has no Web Locks, the tunnel's count in this page (then two
+// tabs can still meet at the gateway, as they did before)
+const SEATS = 12, held = new Set();
+async function takeSeat() {
+  const locks = typeof navigator !== 'undefined' && navigator.locks;
+  for (let no = 1; no <= SEATS; no++) {
+    if (held.has(no)) continue;
+    if (!locks) { held.add(no); return { no, free: () => held.delete(no) }; }
+    const free = await new Promise((res) => {
+      locks.request('bobai-private-read-' + no, { ifAvailable: true }, (lock) => {
+        if (!lock) { res(null); return undefined; }
+        return new Promise((release) => res(release));                 // the lock is held until release() is called
+      }).catch(() => res(null));
+    });
+    if (free) { held.add(no); return { no, free: () => { held.delete(no); free(); } }; }
+  }
+  throw new Error('too many private-read tunnels are open in this browser');
+}
 async function tunnel(echo, mine) {
   // the query is a plain count, 1, 2, 3 … from each page load on: another instance in this page, and the SAME address
   // on the next visit, so the browser keeps the 18 MB it has loaded. (Until 17.12. evening it carried the time, and
   // every turn of the switch loaded the tunnel code again.)
   const [m, q] = await Promise.all([import(TUNNEL + '?i=' + (++serial)), import(REQUEST)]);
   const tun = await m.getMixTunnel();
-  const close = () => { try { Promise.resolve(tun.disconnectMixTunnel()).catch(() => {}); } catch { /* it never came up */ } };
+  // A NAME OF ITS OWN AT THE GATEWAY (17.12. late: "gateway returned an error response: There is already an open
+  // connection to this client", with three tunnels of one page under way). Without a clientId every tunnel of this
+  // site, in this page and in any other tab, comes to the gateway with the same stored keys, and the gateway takes
+  // one of them. Each tunnel takes the lowest number no other tunnel in this browser holds (a Web Lock, kept until the
+  // tunnel is closed or its tab is), and that number is its client: at most a dozen sets of keys are ever stored.
+  const seat = await takeSeat();
+  const close = () => { seat.free(); try { Promise.resolve(tun.disconnectMixTunnel()).catch(() => {}); } catch { /* it never came up */ } };
   // fetch() as the tunnel package itself builds it (mix-fetch.js), on this instance instead of the shared one
   const fetchVia = (input, init) => { const signal = q.pickSignal(input, init); if (signal) signal.throwIfAborted();
     return q.withSignal((async () => { const rq = await q.toMixRequest(input, init); if (signal) signal.throwIfAborted(); return q.toResponse(await tun.mixFetch(rq.url, rq.init)); })(), signal); };
   try {
-    await tun.setupMixTunnel({ ...TUNNEL_OPTS });
+    await tun.setupMixTunnel({ ...TUNNEL_OPTS, clientId: 'bobai-private-read-' + seat.no });
     const far = await fetchVia(echo, { signal: AbortSignal.timeout(WAIT_MS) }).then((r) => r.text()).then(traceOf);
     if (!far.ip || !mine.ip) throw new Error('the echo did not answer, so the route is not proven');
     if (far.ip === mine.ip) throw new Error('the far side still saw your own address');
-    return { fetch: fetchVia, exit: far, close };
+    // `gone` settles when this tunnel is retired: a read still waiting on it then stops waiting and is sent again
+    let retire; const gone = new Promise((res) => { retire = () => { res(); close(); }; });
+    return { fetch: fetchVia, exit: far, close, gone, retire };
   } catch (e) { close(); throw e; }
 }
 // why it did not come up, in the three cases the page can tell apart
 const whyOf = (msg) => /insufficient to route/i.test(msg) ? 'noroute' : /timed out|no exit/i.test(msg) ? 'noexit' : 'other';
 let round = 0;
+// the hosts a scan reads, opened on the tunnel that carries the reads (at connect, and again on a spare)
+function warmAll() {
+  // the first read to a host costs about ten seconds (name, connection, TLS, all inside the tunnel): pay it now
+  const warm = (href, init, host) => through(href, init, host, false).catch(() => {});
+  // EVERY HOST A SCAN READS, not two of them (measured 2026-12-17 in a scan's own timeline: the first read to the log
+  // node took 6.9 s, to the second RPC node 23 s, to the pool index 6.5 s, each in the middle of the scan). The
+  // reads name no token: a block number, a list of chains, an index page of the zero address.
+  const head = { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"jsonrpc":"2.0","id":1,"method":"eth_blockNumber","params":[]}' };
+  for (const h of WARM_RPC) warm('https://' + h, head, h);
+  warm('https://api.gopluslabs.io/api/v1/supported_chains', undefined, 'api.gopluslabs.io');
+  warm('https://api.dexscreener.com/latest/dex/tokens/0x0000000000000000000000000000000000000000', undefined, 'api.dexscreener.com');
+}
 function connect() {
-  PR.state = 'connecting'; PR.error = null; PR.why = null; PR.exit = null; PR.tunnels = 0; mixFetch = null; paint();
+  PR.state = 'connecting'; PR.error = null; PR.why = null; PR.exit = null; PR.tunnels = 0; PR.swaps = 0; PR.swapping = false; spares = 0;
+  if (main) { main.retire(); main = null; } paint();
   const t0 = performance.now(), mine_ = ++round;
   ready = (async () => {
     const echo = location.origin + '/cdn-cgi/trace';
-    const mine = await direct(echo, { cache: 'no-store' }).then((r) => r.text()).then(traceOf);
+    const mine = mineAddr = await direct(echo, { cache: 'no-store' }).then((r) => r.text()).then(traceOf);
     return new Promise((resolve, reject) => {
       let live = 0, over = false, last = '';
       const end = (fn, v) => { if (over) return; over = true; clearTimeout(hedge); clearTimeout(budget); fn(v); };
@@ -2957,17 +3053,9 @@ function connect() {
   })();
   ready.then((t) => {
     if (mine_ !== round) { t.close(); return; }                         // a later try has taken over
-    mixFetch = t.fetch; PR.exit = { ip: t.exit.ip, loc: t.exit.loc }; PR.setupMs = Math.round(performance.now() - t0);
+    main = t; PR.exit = { ip: t.exit.ip, loc: t.exit.loc }; PR.setupMs = Math.round(performance.now() - t0);
     PR.state = 'on'; paint();
-    // the first read to a host costs about ten seconds (name, connection, TLS, all inside the tunnel): pay it now
-    const warm = (href, init, host) => through(href, init, host, false).catch(() => {});
-    // EVERY HOST A SCAN READS, not two of them (measured 2026-12-17 in a scan's own timeline: the first read to the log
-    // node took 6.9 s, to the second RPC node 23 s, to the pool index 6.5 s, each in the middle of the scan). The
-    // reads name no token: a block number, a list of chains, an index page of the zero address.
-    const head = { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"jsonrpc":"2.0","id":1,"method":"eth_blockNumber","params":[]}' };
-    for (const h of WARM_RPC) warm('https://' + h, head, h);
-    warm('https://api.gopluslabs.io/api/v1/supported_chains', undefined, 'api.gopluslabs.io');
-    warm('https://api.dexscreener.com/latest/dex/tokens/0x0000000000000000000000000000000000000000', undefined, 'api.dexscreener.com');
+    warmAll();
   }, (e) => {
     if (mine_ !== round) return;
     // shown as it is: nothing was sent directly, and nothing is tried behind the visitor's back. "Try again" starts
@@ -3021,19 +3109,21 @@ function mount() {
     failed: 'Not private: the tunnel did not come up. Nothing was sent directly. Switch off to read directly.',
     'failed-noexit': 'Not private: no exit of the mixnet answered in time. Nothing was sent directly. Switch off to read directly.',
     'failed-noroute': 'Not private: the mixnet reports it cannot route right now. Nothing was sent directly. Switch off to read directly.',
+    // a tunnel that died in the middle of a scan is being replaced (spare): the reads wait for the new one
+    swapping: 'The tunnel stopped answering. Connecting another one; reads wait until its route is proven.',
     on: 'On. The far side sees a mixnet exit, not you.' };
   const n = (v) => `<span data-noar>${esc(v)}</span>`;
   let t0 = 0, tick = null, shown = '';
   paint = () => {
     const s = PR.state, hosts = Object.entries(PR.flows), reads = hosts.reduce((a, [, f]) => a + f.n - f.fail, 0), all = hosts.flatMap(([, f]) => f.ms), med = median(all);
-    const line = s === 'failed' && SAY['failed-' + PR.why] ? 'failed-' + PR.why : s;
+    const line = s === 'failed' && SAY['failed-' + PR.why] ? 'failed-' + PR.why : s === 'on' && PR.swapping ? 'swapping' : s;
     sw.setAttribute('aria-checked', String(want));
-    stEl.className = 'prd-st' + (s === 'on' ? ' prd-on' : s === 'connecting' ? ' prd-wait' : s === 'failed' ? ' prd-bad' : '');
+    stEl.className = 'prd-st' + (line === 'swapping' ? ' prd-wait' : s === 'on' ? ' prd-on' : s === 'connecting' ? ' prd-wait' : s === 'failed' ? ' prd-bad' : '');
     if (s === 'connecting') { if (!tick) { t0 = performance.now(); tick = setInterval(paint, 1000); } } else if (tick) { clearInterval(tick); tick = null; }
     if (shown !== line) { msg.textContent = SAY[line]; shown = line; if (s === 'failed') console.warn('private read:', PR.error); }
     again.hidden = s !== 'failed';
     fig.innerHTML = s === 'connecting' ? n(Math.round((performance.now() - t0) / 1000) + ' s') + (PR.tunnels > 1 ? ` &middot; <span>Tunnels</span> ${n(PR.tunnels)}` : '')
-      : s === 'on' ? `<span>Exit</span> ${n(PR.exit.ip + (PR.exit.loc ? ' (' + PR.exit.loc + ')' : ''))} &middot; <span>Reads</span> ${n(reads)}${med != null ? ` &middot; <span>Each</span> ${n((med / 1000).toFixed(1) + ' s')}` : ''}` : '';
+      : s === 'on' ? `<span>Exit</span> ${n(PR.exit.ip + (PR.exit.loc ? ' (' + PR.exit.loc + ')' : ''))} &middot; <span>Reads</span> ${n(reads)}${med != null ? ` &middot; <span>Each</span> ${n((med / 1000).toFixed(1) + ' s')}` : ''}${PR.swaps ? ` &middot; <span>Tunnels</span> ${n(1 + PR.swaps)}` : ''}` : '';
     rep.hidden = s !== 'on';
     if (s === 'on' && rep.open) repB.innerHTML = '<table>' + (hosts.length ? hosts.map(([h, f]) => `<tr><td data-noar>${esc(h)}</td><td>mixnet</td><td data-noar>${f.n - f.fail}${f.fail ? ' + ' + f.fail + ' ✕' : ''}</td><td data-noar>${median(f.ms) != null ? (median(f.ms) / 1000).toFixed(1) + ' s' : ''}</td></tr>`).join('') : '<tr><td>No read yet: scan a token.</td></tr>') + '</table>'
       + '<p>Direct, on purpose: this site&rsquo;s own files and one echo request that proves the exit address differs from yours.</p>';
@@ -4546,7 +4636,7 @@ export async function scan(input, env, timing = null) {
 </div></footer>
 </div>
 <!-- Bump both ?v= when editing: the files are cached for a week. -->
-<script src="scanner-private.js?v=6" type="module"></script>
+<script src="scanner-private.js?v=8" type="module"></script>
 <script src="scanner.js?v=98" type="module"></script>
 </body>
 </html>

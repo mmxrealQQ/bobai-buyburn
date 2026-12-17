@@ -9,6 +9,7 @@ export const AR = {
   'Not private: the tunnel did not come up. Nothing was sent directly. Switch off to read directly.': 'غير خاص: لم يكتمل النفق. لم يُرسل شيء مباشرة. أوقف المفتاح للقراءة مباشرة.',
   'Not private: no exit of the mixnet answered in time. Nothing was sent directly. Switch off to read directly.': 'غير خاص: لم يُجب أي مخرج من شبكة mixnet في الوقت المحدد. لم يُرسل شيء مباشرة. أوقف المفتاح للقراءة مباشرة.',
   'Not private: the mixnet reports it cannot route right now. Nothing was sent directly. Switch off to read directly.': 'غير خاص: شبكة mixnet تفيد بأنها لا تستطيع التوجيه الآن. لم يُرسل شيء مباشرة. أوقف المفتاح للقراءة مباشرة.',
+  'The tunnel stopped answering. Connecting another one; reads wait until its route is proven.': 'توقف النفق عن الاستجابة. جارٍ الاتصال بنفق آخر؛ القراءات تنتظر حتى يثبت مساره.',
   'On. The far side sees a mixnet exit, not you.': 'يعمل. الطرف الآخر يرى مخرج الشبكة، لا أنت.',
   'Exit': 'المخرج',
   'Reads': 'القراءات',

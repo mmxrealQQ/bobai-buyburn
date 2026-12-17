@@ -3,14 +3,14 @@
   "contract": "0x8004BAa17C55a88189AE136b182e5fdA19dE9b63",
   "identity_registry": "0x8004A169FB4a3325136EB29fA0ceB6D2e539a432",
   "chain": "eip155:56",
-  "measured_at": "2026-12-16T06:42:46.906Z",
+  "measured_at": "2026-12-17T06:01:40.906Z",
   "population": {
-    "asked": 1014,
+    "asked": 1013,
     "source": "every agent that answered in the last scan, plus everything hireable here"
   },
   "rated": {
-    "agents": 382,
-    "attestations": 21104,
+    "agents": 381,
+    "attestations": 21098,
     "distinct_raters": 82,
     "unreadable": 0
   },
@@ -426,8 +426,8 @@
     },
     {
       "address": "0xc7F5cdC8dd028E0b9aF2cA9d3891F135b23f4B92",
-      "attestations": 45,
-      "agents": 12,
+      "attestations": 41,
+      "agents": 11,
       "tags": [
         "uptime",
         "responseTime"
@@ -502,17 +502,6 @@
       ]
     },
     {
-      "address": "0x73809F69916FcF7Ddc5BB1315fBdf96A569a5963",
-      "attestations": 5,
-      "agents": 4,
-      "tags": [
-        "starred",
-        "responseTime",
-        "checkup",
-        "responsetime"
-      ]
-    },
-    {
       "address": "0xC71A15Fcb1149254F97059F6cf3f6Ed43990ebd4",
       "attestations": 4,
       "agents": 4,
@@ -558,6 +547,17 @@
       "agents": 4,
       "tags": [
         "starred"
+      ]
+    },
+    {
+      "address": "0x73809F69916FcF7Ddc5BB1315fBdf96A569a5963",
+      "attestations": 4,
+      "agents": 3,
+      "tags": [
+        "starred",
+        "responseTime",
+        "checkup",
+        "responsetime"
       ]
     },
     {
@@ -609,14 +609,6 @@
       "agents": 3,
       "tags": [
         "starred"
-      ]
-    },
-    {
-      "address": "0x4Cda2a93054F2Ab639b4A95C261874a77A0Af6FA",
-      "attestations": 3,
-      "agents": 3,
-      "tags": [
-        "uptime"
       ]
     },
     {
@@ -674,6 +666,14 @@
       "agents": 1,
       "tags": [
         "outcome:partially"
+      ]
+    },
+    {
+      "address": "0x4Cda2a93054F2Ab639b4A95C261874a77A0Af6FA",
+      "attestations": 2,
+      "agents": 2,
+      "tags": [
+        "uptime"
       ]
     },
     {
@@ -107138,46 +107138,6 @@
       "rated_by_this_marketplace": false
     },
     {
-      "id": 269233,
-      "name": "BNB Grid Trader (test)",
-      "raters": 3,
-      "latest": {
-        "uptime": [
-          {
-            "client": "0x4Cda2a93054F2Ab639b4A95C261874a77A0Af6FA",
-            "value": 100,
-            "unit": "%",
-            "window": "grid",
-            "index": 1
-          },
-          {
-            "client": "0xc7F5cdC8dd028E0b9aF2cA9d3891F135b23f4B92",
-            "value": 100,
-            "unit": "%",
-            "window": "7d",
-            "index": 3
-          }
-        ],
-        "responseTime": [
-          {
-            "client": "0x73809F69916FcF7Ddc5BB1315fBdf96A569a5963",
-            "value": 176,
-            "unit": "ms",
-            "window": "4m",
-            "index": 1
-          },
-          {
-            "client": "0xc7F5cdC8dd028E0b9aF2cA9d3891F135b23f4B92",
-            "value": 336,
-            "unit": "ms",
-            "window": "7d",
-            "index": 4
-          }
-        ]
-      },
-      "rated_by_this_marketplace": true
-    },
-    {
       "id": 304493,
       "name": "Brain on BNB — Venus Yield Ranking",
       "raters": 5,
@@ -107468,32 +107428,6 @@
       "rated_by_this_marketplace": false
     },
     {
-      "id": 266933,
-      "name": "BNB Lending Guardian",
-      "raters": 1,
-      "latest": {
-        "uptime": [
-          {
-            "client": "0xc7F5cdC8dd028E0b9aF2cA9d3891F135b23f4B92",
-            "value": 98.56,
-            "unit": "%",
-            "window": "9d",
-            "index": 4
-          }
-        ],
-        "responseTime": [
-          {
-            "client": "0xc7F5cdC8dd028E0b9aF2cA9d3891F135b23f4B92",
-            "value": 237,
-            "unit": "ms",
-            "window": "9d",
-            "index": 5
-          }
-        ]
-      },
-      "rated_by_this_marketplace": false
-    },
-    {
       "id": 265876,
       "name": "BNB Yield Optimizer",
       "raters": 1,
@@ -107511,6 +107445,32 @@
           {
             "client": "0xc7F5cdC8dd028E0b9aF2cA9d3891F135b23f4B92",
             "value": 305,
+            "unit": "ms",
+            "window": "9d",
+            "index": 5
+          }
+        ]
+      },
+      "rated_by_this_marketplace": false
+    },
+    {
+      "id": 266933,
+      "name": "BNB Lending Guardian",
+      "raters": 1,
+      "latest": {
+        "uptime": [
+          {
+            "client": "0xc7F5cdC8dd028E0b9aF2cA9d3891F135b23f4B92",
+            "value": 98.56,
+            "unit": "%",
+            "window": "9d",
+            "index": 4
+          }
+        ],
+        "responseTime": [
+          {
+            "client": "0xc7F5cdC8dd028E0b9aF2cA9d3891F135b23f4B92",
+            "value": 237,
             "unit": "ms",
             "window": "9d",
             "index": 5
@@ -108478,23 +108438,6 @@
       "rated_by_this_marketplace": false
     },
     {
-      "id": 14,
-      "name": "BTCAI",
-      "raters": 1,
-      "latest": {
-        "get top 1 rank >": [
-          {
-            "client": "0x397558E5D63a894934362E5c3C33Ab5d0170c228",
-            "value": 100,
-            "unit": "",
-            "window": "t.me/agent_bldr",
-            "index": 1
-          }
-        ]
-      },
-      "rated_by_this_marketplace": false
-    },
-    {
       "id": 7,
       "name": "NAMEAI",
       "raters": 1,
@@ -108529,6 +108472,23 @@
       "rated_by_this_marketplace": false
     },
     {
+      "id": 14,
+      "name": "BTCAI",
+      "raters": 1,
+      "latest": {
+        "get top 1 rank >": [
+          {
+            "client": "0x397558E5D63a894934362E5c3C33Ab5d0170c228",
+            "value": 100,
+            "unit": "",
+            "window": "t.me/agent_bldr",
+            "index": 1
+          }
+        ]
+      },
+      "rated_by_this_marketplace": false
+    },
+    {
       "id": 16,
       "name": "AGENTAI",
       "raters": 1,
@@ -108546,8 +108506,8 @@
       "rated_by_this_marketplace": false
     },
     {
-      "id": 18,
-      "name": "TIMEAI",
+      "id": 17,
+      "name": "BIGAI",
       "raters": 1,
       "latest": {
         "get top 1 rank >": [
@@ -108563,8 +108523,8 @@
       "rated_by_this_marketplace": false
     },
     {
-      "id": 17,
-      "name": "BIGAI",
+      "id": 18,
+      "name": "TIMEAI",
       "raters": 1,
       "latest": {
         "get top 1 rank >": [
@@ -108665,8 +108625,8 @@
       "rated_by_this_marketplace": false
     },
     {
-      "id": 95,
-      "name": "botai",
+      "id": 97,
+      "name": "8004AI",
       "raters": 1,
       "latest": {
         "get top 1 rank >": [
@@ -108682,8 +108642,8 @@
       "rated_by_this_marketplace": false
     },
     {
-      "id": 97,
-      "name": "8004AI",
+      "id": 95,
+      "name": "botai",
       "raters": 1,
       "latest": {
         "get top 1 rank >": [
@@ -108852,8 +108812,8 @@
       "rated_by_this_marketplace": false
     },
     {
-      "id": 128,
-      "name": "TWO1AI",
+      "id": 129,
+      "name": "AGENTSAI",
       "raters": 1,
       "latest": {
         "get top 1 rank >": [
@@ -108869,8 +108829,8 @@
       "rated_by_this_marketplace": false
     },
     {
-      "id": 129,
-      "name": "AGENTSAI",
+      "id": 128,
+      "name": "TWO1AI",
       "raters": 1,
       "latest": {
         "get top 1 rank >": [
@@ -109294,23 +109254,6 @@
       "rated_by_this_marketplace": false
     },
     {
-      "id": 368122,
-      "name": "Ballast Risk Desk",
-      "raters": 1,
-      "latest": {
-        "ballast-guard": [
-          {
-            "client": "0x1049E94c5Bc186f0495C5c04EAe80FD0eaFCBcD8",
-            "value": 100,
-            "unit": "",
-            "window": "window",
-            "index": 1
-          }
-        ]
-      },
-      "rated_by_this_marketplace": false
-    },
-    {
       "id": 368707,
       "name": "Agentic DCA Agent 2 by 4LPHA",
       "raters": 1,
@@ -109321,6 +109264,23 @@
             "value": 100,
             "unit": "",
             "window": null,
+            "index": 1
+          }
+        ]
+      },
+      "rated_by_this_marketplace": false
+    },
+    {
+      "id": 368122,
+      "name": "Ballast Risk Desk",
+      "raters": 1,
+      "latest": {
+        "ballast-guard": [
+          {
+            "client": "0x1049E94c5Bc186f0495C5c04EAe80FD0eaFCBcD8",
+            "value": 100,
+            "unit": "",
+            "window": "window",
             "index": 1
           }
         ]

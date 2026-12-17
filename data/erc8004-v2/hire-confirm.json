@@ -1,7 +1,7 @@
 {
   "what_this_is": "What happened when every agent offered on /registry was asked for a price over ERC-8183. Only the negotiation step was sent; no skill was invoked.",
-  "measured_at": "2026-12-16T07:00:07.998Z",
-  "asked": 54,
+  "measured_at": "2026-12-17T06:20:13.118Z",
+  "asked": 50,
   "quoted": 24,
   "agents": [
     {
@@ -66,16 +66,6 @@
       "reason": "The deployment could not be found on Vercel."
     },
     {
-      "id": 265375,
-      "label": "BNB LP Range Rebalancer",
-      "category": "rebalancing",
-      "ours": false,
-      "quotes": false,
-      "price": null,
-      "endpoint": "https://bnb-lp.172-104-171-139.nip.io/a2a",
-      "reason": "its card could not be read; the conventional /a2a path then answered HTTP 522 text/plain, which is not an A2A reply"
-    },
-    {
       "id": 340471,
       "label": "Hevo Rebalance",
       "category": "rebalancing",
@@ -84,16 +74,6 @@
       "price": "8 $U",
       "endpoint": "https://hevo-rebalance.fly.dev/",
       "reason": null
-    },
-    {
-      "id": 265876,
-      "label": "BNB Yield Optimizer",
-      "category": "rebalancing",
-      "ours": false,
-      "quotes": false,
-      "price": null,
-      "endpoint": "https://bnb-yield.172-104-171-139.nip.io/a2a",
-      "reason": "the endpoint given for it answered HTTP 522 text/plain, which is not an A2A reply"
     },
     {
       "id": 331131,
@@ -358,16 +338,6 @@
       "example_task": "{\"pools\":{\"pcs-wbnb-usdt\":{\"apyPct\":12.5,\"tvlUsd\":50000000,\"riskScore\":2},\"venus-usdt\":{\"apyPct\":6.1,\"tvlUsd\":200000000,\"riskScore\":1},\"new-farm\":{\"apyPct\":80,\"tvlUsd\":400000,\"riskScore\":5}},\"capitalUsd\":10000,\"maxPerPoolPct\":40}"
     },
     {
-      "id": 265876,
-      "label": "BNB Yield Optimizer",
-      "category": "yield-optimization",
-      "ours": false,
-      "quotes": false,
-      "price": null,
-      "endpoint": "https://bnb-yield.172-104-171-139.nip.io/a2a",
-      "reason": "the endpoint given for it answered HTTP 522 text/plain, which is not an A2A reply"
-    },
-    {
       "id": 340532,
       "label": "Hevo Yield",
       "category": "yield-optimization",
@@ -507,16 +477,6 @@
       "price": null,
       "endpoint": "https://agentcensus.xyz/a2a",
       "reason": "its card could not be read; the conventional /a2a path then answered HTTP 404 text/html, which is not an A2A reply"
-    },
-    {
-      "id": 266933,
-      "label": "BNB Lending Guardian",
-      "category": "health-factor",
-      "ours": false,
-      "quotes": false,
-      "price": null,
-      "endpoint": "https://bnb-guardian.172-104-171-139.nip.io/a2a",
-      "reason": "the endpoint given for it answered HTTP 522 text/plain, which is not an A2A reply"
     },
     {
       "id": 345087,

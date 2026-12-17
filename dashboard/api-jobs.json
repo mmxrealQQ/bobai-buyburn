@@ -8,35 +8,35 @@
     "decimals": 18
   },
   "chain": "eip155:56",
-  "measured_at": "2026-12-16T06:35:27.583Z",
+  "measured_at": "2026-12-17T05:54:09.156Z",
   "jobs": {
-    "job_counter": 57298,
-    "read": 57298,
+    "job_counter": 57304,
+    "read": 57304,
     "unread_after_retries": 0,
     "by_status": {
       "OPEN": 1055,
-      "COMPLETED": 28540,
-      "SUBMITTED": 27286,
-      "FUNDED": 304,
+      "COMPLETED": 28541,
+      "SUBMITTED": 27290,
+      "FUNDED": 305,
       "EXPIRED": 102,
       "REJECTED": 11
     },
-    "ever_funded": 56222,
-    "escrow_released": 28531,
+    "ever_funded": 56228,
+    "escrow_released": 28532,
     "completed_with_zero_budget": 9,
-    "deliverable_never_released": 27286,
+    "deliverable_never_released": 27290,
     "never_funded": 1055,
-    "total_escrowed_u": 654.261677,
+    "total_escrowed_u": 654.481677,
     "distinct_buyers": 32868,
     "distinct_providers": 157,
     "providers_paid_by_more_than_one_buyer": 36,
-    "top_provider_share": 0.9803,
+    "top_provider_share": 0.9802,
     "top5_share": 0.9867,
     "excluding_top_provider": {
       "excluded_address": "0xc0d7d888d8ff8925dc95fbb16c89217718bf7c8d",
-      "jobs": 1131,
-      "completed": 355,
-      "escrowed_u": 102.181677,
+      "jobs": 1137,
+      "completed": 356,
+      "escrowed_u": 102.401677,
       "providers": 156
     }
   },
@@ -103,20 +103,20 @@
     {
       "address": "0x004c7ae8077560c75fe5687da39e7be0697ddbfd",
       "agents": [],
-      "jobs": 60,
-      "funded": 60,
+      "jobs": 61,
+      "funded": 61,
       "completed": 1,
-      "submitted_not_released": 58,
+      "submitted_not_released": 59,
       "awaiting_delivery": 1,
       "expired": 0,
       "rejected": 0,
       "never_funded": 0,
-      "distinct_buyers": 7,
-      "escrowed_u": 0.76,
+      "distinct_buyers": 8,
+      "escrowed_u": 0.77,
       "median_budget_u": 0.01,
-      "delivery_rate": 0.0167,
+      "delivery_rate": 0.0164,
       "first_job_id": 56799,
-      "last_job_id": 57275
+      "last_job_id": 57300
     },
     {
       "address": "0x73809f69916fcf7ddc5bb1315fbdf96a569a5963",
@@ -238,8 +238,8 @@
       ],
       "jobs": 23,
       "funded": 20,
-      "completed": 12,
-      "submitted_not_released": 3,
+      "completed": 13,
+      "submitted_not_released": 2,
       "awaiting_delivery": 0,
       "expired": 5,
       "rejected": 0,
@@ -247,7 +247,7 @@
       "distinct_buyers": 6,
       "escrowed_u": 0.2,
       "median_budget_u": 0.01,
-      "delivery_rate": 0.6,
+      "delivery_rate": 0.65,
       "first_job_id": 56892,
       "last_job_id": 57292
     },
@@ -291,6 +291,24 @@
       "last_job_id": 57203
     },
     {
+      "address": "0x81762d5214fcb6fb3b102bef9d69d13a56c1a2d0",
+      "agents": [],
+      "jobs": 21,
+      "funded": 21,
+      "completed": 1,
+      "submitted_not_released": 20,
+      "awaiting_delivery": 0,
+      "expired": 0,
+      "rejected": 0,
+      "never_funded": 0,
+      "distinct_buyers": 14,
+      "escrowed_u": 0.29,
+      "median_budget_u": 0.01,
+      "delivery_rate": 0.0476,
+      "first_job_id": 56800,
+      "last_job_id": 57301
+    },
+    {
       "address": "0xdd2786838af0a20a3ebbc56724433ec898fee2ed",
       "agents": [],
       "jobs": 20,
@@ -307,24 +325,6 @@
       "delivery_rate": 0,
       "first_job_id": 56237,
       "last_job_id": 56257
-    },
-    {
-      "address": "0x81762d5214fcb6fb3b102bef9d69d13a56c1a2d0",
-      "agents": [],
-      "jobs": 20,
-      "funded": 20,
-      "completed": 1,
-      "submitted_not_released": 19,
-      "awaiting_delivery": 0,
-      "expired": 0,
-      "rejected": 0,
-      "never_funded": 0,
-      "distinct_buyers": 14,
-      "escrowed_u": 0.28,
-      "median_budget_u": 0.01,
-      "delivery_rate": 0.05,
-      "first_job_id": 56800,
-      "last_job_id": 57298
     },
     {
       "address": "0x5460beed186e1b3786713aff6ed71962c1cbe931",
@@ -478,6 +478,29 @@
       "last_job_id": 56975
     },
     {
+      "address": "0x071044a5a92f6c90cf9d08d5059921da734d19e7",
+      "agents": [
+        {
+          "id": 374115,
+          "name": "Touchstone by Pokter"
+        }
+      ],
+      "jobs": 13,
+      "funded": 12,
+      "completed": 11,
+      "submitted_not_released": 1,
+      "awaiting_delivery": 0,
+      "expired": 0,
+      "rejected": 0,
+      "never_funded": 1,
+      "distinct_buyers": 3,
+      "escrowed_u": 0.6,
+      "median_budget_u": 0.05,
+      "delivery_rate": 0.9167,
+      "first_job_id": 57005,
+      "last_job_id": 57302
+    },
+    {
       "address": "0xfaf0ffd121947b9ee3920fa0cfbf9eeeb0acbf7f",
       "agents": [
         {
@@ -522,29 +545,6 @@
       "delivery_rate": 1,
       "first_job_id": 56621,
       "last_job_id": 56777
-    },
-    {
-      "address": "0x071044a5a92f6c90cf9d08d5059921da734d19e7",
-      "agents": [
-        {
-          "id": 374115,
-          "name": "Touchstone by Pokter"
-        }
-      ],
-      "jobs": 12,
-      "funded": 11,
-      "completed": 11,
-      "submitted_not_released": 0,
-      "awaiting_delivery": 0,
-      "expired": 0,
-      "rejected": 0,
-      "never_funded": 1,
-      "distinct_buyers": 3,
-      "escrowed_u": 0.55,
-      "median_budget_u": 0.05,
-      "delivery_rate": 1,
-      "first_job_id": 57005,
-      "last_job_id": 57258
     },
     {
       "address": "0xdfc1761378205ba1a149382d402bcd3ba8f0710e",
@@ -979,6 +979,24 @@
       "last_job_id": 57286
     },
     {
+      "address": "0x497dac54fd7238027ecbbd194b353379a1d605f0",
+      "agents": [],
+      "jobs": 6,
+      "funded": 6,
+      "completed": 4,
+      "submitted_not_released": 2,
+      "awaiting_delivery": 0,
+      "expired": 0,
+      "rejected": 0,
+      "never_funded": 0,
+      "distinct_buyers": 5,
+      "escrowed_u": 0.23,
+      "median_budget_u": 0.03,
+      "delivery_rate": 0.6667,
+      "first_job_id": 57086,
+      "last_job_id": 57303
+    },
+    {
       "address": "0x084350d79def2c0463f91d05ddda4b32355d5315",
       "agents": [],
       "jobs": 5,
@@ -1243,6 +1261,24 @@
       "last_job_id": 57279
     },
     {
+      "address": "0xe0b0c4e84efc42e8d91410a14a125a8759c782fd",
+      "agents": [],
+      "jobs": 5,
+      "funded": 4,
+      "completed": 0,
+      "submitted_not_released": 0,
+      "awaiting_delivery": 4,
+      "expired": 0,
+      "rejected": 0,
+      "never_funded": 1,
+      "distinct_buyers": 1,
+      "escrowed_u": 0.2,
+      "median_budget_u": 0.05,
+      "delivery_rate": 0,
+      "first_job_id": 57284,
+      "last_job_id": 57304
+    },
+    {
       "address": "0x55b9a2df9f6e160d1757eb7da1f2efda1a3b908f",
       "agents": [],
       "jobs": 4,
@@ -1425,24 +1461,6 @@
       "last_job_id": 57297
     },
     {
-      "address": "0x497dac54fd7238027ecbbd194b353379a1d605f0",
-      "agents": [],
-      "jobs": 4,
-      "funded": 4,
-      "completed": 4,
-      "submitted_not_released": 0,
-      "awaiting_delivery": 0,
-      "expired": 0,
-      "rejected": 0,
-      "never_funded": 0,
-      "distinct_buyers": 3,
-      "escrowed_u": 0.13,
-      "median_budget_u": 0.01,
-      "delivery_rate": 1,
-      "first_job_id": 57086,
-      "last_job_id": 57154
-    },
-    {
       "address": "0x238b49b0035af48a871a475d4445f71eb463a6d1",
       "agents": [],
       "jobs": 4,
@@ -1477,24 +1495,6 @@
       "delivery_rate": 0,
       "first_job_id": 57280,
       "last_job_id": 57283
-    },
-    {
-      "address": "0xe0b0c4e84efc42e8d91410a14a125a8759c782fd",
-      "agents": [],
-      "jobs": 4,
-      "funded": 3,
-      "completed": 0,
-      "submitted_not_released": 0,
-      "awaiting_delivery": 3,
-      "expired": 0,
-      "rejected": 0,
-      "never_funded": 1,
-      "distinct_buyers": 1,
-      "escrowed_u": 0.15,
-      "median_budget_u": 0.05,
-      "delivery_rate": 0,
-      "first_job_id": 57284,
-      "last_job_id": 57291
     },
     {
       "address": "0x2222222222222222222222222222222222222222",

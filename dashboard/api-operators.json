@@ -1,10 +1,10 @@
 {
   "what_this_is": "The same census grouped by operator instead of by registry id. One entry per independent provider, with the number of registry ids it runs. This is the market view; api-agents.json is the complete one.",
-  "measured_at": "2026-12-16T06:35:10.158Z",
-  "registered_ids": 425119,
-  "reachable_ids": 1014,
-  "independent_operators": 135,
-  "operators_speaking_a_protocol": 54,
+  "measured_at": "2026-12-17T05:53:51.212Z",
+  "registered_ids": 425221,
+  "reachable_ids": 1010,
+  "independent_operators": 131,
+  "operators_speaking_a_protocol": 50,
   "note": "Grouped on the registrable domain of the first endpoint. Entries pointing at code or social hosts (github.com, x.com, t.me) are excluded — reachable, but not an agent endpoint. Ordering is by demonstrated capability, never by how many ids an operator registered.",
   "operators": [
     {
@@ -675,165 +675,6 @@
       ]
     },
     {
-      "operator": "bnb-guardian.172-104-171-139.nip.io",
-      "instances": 1,
-      "distinct_capabilities": 1,
-      "ids": [
-        266933
-      ],
-      "best_id": 266933,
-      "name": "BNB Lending Guardian",
-      "description": "Monitors Venus lending positions and protects against liquidation via automatic repayment.",
-      "image": null,
-      "speaks": [
-        "mcp",
-        "a2a"
-      ],
-      "endpoints": [
-        "https://bnb-guardian.172-104-171-139.nip.io/erc8183",
-        "https://bnb-guardian.172-104-171-139.nip.io/a2a",
-        "https://bnb-guardian.172-104-171-139.nip.io/mcp/",
-        "https://bnb-guardian.172-104-171-139.nip.io/status"
-      ],
-      "tools": [
-        {
-          "name": "get_status",
-          "description": "Current picture: health factor, risk band, stress curve and whether the\n    agent can protect this position. Reads any address."
-        },
-        {
-          "name": "get_metadata",
-          "description": "What this agent is, which protocols it supports, and its on-chain identity."
-        },
-        {
-          "name": "get_strategy",
-          "description": "The declared strategy, the health-factor thresholds, the funding order and\n    the risk controls currently in force."
-        },
-        {
-          "name": "get_position",
-          "description": "Every Venus market the account touches, priced and weighted.\n\n    Includes markets outside this agent's registry: they count toward the health\n    factor and ar"
-        },
-        {
-          "name": "get_pools",
-          "description": "Every Venus pool the account touches, assessed SEPARATELY.\n\n    Venus Core and each Isolated Pool are separate risk silos: collateral in one\n    does not back a"
-        },
-        {
-          "name": "get_risk",
-          "description": "Health factor, liquidation price, distance to liquidation, and the\n    repayment that would restore a safe level."
-        },
-        {
-          "name": "get_stress_test",
-          "description": "What a collateral price fall would do to the health factor.\n\n    The forward-looking half of the agent: at which simulated drop the position\n    becomes CRITICA"
-        },
-        {
-          "name": "get_performance",
-          "description": "Protection counts, gas spent, and the rolling 24-hour realised cost."
-        },
-        {
-          "name": "get_transactions",
-          "description": "The audit trail (spec section 19), newest first."
-        },
-        {
-          "name": "get_chain_info",
-          "description": "Network, block height, gas price, BNB price, and how far the Venus oracle\n    and PancakeSwap spot disagree."
-        },
-        {
-          "name": "monitor_now",
-          "description": "Re-read the position from chain and re-assess it right now.\n\n    Changes no position and signs nothing.\n\n    REQUIRES AN API KEY — it is a dozen chain reads per"
-        },
-        {
-          "name": "simulate_protection",
-          "description": "Show what protecting this position WOULD do, without executing.\n\n    Equivalent to ``POST /protect?dry_run=true``. This is the closest a model can\n    get to pr"
-        },
-        {
-          "name": "pause",
-          "description": "Emergency stop. Refuses all further swaps and repayments; monitoring\n    continues.\n\n    The only state-changing tool exposed, and exposed with a caveat worth s"
-        }
-      ],
-      "skills": [
-        "negotiate",
-        "notify_funded"
-      ],
-      "agent_card": "https://bnb-guardian.172-104-171-139.nip.io/.well-known/agent-card.json",
-      "trust_models": [
-        "reputation"
-      ]
-    },
-    {
-      "operator": "bnb-yield.172-104-171-139.nip.io",
-      "instances": 1,
-      "distinct_capabilities": 1,
-      "ids": [
-        265876
-      ],
-      "best_id": 265876,
-      "name": "BNB Yield Optimizer",
-      "description": "Scans BSC lending and liquidity protocols, calculates risk-adjusted yield, and migrates capital when the improvement is economically meaningful.",
-      "image": null,
-      "speaks": [
-        "mcp",
-        "a2a"
-      ],
-      "endpoints": [
-        "https://bnb-yield.172-104-171-139.nip.io/erc8183",
-        "https://bnb-yield.172-104-171-139.nip.io/a2a",
-        "https://bnb-yield.172-104-171-139.nip.io/mcp/"
-      ],
-      "tools": [
-        {
-          "name": "get_status",
-          "description": "Current state: capital, held position, best opportunity, last scan."
-        },
-        {
-          "name": "get_metadata",
-          "description": "What this agent is, which protocols it supports, and its on-chain identity."
-        },
-        {
-          "name": "get_strategy",
-          "description": "The declared strategy and the risk controls currently in force."
-        },
-        {
-          "name": "get_opportunities",
-          "description": "Opportunities from the LAST scan, with risk scores. Does not re-scan —\n    use ``scan_protocols`` for fresh data."
-        },
-        {
-          "name": "get_positions",
-          "description": "What the agent currently holds. This is the AGENT'S OWN capital — it\n    custodies nothing on anyone else's behalf."
-        },
-        {
-          "name": "get_performance",
-          "description": "Migration counts and cumulative gas, derived from the audit log."
-        },
-        {
-          "name": "get_transactions",
-          "description": "The audit trail (spec section 13), newest first."
-        },
-        {
-          "name": "get_chain_info",
-          "description": "Network, block height, gas price and the native token price."
-        },
-        {
-          "name": "scan_protocols",
-          "description": "Read Venus and PancakeSwap live and re-score every opportunity.\n\n    Reads chain and subgraph state; changes no position and signs nothing.\n    Takes roughly 20"
-        },
-        {
-          "name": "simulate_rebalance",
-          "description": "Evaluate the migration rule and return the decision WITHOUT executing.\n\n    Equivalent to ``POST /rebalance?dry_run=true``. This is the closest a model\n    can "
-        },
-        {
-          "name": "pause",
-          "description": "Emergency stop. Refuses all further migrations; scanning continues.\n\n    The only state-changing tool exposed, because it fails SAFE — the worst a\n    hostile p"
-        }
-      ],
-      "skills": [
-        "negotiate",
-        "notify_funded"
-      ],
-      "agent_card": "https://bnb-yield.172-104-171-139.nip.io/.well-known/agent-card.json",
-      "trust_models": [
-        "reputation"
-      ]
-    },
-    {
       "operator": "bothire.io",
       "instances": 1,
       "distinct_capabilities": 1,
@@ -945,8 +786,11 @@
         123759,
         123764,
         123765,
+        123767,
+        123941,
         124183,
         124208,
+        124242,
         124482,
         124595,
         124647,
@@ -958,10 +802,7 @@
         126101,
         126288,
         126392,
-        126473,
-        126708,
-        126745,
-        126886
+        126473
       ],
       "best_id": 116171,
       "name": "Moments",
@@ -1798,50 +1639,6 @@
       ],
       "trust_models": [
         "reputation"
-      ]
-    },
-    {
-      "operator": "bnb-grid.172-104-171-139.nip.io",
-      "instances": 1,
-      "distinct_capabilities": 1,
-      "ids": [
-        269233
-      ],
-      "best_id": 269233,
-      "name": "BNB Grid Trader (test)",
-      "description": "ERC-8183 seller agent (bnbGridTrader-agent) — negotiate + notify_funded over A2A.",
-      "image": null,
-      "speaks": [
-        "a2a"
-      ],
-      "endpoints": [
-        "https://bnb-grid.172-104-171-139.nip.io/.well-known/agent-card.json"
-      ],
-      "skills": [
-        "Negotiate an ERC-8183 job",
-        "Notify the seller a job is funded (request delivery)"
-      ]
-    },
-    {
-      "operator": "bnb-lp.172-104-171-139.nip.io",
-      "instances": 1,
-      "distinct_capabilities": 1,
-      "ids": [
-        265375
-      ],
-      "best_id": 265375,
-      "name": "BNB LP Range Rebalancer",
-      "description": "ERC-8183 seller agent (bnbLpRangeRebalancer-agent) — negotiate + notify_funded over A2A.",
-      "image": null,
-      "speaks": [
-        "a2a"
-      ],
-      "endpoints": [
-        "https://bnb-lp.172-104-171-139.nip.io/.well-known/agent-card.json"
-      ],
-      "skills": [
-        "Negotiate an ERC-8183 job",
-        "Notify the seller a job is funded (request delivery)"
       ]
     },
     {

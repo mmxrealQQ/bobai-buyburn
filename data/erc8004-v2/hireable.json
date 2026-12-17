@@ -1,5 +1,5 @@
 {
-  "measured_at": "2026-12-16T06:35:10.158Z",
+  "measured_at": "2026-12-17T05:53:51.212Z",
   "agents": [
     {
       "id": 374113,
@@ -40,12 +40,6 @@
       "ours": false
     },
     {
-      "id": 265375,
-      "label": "BNB LP Range Rebalancer",
-      "category": "rebalancing",
-      "ours": false
-    },
-    {
       "id": 340471,
       "label": "Hevo Rebalance",
       "category": "rebalancing",
@@ -60,12 +54,6 @@
     {
       "id": 324818,
       "label": "RangeReset",
-      "category": "rebalancing",
-      "ours": false
-    },
-    {
-      "id": 265876,
-      "label": "BNB Yield Optimizer",
       "category": "rebalancing",
       "ours": false
     },
@@ -223,12 +211,6 @@
       "ours": false
     },
     {
-      "id": 265876,
-      "label": "BNB Yield Optimizer",
-      "category": "yield-optimization",
-      "ours": false
-    },
-    {
       "id": 345086,
       "label": "GuardRail Yield Router",
       "category": "yield-optimization",
@@ -304,12 +286,6 @@
     {
       "id": 270183,
       "label": "AgentCensus Health Factor Monitor",
-      "category": "health-factor",
-      "ours": false
-    },
-    {
-      "id": 266933,
-      "label": "BNB Lending Guardian",
       "category": "health-factor",
       "ours": false
     },

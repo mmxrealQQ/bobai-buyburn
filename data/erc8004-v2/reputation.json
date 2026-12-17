@@ -3,14 +3,14 @@
  "contract": "0x8004BAa17C55a88189AE136b182e5fdA19dE9b63",
  "identity_registry": "0x8004A169FB4a3325136EB29fA0ceB6D2e539a432",
  "chain": "eip155:56",
- "measured_at": "2026-12-16T06:42:46.906Z",
+ "measured_at": "2026-12-17T06:01:40.906Z",
  "population": {
-  "asked": 1014,
+  "asked": 1013,
   "source": "every agent that answered in the last scan, plus everything hireable here"
  },
  "rated": {
-  "agents": 382,
-  "attestations": 21104,
+  "agents": 381,
+  "attestations": 21098,
   "distinct_raters": 82,
   "unreadable": 0
  },
@@ -127,13 +127,13 @@
    "tag": "uptime",
    "operational": true,
    "unit": "%",
-   "attestations": 35,
-   "agents": 17,
+   "attestations": 32,
+   "agents": 16,
    "min": 0,
    "median": 100,
    "max": 100,
    "most_common": 100,
-   "most_common_share": 0.6857
+   "most_common_share": 0.6563
   },
   {
    "tag": "trust",
@@ -146,18 +146,6 @@
    "max": 85,
    "most_common": 85,
    "most_common_share": 0.8966
-  },
-  {
-   "tag": "responseTime",
-   "operational": true,
-   "unit": "ms",
-   "attestations": 21,
-   "agents": 12,
-   "min": 176,
-   "median": 305,
-   "max": 1126,
-   "most_common": 236,
-   "most_common_share": 0.1429
   },
   {
    "tag": "reachable",
@@ -182,6 +170,18 @@
    "max": 100,
    "most_common": 100,
    "most_common_share": 1
+  },
+  {
+   "tag": "responseTime",
+   "operational": true,
+   "unit": "ms",
+   "attestations": 18,
+   "agents": 11,
+   "min": 189,
+   "median": 305,
+   "max": 1126,
+   "most_common": 236,
+   "most_common_share": 0.1667
   },
   {
    "tag": "erc8183-delivery",
@@ -848,8 +848,8 @@
   },
   {
    "address": "0xc7F5cdC8dd028E0b9aF2cA9d3891F135b23f4B92",
-   "attestations": 45,
-   "agents": 12,
+   "attestations": 41,
+   "agents": 11,
    "tags": [
     "uptime",
     "responseTime"
@@ -924,17 +924,6 @@
    ]
   },
   {
-   "address": "0x73809F69916FcF7Ddc5BB1315fBdf96A569a5963",
-   "attestations": 5,
-   "agents": 4,
-   "tags": [
-    "starred",
-    "responseTime",
-    "checkup",
-    "responsetime"
-   ]
-  },
-  {
    "address": "0xC71A15Fcb1149254F97059F6cf3f6Ed43990ebd4",
    "attestations": 4,
    "agents": 4,
@@ -980,6 +969,17 @@
    "agents": 4,
    "tags": [
     "starred"
+   ]
+  },
+  {
+   "address": "0x73809F69916FcF7Ddc5BB1315fBdf96A569a5963",
+   "attestations": 4,
+   "agents": 3,
+   "tags": [
+    "starred",
+    "responseTime",
+    "checkup",
+    "responsetime"
    ]
   },
   {
@@ -1031,14 +1031,6 @@
    "agents": 3,
    "tags": [
     "starred"
-   ]
-  },
-  {
-   "address": "0x4Cda2a93054F2Ab639b4A95C261874a77A0Af6FA",
-   "attestations": 3,
-   "agents": 3,
-   "tags": [
-    "uptime"
    ]
   },
   {
@@ -1096,6 +1088,14 @@
    "agents": 1,
    "tags": [
     "outcome:partially"
+   ]
+  },
+  {
+   "address": "0x4Cda2a93054F2Ab639b4A95C261874a77A0Af6FA",
+   "attestations": 2,
+   "agents": 2,
+   "tags": [
+    "uptime"
    ]
   },
   {
@@ -1261,17 +1261,17 @@
  ],
  "checkable": {
   "what": "Attestations a third party could go and take again: uptime, response time, liveness. Everything else in this registry is a claim about an agent that cannot be falsified.",
-  "attestations": 66,
-  "agents": 24,
+  "attestations": 60,
+  "agents": 23,
   "tags": [
    "uptime",
    "responseTime",
    "liveness",
    "responsetime"
   ],
-  "share_of_all": 0.003127
+  "share_of_all": 0.002844
  },
- "multi_rated": 291,
+ "multi_rated": 290,
  "single_rated": 91,
  "agents": [
   {
@@ -341301,117 +341301,6 @@
    }
   },
   {
-   "id": 269233,
-   "name": "BNB Grid Trader (test)",
-   "clients": [
-    "0xc7F5cdC8dd028E0b9aF2cA9d3891F135b23f4B92",
-    "0x73809F69916FcF7Ddc5BB1315fBdf96A569a5963",
-    "0x4Cda2a93054F2Ab639b4A95C261874a77A0Af6FA"
-   ],
-   "feedback": [
-    {
-     "client": "0xc7F5cdC8dd028E0b9aF2cA9d3891F135b23f4B92",
-     "index": 1,
-     "value": 10000,
-     "decimals": 2,
-     "tag1": "uptime",
-     "tag2": "3d",
-     "revoked": false,
-     "number": 100,
-     "unit": "%"
-    },
-    {
-     "client": "0xc7F5cdC8dd028E0b9aF2cA9d3891F135b23f4B92",
-     "index": 2,
-     "value": 343,
-     "decimals": 0,
-     "tag1": "responseTime",
-     "tag2": "3d",
-     "revoked": false,
-     "number": 343,
-     "unit": "ms"
-    },
-    {
-     "client": "0xc7F5cdC8dd028E0b9aF2cA9d3891F135b23f4B92",
-     "index": 3,
-     "value": 10000,
-     "decimals": 2,
-     "tag1": "uptime",
-     "tag2": "7d",
-     "revoked": false,
-     "number": 100,
-     "unit": "%"
-    },
-    {
-     "client": "0xc7F5cdC8dd028E0b9aF2cA9d3891F135b23f4B92",
-     "index": 4,
-     "value": 336,
-     "decimals": 0,
-     "tag1": "responseTime",
-     "tag2": "7d",
-     "revoked": false,
-     "number": 336,
-     "unit": "ms"
-    },
-    {
-     "client": "0x73809F69916FcF7Ddc5BB1315fBdf96A569a5963",
-     "index": 1,
-     "value": 176,
-     "decimals": 0,
-     "tag1": "responseTime",
-     "tag2": "4m",
-     "revoked": false,
-     "number": 176,
-     "unit": "ms"
-    },
-    {
-     "client": "0x4Cda2a93054F2Ab639b4A95C261874a77A0Af6FA",
-     "index": 1,
-     "value": 10000,
-     "decimals": 2,
-     "tag1": "uptime",
-     "tag2": "grid",
-     "revoked": false,
-     "number": 100,
-     "unit": "%"
-    }
-   ],
-   "latest": {
-    "uptime": [
-     {
-      "client": "0x4Cda2a93054F2Ab639b4A95C261874a77A0Af6FA",
-      "value": 100,
-      "unit": "%",
-      "window": "grid",
-      "index": 1
-     },
-     {
-      "client": "0xc7F5cdC8dd028E0b9aF2cA9d3891F135b23f4B92",
-      "value": 100,
-      "unit": "%",
-      "window": "7d",
-      "index": 3
-     }
-    ],
-    "responseTime": [
-     {
-      "client": "0x73809F69916FcF7Ddc5BB1315fBdf96A569a5963",
-      "value": 176,
-      "unit": "ms",
-      "window": "4m",
-      "index": 1
-     },
-     {
-      "client": "0xc7F5cdC8dd028E0b9aF2cA9d3891F135b23f4B92",
-      "value": 336,
-      "unit": "ms",
-      "window": "7d",
-      "index": 4
-     }
-    ]
-   }
-  },
-  {
    "id": 304493,
    "name": "Brain on BNB — Venus Yield Ranking",
    "clients": [
@@ -342076,90 +341965,6 @@
    }
   },
   {
-   "id": 266933,
-   "name": "BNB Lending Guardian",
-   "clients": [
-    "0xc7F5cdC8dd028E0b9aF2cA9d3891F135b23f4B92"
-   ],
-   "feedback": [
-    {
-     "client": "0xc7F5cdC8dd028E0b9aF2cA9d3891F135b23f4B92",
-     "index": 1,
-     "value": 9651,
-     "decimals": 2,
-     "tag1": "uptime",
-     "tag2": "2d",
-     "revoked": false,
-     "number": 96.51,
-     "unit": "%"
-    },
-    {
-     "client": "0xc7F5cdC8dd028E0b9aF2cA9d3891F135b23f4B92",
-     "index": 2,
-     "value": 9790,
-     "decimals": 2,
-     "tag1": "uptime",
-     "tag2": "5d",
-     "revoked": false,
-     "number": 97.9,
-     "unit": "%"
-    },
-    {
-     "client": "0xc7F5cdC8dd028E0b9aF2cA9d3891F135b23f4B92",
-     "index": 3,
-     "value": 261,
-     "decimals": 0,
-     "tag1": "responseTime",
-     "tag2": "5d",
-     "revoked": false,
-     "number": 261,
-     "unit": "ms"
-    },
-    {
-     "client": "0xc7F5cdC8dd028E0b9aF2cA9d3891F135b23f4B92",
-     "index": 4,
-     "value": 9856,
-     "decimals": 2,
-     "tag1": "uptime",
-     "tag2": "9d",
-     "revoked": false,
-     "number": 98.56,
-     "unit": "%"
-    },
-    {
-     "client": "0xc7F5cdC8dd028E0b9aF2cA9d3891F135b23f4B92",
-     "index": 5,
-     "value": 237,
-     "decimals": 0,
-     "tag1": "responseTime",
-     "tag2": "9d",
-     "revoked": false,
-     "number": 237,
-     "unit": "ms"
-    }
-   ],
-   "latest": {
-    "uptime": [
-     {
-      "client": "0xc7F5cdC8dd028E0b9aF2cA9d3891F135b23f4B92",
-      "value": 98.56,
-      "unit": "%",
-      "window": "9d",
-      "index": 4
-     }
-    ],
-    "responseTime": [
-     {
-      "client": "0xc7F5cdC8dd028E0b9aF2cA9d3891F135b23f4B92",
-      "value": 237,
-      "unit": "ms",
-      "window": "9d",
-      "index": 5
-     }
-    ]
-   }
-  },
-  {
    "id": 265876,
    "name": "BNB Yield Optimizer",
    "clients": [
@@ -342236,6 +342041,90 @@
      {
       "client": "0xc7F5cdC8dd028E0b9aF2cA9d3891F135b23f4B92",
       "value": 305,
+      "unit": "ms",
+      "window": "9d",
+      "index": 5
+     }
+    ]
+   }
+  },
+  {
+   "id": 266933,
+   "name": "BNB Lending Guardian",
+   "clients": [
+    "0xc7F5cdC8dd028E0b9aF2cA9d3891F135b23f4B92"
+   ],
+   "feedback": [
+    {
+     "client": "0xc7F5cdC8dd028E0b9aF2cA9d3891F135b23f4B92",
+     "index": 1,
+     "value": 9651,
+     "decimals": 2,
+     "tag1": "uptime",
+     "tag2": "2d",
+     "revoked": false,
+     "number": 96.51,
+     "unit": "%"
+    },
+    {
+     "client": "0xc7F5cdC8dd028E0b9aF2cA9d3891F135b23f4B92",
+     "index": 2,
+     "value": 9790,
+     "decimals": 2,
+     "tag1": "uptime",
+     "tag2": "5d",
+     "revoked": false,
+     "number": 97.9,
+     "unit": "%"
+    },
+    {
+     "client": "0xc7F5cdC8dd028E0b9aF2cA9d3891F135b23f4B92",
+     "index": 3,
+     "value": 261,
+     "decimals": 0,
+     "tag1": "responseTime",
+     "tag2": "5d",
+     "revoked": false,
+     "number": 261,
+     "unit": "ms"
+    },
+    {
+     "client": "0xc7F5cdC8dd028E0b9aF2cA9d3891F135b23f4B92",
+     "index": 4,
+     "value": 9856,
+     "decimals": 2,
+     "tag1": "uptime",
+     "tag2": "9d",
+     "revoked": false,
+     "number": 98.56,
+     "unit": "%"
+    },
+    {
+     "client": "0xc7F5cdC8dd028E0b9aF2cA9d3891F135b23f4B92",
+     "index": 5,
+     "value": 237,
+     "decimals": 0,
+     "tag1": "responseTime",
+     "tag2": "9d",
+     "revoked": false,
+     "number": 237,
+     "unit": "ms"
+    }
+   ],
+   "latest": {
+    "uptime": [
+     {
+      "client": "0xc7F5cdC8dd028E0b9aF2cA9d3891F135b23f4B92",
+      "value": 98.56,
+      "unit": "%",
+      "window": "9d",
+      "index": 4
+     }
+    ],
+    "responseTime": [
+     {
+      "client": "0xc7F5cdC8dd028E0b9aF2cA9d3891F135b23f4B92",
+      "value": 237,
       "unit": "ms",
       "window": "9d",
       "index": 5
@@ -344476,37 +344365,6 @@
    }
   },
   {
-   "id": 14,
-   "name": "BTCAI",
-   "clients": [
-    "0x397558E5D63a894934362E5c3C33Ab5d0170c228"
-   ],
-   "feedback": [
-    {
-     "client": "0x397558E5D63a894934362E5c3C33Ab5d0170c228",
-     "index": 1,
-     "value": 100,
-     "decimals": 0,
-     "tag1": "get top 1 rank >",
-     "tag2": "t.me/agent_bldr",
-     "revoked": false,
-     "number": 100,
-     "unit": ""
-    }
-   ],
-   "latest": {
-    "get top 1 rank >": [
-     {
-      "client": "0x397558E5D63a894934362E5c3C33Ab5d0170c228",
-      "value": 100,
-      "unit": "",
-      "window": "t.me/agent_bldr",
-      "index": 1
-     }
-    ]
-   }
-  },
-  {
    "id": 7,
    "name": "NAMEAI",
    "clients": [
@@ -344569,6 +344427,37 @@
    }
   },
   {
+   "id": 14,
+   "name": "BTCAI",
+   "clients": [
+    "0x397558E5D63a894934362E5c3C33Ab5d0170c228"
+   ],
+   "feedback": [
+    {
+     "client": "0x397558E5D63a894934362E5c3C33Ab5d0170c228",
+     "index": 1,
+     "value": 100,
+     "decimals": 0,
+     "tag1": "get top 1 rank >",
+     "tag2": "t.me/agent_bldr",
+     "revoked": false,
+     "number": 100,
+     "unit": ""
+    }
+   ],
+   "latest": {
+    "get top 1 rank >": [
+     {
+      "client": "0x397558E5D63a894934362E5c3C33Ab5d0170c228",
+      "value": 100,
+      "unit": "",
+      "window": "t.me/agent_bldr",
+      "index": 1
+     }
+    ]
+   }
+  },
+  {
    "id": 16,
    "name": "AGENTAI",
    "clients": [
@@ -344600,8 +344489,8 @@
    }
   },
   {
-   "id": 18,
-   "name": "TIMEAI",
+   "id": 17,
+   "name": "BIGAI",
    "clients": [
     "0x397558E5D63a894934362E5c3C33Ab5d0170c228"
    ],
@@ -344631,8 +344520,8 @@
    }
   },
   {
-   "id": 17,
-   "name": "BIGAI",
+   "id": 18,
+   "name": "TIMEAI",
    "clients": [
     "0x397558E5D63a894934362E5c3C33Ab5d0170c228"
    ],
@@ -344817,8 +344706,8 @@
    }
   },
   {
-   "id": 95,
-   "name": "botai",
+   "id": 97,
+   "name": "8004AI",
    "clients": [
     "0x397558E5D63a894934362E5c3C33Ab5d0170c228"
    ],
@@ -344848,8 +344737,8 @@
    }
   },
   {
-   "id": 97,
-   "name": "8004AI",
+   "id": 95,
+   "name": "botai",
    "clients": [
     "0x397558E5D63a894934362E5c3C33Ab5d0170c228"
    ],
@@ -345158,8 +345047,8 @@
    }
   },
   {
-   "id": 128,
-   "name": "TWO1AI",
+   "id": 129,
+   "name": "AGENTSAI",
    "clients": [
     "0x397558E5D63a894934362E5c3C33Ab5d0170c228"
    ],
@@ -345189,8 +345078,8 @@
    }
   },
   {
-   "id": 129,
-   "name": "AGENTSAI",
+   "id": 128,
+   "name": "TWO1AI",
    "clients": [
     "0x397558E5D63a894934362E5c3C33Ab5d0170c228"
    ],
@@ -345964,37 +345853,6 @@
    }
   },
   {
-   "id": 368122,
-   "name": "Ballast Risk Desk",
-   "clients": [
-    "0x1049E94c5Bc186f0495C5c04EAe80FD0eaFCBcD8"
-   ],
-   "feedback": [
-    {
-     "client": "0x1049E94c5Bc186f0495C5c04EAe80FD0eaFCBcD8",
-     "index": 1,
-     "value": 100,
-     "decimals": 0,
-     "tag1": "ballast-guard",
-     "tag2": "window",
-     "revoked": false,
-     "number": 100,
-     "unit": ""
-    }
-   ],
-   "latest": {
-    "ballast-guard": [
-     {
-      "client": "0x1049E94c5Bc186f0495C5c04EAe80FD0eaFCBcD8",
-      "value": 100,
-      "unit": "",
-      "window": "window",
-      "index": 1
-     }
-    ]
-   }
-  },
-  {
    "id": 368707,
    "name": "Agentic DCA Agent 2 by 4LPHA",
    "clients": [
@@ -346020,6 +345878,37 @@
       "value": 100,
       "unit": "",
       "window": null,
+      "index": 1
+     }
+    ]
+   }
+  },
+  {
+   "id": 368122,
+   "name": "Ballast Risk Desk",
+   "clients": [
+    "0x1049E94c5Bc186f0495C5c04EAe80FD0eaFCBcD8"
+   ],
+   "feedback": [
+    {
+     "client": "0x1049E94c5Bc186f0495C5c04EAe80FD0eaFCBcD8",
+     "index": 1,
+     "value": 100,
+     "decimals": 0,
+     "tag1": "ballast-guard",
+     "tag2": "window",
+     "revoked": false,
+     "number": 100,
+     "unit": ""
+    }
+   ],
+   "latest": {
+    "ballast-guard": [
+     {
+      "client": "0x1049E94c5Bc186f0495C5c04EAe80FD0eaFCBcD8",
+      "value": 100,
+      "unit": "",
+      "window": "window",
       "index": 1
      }
     ]

@@ -299,6 +299,18 @@ export async function secondRead(list,{own=BNB_RPCS,back=WITNESS_BACK}={}){
   }
   return last;
 }
+// The same witness for an agent: given a scan's answer (scanner-scan.js, `address` and `pool`), what the two nodes
+// said, in the words a reader of JSON needs. Never throws: a witness that cannot be asked is "unread", and the scan's
+// answer stands as it was. The command-line scan of the skill adds this as `secondRead`; the API answer does not
+// (the Worker's requests per scan are counted, and three more for every caller were not measured there).
+export async function secondReadOf(r,opts){
+  const what='The same reads (the token\'s supply, this pool, the pool that prices BNB) asked at ONE block of BNB Chain\'s own node and of the node the scan read from, compared word for word. same = both gave the same answers; differ = they did not, scan again before relying on the figures; unread = one of them did not answer at that block, so there is no second witness this time.';
+  try{
+    const w=await secondRead(witnessCalls({token:r.address,pool:r.pool?{kind:r.pool.kind,pair:r.pool.address}:null}),opts);
+    return {state:w.ok?(w.same?'same':'differ'):'unread',block:w.block??null,reads:w.reads,bnbChainNode:w.own,scanNode:w.other,
+      ...(w.ok&&!w.same?{differ:w.differ}:{}),what};
+  }catch(e){return {state:'unread',block:null,reads:0,bnbChainNode:null,scanNode:null,what}}
+}
 
 // WHO CONTROLS THE CONTRACT, read on-chain (2026-10-09) instead of taken from a
 // label: owner() and getOwner() (BEP-20's name for it), the EIP-1967

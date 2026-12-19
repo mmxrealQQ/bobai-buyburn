@@ -80,7 +80,22 @@ is('1 what is asked twice: supply, the BNB price pool, and the pool by its kind 
 { stand((host, body) => (Array.isArray(body) ? answers(body).slice(0, isOwn(host) ? 2 : 3) : head));
   const w = await C.secondRead(v2);
   is('8 half an answer is no answer', w.ok === false, JSON.stringify(w)); }
+
+// THE SAME WITNESS FOR AN AGENT (secondReadOf): a scan's answer in, three words out, never an exception
+{ const answer = { address: TOKEN, pool: { kind: 'v2', address: PAIR } };
+  stand(honest); const same = await C.secondReadOf(answer);
+  stand((host, body) => (Array.isArray(body) ? answers(body, (c) => (!isOwn(host) && c.id === 0 ? word(5) : null)) : head)); const differ = await C.secondReadOf(answer);
+  stand(() => 'down'); const unread = await C.secondReadOf(answer);
+  stand(honest); const noPool = await C.secondReadOf({ address: TOKEN, quotable: false }), broken = await C.secondReadOf(null);
+  is('8a for an agent the answer carries the state, the block and both nodes: same', same.state === 'same' && same.block === HEAD - C.WITNESS_BACK && same.reads === 3 && isOwn(same.bnbChainNode) && !isOwn(same.scanNode) && /ONE block/.test(same.what), JSON.stringify(same).slice(0, 150));
+  is('8b … differ names what did not match', differ.state === 'differ' && differ.differ.join() === 'supply', JSON.stringify(differ).slice(0, 150));
+  is('8c … unread when nobody answers, and an answer without a pool is still witnessed on its supply', unread.state === 'unread' && noPool.state === 'same' && noPool.reads === 2, unread.state + ' / ' + noPool.state + ' ' + noPool.reads);
+  is('8d a witness that cannot be asked never breaks the scan: unread, no exception', broken.state === 'unread'); }
 globalThis.fetch = real;
+{ const S = (f) => fs.readFileSync(path.resolve(import.meta.dirname, '../skills/bsc-pool-depth', f), 'utf8');
+  const cli = S('scripts/scan.mjs'), doc = S('SKILL.md'), copy = S('scripts/scanner-chain.mjs');
+  is('8e the skill\'s scan adds secondRead to its answer, can leave it out, and its copy of the chain layer carries the witness', /answer\.secondRead = await secondReadOf\(answer\)/.test(cli) && cli.includes('--no-second-read') && copy.includes('export async function secondReadOf'));
+  is('8f SKILL.md says what secondRead is and names its three states', /`secondRead`/.test(doc) && ['`same`', '`differ`', '`unread`', '--no-second-read'].every((w) => doc.includes(w))); }
 
 // the page, the policy, the dictionary
 const page = fs.readFileSync(D('scanner.js'), 'utf8'), priv = fs.readFileSync(D('scanner-private.js'), 'utf8'), headers = fs.readFileSync(D('_headers'), 'utf8');

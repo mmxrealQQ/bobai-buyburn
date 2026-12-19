@@ -14,6 +14,7 @@
 // Usage:  node scan.mjs <token-or-pool-address>
 //         node scan.mjs https://bscscan.com/token/0x…
 import { scan } from './scanner-scan.mjs';
+import { secondReadOf } from './scanner-chain.mjs';
 
 const parseInput = (s) => {
   const m = String(s || '').match(/0x[a-fA-F0-9]{40}/);
@@ -33,7 +34,13 @@ try {
   // properties come back as "unavailable" without a key, because GoPlus's free
   // quota is per IP and a busy one is exhausted before you ask. Everything else
   // this prints is measured on-chain and needs no account at all.
-  console.log(JSON.stringify(await scan(addr, process.env), null, 2));
+  const answer = await scan(addr, process.env);
+  // A SECOND WITNESS (2026-12-19): the scan read from nodes other companies run. The token's supply, this pool and the
+  // pool that prices BNB are asked once more at ONE block of BNB Chain's own node (bsc-dataseed.bnbchain.org) and of
+  // the scan's node, and `secondRead` says whether the two agree: same, differ or unread. Two or three reads; with
+  // private.mjs they travel through the mixnet like every other. --no-second-read leaves it out.
+  if (!process.argv.includes('--no-second-read')) answer.secondRead = await secondReadOf(answer);
+  console.log(JSON.stringify(answer, null, 2));
 } catch (e) {
   console.log(JSON.stringify({
     error: e.headline || 'Scan failed.',

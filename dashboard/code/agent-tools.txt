@@ -2234,8 +2234,8 @@ const A2A_CARD = {
       description: 'Which of the pools a pair lives in returns the most at your size, and the round trip with the measured transfer tax applied between the legs. REST: /api/best-route?address=0x…&usd=250',
       tags: ['defi', 'bsc', 'trading', 'pancakeswap'] },
     { id: 'pool_depth', name: 'Measure any BSC pool',
-      description: 'What a trade actually costs on any BNB Chain pool: price impact per size, swap fee, and the transfer tax measured from executed trades rather than read off a label. Installable as a skill: npx skills add https://brainonbnb.com',
-      tags: ['defi', 'bsc', 'liquidity', 'trading'] },
+      description: 'What a trade actually costs on any BNB Chain pool: price impact per size, swap fee, and the transfer tax measured from executed trades rather than read off a label. Installable as a skill: npx skills add https://brainonbnb.com. Run from the skill, a scan can send every read through the Nym mixnet (scripts/private.mjs, fail closed: the RPC nodes see a mixnet exit, not the agent), and its answer carries secondRead: the same reads asked at one block of the node BNB Chain itself runs and of the node the scan read from, compared word for word.',
+      tags: ['defi', 'bsc', 'liquidity', 'trading', 'privacy'] },
     // What is sold, listed among the free tools on purpose: a card that
     // advertises only what costs nothing leaves an agent to discover the paid
     // services by accident, and a price belongs in the first sentence so that

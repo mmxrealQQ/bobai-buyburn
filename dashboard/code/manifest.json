@@ -329,10 +329,10 @@
    "title": "Pool Scanner",
    "tagline": "Reads any BNB Chain pool, the measurement in your browser.",
    "files": 7,
-   "lines": 8701,
-   "zipBytes": 205746,
-   "txtBytes": 608728,
-   "sha256": "ab88864390a80f28",
+   "lines": 8713,
+   "zipBytes": 206203,
+   "txtBytes": 610020,
+   "sha256": "2992b3b2262b88b2",
    "reqs": [
     {
      "what": "A static host",
@@ -672,9 +672,9 @@
    "tagline": "What an AI agent sees when it asks this project a question.",
    "files": 5,
    "lines": 5285,
-   "zipBytes": 207714,
-   "txtBytes": 620949,
-   "sha256": "a9fa22f555040ed2",
+   "zipBytes": 207836,
+   "txtBytes": 621278,
+   "sha256": "9d2cad92775570fb",
    "reqs": [
     {
      "what": "A machine that can run Node 18+",

@@ -1,7 +1,7 @@
 ---
 name: bsc-pool-depth
 description: Measure what a trade on BNB Smart Chain actually costs before placing it — real pool depth, price impact per trade size, and the transfer tax read off executed trades, not a label. A honeypot / rug-pull pre-trade check (measured, not a certificate) answers at your size: what stops the trade (the sell does not go through, nothing quotes), what to weigh, entry, exit, tax and depth. Also compares the PancakeSwap fee tiers a pair lives in (V2 0.25%, V3 0.01/0.05/0.25/1.00%) by the fees each pool actually paid per dollar of capital in it, and per dollar standing within 2% of the price. And it replays candidate V3 price ranges against real swaps. Any BEP-20 token or pool. Use when asked whether a token is a honeypot, whether it is liquid enough to trade, whether it can be sold again, what slippage to expect, how big a position a pool can absorb, why a swap quote looks worse than the headline price, which fee tier and which price range to provide liquidity in, or which PancakeSwap route a swap should take.
-version: 1.6.0
+version: 1.7.0
 license: MIT
 metadata:
   author: brainonbnb
@@ -102,6 +102,7 @@ JSON on stdout. The fields that carry the answer:
 | `tax.simulated` | The tax as a simulated trade at this block measured it, returned beside `tax.measured` as an independent cross-check |
 | `contract.properties` · `contract.notChecked` | The contract flags the page shows as chips, three-state (`true` / `false` / `null` = GoPlus returned no value, which is not "no"), with the unchecked ones named. `slippage_modifiable` is the one to read next to a measured tax: it says the rate can be raised later |
 | `curve` | Present when the token is still raising on four.meme and has no pool yet: `raised`/`maxRaising`/`progressPct`, `priceUsd`, the platform `feePct`, and `tradeCost[]` quoted by four.meme's own contract for the same sizes as a pool ladder. `quotable` stays `false` because there is no pool |
+| `secondRead` | A second witness for the answer above. The scan reads from nodes other companies run; the token's supply, this pool and the pool that prices BNB are asked once more at ONE block of BNB Chain's own node (`bsc-dataseed.bnbchain.org`) and of the scan's node, and compared word for word. `state` is `same`, `differ` (scan again before relying on the figures; `differ[]` names what did not match) or `unread` (one of the two did not answer at that block: no second witness this time, the answer stands as read). `block`, `bnbChainNode` and `scanNode` say where. Two to five extra reads; `--no-second-read` leaves it out |
 
 ## Reading the result
 

@@ -1,5 +1,5 @@
 {
-  "measured_at": "2026-12-17T05:53:51.212Z",
+  "measured_at": "2026-12-19T05:38:21.473Z",
   "agents": [
     {
       "id": 374113,
@@ -157,6 +157,12 @@
     {
       "id": 324936,
       "label": "Sentinels Grid Trader",
+      "category": "grid-trading",
+      "ours": false
+    },
+    {
+      "id": 425233,
+      "label": "Analyzer Finance Agent API",
       "category": "grid-trading",
       "ours": false
     },

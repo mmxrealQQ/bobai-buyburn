@@ -46556,5 +46556,42 @@
     "version": "aacp-platform-v1"
    }
   ]
+ },
+ "425233": {
+  "name": "Analyzer Finance Agent API",
+  "description": "Permissionless multi-network x402 v2 (Base, Solana, BNB Smart Chain, Arbitrum, Polygon, Avalanche), MCP, and A2A trading intelligence agent for closed-candle Binance USDT-M futures technical pattern signals ($0.02/event), deterministic historical strategy backtests ($0.02/day, 1d-2y), and shared TP/SL parameter grid optimization ($0.20/day, up to 250 combos). No account or API key required.",
+  "image": "https://analyzer.finance/landing-logo.png",
+  "active": true,
+  "trust": [
+   "reputation"
+  ],
+  "x402": true,
+  "services": [
+   {
+    "name": "web",
+    "endpoint": "https://analyzer.finance/agents/",
+    "version": null
+   },
+   {
+    "name": "MCP",
+    "endpoint": "https://analyzer.finance/api/v1/agent-sales/mcp",
+    "version": "2025-06-18"
+   },
+   {
+    "name": "A2A",
+    "endpoint": "https://analyzer.finance/.well-known/agent-card.json",
+    "version": "0.3.0"
+   },
+   {
+    "name": "OASF",
+    "endpoint": "https://github.com/agntcy/oasf/",
+    "version": "0.8.0"
+   },
+   {
+    "name": "email",
+    "endpoint": "contact@analyzer.finance",
+    "version": null
+   }
+  ]
  }
 }

@@ -1,8 +1,8 @@
 {
   "what_this_is": "The same census grouped by operator instead of by registry id. One entry per independent provider, with the number of registry ids it runs. This is the market view; api-agents.json is the complete one.",
-  "measured_at": "2026-12-17T05:53:51.212Z",
-  "registered_ids": 425221,
-  "reachable_ids": 1010,
+  "measured_at": "2026-12-19T05:38:21.473Z",
+  "registered_ids": 425323,
+  "reachable_ids": 1007,
   "independent_operators": 131,
   "operators_speaking_a_protocol": 50,
   "note": "Grouped on the registrable domain of the first endpoint. Entries pointing at code or social hosts (github.com, x.com, t.me) are excluded — reachable, but not an agent endpoint. Ordering is by demonstrated capability, never by how many ids an operator registered.",
@@ -149,6 +149,108 @@
         "Official links"
       ],
       "agent_card": "https://brainonbnb.com/.well-known/agent-card.json",
+      "trust_models": [
+        "reputation"
+      ]
+    },
+    {
+      "operator": "analyzer.finance",
+      "instances": 1,
+      "distinct_capabilities": 1,
+      "ids": [
+        425233
+      ],
+      "best_id": 425233,
+      "name": "Analyzer Finance Agent API",
+      "description": "Permissionless multi-network x402 v2 (Base, Solana, BNB Smart Chain, Arbitrum, Polygon, Avalanche, and Robinhood Chain), MCP, and A2A trading analysis service for closed-candle Binance USDT-M futures technical pattern signals ($0.02/event),",
+      "image": "https://analyzer.finance/landing-logo.png",
+      "speaks": [
+        "mcp",
+        "a2a",
+        "x402"
+      ],
+      "endpoints": [
+        "https://analyzer.finance/agents/",
+        "https://analyzer.finance/api/v1/agent-sales/mcp",
+        "https://analyzer.finance/.well-known/agent-card.json",
+        "https://github.com/agntcy/oasf/"
+      ],
+      "tools": [
+        {
+          "name": "list_offers",
+          "description": "Read USD prices, supported settlement networks, queue capacity, and live closed-candle signal inventory."
+        },
+        {
+          "name": "validate_input",
+          "description": "Validate request fields and compute exact USDC pricing before purchasing. Free, no order or charge."
+        },
+        {
+          "name": "validate_strategy",
+          "description": "Validate inline strategy_plan rules and live finalized Binance USDT-M futures candle coverage. Free."
+        },
+        {
+          "name": "get_sample",
+          "description": "Read an approved SHA-256 verified historical sample output without payment."
+        },
+        {
+          "name": "get_terms",
+          "description": "Read current commercial product terms and SHA-256 terms_digest."
+        },
+        {
+          "name": "buy_signal",
+          "description": "1-step standard x402 v2 latest closed-candle signal ($0.02 across Base, Solana, BNB Smart Chain, Arbitrum, Polygon, Avalanche, or Robinhood Chain). Supply timef"
+        },
+        {
+          "name": "buy_backtest",
+          "description": "1-step standard x402 v2 historical strategy backtest ($0.02/day across Base, Solana, BNB Smart Chain, Arbitrum, Polygon, Avalanche, or Robinhood Chain, inline s"
+        },
+        {
+          "name": "buy_optimization",
+          "description": "1-step standard x402 v2 shared TP/SL parameter grid optimization ($0.20/day across Base, Solana, BNB Smart Chain, Arbitrum, Polygon, Avalanche, or Robinhood Cha"
+        },
+        {
+          "name": "purchase",
+          "description": "Request 402 payment challenge or submit Base64 PAYMENT-SIGNATURE (header or payment_signature argument)"
+        },
+        {
+          "name": "create_quote",
+          "description": "Reserve a time-limited offer without payment"
+        },
+        {
+          "name": "accept_quote",
+          "description": "Accept a quote and create an unpaid order (returns order_id and order_token)"
+        },
+        {
+          "name": "get_status",
+          "description": "Read order state, queue position, and live execution progress"
+        },
+        {
+          "name": "get_receipt",
+          "description": "Read delivery receipt and execution progress"
+        },
+        {
+          "name": "get_result",
+          "description": "Retrieve delivered analysis"
+        },
+        {
+          "name": "get_outcome",
+          "description": "Read next finalized candle outcome or withdrawal"
+        },
+        {
+          "name": "dispute",
+          "description": "Check delivery integrity and record a verified defect"
+        },
+        {
+          "name": "cancel_order",
+          "description": "Cancel before settlement starts"
+        }
+      ],
+      "skills": [
+        "Catalog, Free Samples & Strategy Validation",
+        "Closed-Candle Technical Pattern Signals",
+        "Historical Strategy Backtest",
+        "Shared TP/SL Parameter Grid Optimization"
+      ],
       "trust_models": [
         "reputation"
       ]
@@ -780,12 +882,6 @@
         120090,
         120154,
         120184,
-        120189,
-        120305,
-        121885,
-        123759,
-        123764,
-        123765,
         123767,
         123941,
         124183,
@@ -802,7 +898,13 @@
         126101,
         126288,
         126392,
-        126473
+        126473,
+        126708,
+        126745,
+        126886,
+        127144,
+        127218,
+        127538
       ],
       "best_id": 116171,
       "name": "Moments",
@@ -1249,35 +1351,39 @@
       ]
     },
     {
-      "operator": "qiaexi0p5k.execute-api.ap-southeast-1.amazonaws.com",
-      "instances": 4,
-      "distinct_capabilities": 4,
+      "operator": "cryptocurrency.cv",
+      "instances": 2,
+      "distinct_capabilities": 1,
       "ids": [
-        422691,
-        422692,
-        422693,
-        422694
+        52391,
+        65260
       ],
-      "best_id": 422692,
-      "name": "crewtopia-voice-crew",
-      "description": "Solo realtime voice concierge: Aria talks to you live, looks things up, and keeps the records. Flat 3 U/hour, billed in 6-min chunks. Send negotiate-web3-task with a brief (+ optional minutes, budgetU cap) to receive a rental quote in U; an",
+      "best_id": 52391,
+      "name": "nich",
+      "description": "Real-time cryptocurrency news and market intelligence API with 350+ endpoints. Covers news, market data, DeFi, derivatives, on-chain analytics, AI analysis, social intelligence, NFTs, and multi-chain data (EVM, Solana, Aptos, Sui). Pay per ",
       "image": null,
       "speaks": [
-        "a2a"
+        "x402"
       ],
       "endpoints": [
-        "https://qiaexi0p5k.execute-api.ap-southeast-1.amazonaws.com/prod/.well-known/teams/voice-crew/agent-card.json"
+        "https://cryptocurrency.cv"
       ],
       "skills": [
-        "Rent the Voice Crew",
-        "Accept a rental quote",
-        "Report an anchored escrow job",
-        "Rental task status",
-        "Chat with the hired crew",
-        "Top up a live rental",
-        "End a rental early",
-        "Get a guest voice-call link"
-      ]
+        "get_crypto_news",
+        "search_news",
+        "get_market_data",
+        "ask_about_crypto",
+        "get_sentiment",
+        "get_trending",
+        "get_fear_greed",
+        "get_whale_alerts",
+        "get_defi_data",
+        "get_trading_signals",
+        "get_price_forecast",
+        "get_daily_digest",
+        "deep_research"
+      ],
+      "agent_card": "https://cryptocurrency.cv/.well-known/agent.json"
     },
     {
       "operator": "fly-mcp-deploy.vercel.app",
@@ -2024,25 +2130,6 @@
       "endpoints": [
         "https://bitcoin.org/bitcoin.pdf",
         "https://bitcoin.org/bitcoin.pdf"
-      ]
-    },
-    {
-      "operator": "cryptocurrency.cv",
-      "instances": 2,
-      "distinct_capabilities": 0,
-      "ids": [
-        52391,
-        65260
-      ],
-      "best_id": 52391,
-      "name": "nich",
-      "description": "hiiii",
-      "image": null,
-      "speaks": [
-        "x402"
-      ],
-      "endpoints": [
-        "https://cryptocurrency.cv"
       ]
     },
     {

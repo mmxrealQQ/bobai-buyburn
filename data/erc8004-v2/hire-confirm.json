@@ -1,7 +1,7 @@
 {
   "what_this_is": "What happened when every agent offered on /registry was asked for a price over ERC-8183. Only the negotiation step was sent; no skill was invoked.",
-  "measured_at": "2026-12-17T06:20:13.118Z",
-  "asked": 50,
+  "measured_at": "2026-12-19T05:57:32.217Z",
+  "asked": 51,
   "quoted": 24,
   "agents": [
     {
@@ -265,6 +265,16 @@
       "price": null,
       "endpoint": "https://bedrock-agentcore.us-east-1.amazonaws.com/a2a",
       "reason": "its card could not be read; the conventional /a2a path then answered HTTP 404 text/plain, which is not an A2A reply"
+    },
+    {
+      "id": 425233,
+      "label": "Analyzer Finance Agent API",
+      "category": "grid-trading",
+      "ours": false,
+      "quotes": false,
+      "price": null,
+      "endpoint": "https://analyzer.finance/api/v1/agent-sales/a2a",
+      "reason": "Unsupported action \"\". Supported actions: catalog, terms, samples, get_sample, preflight, strategy_preflight, buy_signal, buy_backtest, buy_"
     },
     {
       "id": 341555,

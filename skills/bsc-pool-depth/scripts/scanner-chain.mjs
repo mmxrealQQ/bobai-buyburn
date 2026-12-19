@@ -245,6 +245,58 @@ export async function rpc(method,params,url){
   throw new Error('every BSC endpoint refused '+method+(postRefusal?': '+postRefusal:''));
 }
 
+// A SECOND WITNESS: BNB CHAIN'S OWN NODES (2026-12-19). Every figure of a scan comes from nodes other companies run
+// (RPCS above), and a node can stand back or serve a stale state without saying so. BNB Chain runs endpoints of its
+// own (docs.bnbchain.org, JSON-RPC endpoints). Measured that day: they answer a single eth_call, a batch of 25 and
+// Multicall3, send CORS *, refuse eth_getLogs outright ("limit exceeded") and keep state for about 127 blocks, under
+// a minute. They cannot carry a scan. They can say whether the node that did carry it tells the same chain: the same
+// few reads, asked at ONE block of both, compared word for word. The block is the own node's head less WITNESS_BACK,
+// so a node a few blocks behind holds it too and the own node still does when the read arrives (through the mixnet
+// a read takes seconds). Three outcomes, never a fourth: the same, different, or not answered at that block.
+export const BNB_RPCS=['https://bsc-dataseed.bnbchain.org','https://bsc-dataseed1.bnbchain.org',
+  'https://bsc-dataseed2.bnbchain.org','https://bsc-dataseed4.bnbchain.org'];
+export const WITNESS_BACK=20;
+const BNB_OWN=/(^|\.)(bnbchain\.org|binance\.org)$/;
+const hostOf=u=>{try{return new URL(u).hostname}catch(e){return String(u)}};
+// what is asked twice: the token's supply, the pool that prices BNB, and what the scanned pool holds (a V2 pair's
+// reserves; a V3 pool's price word and its two balances; an Infinity pool is an id in a shared vault, so nothing of
+// its own). Reads that every token and pool answer: a revert here would read as "not answered".
+export function witnessCalls({token,pool}){
+  const list=[['supply',call(token,S.totalSupply)],['bnb',call(BNB_PAIR,S.reserves)]];
+  const pair=pool&&/^0x[0-9a-f]{40}$/i.test(String(pool.pair||''))?pool.pair:null;
+  if(pair&&pool.kind==='v2')list.push(['pool',call(pair,S.reserves)]);
+  else if(pair&&pool.kind==='v3'){
+    list.push(['pool',call(pair,S.slot0)],['pool',call(token,balOf(pair))]);
+    if(/^0x[0-9a-f]{40}$/i.test(String(pool.quote||'')))list.push(['pool',call(pool.quote,balOf(pair))]);
+  }
+  return list;
+}
+export async function secondRead(list,{own=BNB_RPCS,back=WITNESS_BACK}={}){
+  const calls=list.map(x=>x[1]);
+  // the node the scan is reading from (the sticky index); never one of BNB Chain's own, or it would witness itself
+  const other=RPCS.map((_,i)=>RPCS[(epi+i)%RPCS.length]).find(u=>!BNB_OWN.test(hostOf(u)));
+  const whole=j=>Array.isArray(j)&&j.length===calls.length&&j.every(x=>x&&typeof x.result==='string')
+    ?calls.map((_,k)=>(j.find(x=>x.id===k)||{}).result):null;
+  let last={ok:false,own:hostOf(own[0]),other:hostOf(other),reads:calls.length};
+  if(!other||!calls.length)return last;
+  for(const url of own){
+    const h=await tryPost(url,{jsonrpc:'2.0',id:1,method:'eth_blockNumber',params:[]},8000);
+    const head=h&&typeof h.result==='string'?parseInt(h.result,16):0;
+    if(!(head>back))continue;
+    const n=head-back,body=calls.map((c,k)=>({jsonrpc:'2.0',id:k,method:'eth_call',params:[c,'0x'+n.toString(16)]}));
+    const [a,b0]=await Promise.all([tryPost(url,body,8000),tryPost(other,body,8000)]);
+    const A=whole(a);
+    last={ok:false,own:hostOf(url),other:hostOf(other),reads:calls.length,block:n};
+    if(!A)continue;                                   // this node of BNB Chain's did not answer every read: the next one
+    // the other node may not hold the block yet (several nodes stand behind one name): asked once more
+    let B=whole(b0);if(!B){await sleep(1500);B=whole(await tryPost(other,body,8000))}
+    if(!B)return last;
+    const differ=[...new Set(list.filter((_,k)=>A[k].toLowerCase()!==B[k].toLowerCase()).map(x=>x[0]))];
+    return {...last,ok:true,same:!differ.length,differ};
+  }
+  return last;
+}
+
 // WHO CONTROLS THE CONTRACT, read on-chain (2026-10-09) instead of taken from a
 // label: owner() and getOwner() (BEP-20's name for it), the EIP-1967
 // implementation and admin slots, the code at each address found (none = a

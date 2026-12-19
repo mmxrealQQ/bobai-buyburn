@@ -280,7 +280,10 @@ export async function secondRead(list,{own=BNB_RPCS,back=WITNESS_BACK}={}){
   let last={ok:false,own:hostOf(own[0]),other:hostOf(other),reads:calls.length};
   if(!other||!calls.length)return last;
   for(const url of own){
-    const h=await tryPost(url,{jsonrpc:'2.0',id:1,method:'eth_blockNumber',params:[]},8000);
+    // asked once more before the next node (2026-12-19, three private scans in a row: the first read to this host
+    // came back "operation was canceled" after 3.7 s through the tunnel, and the same host answered the next one)
+    const ask=()=>tryPost(url,{jsonrpc:'2.0',id:1,method:'eth_blockNumber',params:[]},8000);
+    const h=await ask()||await ask();
     const head=h&&typeof h.result==='string'?parseInt(h.result,16):0;
     if(!(head>back))continue;
     const n=head-back,body=calls.map((c,k)=>({jsonrpc:'2.0',id:k,method:'eth_call',params:[c,'0x'+n.toString(16)]}));

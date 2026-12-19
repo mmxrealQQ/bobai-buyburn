@@ -24,8 +24,9 @@ const HEDGE_MS = 25000, BUDGET_MS = 90000, MAX_TUNNELS = 3;
 // an exit that does not answer is left after 8 s per protocol version (about 17 s), and the tunnel tries the next
 const TUNNEL_OPTS = { iprAttemptTimeoutMs: 8000, iprMaxAttempts: 5 };
 // the three RPC nodes a scan reads (scanner-chain.js: RPCS[0], RPCS[1], LOGS_RPCS[0]); their connections are opened at connect
-// and BNB Chain's own node, which every scan asks at its end (the second witness, scanner-chain.js secondRead)
-const WARM_RPC = ['bsc.publicnode.com', 'bsc-rpc.publicnode.com', 'bsc.api.pocket.network', 'bsc-mainnet.public.blastapi.io', 'bsc-dataseed.bnbchain.org'];
+// (BNB Chain's own node, which a scan asks once at its end for the second witness, is NOT opened here: 19.12., with
+// its connection opened at connect, the read a minute and a half later was canceled in three scans of three.)
+const WARM_RPC = ['bsc.publicnode.com', 'bsc-rpc.publicnode.com', 'bsc.api.pocket.network', 'bsc-mainnet.public.blastapi.io'];
 const direct = window.fetch.bind(window);
 const PR = window.__privateRead = { state: 'off', exit: null, flows: {}, clear: {}, blocked: 0, pending: 0, setupMs: null, error: null, why: null, tunnels: 0 };
 let want = false; try { want = localStorage.getItem(KEY) === '1'; } catch { /* no storage: off */ }

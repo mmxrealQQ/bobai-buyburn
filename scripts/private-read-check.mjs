@@ -160,7 +160,10 @@ Object.assign(J, { connected: true, connect_ms: pr.setupMs, exit: pr.exit, tunne
   bypass_test: { xhr_to_rpc_node: xhr, beacon_around_the_guard_seen_by_detector: caught.length },
   second_witness: { what: 'the same reads asked at one block of BNB Chain\'s own node and of the node that carried the scan: same, differ or unread', direct: w0 && { state: w0.state, block: w0.block, reads: w0.reads, hosts: w0.hosts }, mixnet: w1 && { state: w1.state, block: w1.block, reads: w1.reads, hosts: w1.hosts } } });
 const figTxt = await txt('#prd-fig'), onMsg = await txt('#prd-msg');
-ok('the page shows the exit and the count', figTxt.includes(pr.exit.ip) && (AR ? arabic(onMsg) : /^On\./.test(onMsg)), (onMsg + ' ' + figTxt).replace(/\s+/g, ' ').slice(0, 130));
+// the exit of the tunnel that carries the reads NOW: a tunnel replaced in the middle of the scan (19.12., "Tunnels 2")
+// has another exit than the one proven at connect, and the row rightly shows the new one
+const exitNow = (await ev(`window.__privateRead.exit && window.__privateRead.exit.ip`)) || pr.exit.ip;
+ok('the page shows the exit and the count', figTxt.includes(exitNow) && (AR ? arabic(onMsg) : /^On\./.test(onMsg)), (onMsg + ' ' + figTxt).replace(/\s+/g, ' ').slice(0, 130));
 await ev(`(()=>{document.getElementById('prd-rep').open=true;document.getElementById('prd-rep').dispatchEvent(new Event('toggle'))})()`); await sleep(AR ? 1500 : 300);
 ok('"What went where" lists the hosts', (await ev(`document.querySelectorAll('#prd-rep-b tr').length`)) >= 2);
 // MEASURED EVERY DAY (2026-12-17): the block under the switch shows the last whole run the daily check wrote

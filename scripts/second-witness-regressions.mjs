@@ -57,6 +57,10 @@ is('1 what is asked twice: supply, the BNB price pool, and the pool by its kind 
   const w = await C.secondRead(v2);
   is('3b the same word in other letter case is the same answer', w.ok === true && w.same === true, JSON.stringify(w)); }
 
+{ const asked = stand((host, body, nth) => (host === 'bsc-dataseed.bnbchain.org' && nth === 1 ? 'down' : honest(host, body)));
+  const w = await C.secondRead(v2);
+  is('4a one canceled read does not send the witness to the next node: the same node is asked once more', w.ok === true && w.own === 'bsc-dataseed.bnbchain.org' && !asked.some((a) => a.host === 'bsc-dataseed1.bnbchain.org'), JSON.stringify(w)); }
+
 { stand((host, body) => (isOwn(host) ? 'down' : honest(host, body)));
   const w = await C.secondRead(v2);
   is('4 BNB Chain\'s nodes do not answer: "not answered", never "the same"', w.ok === false && w.same === undefined, JSON.stringify(w)); }
@@ -84,7 +88,7 @@ is('9 the page starts the witness after the result is drawn and does not wait fo
 is('10 a result replaced by the next scan gets no line (the run number and the element are both checked)', /my!==witnessRun\|\|!box\.isConnected/.test(page));
 const hosts = C.BNB_RPCS.map((u) => new URL(u).hostname), cspLines = headers.split('\n').filter((l) => l.includes('connect-src') && l.includes('bsc.publicnode.com'));
 is('11 every policy line that lets the page reach an RPC node lets it reach BNB Chain\'s own nodes', cspLines.length >= 3 && cspLines.every((l) => hosts.every((h) => l.includes('https://' + h + ' '))), cspLines.length + ' lines');
-is('12 private read opens BNB Chain\'s node at connect, like every host a scan reads', priv.includes("'" + hosts[0] + "'"));
+is('12 private read does not open BNB Chain\'s node at connect (a connection opened then was canceled at the scan\'s end)', !/WARM_RPC = \[[^\]]*bnbchain/.test(priv));
 const dict = JSON.parse(fs.readFileSync(D('i18n/ar.json'), 'utf8')).t;
 is('13 every sentence of the line is in the page and in the Arabic dictionary', Object.keys(AR_SECOND).every((k) => page.includes(k) && dict[k] === AR_SECOND[k]), Object.keys(AR_SECOND).filter((k) => !page.includes(k) || dict[k] !== AR_SECOND[k]).join(' | '));
 

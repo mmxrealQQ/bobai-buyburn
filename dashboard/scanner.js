@@ -15,7 +15,7 @@ import {RPC,GOPLUS,V2FACTORY,WBNB,BNB_PAIR,DEAD,NULLA,QUOTES,V2_FEE,STEPS,SEL as
   ladderV2,onePctV2,ladderV3,onePctV3,ladderInf,onePctInf,infinityFind,infinityPool,infReachUsd,INF_CL_QUOTER,
   measureTax,venues,measureVenues,FACTORIES,simulateRoundTrip,
   curveInfo,curveLadder,curveFeed,FOURMEME_MANAGER,decOf,
-  readHolders,lpCustody,contractAges,readActivity,readFlow,knownHolder} from './scanner-chain.js?v=44';
+  readHolders,lpCustody,contractAges,readActivity,readFlow,knownHolder,witnessCalls,secondRead} from './scanner-chain.js?v=45';
 
 const $=id=>document.getElementById(id);
 const NF={};const nf=(n,d=0)=>(NF[d]||(NF[d]=new Intl.NumberFormat('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}))).format(Number(n)); // one formatter per decimal count, kept: toLocaleString built a new one on every call (35x slower, 2026-10-06), same output
@@ -1246,6 +1246,7 @@ function render(d){
   o.appendChild(rangeCard(addr));
   if(d.holders)o.appendChild(holdersCard(d.holders,d.symb,addr));
   o.appendChild(flagsCard(gp,gpOk,d.sim));
+  {const sr=el('p','dis sc-second');sr.id='sc-second';sr.hidden=true;o.appendChild(sr)}   /* the second witness writes here when it has answered (secondWitness) */
   o.appendChild(el('p','dis','Pool figures are read live from BNB Chain the moment you press Scan. The transfer tax is measured from recent executed trades where possible. Contract properties and the holder list come from GoPlus and are attributed as such; every holder balance is read on-chain. This page describes a pool — it does not check the deployer’s history, the socials, or anything off-chain; it cannot see an upgrade that has not happened yet; and it is not advice.'));
   const ref=(d.rows||[]).filter(r=>r.buyCost!=null).sort((a,b)=>Math.abs(a.usd-500)-Math.abs(b.usd-500))[0];
   foldCards(o,{dep:d.up!=null?'1% at '+usd(d.up):null,lad:ref?'$'+nf(ref.usd)+' buy: '+pc(ref.buyCost,2):null});
@@ -1556,6 +1557,34 @@ function quickCard(p,seq){
   if(p.gate==='no_known_stop')line('good','Nothing this read found stops a trade.','What it found, never a promise of safety.');
   c.appendChild(list);
   o.textContent='';o.appendChild(c);o.hidden=false;$('sc-err').hidden=true;
+}
+// THE SECOND WITNESS (2026-12-19). When the result stands, the same few reads (the token's supply, this pool, the
+// pool that prices BNB) are asked at ONE block of two operators: BNB Chain's own node and the node that carried the
+// scan (scanner-chain.js, secondRead). One line under the result says what came back: the same, different, or not
+// answered at that block. It never delays the result, and with Private read on it travels through the mixnet like
+// every other read. A scan that has been replaced by the next one gets no line.
+// Each sentence is a text of its own for the Arabic dictionary; hosts and figures stand in [data-noar] pieces.
+const SECOND={same:'Read twice: BNB Chain’s own node and the node that carried this scan gave the same answers at the same block.',
+  differ:'Two nodes disagree: BNB Chain’s own node and the node that carried this scan answered differently at the same block. Scan again before you rely on these figures.',
+  unread:'No second witness this time: BNB Chain’s own node or the scan’s node did not answer at the same block.',
+  what:{supply:'the token’s supply',pool:'this pool',bnb:'the pool that prices BNB'}};
+let witnessRun=0;
+function secondWitness(token,pool){
+  const my=++witnessRun,box=$('sc-second');if(!box)return;
+  secondRead(witnessCalls({token,pool})).catch(()=>null).then(w=>{
+    if(!w||my!==witnessRun||!box.isConnected)return;
+    const fig=v=>{const s=el('span',null,String(v));s.setAttribute('data-noar','');return s};
+    const state=w.ok?(w.same?'same':'differ'):'unread';
+    box.textContent='';box.className='dis sc-second'+(state==='differ'?' sc-second-bad':'');box.dataset.state=state;
+    box.appendChild(el('span',null,SECOND[state]));
+    if(state==='differ')for(const k of w.differ){box.appendChild(document.createTextNode(' · '));box.appendChild(el('span',null,SECOND.what[k]||k))}
+    if(w.block){
+      box.appendChild(document.createTextNode(' '));box.appendChild(el('span',null,'Block'));box.appendChild(document.createTextNode(' '));box.appendChild(fig(nf(w.block)));
+      box.appendChild(document.createTextNode(' · '));box.appendChild(el('span',null,'Reads'));box.appendChild(document.createTextNode(' '));box.appendChild(fig(w.reads));
+    }
+    box.appendChild(document.createTextNode(' · '));box.appendChild(fig(w.own+' / '+w.other));
+    box.hidden=false;
+  });
 }
 async function scan(input){
   if(scanning)return;
@@ -1892,6 +1921,7 @@ async function scanOnce(input){
       quoteUsd:pool.usd,quoteSym:pool.sym,rows,up,down,upMin,downMin,tax,usedTax,
       supply,burned,lpTot,lpDead,lpNull,lpFee,feeTo,others,hop,deeper,taxB,taxS,simB,simS,partial,mineUsd,otherLiq,holders,
       custody,activity,age,flow});
+    secondWitness(token,pool);
     try{history.replaceState(null,'','?token='+token)}catch(e){}
     shareBar(token,symb);
     remember(token,symb);

@@ -24,7 +24,8 @@ const HEDGE_MS = 25000, BUDGET_MS = 90000, MAX_TUNNELS = 3;
 // an exit that does not answer is left after 8 s per protocol version (about 17 s), and the tunnel tries the next
 const TUNNEL_OPTS = { iprAttemptTimeoutMs: 8000, iprMaxAttempts: 5 };
 // the three RPC nodes a scan reads (scanner-chain.js: RPCS[0], RPCS[1], LOGS_RPCS[0]); their connections are opened at connect
-const WARM_RPC = ['bsc.publicnode.com', 'bsc-rpc.publicnode.com', 'bsc.api.pocket.network', 'bsc-mainnet.public.blastapi.io'];
+// and BNB Chain's own node, which every scan asks at its end (the second witness, scanner-chain.js secondRead)
+const WARM_RPC = ['bsc.publicnode.com', 'bsc-rpc.publicnode.com', 'bsc.api.pocket.network', 'bsc-mainnet.public.blastapi.io', 'bsc-dataseed.bnbchain.org'];
 const direct = window.fetch.bind(window);
 const PR = window.__privateRead = { state: 'off', exit: null, flows: {}, clear: {}, blocked: 0, pending: 0, setupMs: null, error: null, why: null, tunnels: 0 };
 let want = false; try { want = localStorage.getItem(KEY) === '1'; } catch { /* no storage: off */ }
@@ -334,6 +335,8 @@ function mount() {
         + line('Requests that left directly to a node or an API', g.direct_requests_to_routed_hosts)
         + line('A direct request tried on purpose: stopped by the page', b.xhr_to_rpc_node === 'stopped' ? '✓' : '✕')
         + line('A request sent around the guard on purpose: seen by the detector', b.beacon_around_the_guard_seen_by_detector === 1 ? '✓' : '✕')
+        // the second witness of that run's private scan (2026-12-19; runs before that day carry none, and show no line)
+        + (g.second_witness && g.second_witness.mixnet ? line('The same reads on BNB Chain&rsquo;s own node at the same block: the same answer', g.second_witness.mixnet.state === 'same' ? '✓' : g.second_witness.mixnet.state === 'differ' ? '✕' : '–') : '')
         + '</table><table class="prd-hosts"><tr><td>Host</td><td>Reads</td><td>mixnet</td><td>Direct</td></tr>'
         + (g.hosts || []).map((x) => `<tr><td data-noar>${esc(x.host)}</td><td data-noar>${esc(x.reads)}${x.failed ? ' + ' + esc(x.failed) + ' ✕' : ''}</td><td data-noar>${x.median_ms != null ? (x.median_ms / 1000).toFixed(1) + ' s' : ''}</td><td data-noar>${x.direct_median_ms != null ? (x.direct_median_ms / 1000).toFixed(2) + ' s' : ''}</td></tr>`).join('') + '</table>';
     }

@@ -11,7 +11,7 @@
 //   --report  writes docs/private-read-routing-report.md from this run's measurements
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
-import { AR as AR_ENTRIES } from './lib/private-read-ar.mjs';
+import { AR as AR_ENTRIES, AR_SECOND } from './lib/private-read-ar.mjs';
 const base = (process.argv.slice(2).find((a) => !a.startsWith('--')) || 'https://brainonbnb.com').replace(/\/$/, ''), host = new URL(base).host;
 const AR = process.argv.includes('--ar'), REPORT = process.argv.includes('--report'), pre = AR ? '/ar' : '';
 // --json=<file>: what this run measured, as data, written whether the run passed or not (the daily report reads it:
@@ -72,6 +72,13 @@ ok('the row sits under the scan box', row.below && row.h > 20 && row.h < 150, JS
 const d0 = await scan(120);
 const clear = await ev(`JSON.parse(JSON.stringify(window.__privateRead.clear))`);
 ok('with the switch off a scan runs directly, as before', d0.secs > 0 && Object.keys(clear).length >= 2 && (AR || !/left out while Private read/.test(d0.out)), d0.secs ? `${d0.secs} s, ${Object.values(clear).reduce((a, f) => a + f.n - f.fail, 0)} direct reads` : 'no result in 120 s');
+// THE SECOND WITNESS (2026-12-19): under the result one line says what BNB Chain's own node and the node that carried
+// the scan answered to the same reads at one block. The line must stand and must not say "different"; "not answered"
+// is a result the page states and this run records (a public node that throttles is not the page's failure). On a
+// page without the line this FAILS, which is the proof the check can fail.
+const second = async () => { for (let i = 0; i < 40; i++) { const w = await ev(`(()=>{const b=document.getElementById('sc-second');if(!b||b.hidden)return null;const f=[...b.querySelectorAll('[data-noar]')].map(e=>e.textContent);return {state:b.dataset.state,block:f.length>=3?Number(f[0].replace(/,/g,'')):null,reads:f.length>=3?Number(f[1]):null,hosts:f[f.length-1]||'',text:b.innerText.replace(/\\s+/g,' ').slice(0,200)}})()`); if (w) return w; await sleep(500); } return null; };
+const w0 = await second();
+ok('under a direct scan the second witness line stands: BNB Chain\'s own node, asked the same reads at the same block', !!w0 && /bnbchain\.org/.test(w0.hosts) && w0.state !== 'differ', w0 ? `${w0.state}${w0.block ? ', block ' + w0.block + ', ' + w0.reads + ' reads' : ''} · ${w0.hosts}` : 'no line under the result');
 await send('Page.navigate', { url: `${base}${pre}/scanner?r=${Date.now()}b` });
 for (let i = 0; i < 30; i++) { await sleep(500); if (await ev(`!!document.getElementById('prd-sw')`)) break; }
 await sleep(AR ? 2500 : 300);
@@ -120,6 +127,10 @@ ok('one read is left out, the quick first card: not sent through the tunnel, not
 const arch = fl['bsc-mainnet.public.blastapi.io'];
 ok('the age of the contracts is read through the tunnel, from the archive node, and never directly', !!arch && arch.n - arch.fail >= 1 && !reqs.some((u) => u.includes('blastapi.io')), arch ? `${arch.n - arch.fail} reads, median ${med(arch.ms)} ms${arch.fail ? ', ' + arch.fail + ' failed' : ''}` : 'the archive node was not read');
 ok('the result carries the ages: no "left out", no "the archive node did not answer"', !/left out while Private read is on/.test(out) && !/the archive node did not answer/.test(out) && !(AR && out.includes('تُرك أثناء تشغيل القراءة الخاصة')));
+// the second witness through the tunnel: its reads are among the routed ones, and nothing of it left directly
+const w1 = await second(), ownFl = Object.entries(fl).filter(([h]) => /bnbchain\.org$/.test(h));
+ok('the second witness is asked through the mixnet too: BNB Chain\'s own node is among the routed hosts, never reached directly', !!w1 && w1.state !== 'differ' && ownFl.some(([, f]) => f.n - f.fail >= 1) && !reqs.some((u) => /bnbchain\.org/.test(u)), w1 ? `${w1.state}${w1.block ? ', block ' + w1.block + ', ' + w1.reads + ' reads' : ''} · ${w1.hosts}` : 'no line under the result');
+if (AR && w1) ok('the witness line is Arabic', arabic(w1.text), w1.text.slice(0, 80));
 const rowTxt = await txt('#prd-row');
 ok('the row names the one read that is left out', AR ? rowTxt.includes('البطاقة السريعة الأولى') && !rowTxt.includes('عمر العقود') : /Left out while it is on: the quick first card\./.test(rowTxt) && !/age of the contracts/.test(rowTxt));
 ok('the module carries no test aid', (await ev(`window.__privateRead.max`)) === undefined && (await ev(`window.__privateRead.log`)) === undefined);
@@ -146,7 +157,8 @@ ok('a request sent around the guard on purpose (a beacon to an RPC node) is seen
 Object.assign(J, { connected: true, connect_ms: pr.setupMs, exit: pr.exit, tunnels: pr.tunnels, private_scan_s: d1.secs, direct_scan_s: d0.secs, reads: total, failed, left_out: Object.keys(lo),
   hosts: Object.entries(fl).map(([h, f]) => ({ host: h === host ? h + '/api' : h, route: 'mixnet', reads: f.n - f.fail, failed: f.fail, median_ms: med(f.ms), direct_median_ms: clear[h] ? med(clear[h].ms) : null })),
   direct_requests_to_routed_hosts: leak.length, echo_asked_directly: reqs.filter((u) => u.includes('/cdn-cgi/trace')).length, page_loads_to_connect: loads,
-  bypass_test: { xhr_to_rpc_node: xhr, beacon_around_the_guard_seen_by_detector: caught.length } });
+  bypass_test: { xhr_to_rpc_node: xhr, beacon_around_the_guard_seen_by_detector: caught.length },
+  second_witness: { what: 'the same reads asked at one block of BNB Chain\'s own node and of the node that carried the scan: same, differ or unread', direct: w0 && { state: w0.state, block: w0.block, reads: w0.reads, hosts: w0.hosts }, mixnet: w1 && { state: w1.state, block: w1.block, reads: w1.reads, hosts: w1.hosts } } });
 const figTxt = await txt('#prd-fig'), onMsg = await txt('#prd-msg');
 ok('the page shows the exit and the count', figTxt.includes(pr.exit.ip) && (AR ? arabic(onMsg) : /^On\./.test(onMsg)), (onMsg + ' ' + figTxt).replace(/\s+/g, ' ').slice(0, 130));
 await ev(`(()=>{document.getElementById('prd-rep').open=true;document.getElementById('prd-rep').dispatchEvent(new Event('toggle'))})()`); await sleep(AR ? 1500 : 300);
@@ -163,7 +175,7 @@ if (dayThere) {
   ok('the report was loaded from this site\'s own file, directly', reqs.some((u) => u.includes('/api-private-read.json')));
 }
 if (AR) {
-  const miss = (await ev(`[...(window.__arMiss||[])]`)) || [], mine = Object.keys(AR_ENTRIES).filter((k) => miss.includes(k));
+  const miss = (await ev(`[...(window.__arMiss||[])]`)) || [], mine = [...Object.keys(AR_ENTRIES), ...Object.keys(AR_SECOND)].filter((k) => miss.includes(k));
   ok('nothing of the row is missing from the Arabic dictionary', mine.length === 0, mine.slice(0, 3).join(' | '));
   const left = await ev(`[...document.querySelectorAll('#prd-row *')].flatMap(e=>[...e.childNodes]).filter(n=>n.nodeType===3&&!n.parentElement.closest('[data-noar]')&&/[A-Za-z]{4}/.test(n.nodeValue)&&!/[\\u0600-\\u06FF]/.test(n.nodeValue)).map(n=>n.nodeValue.trim().slice(0,50))`);
   ok('the row holds no English sentence', (left || []).filter((s) => s !== 'mixnet').length === 0, (left || []).slice(0, 3).join(' | '));
@@ -229,6 +241,19 @@ The same echo, asked both ways in the page: directly it answered with the visito
 ${Object.entries(fl).filter(([h]) => clear[h]).slice(0, 5).map(([h, f]) => `| One read, ${h} (median) | ${med(clear[h].ms)} ms | ${med(f.ms)} ms |`).join('\n')}
 
 ${total} reads went through the mixnet in this scan, ${failed} failed.
+
+${(() => { const one = (w) => !w ? 'no line' : w.state === 'same' ? `**the same** at block ${w.block}, ${w.reads} reads` : w.state === 'differ' ? `**different** at block ${w.block}` : 'not answered at the same block';
+  return `## e. BNB Chain's own node as a second witness (use of the BNB stack)
+
+Every figure of a scan is read from nodes other companies run. BNB Chain runs RPC endpoints of its own (\`bsc-dataseed.bnbchain.org\` and its siblings, from BNB Chain's JSON-RPC documentation). When a result stands, the page asks the same few reads (the token's supply, the scanned pool, the pool that prices BNB) at ONE block of both: BNB Chain's own node and the node that carried the scan, and compares the answers word for word. One line under the result says what came back: the same, different (a warning), or not answered.
+
+In this run: through the mixnet ${one(w1)} (${w1 ? w1.hosts : ''}); in the direct scan ${one(w0)}.
+
+- With the switch on, the witness reads travel through the mixnet like every other read; \`${(ownFl[0] || [''])[0]}\` is in the table of (a) with its reads and its latency.
+- Why BNB Chain's nodes are the witness and not the carrier, measured 19 Dec 2026: they answer \`eth_call\`, a batch of 25 and Multicall3 and allow a browser (CORS), but refuse \`eth_getLogs\` outright and keep state for about 127 blocks, under a minute. A scan needs an hour of swap logs. So the block that is compared is the own node's head less 20.
+- What else of BNB Chain the scan stands on: BNB Smart Chain mainnet only (chain 56); Multicall3 at \`0xcA11bde05977b3631167028862bE2a173976CA11\` for the tick walks; PancakeSwap V2 pairs read by their reserves, V3 and Infinity pools priced through PancakeSwap's own quoter contracts; BEP-20's \`getOwner()\` beside \`owner()\`; the CAS20 token address space of BEP-702.
+- Pinned offline by \`scripts/second-witness-regressions.mjs\`: two stand-in nodes that agree, that disagree, that do not answer.
+`; })()}
 
 Both scan times run until the last read has ended. The direct one includes the two reads the private scan leaves out; on this host the quick first card alone (\`/api/preflight\`) took ${clear[host] ? (med(clear[host].ms) / 1000).toFixed(0) + ' s' : 'part of it'}, so the direct result itself stood on the page well before that.
 

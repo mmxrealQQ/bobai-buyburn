@@ -27,7 +27,7 @@ export function runOf(j) {
     private_scan_s: j.private_scan_s ?? null, direct_scan_s: j.direct_scan_s ?? null, reads: j.reads ?? null, failed: j.failed ?? null, left_out: j.left_out || [],
     hosts: (j.hosts || []).map((h) => ({ host: h.host, route: h.route, reads: h.reads, failed: h.failed, median_ms: h.median_ms, direct_median_ms: h.direct_median_ms })),
     direct_requests_to_routed_hosts: j.direct_requests_to_routed_hosts ?? null, echo_asked_directly: j.echo_asked_directly ?? null, page_loads_to_connect: j.page_loads_to_connect ?? null,
-    bypass_test: j.bypass_test || null, failed_checks: (j.failed_checks || []).slice(0, 6) };
+    bypass_test: j.bypass_test || null, second_witness: j.second_witness || null, failed_checks: (j.failed_checks || []).slice(0, 6) };
 }
 const dayLine = (r) => ({ day: r.measured_at.slice(0, 10), ok: r.ok, connected: r.connected, connect_s: r.connect_s ?? null, private_scan_s: r.private_scan_s ?? null, reads: r.reads ?? null,
   failed: r.failed ?? null, direct: r.direct_requests_to_routed_hosts ?? null, why: r.connected ? null : (r.why || 'other') });

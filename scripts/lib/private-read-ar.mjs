@@ -33,8 +33,22 @@ export const AR = {
   'Requests that left directly to a node or an API': 'طلبات خرجت مباشرة إلى عقدة أو واجهة API',
   'A direct request tried on purpose: stopped by the page': 'طلب مباشر جُرِّب عمدًا: أوقفته الصفحة',
   'A request sent around the guard on purpose: seen by the detector': 'طلب أُرسل عمدًا متجاوزًا الحارس: رصده الكاشف',
+  'The same reads on BNB Chain’s own node at the same block: the same answer': 'القراءات نفسها على عقدة BNB Chain نفسها عند الكتلة نفسها: الإجابة نفسها',
   'Host': 'الخادم',
   'Direct': 'مباشر',
   'Days on which every check passed:': 'الأيام التي نجح فيها كل فحص:',
   'The figures as data': 'الأرقام كبيانات',
+};
+// THE SECOND WITNESS (2026-12-19): the line under a scan's result (dashboard/scanner.js, SECOND). "Reads" is above.
+export const AR_SECOND = {
+  'Read twice: BNB Chain’s own node and the node that carried this scan gave the same answers at the same block.':
+    'قُرئ مرتين: عقدة BNB Chain نفسها والعقدة التي حملت هذا الفحص أعطتا الإجابات نفسها عند الكتلة نفسها.',
+  'Two nodes disagree: BNB Chain’s own node and the node that carried this scan answered differently at the same block. Scan again before you rely on these figures.':
+    'عقدتان تختلفان: عقدة BNB Chain نفسها والعقدة التي حملت هذا الفحص أجابتا بشكل مختلف عند الكتلة نفسها. افحص مرة أخرى قبل أن تعتمد على هذه الأرقام.',
+  'No second witness this time: BNB Chain’s own node or the scan’s node did not answer at the same block.':
+    'لا شاهد ثانٍ هذه المرة: عقدة BNB Chain نفسها أو عقدة الفحص لم تُجب عند الكتلة نفسها.',
+  'the token’s supply': 'معروض التوكن',
+  'this pool': 'هذا المجمع',
+  'the pool that prices BNB': 'المجمع الذي يسعّر BNB',
+  'Block': 'الكتلة',
 };

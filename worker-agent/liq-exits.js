@@ -7,7 +7,7 @@
 // valued in USD, summed per pool over 24 h, ranked — with how much of the pool that was and who took the largest one.
 //
 // WHAT IS COUNTED. One event per removal, read from the chain with one address-less eth_getLogs per stretch of blocks
-// (only NodeReal, BSC_RPC_KEYED_URL, answers that; the public nodes refuse it):
+// (bsc.api.pocket.network answers that without a key, our keyed nodes stand behind it: "THE NODES" below):
 //   - V2 pairs  Burn(sender, amount0, amount1, to)                          PancakeSwap V2, Uniswap V2, Biswap
 //   - V3 pools  Burn(owner, tickLower, tickUpper, amount, amount0, amount1) PancakeSwap V3, Uniswap V3
 // An event is believed only from a pool whose factory() is one of those five (anyone can deploy a contract that
@@ -112,15 +112,38 @@ export function rankExits(pools, nowSec, { hours = 24, minUsd = LX.default_min_u
   return out.sort((a, b) => b.usd - a.usd).slice(0, limit);
 }
 
+// HOW MUCH OF THE WINDOW IS READ, SAID AS IT IS (2026-12-20). The node this ledger read from stopped answering on
+// 19.12. 02:30 UTC (its month's quota was used up), and for 30 hours the answer was "24 hours covered" with an empty
+// list: the hours of every pool had left the window, and the cover was counted from the window's start to NOW, whether
+// anything had been read or not. An empty list then reads as "no liquidity left BNB Chain today", which nobody
+// measured. So the cover ends where the reading ended (state.cursorTs, the time of the last block read; before that
+// field, the time of the last tick), and an answer whose reading is more than STALE_MIN behind says so in words.
+export const STALE_MIN = 45;
+export function coverOf(state, hours, nowSec) {
+  if (!state || !state.coveredFrom) return { covered: 0, behind: null };
+  const readTo = state.cursorTs || (Date.parse(state.at || '') / 1000) || 0;
+  const behind = readTo ? Math.max(0, Math.round((nowSec - readTo) / 60)) : null;
+  // a reading up to the last quarter hour is the whole window (the tick runs every 15 minutes)
+  const to = behind != null && behind <= STALE_MIN ? nowSec : readTo;
+  const covered = Math.min(hours, Math.max(0, (to - Math.max(state.coveredFrom, nowSec - hours * 3600)) / 3600));
+  return { covered, behind };
+}
+const staleOf = (behind) => (behind == null || behind <= STALE_MIN ? {} : {
+  stale: true,
+  stale_note: `The chain was last read ${behind >= 120 ? Math.round(behind / 60) + ' hours' : behind + ' minutes'} ago. What is listed here is what was read until then; removals since are not in it, and an empty list does not mean that no liquidity left.`,
+});
+
 export function publicView(state, { hours = 24, minUsd = LX.default_min_usd, limit = 50, nowSec = Math.floor(Date.now() / 1000) } = {}) {
-  const covered = state && state.coveredFrom ? Math.min(hours, Math.max(0, (nowSec - state.coveredFrom) / 3600)) : 0;
+  const { covered, behind } = coverOf(state, hours, nowSec);
   const rows = rankExits(state?.pools, nowSec, { hours, minUsd, limit });
   return {
-    what_this_is: 'Where liquidity is leaving on BNB Chain: every removal of liquidity from a PancakeSwap V2/V3, Uniswap V2/V3 or Biswap pool with a BNB or dollar-stable side, valued in USD, netted against the liquidity added back to the same pool and ranked by that net outflow, largest first. Read from the chain by our own node (eth_getLogs), no third-party API.',
+    what_this_is: 'Where liquidity is leaving on BNB Chain: every removal of liquidity from a PancakeSwap V2/V3, Uniswap V2/V3 or Biswap pool with a BNB or dollar-stable side, valued in USD, netted against the liquidity added back to the same pool and ranked by that net outflow, largest first. Read from the chain with eth_getLogs, no third-party API.',
     window_hours: hours,
     hours_covered: Number(covered.toFixed(1)),
     min_usd: minUsd,
     updated: state?.at || null,
+    behind_minutes: behind,
+    ...staleOf(behind),
     bnb_usd: state?.bnbUsd || null,
     pools: rows.map(({ pool, usd, removed, added, n, share, p }) => ({
       pool, dex: p.dex, token: p.tok, symbol: p.sym, quote: QUOTES[p.q]?.sym || null,
@@ -142,9 +165,9 @@ export function tokenExits(state, token, { hours = 24, nowSec = Math.floor(Date.
   const t = String(token || '').toLowerCase();
   const pools = Object.fromEntries(Object.entries(state?.pools || {}).filter(([pool, p]) => p.tok === t || pool === t));
   const rows = rankExits(pools, nowSec, { hours, minUsd: -Infinity, limit: 20 });
-  const covered = state && state.coveredFrom ? Math.min(hours, Math.max(0, (nowSec - state.coveredFrom) / 3600)) : 0;
+  const { covered, behind } = coverOf(state, hours, nowSec);
   return {
-    token: t, window_hours: hours, hours_covered: Number(covered.toFixed(1)), updated: state?.at || null,
+    token: t, window_hours: hours, hours_covered: Number(covered.toFixed(1)), updated: state?.at || null, behind_minutes: behind, ...staleOf(behind),
     net_out_usd: Math.round(rows.reduce((a, r) => a + r.usd, 0)),
     pools: rows.map(({ pool, usd, removed, added, n, share, p }) => ({
       pool, dex: p.dex, quote: QUOTES[p.q]?.sym || null, net_out_usd: Math.round(usd), removed_usd: Math.round(removed), added_usd: Math.round(added), removals: n,
@@ -155,15 +178,47 @@ export function tokenExits(state, token, { hours = 24, nowSec = Math.floor(Date.
 }
 
 // ---------- chain ----------
-async function rpcBatch(url, calls) {
+// THE NODES (2026-12-20). Until that day every read of this file went to ONE node, NodeReal with our key: 96 ticks a
+// day, each with a megabyte of logs and about a thousand eth_calls, used up the key's month in fifteen days ("You've
+// reached your monthly quota limit", HTTP 429), and the ledger stood still from 19.12. 02:30 UTC. Measured 20.12.:
+//   - THE LOGS. The address-less read is answered without a key by bsc.api.pocket.network, mostly up to 5,000 blocks a
+//     call (one of its backends stops at 500) and as far back as the window goes; four ranges read there and at a
+//     NodeReal node gave the same logs, entry for entry (1,324 / 2,550 / 2,909 / 3,379). It keeps a budget per calling
+//     address ("too many requests from this address" after a few hundred requests in half an hour). Our own
+//     PublicNode token refuses the read like the open hosts ("Please specify an address"), drpc and 1rpc stop at 100
+//     and 50 blocks, BNB Chain's own node says "limit exceeded", public-bsc.nownodes.io answers 500 blocks in ten
+//     seconds. So: pocket, then our NodeReal key (one or two log reads a tick are a small part of what the calls
+//     cost), then nownodes.
+//   - THE CALLS. A batch of 60 eth_calls is answered whole by our PublicNode token (unmetered), by both open
+//     publicnode hosts (which limit a busy address: 2.6 s and "Rate limit exceeded") and by pocket. The metered key
+//     stands last: it is spent on calls only when nobody else answers.
+export const logNodes = (env) => ['https://bsc.api.pocket.network', env?.BSC_RPC_KEYED_URL, 'https://public-bsc.nownodes.io'].filter(Boolean);
+export const callNodes = (env) => [env?.BSC_RPC_KEYED_URL_2, 'https://bsc-rpc.publicnode.com', 'https://bsc.publicnode.com', 'https://bsc.api.pocket.network', env?.BSC_RPC_KEYED_URL].filter(Boolean);
+const postJson = (url, body, ms) => fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(ms) }).then((x) => x.json());
+
+// each part of 60 goes to the first node that answers it whole (a node can answer 200 with an array that carries no
+// result: measured 26.8. on four hosts); a call no node answered stays null, as a reverted call does
+const REVERTED = /revert|invalid opcode|out of gas|invalid jump|stack/i;
+export async function rpcBatch(nodes, calls) {
   if (!calls.length) return [];
   const out = new Array(calls.length).fill(null);
   for (let i = 0; i < calls.length; i += 60) {
     const part = calls.slice(i, i + 60).map((c, k) => ({ jsonrpc: '2.0', id: i + k, method: c[0], params: c[1] }));
-    try {
-      const r = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(part), signal: AbortSignal.timeout(20000) }).then((x) => x.json());
-      for (const x of Array.isArray(r) ? r : []) if (x && x.result !== undefined) out[x.id] = x.result;
-    } catch {}
+    let best = [], whole = false;
+    for (const url of [].concat(nodes)) {
+      let mine = [];
+      try { const r = await postJson(url, part, 20000); mine = (Array.isArray(r) ? r : []).filter((x) => x && x.id >= i && x.id < i + part.length); } catch { /* the next node */ }
+      const got = mine.filter((x) => x.result !== undefined);
+      // WHOLE = every call has its result or the node's word that the call itself reverted (factory() asked of a
+      // contract that is no pool). Anything else ("Rate limit exceeded" for some or all of the sixty, measured 20.12.
+      // at bsc.publicnode.com, 2.6 s an answer) is not an answer: the next node is asked, and this one stands last
+      // for the rest of the tick, so a node that is limiting costs its wait once and not at every part.
+      whole = mine.length === part.length && mine.every((x) => x.result !== undefined || REVERTED.test(String(x.error?.message || '')));
+      if (got.length > best.length) best = got;
+      if (whole) break;
+      if (Array.isArray(nodes) && nodes.indexOf(url) >= 0 && nodes.length > 1) nodes.push(nodes.splice(nodes.indexOf(url), 1)[0]);
+    }
+    for (const x of best) out[x.id] = x.result; // from no node whole: the most any node gave
   }
   return out;
 }
@@ -210,42 +265,78 @@ async function learnPools(url, pools, meta) {
   need.forEach((p, i) => { meta[p][3] = decodeString(s[2 * i]) || null; const d = s[2 * i + 1] ? Number(BigInt(s[2 * i + 1])) : 18; meta[p][4] = d >= 0 && d <= 36 ? d : 18; });
 }
 
-async function readRange(url, from, to) {
+// AN ANSWER THAT CANNOT BE THE WHOLE RANGE IS NOT TAKEN (2026-12-20). A free node can answer a log read with an empty
+// list, or a short one, and no error (Brain Board #142). All of BNB Chain's main AMMs together write about two of these
+// events every three blocks (1,324 in 2,000 blocks, measured), so in a range of 300 blocks or more an empty list is no
+// answer, and in one of 1,000 or more the last event lies within 400 blocks of the end.
+export function wholeAnswer(logs, a, b) {
+  if (!Array.isArray(logs)) return false;
+  const span = b - a + 1;
+  if (span >= 300 && !logs.length) return false;
+  if (span >= 1000 && b - parseInt(logs[logs.length - 1].blockNumber, 16) > 400) return false;
+  return true;
+}
+// the range in pieces of LX.chunk blocks, each from the first node that gives a whole answer; a piece every node
+// refused is read in halves, down to MIN_PIECE blocks, and below that the tick stops with what the last node said
+// (nothing of this tick is kept then: the same range is read again in a quarter of an hour)
+const MIN_PIECE = 150, HEAD_MARGIN = 20;
+export const LX_WAIT = { retry_ms: 3000 };
+const LIMITED = /too many requests|rate.?limit|budget exhausted|limit exceeded$|fetch failed/i;
+export async function readRange(nodes, from, to, via = {}) {
   const logs = [];
-  for (let a = from; a <= to; a += LX.chunk) {
-    const b = Math.min(to, a + LX.chunk - 1);
-    const r = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'eth_getLogs', params: [{ fromBlock: '0x' + a.toString(16), toBlock: '0x' + b.toString(16), topics: [[V2_BURN, V3_BURN, V2_MINT, V3_MINT]] }] }), signal: AbortSignal.timeout(25000) }).then((x) => x.json());
-    if (!Array.isArray(r.result)) throw new Error('getLogs ' + a + '-' + b + ': ' + JSON.stringify(r.error || r).slice(0, 120));
-    logs.push(...r.result);
-  }
+  const piece = async (a, b, tries = 0) => {
+    let said = '', aboutRange = false;
+    for (const url of [].concat(nodes)) {
+      let r = null;
+      try { r = await postJson(url, { jsonrpc: '2.0', id: 1, method: 'eth_getLogs', params: [{ fromBlock: '0x' + a.toString(16), toBlock: '0x' + b.toString(16), topics: [[V2_BURN, V3_BURN, V2_MINT, V3_MINT]] }] }, 25000); } catch (e) { said = String(e?.message || e); if (/timeout|timed out|aborted/i.test(said)) aboutRange = true; continue; } // a range too heavy to answer in time is read in halves
+      if (wholeAnswer(r?.result, a, b)) { const h = new URL(url).host; via[h] = (via[h] || 0) + 1; return r.result; }
+      said = Array.isArray(r?.result) ? 'an answer that cannot be the whole range (' + r.result.length + ' logs)' : JSON.stringify(r?.error || r).slice(0, 120);
+      if (!LIMITED.test(said)) aboutRange = true;
+    }
+    // A NODE THAT SAYS "TOO MANY REQUESTS" IS NOT ASKED TWICE AS OFTEN (measured 20.12.: pocket answered a busy
+    // address that way, and reading the range in halves doubled the requests at every step). When every node limited
+    // or was down, the same piece is asked once more after a pause, and then the tick stops: the next one reads it.
+    if (!aboutRange) {
+      if (tries < 1) { await new Promise((res) => setTimeout(res, LX_WAIT.retry_ms)); return piece(a, b, tries + 1); }
+      throw new Error('getLogs ' + a + '-' + b + ': ' + said.slice(0, 140));
+    }
+    if (b - a + 1 <= MIN_PIECE) throw new Error('getLogs ' + a + '-' + b + ': ' + said.slice(0, 140));
+    const mid = a + Math.floor((b - a) / 2);
+    return [...(await piece(a, mid)), ...(await piece(mid + 1, b))];
+  };
+  for (let a = from; a <= to; a += LX.chunk) logs.push(...(await piece(a, Math.min(to, a + LX.chunk - 1))));
   return logs;
 }
 
 // one tick: forward to the head, one stretch backwards while the window is not covered, size of the leaders
 export async function liqExitsTick(env, { now = Date.now() } = {}) {
-  const url = env.BSC_RPC_KEYED_URL;
-  if (!url) return { skipped: 'no keyed node' };
+  const url = callNodes(env), logsAt = logNodes(env), via = {};
   if (await env.AGENT.get('lx:lock')) return { skipped: 'running' };
   await env.AGENT.put('lx:lock', '1', { expirationTtl: 300 });
   try {
     const state = (await env.AGENT.get('lx:state', 'json')) || { v: 1, pools: {} };
     const meta = (await env.AGENT.get('lx:meta', 'json')) || {};
     const [headHex, ans] = await rpcBatch(url, [['eth_blockNumber', []], call(CHAINLINK_BNB_USD, SEL.latestAnswer)]);
-    const head = parseInt(headHex, 16);
-    if (!(head > 0)) return { skipped: 'no head' };
+    // the logs come from another node than the head: twenty blocks (nine seconds) are left for it to have them too
+    const head = parseInt(headHex, 16) - HEAD_MARGIN;
+    // not a quiet skip: a tick that read nothing is an error the health check sees (19.12.: "skipped: no head" for 30 h)
+    if (!(head > 0)) throw new Error('no node gave the block number');
     const bnbUsd = ans ? Number(BigInt(ans)) / 1e8 : state.bnbUsd;
-    if (!(bnbUsd > 0)) return { skipped: 'no BNB price' };
+    if (!(bnbUsd > 0)) throw new Error('no BNB price (Chainlink unread and none kept)');
     const nowSec = Math.floor(now / 1000);
     const tsOf = (block) => nowSec - Math.round((head - block) * LX.sec_per_block);
     const ranges = [];
-    const from = state.cursor ? state.cursor + 1 : head - 2000;
+    const windowStart = head - Math.ceil((LX.window_h * 3600) / LX.sec_per_block);
+    // AFTER A STANDSTILL LONGER THAN THE WINDOW the reading starts again at the window's start: what lies before it
+    // would be forgotten in the same tick, and the cover is counted from here
+    const jumped = !!state.cursor && state.cursor + 1 < windowStart;
+    const from = jumped ? windowStart : state.cursor ? state.cursor + 1 : head - 2000;
     const fwdTo = Math.min(head, from + LX.per_tick - 1);
     if (fwdTo >= from) ranges.push([from, fwdTo]);
-    const windowStart = head - Math.ceil((LX.window_h * 3600) / LX.sec_per_block);
-    const back = state.back ?? from;
+    const back = jumped ? from : state.back ?? from;
     if (back > windowStart) ranges.push([Math.max(windowStart, back - LX.per_tick), back - 1]);
     const logs = [];
-    for (const [a, b] of ranges) logs.push(...(await readRange(url, a, b)));
+    for (const [a, b] of ranges) logs.push(...(await readRange(logsAt, a, b, via)));
     const evs = logs.map(decodeBurn).filter((e) => e && (e.a0 > 0n || e.a1 > 0n));
     // only pools that lost liquidity are looked up (the adds of every other pool are ten times as many and never count)
     await learnPools(url, [...new Set(evs.filter((e) => !e.add || state.pools[e.pool]).map((e) => e.pool))], meta);
@@ -306,13 +397,14 @@ export async function liqExitsTick(env, { now = Date.now() } = {}) {
     state.cursor = fwdTo >= from ? fwdTo : state.cursor || head;
     state.back = ranges[1] ? ranges[1][0] : back;
     state.coveredFrom = tsOf(Math.max(state.back, windowStart));
+    state.cursorTs = tsOf(state.cursor); // the time of the last block read: the cover ends here (coverOf)
     state.at = new Date(now).toISOString();
     state.bnbUsd = bnbUsd;
     // the meta cache keeps its newest entries, and every pool the window still follows
     pruneMeta(meta, state.pools, LX.meta_cap);
     await env.AGENT.put('lx:state', JSON.stringify(state));
     await env.AGENT.put('lx:meta', JSON.stringify(meta));
-    return { ranges, logs: logs.length, counted, pools: Object.keys(state.pools).length };
+    return { ranges, logs: logs.length, counted, pools: Object.keys(state.pools).length, behind_blocks: head - state.cursor, via };
   } finally {
     await env.AGENT.delete('lx:lock').catch(() => {});
   }

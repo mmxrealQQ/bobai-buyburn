@@ -4377,7 +4377,7 @@ ${pageTail}`;
     // THE PULSE (pulse.js, agent chart phase 1): the next agents of the census index, each once a day, kept 90 days
     ctx.waitUntil(runPulseTick(env).catch(() => {}));
     // WHERE LIQUIDITY IS LEAVING (liq-exits.js, 2026-12-05): every liquidity removal and add on BSC's main AMMs since the
-    // last tick, one address-less log read on NodeReal; holds its own KV lock
+    // last tick, one address-less log read (the nodes: liq-exits.js, "THE NODES"); holds its own KV lock
     if (event.cron === '*/15 * * * *') ctx.waitUntil(import('./liq-exits.js').then((m) => m.liqExitsTick(env)).then((r) => env.AGENT.put('lx:last', JSON.stringify({ at: new Date().toISOString(), ...r }))).catch((e) => env.AGENT.put('lx:last', JSON.stringify({ at: new Date().toISOString(), error: String(e?.message || e).slice(0, 200) }))));
     // Listed agents every hour (agent-watch alarms within the hour), on the tick at minute 0
     if (new Date(event.scheduledTime || Date.now()).getUTCMinutes() < 5) ctx.waitUntil(runListedLive(env).catch(() => {}));

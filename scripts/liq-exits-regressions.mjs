@@ -44,7 +44,7 @@ ok(r[0].share === 1 && r[1].share === 0.5, 'share = net / (net + now)');
 ok(rankExits(pools, now, { minUsd: 500 }).some((x) => x.pool === 'a' && x.usd === 1000), 'with a lower minimum the market maker shows its net, not its gross');
 
 // 15-16 the public view
-const v = publicView({ pools: { b: { ...pools.b, dex: 'PancakeSwap V2', tok: '0x1', sym: 'RUG', q: '0xbb4cdb9cbd36b01bd1cbaebf2de08d9173bc095c', big: { usd: 8000, tx: '0x9', to: TO, block: 5 } } }, coveredFrom: now - 6 * 3600, at: 'x' }, { nowSec: now });
+const v = publicView({ pools: { b: { ...pools.b, dex: 'PancakeSwap V2', tok: '0x1', sym: 'RUG', q: '0xbb4cdb9cbd36b01bd1cbaebf2de08d9173bc095c', big: { usd: 8000, tx: '0x9', to: TO, block: 5 } } }, coveredFrom: now - 6 * 3600, cursorTs: now - 60, at: 'x' }, { nowSec: now });
 ok(v.pools.length === 1 && v.pools[0].net_out_usd === 8000 && v.pools[0].quote === 'WBNB' && v.pools[0].share_removed === 100 && v.pools[0].largest.to === TO, 'public row: net, quote name, share in %, largest removal');
 ok(v.hours_covered === 6, 'hours_covered says how much of the window is read yet');
 ok(Math.abs(sizeOf(10, 1e9, 1, 2) - 40) < 1e-9, 'pool size: the token side counts at most as much as the quote side');
@@ -59,7 +59,7 @@ ok(Math.abs(sizeOf(10, 1e9, 1, 2) - 40) < 1e-9, 'pool size: the token side count
 
 // 21-22 one token (for the preflight): its pools only, any size, the market maker's net too
 {
-  const st = { coveredFrom: now - 24 * 3600, pools: { p1: { tok: '0xt', dex: 'PancakeSwap V2', q: '0xbb4cdb9cbd36b01bd1cbaebf2de08d9173bc095c', hours: { 1000: [3000, 1, 0] }, nowUsd: 1000 }, p2: { tok: '0xt', dex: 'PancakeSwap V3', hours: { 1000: [500, 1, 400] } }, p3: { tok: '0xother', hours: { 1000: [9e6, 1, 0] } } } };
+  const st = { coveredFrom: now - 24 * 3600, cursorTs: now - 300, pools: { p1: { tok: '0xt', dex: 'PancakeSwap V2', q: '0xbb4cdb9cbd36b01bd1cbaebf2de08d9173bc095c', hours: { 1000: [3000, 1, 0] }, nowUsd: 1000 }, p2: { tok: '0xt', dex: 'PancakeSwap V3', hours: { 1000: [500, 1, 400] } }, p3: { tok: '0xother', hours: { 1000: [9e6, 1, 0] } } } };
   const t = tokenExits(st, '0xT', { nowSec: now });
   ok(t.pools.length === 2 && t.pools[0].pool === 'p1' && t.pools[0].net_out_usd === 3000 && t.pools[0].share_removed === 75 && t.pools[0].quote === 'WBNB', 'token view: only its pools, largest net first, share from the size read');
   ok(t.pools[1].net_out_usd === 100 && t.pools[1].pool_now_usd === null && t.net_out_usd === 3100 && t.hours_covered === 24, 'token view: a small pool is kept (any size), unsized is null, the total sums the nets');
@@ -82,6 +82,112 @@ ok(Math.abs(sizeOf(10, 1e9, 1, 2) - 40) < 1e-9, 'pool size: the token side count
   const src = (await import('node:fs')).readFileSync(new URL('../worker-agent/liq-exits.js', import.meta.url), 'utf8');
   ok(/await learnPools\(url, lead\.filter\(\(p\) => !Array\.isArray\(meta\[p\]\)\), meta\);/.test(src), 'a leader without meta is learned again before it is sized');
   ok(/if \(q == null \|\| !Array\.isArray\(m\)\) return;/.test(src) && !/m = meta\[p\]; return \[/.test(src), 'and a pool that cannot be learned is left unsized, never read as an array');
+}
+
+// THE NODE STOOD STILL AND THE LIST SAID "24 HOURS COVERED, NO POOLS" (2026-12-20). NodeReal's month was used up on
+// 19.12. 02:30 UTC; every tick after it ended in "skipped: no head", the answer kept saying 24 hours covered with an
+// empty list, and the health point stayed green for 30 hours.
+{
+  const L = await import('../worker-agent/liq-exits.js');
+  const { lxVerdict } = await import('./lib/health-checks.mjs');
+  const fn = (x) => typeof x === 'function';
+  ok(fn(L.coverOf) && fn(L.wholeAnswer) && fn(L.readRange) && fn(L.rpcBatch) && fn(L.logNodes) && fn(L.callNodes) && fn(lxVerdict), 'the cover, the whole-answer rule, the node lists and the verdict are there');
+  const H = 3600, pool = { dex: 'PancakeSwap V2', tok: '0x1', q: '0xbb4cdb9cbd36b01bd1cbaebf2de08d9173bc095c', hours: { [Math.floor(now / H)]: [9000, 1, 0] } };
+  // a) read 30 hours ago: nothing of the window is covered, and the answer says so in words
+  const old = publicView({ pools: {}, coveredFrom: now - 54 * H, cursorTs: now - 30 * H, at: new Date((now - 30 * H) * 1000).toISOString() }, { nowSec: now });
+  ok(old.hours_covered === 0 && old.stale === true && old.behind_minutes === 1800 && /last read 30 hours ago/.test(old.stale_note || '') && /does not mean/.test(old.stale_note || ''), 'read 30 h ago: 0 hours covered, stale, and the note says an empty list means nothing (' + old.hours_covered + ' h, stale ' + old.stale + ')');
+  // b) the same state as the live one of that day, which has no cursorTs yet: the time of the last tick counts
+  const legacy = publicView({ pools: {}, coveredFrom: now - 54 * H, at: new Date((now - 30 * H) * 1000).toISOString() }, { nowSec: now });
+  ok(legacy.hours_covered === 0 && legacy.stale === true, 'a state written before cursorTs is judged by its last tick');
+  // c) read a few minutes ago: the whole window, no stale word
+  const fresh = publicView({ pools: { p: pool }, coveredFrom: now - 24 * H, cursorTs: now - 400, at: 'x' }, { nowSec: now });
+  ok(fresh.hours_covered === 24 && fresh.stale === undefined && fresh.stale_note === undefined && fresh.behind_minutes === 7 && fresh.pools.length === 1, 'read 7 minutes ago: 24 hours, not stale');
+  // d) catching up: the window is read from its start to five hours ago
+  const catching = publicView({ pools: {}, coveredFrom: now - 24 * H, cursorTs: now - 5 * H, at: 'x' }, { nowSec: now });
+  ok(catching.hours_covered === 19 && catching.stale === true, 'catching up: 19 of 24 hours, still stale (' + catching.hours_covered + ')');
+  const tk = tokenExits({ pools: {}, coveredFrom: now - 54 * H, cursorTs: now - 30 * H }, '0x' + '1'.repeat(40), { nowSec: now });
+  ok(tk.hours_covered === 0 && tk.stale === true, 'the one-token view says the same');
+
+  // e) an answer that cannot be the whole range
+  const lg = (b) => ({ blockNumber: '0x' + b.toString(16) });
+  ok(L.wholeAnswer([], 1000, 1100) === true && L.wholeAnswer([], 1000, 1299) === false, 'an empty list is an answer for 101 blocks, not for 300');
+  ok(L.wholeAnswer([lg(1100), lg(2990)], 1000, 2999) === true && L.wholeAnswer([lg(1100), lg(2400)], 1000, 2999) === false && L.wholeAnswer(null, 1, 2) === false, 'a list that ends 599 blocks before the range does is cut short');
+
+  // f) the readers, with stand-in nodes
+  const realFetch = globalThis.fetch;
+  const asked = [];
+  const nodes = {
+    'https://empty.test': () => ({ result: [] }),                                   // 200, an empty list, no error
+    'https://refuses.test': () => ({ error: { message: 'request budget exhausted' } }),
+    'https://good.test': (q) => { const p = q.params[0], a = parseInt(p.fromBlock, 16), b = parseInt(p.toBlock, 16); return { result: [lg(a), lg(b)] }; },
+    'https://small.test': (q) => { const p = q.params[0], a = parseInt(p.fromBlock, 16), b = parseInt(p.toBlock, 16); return b - a + 1 > 1300 ? { error: { message: 'logs count exceeds the limit 50000' } } : { result: [lg(a), lg(b)] }; },
+    'https://nobatch.test': (q) => q.map(() => ({ jsonrpc: '2.0', error: { message: 'x' } })),  // 200 with an array that carries no result
+    'https://batch.test': (q) => q.map((c) => ({ id: c.id, result: '0x' + (c.id + 1).toString(16) })),
+  };
+  globalThis.fetch = async (url, init) => { const q = JSON.parse(init.body); asked.push(url); if (url === 'https://down.test') throw new Error('fetch failed'); return { json: async () => nodes[url](q) }; };
+  try {
+    const via = {};
+    const got = await L.readRange(['https://down.test', 'https://empty.test', 'https://refuses.test', 'https://good.test'], 10000, 14999, via);
+    ok(got.length === 2 && via['good.test'] === 1 && asked.join() === 'https://down.test,https://empty.test,https://refuses.test,https://good.test', 'a node that is down, one that answers empty and one that refuses are passed; the fourth carries the read');
+    asked.length = 0;
+    const halves = await L.readRange(['https://small.test'], 10000, 14999, {});
+    ok(halves.length === 8 && parseInt(halves[0].blockNumber, 16) === 10000 && parseInt(halves[7].blockNumber, 16) === 14999 && asked.length === 7, 'a refused range is read in halves until the node answers, in order and without a gap (' + halves.length + ' logs, ' + asked.length + ' requests)');
+    L.LX_WAIT.retry_ms = 0; asked.length = 0;
+    let threw = '';
+    try { await L.readRange(['https://refuses.test'], 10000, 10999, {}); } catch (e) { threw = e.message; }
+    ok(/budget exhausted/.test(threw) && asked.length === 2, 'a node that says its budget is used up is asked once more and then the read stops with what it said: never in halves, never taken as empty (' + asked.length + ' requests)');
+    asked.length = 0;
+    const calls = Array.from({ length: 61 }, () => ['eth_call', [{}, 'latest']]);
+    const r = await L.rpcBatch(['https://down.test', 'https://nobatch.test', 'https://batch.test'], calls);
+    ok(r.length === 61 && r[0] === '0x1' && r[60] === '0x3d' && asked.filter((u) => u === 'https://batch.test').length === 2, 'a batch goes to the first node that answers it with results');
+    ok((await L.rpcBatch(['https://down.test'], [['eth_blockNumber', []]]))[0] === null, 'a call no node answered is null');
+    // a node that limits: "Rate limit exceeded" for part of the sixty is no answer, and it stands last from then on
+    nodes['https://limits.test'] = (q) => q.map((c) => (c.id % 2 ? { id: c.id, error: { code: -32005, message: 'Rate limit exceeded.' } } : { id: c.id, result: '0xbad' }));
+    nodes['https://reverts.test'] = (q) => q.map((c) => (c.id === 0 ? { id: c.id, result: '0x1' } : { id: c.id, error: { code: 3, message: 'execution reverted' } }));
+    asked.length = 0;
+    const order = ['https://limits.test', 'https://batch.test'];
+    const two = await L.rpcBatch(order, Array.from({ length: 130 }, () => ['eth_call', [{}, 'latest']]));
+    ok(two[1] === '0x2' && two[129] === '0x82' && !two.includes('0xbad') && asked.join() === 'https://limits.test,https://batch.test,https://batch.test,https://batch.test' && order[1] === 'https://limits.test', 'a node that limits part of a batch is not believed for the rest of it, and is asked last for the rest of the tick (' + asked.length + ' requests)');
+    asked.length = 0;
+    const rv = await L.rpcBatch(['https://reverts.test', 'https://batch.test'], [['eth_call', [{}, 'latest']], ['eth_call', [{}, 'latest']]]);
+    ok(rv[0] === '0x1' && rv[1] === null && asked.length === 1, 'a call the node says reverted is an answer: null, and no second node is asked');
+    ok((await L.rpcBatch(['https://limits.test'], [['a', []], ['b', []]]))[0] === '0xbad', 'when no node answers whole, the most any node gave is kept');
+
+    // g) one whole tick after a standstill of 30 hours: it starts at the window's start, and the answer is honest
+    const kv = new Map();
+    const env = { AGENT: { get: async (k, t) => { const v = kv.get(k); return v == null ? null : t === 'json' ? JSON.parse(v) : v; }, put: async (k, v) => { kv.set(k, v); }, delete: async (k) => { kv.delete(k); } } };
+    const HEAD = 140000000, nowMs = 1797500000000, per = L.LX.sec_per_block;
+    kv.set('lx:state', JSON.stringify({ v: 1, pools: {}, cursor: HEAD - Math.round(30 * H / per), back: HEAD - Math.round(54 * H / per), coveredFrom: 1, at: '2026-12-19T02:30:34.551Z', bnbUsd: 450 }));
+    const ranges = [];
+    globalThis.fetch = async (url, init) => { const q = JSON.parse(init.body);
+      if (Array.isArray(q)) return { json: async () => q.map((c) => ({ id: c.id, result: c.method === 'eth_blockNumber' ? '0x' + HEAD.toString(16) : '0x' + (451n * 10n ** 8n).toString(16).padStart(64, '0') })) };
+      const p = q.params[0], a = parseInt(p.fromBlock, 16), b = parseInt(p.toBlock, 16); ranges.push([url, a, b]); return { json: async () => ({ result: [lg(a), lg(b)] }) }; };
+    const out = await L.liqExitsTick({ ...env, BSC_RPC_KEYED_URL: 'https://keyed.test/secret' }, { now: nowMs });
+    const st = JSON.parse(kv.get('lx:state')), winStart = HEAD - 20 - Math.ceil(24 * H / per);
+    ok(out.ranges.length === 1 && out.ranges[0][0] === winStart && st.cursor === winStart + L.LX.per_tick - 1 && st.back === winStart, 'after 30 h without a read the tick starts at the start of the window, not where it stood (' + JSON.stringify(out.ranges) + ')');
+    ok(ranges.length === 4 && ranges.every((x) => x[0] === 'https://bsc.api.pocket.network') && out.via['bsc.api.pocket.network'] === 4, 'the logs are asked of the free node first; the keyed one is not spent while it answers');
+    const view = publicView(st, { nowSec: Math.floor(nowMs / 1000) });
+    ok(view.stale === true && view.hours_covered === 2.5 && !kv.has('lx:lock'), 'and the list says how far it is: 2.5 of 24 hours, stale (' + view.hours_covered + ')');
+    // the next ticks go on from there, and with the head reached the word stale goes
+    kv.set('lx:state', JSON.stringify({ ...st, cursor: HEAD - 20 - 1500, back: winStart }));
+    await L.liqExitsTick(env, { now: nowMs });
+    const done = publicView(JSON.parse(kv.get('lx:state')), { nowSec: Math.floor(nowMs / 1000) });
+    ok(done.stale === undefined && done.hours_covered === 24 && done.behind_minutes === 0, 'at the head: 24 hours, not stale');
+    // no node gives the head: an error, not a quiet skip
+    globalThis.fetch = async () => { throw new Error('fetch failed'); };
+    let err = '';
+    try { await L.liqExitsTick(env, { now: nowMs }); } catch (e) { err = e.message; }
+    ok(/no node gave the block number/.test(err) && !kv.has('lx:lock'), 'a tick without a head is an error the health check sees, and the lock is given back');
+  } finally { globalThis.fetch = realFetch; }
+  const ln = L.logNodes({ BSC_RPC_KEYED_URL: 'k1', BSC_RPC_KEYED_URL_2: 'k2' }), cn = L.callNodes({ BSC_RPC_KEYED_URL: 'k1', BSC_RPC_KEYED_URL_2: 'k2' });
+  ok(ln[0] === 'https://bsc.api.pocket.network' && ln[1] === 'k1' && !ln.includes('k2') && L.logNodes({}).length === 2, 'logs: the free node first, our metered key behind it, and never the token that refuses this read');
+  ok(cn[0] === 'k2' && cn[cn.length - 1] === 'k1' && L.callNodes({}).length === 3, 'calls: our unmetered token first, the metered key last, and without any key the free nodes still read');
+
+  // h) the health verdict
+  const list = (o) => ({ pools: [], hours_covered: 24, ...o });
+  ok(lxVerdict({ at: 'x', skipped: 'no head' }, list(), 10).good === false && /no head/.test(lxVerdict({ skipped: 'no head' }, list(), 10).detail), 'health: a tick that skipped for want of a head is red (it was green for 30 h)');
+  ok(lxVerdict({ skipped: 'running' }, list(), 10).good === true && lxVerdict({ logs: 5 }, list(), 10).good === true, 'health: a tick that met its own lock, or read, is green');
+  ok(lxVerdict({ logs: 5 }, list({ stale: true, behind_minutes: 300 }), 10).good === false && lxVerdict({ logs: 5 }, list({ hours_covered: 12 }), 10).good === false && lxVerdict({ logs: 5 }, list(), 50).good === false && lxVerdict({ error: 'boom' }, list(), 5).good === false && lxVerdict({}, null, 5).good === false, 'health: stale, half covered, a late tick, an error and a missing list are red');
 }
 
 console.log(fail ? `${fail} FAIL, ${pass} pass` : `all pass (${pass})`);

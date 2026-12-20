@@ -291,6 +291,18 @@ const tgEvidenceHolds = () => {
 // (an RPC that failed, a settle we could not send, a reason this list does not know) is ours to look at and reads red.
 // Our own checks (brainonbnb- user agents) and our site are left out; the last 24 h. Pure; pinned below.
 export const PAYER_SIDE = /exceeds balance|insufficient|malformed|not a scan pass|not issued by|expired|more than a day old|failed on-chain|already been used|transaction not found|paid [\d.]+ .* need|signature|signer|not valid yet|expires too soon|nonce|must be|is not (a|an) |below the price|above the price|smaller than the price|another token|not a Permit2|policy:|below_line|bad_issued|holder pass not accepted|needs `|the pass needs [\d,]+ \$BOBAI|issued must lie within|has used today's|covers the paid answers|send: bobai-holder/i;   // 26.10.: "holds 0 $BOBAI; the pass needs 1,000,000 $BOBAI" read red; 28.11.: the holder pass's stale proof, used allowance, wrong product and bad form are the payer's too
+// WHERE LIQUIDITY IS LEAVING, the verdict (2026-12-20). `last` = /liquidity-exits/last, `lx` = the list, `age` = minutes
+// since the last tick. Green only when the tick ran, read something (no error, no skip but "running"), and the list
+// is not behind the chain. While the ledger catches up after a standstill (stale, hours_covered rising) it stays red:
+// the list is not whole until then.
+export function lxVerdict(last, lx, age) {
+  const l = last || {};
+  if (l.error) return { good: false, detail: `last tick: ${l.error}` };
+  if (l.skipped && l.skipped !== 'running') return { good: false, detail: `last tick read nothing: ${l.skipped}` };
+  if (!lx || !Array.isArray(lx.pools)) return { good: false, detail: 'no list' };
+  const detail = `tick ${Number.isFinite(age) ? Math.round(age) + ' min ago' : 'never'} · ${lx.hours_covered} h covered, ${lx.pools.length} pools${lx.stale ? ' · chain last read ' + lx.behind_minutes + ' min ago' : ''}`;
+  return { good: age < 40 && !lx.stale && lx.hours_covered >= 23, detail };
+}
 // A LOCAL TASK'S LAST RUN (2026-11-28): "BOBAI jobs refresh" stopped every day from 21.11. to 28.11. unseen. Reads the
 // task's own log (lines "[YYYY-MM-DD HH:MM:SS] ..."): red when the last run did not end in "done", when its last "done" is
 // over 26 hours old, or when there is no log. Pure; pinned in scripts/agent-id-projects-regressions.mjs.
@@ -750,7 +762,11 @@ ok('Health', 'the 808.41 rule passes its own pins (dust is fine, a cent off is n
     const last = (await getJson(`${AGENT}/liquidity-exits/last`).catch(() => null))?.json || {};
     const age = last.at ? (Date.now() - Date.parse(last.at)) / 60000 : Infinity;
     const lx = (await getJson(`${AGENT}/liquidity-exits?limit=3`).catch(() => null))?.json;
-    ok('Ecosystem', 'liquidity exits: the tick runs and the 24 h list answers', age < 40 && !last.error && Array.isArray(lx?.pools) && lx.hours_covered >= 23, last.error ? `last tick: ${last.error}` : `tick ${Number.isFinite(age) ? Math.round(age) + ' min ago' : 'never'} · ${lx ? lx.hours_covered + ' h covered, ' + lx.pools.length + ' pools' : 'no list'}`);
+    // 20.12.: the node behind it had stopped answering 30 h before, the tick said "skipped: no head" (no error), the
+    // list was empty and "24 h covered", and this point stayed green. A tick that skipped for any reason but its own
+    // lock is no run, and the list must have read the chain within the hour (lxVerdict, pinned in liq-exits-regressions)
+    const v = lxVerdict(last, lx, age);
+    ok('Ecosystem', 'liquidity exits: the tick runs and the 24 h list answers', v.good, v.detail);
   }
   const wl = await getJson(`${SITE}/api/pop/wallet?pid=0000000000000000`); ok('Ecosystem', 'the holder badge endpoint answers', wl.json?.linked === false && Array.isArray(wl.json?.tiers), wl.error || '');
   const top = await getJson(`${SITE}/api/pop/top?scope=all`), run = top.json?.rows?.[0]?.run || (await getJson(`${SITE}/api/pop/top?scope=season`)).json?.rows?.[0]?.run; // 2.12.: the all-time board starts empty on 1 Dec, season 1 always has a run

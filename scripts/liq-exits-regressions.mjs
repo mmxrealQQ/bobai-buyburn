@@ -191,27 +191,38 @@ ok(Math.abs(sizeOf(10, 1e9, 1, 2) - 40) < 1e-9, 'pool size: the token side count
       const p = q.params[0], a = parseInt(p.fromBlock, 16), b = parseInt(p.toBlock, 16); ranges.push([url, a, b]); return { json: async () => ({ result: [lg(a), lg(b)] }) }; };
     const out = await L.liqExitsTick({ ...env, BSC_RPC_KEYED_URL: 'https://keyed.test/secret' }, { now: nowMs });
     const st = JSON.parse(kv.get('lx:state')), winStart = HEAD - 20 - Math.ceil(24 * H / per);
-    ok(out.ranges.length === 1 && out.ranges[0][0] === winStart && st.cursor === winStart + L.LX.per_tick - 1 && st.back === winStart, 'after 30 h without a read the tick starts at the start of the window, not where it stood (' + JSON.stringify(out.ranges) + ')');
-    ok(ranges.length === 4 && ranges.every((x) => x[0] === 'https://bsc.api.pocket.network') && out.via['bsc.api.pocket.network'] === 4, 'the logs are asked of the free node first; the keyed one is not spent while it answers');
+    ok(out.ranges.length === 6 && out.ranges[0][0] === HEAD - 20 - 2000 && out.ranges[0][1] === HEAD - 20 && st.cursor === HEAD - 20 && st.back === HEAD - 20 - 2000 - L.LX.per_tick && Object.keys(st.pools).length === 0, 'after 30 h without a read the tick reads the newest 2,000 blocks first and then backwards, and what it had counted before is dropped (' + JSON.stringify(out.ranges.slice(0, 2)) + ')');
+    ok(ranges.length === 6 && ranges.every((x) => x[0] === 'https://bsc.api.pocket.network') && out.via['bsc.api.pocket.network'] === 6, 'the logs are asked of the free node first; the keyed one is not spent while it answers');
     const view = publicView(st, { nowSec: Math.floor(nowMs / 1000) });
-    ok(view.stale === true && view.hours_covered === 2.5 && !kv.has('lx:lock'), 'and the list says how far it is: 2.5 of 24 hours, stale (' + view.hours_covered + ')');
+    ok(view.stale === undefined && view.behind_minutes === 0 && Math.abs(view.hours_covered - 2.75) < 0.06 && !kv.has('lx:lock'), 'and the list says how far back it reads: the first 2.75 of 24 hours, not stale (' + view.hours_covered + ')');
     // the next ticks go on from there, and with the head reached the word stale goes
     kv.set('lx:state', JSON.stringify({ ...st, cursor: HEAD - 20 - 1500, back: winStart }));
     await L.liqExitsTick(env, { now: nowMs });
     const done = publicView(JSON.parse(kv.get('lx:state')), { nowSec: Math.floor(nowMs / 1000) });
     ok(done.stale === undefined && done.hours_covered === 24 && done.behind_minutes === 0, 'at the head: 24 hours, not stale');
     // THE NODES CARRY ONLY PART OF THE WAY: the cursor moves as far as was read, and the next tick goes on from there
-    kv.set('lx:state', JSON.stringify({ ...st, cursor: HEAD - 20 - 12000, back: winStart }));
-    const carry = HEAD - 20 - 12000 + 5000;
+    kv.set('lx:state', JSON.stringify({ ...st, cursor: HEAD - 20 - 7000, back: winStart }));
+    const carry = HEAD - 20 - 7000 + 5000;
     globalThis.fetch = async (url, init) => { const q = JSON.parse(init.body);
       if (Array.isArray(q)) return { json: async () => q.map((c) => ({ id: c.id, result: c.method === 'eth_blockNumber' ? '0x' + HEAD.toString(16) : '0x' + (451n * 10n ** 8n).toString(16).padStart(64, '0') })) };
       const p = q.params[0], a = parseInt(p.fromBlock, 16), b = parseInt(p.toBlock, 16); return { json: async () => (b > carry ? { error: 'too many requests from this address' } : { result: [lg(a), lg(b)] }) }; };
     const part = await L.liqExitsTick(env, { now: nowMs });
     const stp = JSON.parse(kv.get('lx:state'));
-    ok(stp.cursor === carry && part.via.stopped_at === carry && /too many requests/.test(JSON.stringify(part.via.said)) && part.behind_blocks === 7000, 'a tick the nodes carried part of the way keeps that part: cursor at the last block read, 7,000 behind, with what the nodes said');
+    ok(stp.cursor === carry && part.via.stopped_at === carry && /too many requests/.test(JSON.stringify(part.via.said)) && part.behind_blocks === 2000, 'a tick the nodes carried part of the way keeps that part: cursor at the last block read, 2,000 behind, with what the nodes said');
     globalThis.fetch = async (url, init) => { const q = JSON.parse(init.body);
       if (Array.isArray(q)) return { json: async () => q.map((c) => ({ id: c.id, result: c.method === 'eth_blockNumber' ? '0x' + HEAD.toString(16) : '0x' + (451n * 10n ** 8n).toString(16).padStart(64, '0') })) };
       return { json: async () => ({ error: 'too many requests from this address' }) }; };
+    // (the back-fill) a stretch backwards that no node carries whole is not taken: back stays, the way forward counts
+    { const kv2 = new Map(), env2 = { AGENT: { get: async (k, t) => { const v = kv2.get(k); return v == null ? null : t === 'json' ? JSON.parse(v) : v; }, put: async (k, v) => { kv2.set(k, v); }, delete: async (k) => { kv2.delete(k); } } };
+      const B = HEAD - 20 - 10000;
+      kv2.set('lx:state', JSON.stringify({ v: 1, pools: {}, cursor: HEAD - 20 - 100, back: B, coveredFrom: 1, at: 'x', bnbUsd: 450 }));
+      const keep = globalThis.fetch;
+      globalThis.fetch = async (url, init) => { const q = JSON.parse(init.body);
+        if (Array.isArray(q)) return { json: async () => q.map((c) => ({ id: c.id, result: c.method === 'eth_blockNumber' ? '0x' + HEAD.toString(16) : '0x' + (451n * 10n ** 8n).toString(16).padStart(64, '0') })) };
+        const p = q.params[0], a = parseInt(p.fromBlock, 16), b = parseInt(p.toBlock, 16); return { json: async () => (b < B + 1 && a < B - 2000 ? { error: 'too many requests from this address' } : { result: [lg(a), lg(b)] }) }; };
+      const o = await L.liqExitsTick(env2, { now: nowMs }), s2 = JSON.parse(kv2.get('lx:state'));
+      ok(s2.cursor === HEAD - 20 && s2.back === B && o.via.back_stopped_at === B && o.ranges.length === 1, 'a stretch backwards that is not carried whole is left for the next tick: back stays where it was (' + JSON.stringify(o.ranges) + ')');
+      globalThis.fetch = keep; }
     let noLogs = '';
     try { await L.liqExitsTick(env, { now: nowMs }); } catch (e) { noLogs = e.message; }
     ok(/no node gave the logs from block/.test(noLogs) && /too many requests/.test(noLogs) && JSON.parse(kv.get('lx:state')).cursor === carry, 'a tick in which no piece was read is an error that carries what the nodes said, and the cursor stays');

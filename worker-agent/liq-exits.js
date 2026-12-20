@@ -288,7 +288,7 @@ export function wholeAnswer(logs, a, b) {
 //   - after `deadline` no new piece is begun.
 // Returns { logs, readTo, said }: readTo is the last block read (from - 1 when nothing was), said what each node
 // answered last when it did not carry a piece.
-const MIN_PIECE = 50, HEAD_MARGIN = 20, READ_BUDGET_MS = 240000;
+const MIN_PIECE = 50, HEAD_MARGIN = 20, READ_BUDGET_MS = 240000, FAR_BLOCKS = 8000, BACK_STEP = 4000;
 const LIMITED = /too many requests|rate.?limit|budget exhausted|quota|limit exceeded$|fetch failed/i;
 const HEAVY = /too heavy|too complex|too large|unusually heavy/i;
 const START_CAP = { 'public-bsc.nownodes.io': 500 };
@@ -346,10 +346,14 @@ export async function liqExitsTick(env, { now = Date.now() } = {}) {
     const tsOf = (block) => nowSec - Math.round((head - block) * LX.sec_per_block);
     const ranges = [];
     const windowStart = head - Math.ceil((LX.window_h * 3600) / LX.sec_per_block);
-    // AFTER A STANDSTILL LONGER THAN THE WINDOW the reading starts again at the window's start: what lies before it
-    // would be forgotten in the same tick, and the cover is counted from here
-    const jumped = !!state.cursor && state.cursor + 1 < windowStart;
-    const from = jumped ? windowStart : state.cursor ? state.cursor + 1 : head - 2000;
+    // AFTER A STANDSTILL THE NEWEST BLOCKS COME FIRST (20.12., third version of this). Reading on from where it stood
+    // meant a day of old blocks before the first new one, through nodes that carried 4,000 blocks a tick while the
+    // chain made 2,000. A ledger more than FAR_BLOCKS behind starts again like a new one: the last 2,000 blocks now,
+    // then backwards stretch by stretch as the nodes carry it. What it had counted is dropped (the stretches will be
+    // read again, and an event must not count twice); hours_covered says how far back the reading goes.
+    const jumped = !!state.cursor && head - state.cursor > FAR_BLOCKS;
+    if (jumped) state.pools = {};
+    const from = jumped || !state.cursor ? head - 2000 : state.cursor + 1;
     const wantTo = Math.min(head, from + LX.per_tick - 1);
     const back = jumped ? from : state.back ?? from;
     const logs = [], deadline = Date.now() + READ_BUDGET_MS;
@@ -363,11 +367,14 @@ export async function liqExitsTick(env, { now = Date.now() } = {}) {
       ranges.push([from, fwdTo]);
       if (fwdTo < wantTo) Object.assign(via, { stopped_at: fwdTo, said: r.said });
     }
-    // backwards only as a whole stretch (it must join the part already read), and only when the way forward is done
-    if (back > windowStart && fwdTo === wantTo) {
-      const lo = Math.max(windowStart, back - LX.per_tick);
-      const r = await readRange(logsAt, lo, back - 1, via, { deadline });
-      if (r.readTo === back - 1) { for (const l of r.logs) logs.push(l); ranges.push([lo, back - 1]); newBack = lo; }
+    // BACKWARDS in stretches of BACK_STEP blocks, each taken only whole (it must join the part already read), as many
+    // as the nodes carry before the deadline and at most per_tick blocks a tick; only when the way forward is done
+    for (let done = 0; fwdTo === wantTo && newBack > windowStart && done < LX.per_tick && Date.now() < deadline; done += BACK_STEP) {
+      const lo = Math.max(windowStart, newBack - BACK_STEP);
+      const r = await readRange(logsAt, lo, newBack - 1, via, { deadline });
+      if (r.readTo !== newBack - 1) { Object.assign(via, { back_stopped_at: newBack, said: r.said }); break; }
+      for (const l of r.logs) logs.push(l);
+      ranges.push([lo, newBack - 1]); newBack = lo;
     }
     const evs = logs.map(decodeBurn).filter((e) => e && (e.a0 > 0n || e.a1 > 0n));
     // only pools that lost liquidity are looked up (the adds of every other pool are ten times as many and never count)

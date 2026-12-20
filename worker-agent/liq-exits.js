@@ -276,38 +276,52 @@ export function wholeAnswer(logs, a, b) {
   if (span >= 1000 && b - parseInt(logs[logs.length - 1].blockNumber, 16) > 400) return false;
   return true;
 }
-// the range in pieces of LX.chunk blocks, each from the first node that gives a whole answer; a piece every node
-// refused is read in halves, down to MIN_PIECE blocks, and below that the tick stops with what the last node said
-// (nothing of this tick is kept then: the same range is read again in a quarter of an hour)
-const MIN_PIECE = 150, HEAD_MARGIN = 20;
-export const LX_WAIT = { retry_ms: 3000 };
-const LIMITED = /too many requests|rate.?limit|budget exhausted|limit exceeded$|fetch failed/i;
-export async function readRange(nodes, from, to, via = {}) {
-  const logs = [];
-  const piece = async (a, b, tries = 0) => {
-    let said = '', aboutRange = false;
-    for (const url of [].concat(nodes)) {
-      let r = null;
-      try { r = await postJson(url, { jsonrpc: '2.0', id: 1, method: 'eth_getLogs', params: [{ fromBlock: '0x' + a.toString(16), toBlock: '0x' + b.toString(16), topics: [[V2_BURN, V3_BURN, V2_MINT, V3_MINT]] }] }, 25000); } catch (e) { said = String(e?.message || e); if (/timeout|timed out|aborted/i.test(said)) aboutRange = true; continue; } // a range too heavy to answer in time is read in halves
-      if (wholeAnswer(r?.result, a, b)) { const h = new URL(url).host; via[h] = (via[h] || 0) + 1; return r.result; }
-      said = Array.isArray(r?.result) ? 'an answer that cannot be the whole range (' + r.result.length + ' logs)' : JSON.stringify(r?.error || r).slice(0, 120);
-      if (!LIMITED.test(said)) aboutRange = true;
+// THE RANGE, PIECE BY PIECE, AND WHAT IS READ IS KEPT (2026-12-20, after the first ticks on live). From Cloudflare's
+// addresses pocket answered twelve pieces and refused others, the node behind it needed more than 25 s for a piece, and
+// the tick ended after 475 s with nothing kept, so the next one would have read the same stretch again for ever. Now:
+//   - the pieces are read in order and the reader stops at the first one nobody answers: what came before it counts,
+//     and the caller moves its cursor that far (readTo);
+//   - each node is asked only for a size it can answer: a node that names its limit ("block range exceeds maximum
+//     500") is asked for that from then on, one that fails without saying why for half the size, and nownodes starts
+//     at 500 blocks (it needed ten seconds for that many, measured);
+//   - a node that says "too many requests" is left alone for the rest of the tick, never asked twice as often;
+//   - after `deadline` no new piece is begun.
+// Returns { logs, readTo, said }: readTo is the last block read (from - 1 when nothing was), said what each node
+// answered last when it did not carry a piece.
+const MIN_PIECE = 50, HEAD_MARGIN = 20, READ_BUDGET_MS = 240000;
+const LIMITED = /too many requests|rate.?limit|budget exhausted|quota|limit exceeded$|fetch failed/i;
+const START_CAP = { 'public-bsc.nownodes.io': 500 };
+export async function readRange(nodes, from, to, via = {}, { deadline = Infinity } = {}) {
+  const logs = [], said = {}, cap = {}, off = {};
+  const hostOf = (url) => new URL(url).host;
+  for (const url of [].concat(nodes)) cap[url] = START_CAP[hostOf(url)] || LX.chunk;
+  let a = from, span = LX.chunk;
+  while (a <= to && Date.now() < deadline) {
+    const open = [].concat(nodes).filter((u) => !off[u] && cap[u] >= MIN_PIECE);
+    if (!open.length) break;
+    span = Math.max(MIN_PIECE, Math.min(span, Math.max(...open.map((u) => cap[u]))));
+    const b = Math.min(to, a + span - 1), size = b - a + 1;
+    let got = null;
+    for (const url of open) {
+      if (cap[url] < size) continue;
+      const h = hostOf(url);
+      let r = null, word = '';
+      try { r = await postJson(url, { jsonrpc: '2.0', id: 1, method: 'eth_getLogs', params: [{ fromBlock: '0x' + a.toString(16), toBlock: '0x' + b.toString(16), topics: [[V2_BURN, V3_BURN, V2_MINT, V3_MINT]] }] }, 25000); } catch (e) { word = String(e?.message || e); }
+      if (r && wholeAnswer(r.result, a, b)) { via[h] = (via[h] || 0) + 1; got = r.result; break; }
+      if (r) word = Array.isArray(r.result) ? 'an answer that cannot be the whole range (' + r.result.length + ' logs for ' + size + ' blocks)' : JSON.stringify(r.error || r).slice(0, 140);
+      said[h] = word.slice(0, 140);
+      if (LIMITED.test(word)) { off[url] = true; continue; }
+      const named = /(?:maximum|limited to 0 -|ranges over) (\d+)/i.exec(word);
+      cap[url] = Math.min(cap[url], named && Number(named[1]) < size ? Number(named[1]) : Math.floor(size / 2));
     }
-    // A NODE THAT SAYS "TOO MANY REQUESTS" IS NOT ASKED TWICE AS OFTEN (measured 20.12.: pocket answered a busy
-    // address that way, and reading the range in halves doubled the requests at every step). When every node limited
-    // or was down, the same piece is asked once more after a pause, and then the tick stops: the next one reads it.
-    if (!aboutRange) {
-      if (tries < 1) { await new Promise((res) => setTimeout(res, LX_WAIT.retry_ms)); return piece(a, b, tries + 1); }
-      throw new Error('getLogs ' + a + '-' + b + ': ' + said.slice(0, 140));
-    }
-    if (b - a + 1 <= MIN_PIECE) throw new Error('getLogs ' + a + '-' + b + ': ' + said.slice(0, 140));
-    const mid = a + Math.floor((b - a) / 2);
-    return (await piece(a, mid)).concat(await piece(mid + 1, b));
-  };
-  // one by one, never push(...list): a busy stretch answers with more logs than a call takes arguments (20.12., the
-  // first tick on live: "Maximum call stack size exceeded" after eight minutes of reading)
-  for (let a = from; a <= to; a += LX.chunk) for (const l of await piece(a, Math.min(to, a + LX.chunk - 1))) logs.push(l);
-  return logs;
+    if (!got) { if (size <= MIN_PIECE && ![].concat(nodes).some((u) => !off[u] && cap[u] >= MIN_PIECE)) break; span = Math.floor(size / 2); continue; }
+    // one by one, never push(...list): a busy stretch answers with more logs than a call takes arguments (the first
+    // tick on live: "Maximum call stack size exceeded" after eight minutes of reading)
+    for (const l of got) logs.push(l);
+    a = b + 1;
+    span = Math.min(LX.chunk, span * 2);
+  }
+  return { logs, readTo: a - 1, said };
 }
 
 // one tick: forward to the head, one stretch backwards while the window is not covered, size of the leaders
@@ -333,12 +347,25 @@ export async function liqExitsTick(env, { now = Date.now() } = {}) {
     // would be forgotten in the same tick, and the cover is counted from here
     const jumped = !!state.cursor && state.cursor + 1 < windowStart;
     const from = jumped ? windowStart : state.cursor ? state.cursor + 1 : head - 2000;
-    const fwdTo = Math.min(head, from + LX.per_tick - 1);
-    if (fwdTo >= from) ranges.push([from, fwdTo]);
+    const wantTo = Math.min(head, from + LX.per_tick - 1);
     const back = jumped ? from : state.back ?? from;
-    if (back > windowStart) ranges.push([Math.max(windowStart, back - LX.per_tick), back - 1]);
-    const logs = [];
-    for (const [a, b] of ranges) for (const l of await readRange(logsAt, a, b, via)) logs.push(l);
+    const logs = [], deadline = Date.now() + READ_BUDGET_MS;
+    // FORWARD, AS FAR AS THE NODES CARRY IT: the cursor moves to the last block read, not to the block wished for; a
+    // tick in which no piece was read is an error with what each node said
+    let fwdTo = wantTo, newBack = back;
+    if (wantTo >= from) {
+      const r = await readRange(logsAt, from, wantTo, via, { deadline });
+      if (r.readTo < from) throw new Error('no node gave the logs from block ' + from + ': ' + JSON.stringify(r.said).slice(0, 220));
+      fwdTo = r.readTo; for (const l of r.logs) logs.push(l);
+      ranges.push([from, fwdTo]);
+      if (fwdTo < wantTo) Object.assign(via, { stopped_at: fwdTo, said: r.said });
+    }
+    // backwards only as a whole stretch (it must join the part already read), and only when the way forward is done
+    if (back > windowStart && fwdTo === wantTo) {
+      const lo = Math.max(windowStart, back - LX.per_tick);
+      const r = await readRange(logsAt, lo, back - 1, via, { deadline });
+      if (r.readTo === back - 1) { for (const l of r.logs) logs.push(l); ranges.push([lo, back - 1]); newBack = lo; }
+    }
     const evs = logs.map(decodeBurn).filter((e) => e && (e.a0 > 0n || e.a1 > 0n));
     // only pools that lost liquidity are looked up (the adds of every other pool are ten times as many and never count)
     await learnPools(url, [...new Set(evs.filter((e) => !e.add || state.pools[e.pool]).map((e) => e.pool))], meta);
@@ -397,7 +424,7 @@ export async function liqExitsTick(env, { now = Date.now() } = {}) {
       if (!P.sym && Array.isArray(m)) P.sym = m[3];
     });
     state.cursor = fwdTo >= from ? fwdTo : state.cursor || head;
-    state.back = ranges[1] ? ranges[1][0] : back;
+    state.back = newBack;
     state.coveredFrom = tsOf(Math.max(state.back, windowStart));
     state.cursorTs = tsOf(state.cursor); // the time of the last block read: the cover ends here (coverOf)
     state.at = new Date(now).toISOString();

@@ -128,20 +128,36 @@ ok(Math.abs(sizeOf(10, 1e9, 1, 2) - 40) < 1e-9, 'pool size: the token side count
   try {
     const via = {};
     const got = await L.readRange(['https://down.test', 'https://empty.test', 'https://refuses.test', 'https://good.test'], 10000, 14999, via);
-    ok(got.length === 2 && via['good.test'] === 1 && asked.join() === 'https://down.test,https://empty.test,https://refuses.test,https://good.test', 'a node that is down, one that answers empty and one that refuses are passed; the fourth carries the read');
+    ok(got.logs.length === 2 && got.readTo === 14999 && via['good.test'] === 1 && asked.join() === 'https://down.test,https://empty.test,https://refuses.test,https://good.test', 'a node that is down, one that answers empty and one that refuses are passed; the fourth carries the read');
     asked.length = 0;
     const halves = await L.readRange(['https://small.test'], 10000, 14999, {});
-    ok(halves.length === 8 && parseInt(halves[0].blockNumber, 16) === 10000 && parseInt(halves[7].blockNumber, 16) === 14999 && asked.length === 7, 'a refused range is read in halves until the node answers, in order and without a gap (' + halves.length + ' logs, ' + asked.length + ' requests)');
-    L.LX_WAIT.retry_ms = 0; asked.length = 0;
+    ok(halves.logs.length === 8 && parseInt(halves.logs[0].blockNumber, 16) === 10000 && parseInt(halves.logs[7].blockNumber, 16) === 14999 && halves.readTo === 14999 && asked.length === 6, 'a refused range is read in smaller pieces until the node answers, in order and without a gap (' + halves.logs.length + ' logs, ' + asked.length + ' requests)');
+    // a node that names its limit is asked for that size at once, not for every half on the way down
+    nodes['https://max500.test'] = (q) => { const p = q.params[0], a = parseInt(p.fromBlock, 16), b = parseInt(p.toBlock, 16); return b - a + 1 > 500 ? { error: { code: -32602, message: 'invalid argument 0: block range exceeds maximum 500' } } : { result: [lg(a), lg(b)] }; };
+    asked.length = 0;
+    const named = await L.readRange(['https://max500.test'], 10000, 11999, {});
+    ok(named.readTo === 11999 && named.logs.length === 8 && asked.length === 5, 'a node that says "maximum 500" gets pieces of 500 from then on (' + asked.length + ' requests for 2,000 blocks)');
     // a busy stretch: more logs in one answer than a function call takes arguments
     nodes['https://busy.test'] = (q) => { const p = q.params[0], a = parseInt(p.fromBlock, 16), b = parseInt(p.toBlock, 16); return { result: Array.from({ length: 200000 }, (_, i) => lg(i < 199999 ? a : b)) }; };
     let many = 0, manyErr = '';
-    try { many = (await L.readRange(['https://busy.test'], 10000, 19999, {})).length; } catch (e) { manyErr = e.message; }
+    try { many = (await L.readRange(['https://busy.test'], 10000, 19999, {})).logs.length; } catch (e) { manyErr = e.message; }
     ok(many === 400000, 'two answers of 200,000 logs each are put together without "Maximum call stack size exceeded" (' + (manyErr || many) + ')');
     asked.length = 0;
-    let threw = '';
-    try { await L.readRange(['https://refuses.test'], 10000, 10999, {}); } catch (e) { threw = e.message; }
-    ok(/budget exhausted/.test(threw) && asked.length === 2, 'a node that says its budget is used up is asked once more and then the read stops with what it said: never in halves, never taken as empty (' + asked.length + ' requests)');
+    const none = await L.readRange(['https://refuses.test'], 10000, 10999, {});
+    ok(none.readTo === 9999 && none.logs.length === 0 && /budget exhausted/.test(none.said['refuses.test'] || '') && asked.length === 1, 'a node that says its budget is used up is asked once and left alone: never in halves, nothing taken as empty, and what it said is kept (' + asked.length + ' requests)');
+    // WHAT IS READ IS KEPT: the node carries the first half and then limits
+    nodes['https://half.test'] = (q) => { const p = q.params[0], a = parseInt(p.fromBlock, 16), b = parseInt(p.toBlock, 16); return b - a + 1 > 2500 ? { error: { message: 'block range exceeds maximum 2500' } } : a > 12499 ? { error: 'too many requests from this address' } : { result: [lg(a), lg(b)] }; };
+    asked.length = 0;
+    const half = await L.readRange(['https://half.test'], 10000, 14999, {});
+    ok(half.readTo === 12499 && half.logs.length === 2 && /too many requests/.test(half.said['half.test'] || '') && asked.length === 3, 'a read that stops half way says how far it came (block ' + half.readTo + '), and keeps those logs');
+    asked.length = 0;
+    const late = await L.readRange(['https://good.test'], 10000, 14999, {}, { deadline: Date.now() - 1 });
+    ok(late.readTo === 9999 && asked.length === 0, 'after the deadline no piece is begun');
+    // the slow node is asked for 500 blocks at most (it needed ten seconds for that many)
+    nodes['https://public-bsc.nownodes.io'] = nodes['https://good.test'];
+    asked.length = 0;
+    const slow = await L.readRange(['https://public-bsc.nownodes.io'], 10000, 10999, {});
+    ok(slow.readTo === 10999 && asked.length === 2, 'nownodes is never asked for more than 500 blocks (' + asked.length + ' requests for 1,000)');
     asked.length = 0;
     const calls = Array.from({ length: 61 }, () => ['eth_call', [{}, 'latest']]);
     const r = await L.rpcBatch(['https://down.test', 'https://nobatch.test', 'https://batch.test'], calls);
@@ -179,6 +195,21 @@ ok(Math.abs(sizeOf(10, 1e9, 1, 2) - 40) < 1e-9, 'pool size: the token side count
     await L.liqExitsTick(env, { now: nowMs });
     const done = publicView(JSON.parse(kv.get('lx:state')), { nowSec: Math.floor(nowMs / 1000) });
     ok(done.stale === undefined && done.hours_covered === 24 && done.behind_minutes === 0, 'at the head: 24 hours, not stale');
+    // THE NODES CARRY ONLY PART OF THE WAY: the cursor moves as far as was read, and the next tick goes on from there
+    kv.set('lx:state', JSON.stringify({ ...st, cursor: HEAD - 20 - 12000, back: winStart }));
+    const carry = HEAD - 20 - 12000 + 5000;
+    globalThis.fetch = async (url, init) => { const q = JSON.parse(init.body);
+      if (Array.isArray(q)) return { json: async () => q.map((c) => ({ id: c.id, result: c.method === 'eth_blockNumber' ? '0x' + HEAD.toString(16) : '0x' + (451n * 10n ** 8n).toString(16).padStart(64, '0') })) };
+      const p = q.params[0], a = parseInt(p.fromBlock, 16), b = parseInt(p.toBlock, 16); return { json: async () => (b > carry ? { error: 'too many requests from this address' } : { result: [lg(a), lg(b)] }) }; };
+    const part = await L.liqExitsTick(env, { now: nowMs });
+    const stp = JSON.parse(kv.get('lx:state'));
+    ok(stp.cursor === carry && part.via.stopped_at === carry && /too many requests/.test(JSON.stringify(part.via.said)) && part.behind_blocks === 7000, 'a tick the nodes carried part of the way keeps that part: cursor at the last block read, 7,000 behind, with what the nodes said');
+    globalThis.fetch = async (url, init) => { const q = JSON.parse(init.body);
+      if (Array.isArray(q)) return { json: async () => q.map((c) => ({ id: c.id, result: c.method === 'eth_blockNumber' ? '0x' + HEAD.toString(16) : '0x' + (451n * 10n ** 8n).toString(16).padStart(64, '0') })) };
+      return { json: async () => ({ error: 'too many requests from this address' }) }; };
+    let noLogs = '';
+    try { await L.liqExitsTick(env, { now: nowMs }); } catch (e) { noLogs = e.message; }
+    ok(/no node gave the logs from block/.test(noLogs) && /too many requests/.test(noLogs) && JSON.parse(kv.get('lx:state')).cursor === carry, 'a tick in which no piece was read is an error that carries what the nodes said, and the cursor stays');
     // no node gives the head: an error, not a quiet skip
     globalThis.fetch = async () => { throw new Error('fetch failed'); };
     let err = '';

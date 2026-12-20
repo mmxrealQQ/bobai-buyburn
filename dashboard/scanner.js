@@ -2065,7 +2065,9 @@ function drawExits(){
     btn.disabled=true;btn.textContent='Reading…';body.textContent='';
     try{
       const d=await fetch('https://agent.brainonbnb.com/liquidity-exits?limit=15',{signal:AbortSignal.timeout(20000)}).then(r=>r.json());
-      if(!d.pools||!d.pools.length){body.appendChild(el('p','sc-feed-note','No pool lost more than $'+nf(d.min_usd||5000)+' net in the hours read so far.'));return}
+      /* a ledger that has not been read for a while says so, and an empty list then claims nothing (20.12.: the node behind it stood still for 30 h and this line said "No pool lost…") */
+      if(d.stale)body.appendChild(el('p','sc-feed-note','This list is behind: the chain was last read '+(d.behind_minutes/60).toFixed(1)+' hours ago. Removals since then are not in it.'));
+      if(!d.pools||!d.pools.length){if(!d.stale)body.appendChild(el('p','sc-feed-note','No pool lost more than $'+nf(d.min_usd||5000)+' net in the hours read so far.'));return}
       const t=el('table','sc-feed-t');
       const hd=el('tr');H.forEach(h=>hd.appendChild(el('th',null,h)));t.appendChild(hd);
       for(const x of d.pools){

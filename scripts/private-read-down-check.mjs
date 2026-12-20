@@ -37,9 +37,9 @@ watching = true; const t0 = Date.now();
 await ev(`document.getElementById('prd-sw').click()`);
 // a read made while it connects must wait, and be refused when the connection fails: never sent directly
 await ev(`window.__held = 'waiting'; fetch('https://bsc.publicnode.com', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"jsonrpc":"2.0","id":1,"method":"eth_blockNumber","params":[]}' }).then(() => { window.__held = 'answered'; }, (e) => { window.__held = 'refused'; }); 0`);
-let st = '', most = 0; for (let i = 0; i < 300; i++) { await sleep(500); st = await ev(`window.__privateRead.state`); most = Math.max(most, (await ev(`window.__privateRead.tunnels`)) || 0); if (st !== 'connecting') break; }
+let st = '', most = 0; for (let i = 0; i < 400; i++) { await sleep(500); st = await ev(`window.__privateRead.state`); most = Math.max(most, (await ev(`window.__privateRead.tunnels`)) || 0); if (st !== 'connecting') break; }
 const secs = Math.round((Date.now() - t0) / 1000), pr = await ev(`JSON.parse(JSON.stringify(window.__privateRead))`), msg = await ev(`document.getElementById('prd-msg').textContent`);
-ok('with the mixnet out of reach the page says "Not private" within its set time', st === 'failed' && secs <= 125, `${st} after ${secs} s, ${most} tunnel(s) tried: ${pr.error}`);
+ok('with the mixnet out of reach the page says "Not private" within its set time (90 s, one more minute for a tunnel still under way, and the tunnel code to load)', st === 'failed' && secs <= 185, `${st} after ${secs} s, ${most} tunnel(s) tried: ${pr.error}`);
 ok('it tried more than one tunnel before saying so, and not more than three', most >= 2 && most <= 3, String(most));
 ok('the line names a reason and says nothing was sent directly', /^Not private: (no exit of the mixnet answered in time|the mixnet reports it cannot route right now|the tunnel did not come up)\. Nothing was sent directly\./.test(msg), msg.slice(0, 120));
 ok('"Try again" is offered', await ev(`(()=>{const b=document.getElementById('prd-again');return !!b&&!b.hidden&&b.getBoundingClientRect().width>20})()`));
@@ -51,6 +51,6 @@ ok('nothing left directly to an RPC node, an outside API or /api/', leak().lengt
 const t1 = Date.now();
 await ev(`document.getElementById('prd-again').click()`); await sleep(800);
 ok('"Try again" starts connecting at once, in the same page', (await ev(`window.__privateRead.state`)) === 'connecting' && (await ev(`document.getElementById('prd-again').hidden`)) === true && loads === 0);
-for (let i = 0; i < 300; i++) { await sleep(500); st = await ev(`window.__privateRead.state`); if (st !== 'connecting') break; }
+for (let i = 0; i < 400; i++) { await sleep(500); st = await ev(`window.__privateRead.state`); if (st !== 'connecting') break; }
 ok('and ends as "Not private" again, without a reload and with nothing sent directly', st === 'failed' && loads === 0 && leak().length === 0, `${st} after ${Math.round((Date.now() - t1) / 1000)} s`);
 done();

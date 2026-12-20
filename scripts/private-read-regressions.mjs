@@ -67,7 +67,9 @@ export const withSignal = (work, signal) => (signal ? Promise.race([work, new Pr
 const el = () => { const kids = {}, e = { style: {}, kids, hidden: false, textContent: '', innerHTML: '', className: '', open: false, on: {},
   setAttribute() {}, getAttribute: () => null, appendChild() {}, insertBefore() {}, addEventListener(t, f) { e.on[t] = f; }, querySelector: (s) => (kids[s] ||= el()) }; e.parentNode = e; return e; };
 // (the waits are generous: on the 4 GB laptop a stand-in tunnel that should be up in 40 ms has taken 280)
-async function race(plan, { hedge = 2000, budget = 6000, waitMs = 9000, slow = 120, probe = 60 } = {}) {
+// (extra = the one more wait for a tunnel still under way when the set time ends, 2026-12-20; 0 here unless a pin is
+// about it, so the older pins keep their times. peekAt = read the row's line that many ms into the connecting.)
+async function race(plan, { hedge = 2000, budget = 6000, waitMs = 9000, slow = 120, probe = 60, extra = 0, peekAt = 0 } = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'prd-race-')), g = globalThis, direct = [];
   fs.writeFileSync(path.join(dir, 'tunnel.mjs'), FAKE_TUNNEL); fs.writeFileSync(path.join(dir, 'request.mjs'), FAKE_REQUEST);
   g.__fake = { n: 0, plan, opts: [], via: [], closed: [], busy: {}, peak: {}, all: 0, state: {} };
@@ -84,18 +86,19 @@ async function race(plan, { hedge = 2000, budget = 6000, waitMs = 9000, slow = 1
   g.document = { readyState: 'complete', documentElement: {}, head: el(), createElement: (t) => (t === 'div' ? row : el()), getElementById: (i) => (i === 'sc-status' ? anchor : null) };
   const copy = src.replace("TUNNEL = '/vendor/nym-3.1.2/mix-tunnel.js'", () => 'TUNNEL = ' + JSON.stringify(pathToFileURL(path.join(dir, 'tunnel.mjs')).href))
     .replace("REQUEST = '/vendor/nym-3.1.2/request.js'", () => 'REQUEST = ' + JSON.stringify(pathToFileURL(path.join(dir, 'request.mjs')).href))
-    .replace('HEDGE_MS = 25000, BUDGET_MS = 90000', () => `HEDGE_MS = ${hedge}, BUDGET_MS = ${budget}`)
+    .replace('HEDGE_MS = 25000, BUDGET_MS = 90000, EXTRA_MS = 60000', () => `HEDGE_MS = ${hedge}, BUDGET_MS = ${budget}, EXTRA_MS = ${extra}`)
     .replace('SLOW_MS = 30000, PROBE_MS = 10000', () => `SLOW_MS = ${slow}, PROBE_MS = ${probe}`);
   const file = path.join(dir, 'module.mjs'); fs.writeFileSync(file, copy);
-  const changed = copy !== src && copy.includes(`HEDGE_MS = ${hedge}, BUDGET_MS = ${budget}`) && copy.includes(`SLOW_MS = ${slow}, PROBE_MS = ${probe}`) && !copy.includes('/vendor/');
+  const changed = copy !== src && copy.includes(`HEDGE_MS = ${hedge}, BUDGET_MS = ${budget}, EXTRA_MS = ${extra}`) && copy.includes(`SLOW_MS = ${slow}, PROBE_MS = ${probe}`) && !copy.includes('/vendor/');
   await import(pathToFileURL(file).href);
   const PR = g.window.__privateRead, f = g.window.fetch, msg = () => row.querySelector('#prd-msg').textContent;
   const settled = async () => { const t = Date.now(); while (PR.state === 'connecting' && Date.now() - t < waitMs) await new Promise((r) => setTimeout(r, 10)); return Date.now() - t; };
   const read = async () => { try { await f('https://bsc.publicnode.com', { method: 'POST', body: '{}' }); return 'tunnel ' + (g.__fake.via.filter((v) => v[1].includes('publicnode')).pop() || ['?'])[0]; } catch (e) { return 'refused: ' + String(e && e.message || e).slice(0, 50); } };
   const snap = async () => ({ state: PR.state, why: PR.why, error: PR.error, tunnels: PR.tunnels, exit: PR.exit && PR.exit.ip, msg: msg(), againHidden: row.querySelector('#prd-again').hidden, read: await read(),
     closed: [...g.__fake.closed], opts: g.__fake.opts.slice(), started: g.__fake.n, reloads, echoDirect: direct.filter((u) => u.includes('/cdn-cgi/trace')).length, leaked: direct.filter((u) => /publicnode|gopluslabs|\/api\//.test(u)).length });
+  let peek = null; if (peekAt) setTimeout(() => { peek = { line: msg(), state: PR.state, slow: PR.slow }; }, peekAt);
   const ms = await settled(), first = await snap();
-  return { changed, ms, ...first, fetch: f, fake: g.__fake, seats: taken, PR, line: msg, fig: () => row.querySelector('#prd-fig').innerHTML, direct, again: async () => { row.querySelector('#prd-again').on.click(); await new Promise((r) => setTimeout(r, 5)); const during = PR.state; await settled(); return { during, ...(await snap()) }; },
+  return { changed, ms, peek, slowAfter: PR.slow, ...first, fetch: f, fake: g.__fake, seats: taken, PR, line: msg, fig: () => row.querySelector('#prd-fig').innerHTML, direct, again: async () => { row.querySelector('#prd-again').on.click(); await new Promise((r) => setTimeout(r, 5)); const during = PR.state; await settled(); return { during, ...(await snap()) }; },
     later: async (wait) => { await new Promise((r) => setTimeout(r, wait)); return snap(); }, done: () => fs.rmSync(dir, { recursive: true, force: true }) };
 }
 { const a = await race([{ ms: 30 }]);
@@ -121,6 +124,21 @@ async function race(plan, { hedge = 2000, budget = 6000, waitMs = 9000, slow = 1
   const h = await race([{ hang: true }, { hang: true }, { hang: true }], { hedge: 40, budget: 200 });
   is('1j no tunnel answers: after the set time the page says no exit answered, and a read is refused', h.state === 'failed' && h.why === 'noexit' && /no exit of the mixnet answered in time/.test(h.msg) && h.tunnels === 2 && h.ms >= 180 && h.ms < 900 && /^refused/.test(h.read) && h.leaked === 0, JSON.stringify(h));
   h.done();
+  // ONE MORE WAIT FOR A TUNNEL STILL UNDER WAY (2026-12-20; Firefox on a two-core laptop: bare tunnels up after 98 and
+  // 107 s, which the page called "Not private" at 90 s). A tunnel that has neither come up nor failed when the set
+  // time ends gets EXTRA_MS more, once, and the row says so; one that failed gets nothing; nothing leaves directly.
+  const m = await race([{ ms: 700 }], { hedge: 5000, budget: 250, extra: 1500, peekAt: 450 });
+  is('1m a tunnel still under way when the set time ends gets one more wait, comes up, and carries the reads', m.changed && m.state === 'on' && m.read === 'tunnel 1' && m.ms >= 600 && m.tunnels === 1 && m.leaked === 0 && m.reloads === 0 && m.slowAfter === false, JSON.stringify({ ...m, fetch: 0, fake: 0, PR: 0 }));
+  is('1n and while it waits the row says so: still connecting, longer than usual', m.peek && m.peek.state === 'connecting' && m.peek.slow === true && /^Still connecting: the tunnel is taking longer than usual\. Reads wait until the route is proven\.$/.test(m.peek.line), JSON.stringify(m.peek));
+  m.done();
+  const o = await race([{ hang: true }, { hang: true }, { hang: true }], { hedge: 40, budget: 200, extra: 400 });
+  is('1o the one more wait is one: tunnels that never answer end as "no exit answered" after the set time and the extra, and a read is refused', o.state === 'failed' && o.why === 'noexit' && o.ms >= 560 && o.ms < 1600 && /^refused/.test(o.read) && o.leaked === 0 && o.againHidden === false, JSON.stringify({ ms: o.ms, state: o.state, why: o.why, read: o.read }));
+  o.done();
+  const topo2 = 'tunnel error: client start error: the current network topology seem to be insufficient to route any packets through';
+  const q = await race([{ err: topo2, ms: 15 }, { err: topo2, ms: 15 }, { err: topo2, ms: 15 }], { budget: 300, extra: 6000 });
+  is('1p tunnels that have failed get no extra wait: the page says so at once', q.state === 'failed' && q.why === 'noroute' && q.ms < 2500, JSON.stringify({ ms: q.ms, state: q.state, why: q.why }));
+  q.done();
+  is('1q the page waits one minute more, not more', /HEDGE_MS = 25000, BUDGET_MS = 90000, EXTRA_MS = 60000, MAX_TUNNELS = 3;/.test(src) && src.split('setTimeout(giveUp, EXTRA_MS)').length === 2 && /Connecting takes up to two and a half minutes/.test(src), 'the three waits as set');
   const s = await race([{ sameIp: true, ms: 10 }, { sameIp: true, ms: 10 }, { sameIp: true, ms: 10 }]);
   is('1k a tunnel whose far side still sees the visitor\'s own address never counts as up, and is closed', s.state === 'failed' && s.why === 'other' && /the tunnel did not come up/.test(s.msg) && s.closed.length === 3 && /^refused/.test(s.read), JSON.stringify(s));
   s.done();
@@ -211,7 +229,7 @@ is('4b the policy block takes the site policy off first ("! Content-Security-Pol
 // THE PAGE AND THE MODULE
 const html = fs.readFileSync(D('scanner.html'), 'utf8'), a = html.indexOf('scanner-private.js?v='), b = html.search(/<script src="scanner\.js\?v=/);
 is('7 scanner.html loads the door before the scanner', a > 0 && b > 0 && a < b);
-is('8 the module carries no test aid and no CDN', !/prdmax|PR\.log|cdn\.|unpkg|jsdelivr|__fake/.test(src) && src.includes("TUNNEL = '/vendor/nym-3.1.2/mix-tunnel.js', REQUEST = '/vendor/nym-3.1.2/request.js'") && src.includes('HEDGE_MS = 25000, BUDGET_MS = 90000, MAX_TUNNELS = 3'));
+is('8 the module carries no test aid and no CDN', !/prdmax|PR\.log|cdn\.|unpkg|jsdelivr|__fake/.test(src) && src.includes("TUNNEL = '/vendor/nym-3.1.2/mix-tunnel.js', REQUEST = '/vendor/nym-3.1.2/request.js'") && src.includes('HEDGE_MS = 25000, BUDGET_MS = 90000, EXTRA_MS = 60000, MAX_TUNNELS = 3'));
 { const dict = JSON.parse(fs.readFileSync(D('i18n/ar.json'), 'utf8')).t, missing = Object.keys(AR).filter((k) => dict[k] !== AR[k]);
   const shown = Object.keys(AR).filter((k) => !src.includes(k.replace(/’/g, '&rsquo;')) && !src.includes(k));
   is('9 every sentence of the row is in the Arabic dictionary, and every entry is a sentence the module shows', missing.length === 0 && shown.length === 0, 'missing: ' + missing.slice(0, 2).join(' | ') + ' · not shown: ' + shown.slice(0, 2).join(' | ')); }

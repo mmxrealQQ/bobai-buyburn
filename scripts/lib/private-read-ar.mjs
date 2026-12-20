@@ -2,13 +2,14 @@
 // Used by overlay.mjs for the preview build; at go-live the same entries go into dashboard/i18n/ar.json (v + 1).
 export const AR = {
   'Private read': 'قراءة خاصة',
-  'Send this page’s reads through the Nym mixnet, so the RPC nodes see a mixnet exit and not your address. Connecting takes up to a minute and a half and a scan two to three minutes. Left out while it is on: the quick first card.':
-    'أرسل قراءات هذه الصفحة عبر شبكة Nym mixnet، فترى عُقد RPC مخرجًا من الشبكة لا عنوانك. الاتصال يستغرق حتى دقيقة ونصف والفحص دقيقتين إلى ثلاث دقائق. يُترك أثناء التشغيل: البطاقة السريعة الأولى.',
+  'Send this page’s reads through the Nym mixnet, so the RPC nodes see a mixnet exit and not your address. Connecting takes up to two and a half minutes and a scan two to three minutes. Left out while it is on: the quick first card.':
+    'أرسل قراءات هذه الصفحة عبر شبكة Nym mixnet، فترى عُقد RPC مخرجًا من الشبكة لا عنوانك. الاتصال يستغرق حتى دقيقتين ونصف والفحص دقيقتين إلى ثلاث دقائق. يُترك أثناء التشغيل: البطاقة السريعة الأولى.',
   'Off: reads go directly, as always.': 'متوقف: القراءات تذهب مباشرة كالمعتاد.',
   'Connecting to the mixnet. Reads wait until the route is proven.': 'جارٍ الاتصال بشبكة mixnet. القراءات تنتظر حتى يثبت المسار.',
   'Not private: the tunnel did not come up. Nothing was sent directly. Switch off to read directly.': 'غير خاص: لم يكتمل النفق. لم يُرسل شيء مباشرة. أوقف المفتاح للقراءة مباشرة.',
   'Not private: no exit of the mixnet answered in time. Nothing was sent directly. Switch off to read directly.': 'غير خاص: لم يُجب أي مخرج من شبكة mixnet في الوقت المحدد. لم يُرسل شيء مباشرة. أوقف المفتاح للقراءة مباشرة.',
   'Not private: the mixnet reports it cannot route right now. Nothing was sent directly. Switch off to read directly.': 'غير خاص: شبكة mixnet تفيد بأنها لا تستطيع التوجيه الآن. لم يُرسل شيء مباشرة. أوقف المفتاح للقراءة مباشرة.',
+  'Still connecting: the tunnel is taking longer than usual. Reads wait until the route is proven.': 'ما زال الاتصال جاريًا: النفق يستغرق وقتًا أطول من المعتاد. القراءات تنتظر حتى يثبت المسار.',
   'The tunnel stopped answering. Connecting another one; reads wait until its route is proven.': 'توقف النفق عن الاستجابة. جارٍ الاتصال بنفق آخر؛ القراءات تنتظر حتى يثبت مساره.',
   'On. The far side sees a mixnet exit, not you.': 'يعمل. الطرف الآخر يرى مخرج الشبكة، لا أنت.',
   'Exit': 'المخرج',

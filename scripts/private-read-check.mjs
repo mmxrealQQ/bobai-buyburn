@@ -89,7 +89,7 @@ await ev(`document.getElementById('prd-sw').click()`);
 await sleep(1500);
 const cMsg = await txt('#prd-msg');
 ok('while it connects the page says it is connecting', (await ev(`window.__privateRead.state`)) === 'connecting' ? (AR ? arabic(cMsg) : /^Connecting/.test(cMsg)) : true, cMsg.slice(0, 60));
-let st = ''; for (let i = 0; i < 300; i++) { await sleep(500); st = await ev(`window.__privateRead.state`); if (st === 'on' || st === 'failed') break; }
+let st = ''; for (let i = 0; i < 400; i++) { await sleep(500); st = await ev(`window.__privateRead.state`); if (st === 'on' || st === 'failed') break; }
 const pr = await ev(`JSON.parse(JSON.stringify(window.__privateRead))`);
 ok('the route is proven: the far side saw another address', st === 'on' && !!pr.exit?.ip, st === 'on' ? `exit ${pr.exit.ip} (${pr.exit.loc}), connected in ${(pr.setupMs / 1000).toFixed(1)} s` : `state ${st} after ${Math.round((Date.now() - tOn) / 1000)} s: ${pr.error}`);
 if (st !== 'on') {
@@ -98,7 +98,7 @@ if (st !== 'on') {
   // the reason, offers "Try again", has not loaded again, and nothing left directly.
   const secs = Math.round((Date.now() - tOn) / 1000), fMsg = await txt('#prd-msg');
   Object.assign(J, { connected: false, state: st, said_after_s: secs, tunnels: pr.tunnels || 0, why: pr.why || null, error: String(pr.error || '').slice(0, 160), line: fMsg.slice(0, 160) });
-  ok('a failed connection is shown within the set time (90 s, and the tunnel code to load)', st === 'failed' && secs <= 125, `${st} after ${secs} s, ${pr.tunnels} tunnel(s): ${pr.error}`);
+  ok('a failed connection is shown within the set time (90 s, one more minute for a tunnel still under way, and the tunnel code to load)', st === 'failed' && secs <= 185, `${st} after ${secs} s, ${pr.tunnels} tunnel(s): ${pr.error}`);
   ok('the line names the reason and says nothing was sent directly', AR ? arabic(fMsg) : /^Not private: (no exit of the mixnet answered in time|the mixnet reports it cannot route right now|the tunnel did not come up)\. Nothing was sent directly\./.test(fMsg), fMsg.slice(0, 110));
   ok('"Try again" is offered', await ev(`(()=>{const b=document.getElementById('prd-again');return !!b&&!b.hidden&&b.getBoundingClientRect().width>20})()`));
   ok('the page did not load again', loads === 0, loads + ' load(s) after the switch was turned on');

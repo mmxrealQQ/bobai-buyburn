@@ -2,7 +2,7 @@
 # Reads any BNB Chain pool, the measurement in your browser.
 #
 # This is the complete pool-scanner bundle as a single file, so it can be read in
-# one fetch. 7 files, 8713 lines.
+# one fetch. 7 files, 8715 lines.
 # Download as a zip: https://brainonbnb.com/code/pool-scanner.zip
 # Everything else:   https://brainonbnb.com/code/index.txt
 #
@@ -4681,7 +4681,7 @@ export async function scan(input, env, timing = null) {
       <!-- WHERE LIQUIDITY IS LEAVING (2026-12-05, the whole market falling): the same box, the whole chain — every
            removal of liquidity in the last 24 h, net of the adds, ranked (agent worker liq-exits.js, read by our node) -->
       <div class="sc-feed" id="sc-exits">
-        <div class="sc-feed-h"><b>Where liquidity is leaving</b><span>The BSC pools that lost the most liquidity in the last 24 hours, net of what was added back, and how much of each pool that was. Read from the chain by our own node.</span><button id="sc-exits-go" type="button">Show me</button></div>
+        <div class="sc-feed-h"><b>Where liquidity is leaving</b><span>The BSC pools that lost the most liquidity in the last 24 hours, net of what was added back, and how much of each pool that was. Read straight from the chain.</span><button id="sc-exits-go" type="button">Show me</button></div>
         <div id="sc-exits-body"></div>
       </div>
     </div>
@@ -4754,7 +4754,7 @@ export async function scan(input, env, timing = null) {
 </div>
 <!-- Bump both ?v= when editing: the files are cached for a week. -->
 <script src="scanner-private.js?v=13" type="module"></script>
-<script src="scanner.js?v=100" type="module"></script>
+<script src="scanner.js?v=101" type="module"></script>
 </body>
 </html>
 
@@ -6829,7 +6829,9 @@ function drawExits(){
     btn.disabled=true;btn.textContent='Reading…';body.textContent='';
     try{
       const d=await fetch('https://agent.brainonbnb.com/liquidity-exits?limit=15',{signal:AbortSignal.timeout(20000)}).then(r=>r.json());
-      if(!d.pools||!d.pools.length){body.appendChild(el('p','sc-feed-note','No pool lost more than $'+nf(d.min_usd||5000)+' net in the hours read so far.'));return}
+      /* a ledger that has not been read for a while says so, and an empty list then claims nothing (20.12.: the node behind it stood still for 30 h and this line said "No pool lost…") */
+      if(d.stale)body.appendChild(el('p','sc-feed-note','This list is behind: the chain was last read '+(d.behind_minutes/60).toFixed(1)+' hours ago. Removals since then are not in it.'));
+      if(!d.pools||!d.pools.length){if(!d.stale)body.appendChild(el('p','sc-feed-note','No pool lost more than $'+nf(d.min_usd||5000)+' net in the hours read so far.'));return}
       const t=el('table','sc-feed-t');
       const hd=el('tr');H.forEach(h=>hd.appendChild(el('th',null,h)));t.appendChild(hd);
       for(const x of d.pools){

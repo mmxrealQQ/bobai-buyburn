@@ -329,10 +329,10 @@
    "title": "Pool Scanner",
    "tagline": "Reads any BNB Chain pool, the measurement in your browser.",
    "files": 7,
-   "lines": 8713,
-   "zipBytes": 206203,
-   "txtBytes": 610020,
-   "sha256": "2992b3b2262b88b2",
+   "lines": 8715,
+   "zipBytes": 206353,
+   "txtBytes": 610404,
+   "sha256": "2385a025ab7a65e5",
    "reqs": [
     {
      "what": "A static host",
@@ -706,10 +706,10 @@
    "title": "The Agent Service — x402, Broker & Census",
    "tagline": "An agent that sells something, and gets paid without a human in the loop.",
    "files": 95,
-   "lines": 29249,
-   "zipBytes": 777331,
-   "txtBytes": 2187233,
-   "sha256": "f87018e1e7b71ac2",
+   "lines": 29341,
+   "zipBytes": 780560,
+   "txtBytes": 2195330,
+   "sha256": "ea48ff0ffe6831af",
    "reqs": [
     {
      "what": "A wallet to be paid into",

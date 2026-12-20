@@ -133,6 +133,12 @@ ok(Math.abs(sizeOf(10, 1e9, 1, 2) - 40) < 1e-9, 'pool size: the token side count
     const halves = await L.readRange(['https://small.test'], 10000, 14999, {});
     ok(halves.length === 8 && parseInt(halves[0].blockNumber, 16) === 10000 && parseInt(halves[7].blockNumber, 16) === 14999 && asked.length === 7, 'a refused range is read in halves until the node answers, in order and without a gap (' + halves.length + ' logs, ' + asked.length + ' requests)');
     L.LX_WAIT.retry_ms = 0; asked.length = 0;
+    // a busy stretch: more logs in one answer than a function call takes arguments
+    nodes['https://busy.test'] = (q) => { const p = q.params[0], a = parseInt(p.fromBlock, 16), b = parseInt(p.toBlock, 16); return { result: Array.from({ length: 200000 }, (_, i) => lg(i < 199999 ? a : b)) }; };
+    let many = 0, manyErr = '';
+    try { many = (await L.readRange(['https://busy.test'], 10000, 19999, {})).length; } catch (e) { manyErr = e.message; }
+    ok(many === 400000, 'two answers of 200,000 logs each are put together without "Maximum call stack size exceeded" (' + (manyErr || many) + ')');
+    asked.length = 0;
     let threw = '';
     try { await L.readRange(['https://refuses.test'], 10000, 10999, {}); } catch (e) { threw = e.message; }
     ok(/budget exhausted/.test(threw) && asked.length === 2, 'a node that says its budget is used up is asked once more and then the read stops with what it said: never in halves, never taken as empty (' + asked.length + ' requests)');

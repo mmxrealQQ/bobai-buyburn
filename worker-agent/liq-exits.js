@@ -302,15 +302,17 @@ export async function readRange(nodes, from, to, via = {}) {
     }
     if (b - a + 1 <= MIN_PIECE) throw new Error('getLogs ' + a + '-' + b + ': ' + said.slice(0, 140));
     const mid = a + Math.floor((b - a) / 2);
-    return [...(await piece(a, mid)), ...(await piece(mid + 1, b))];
+    return (await piece(a, mid)).concat(await piece(mid + 1, b));
   };
-  for (let a = from; a <= to; a += LX.chunk) logs.push(...(await piece(a, Math.min(to, a + LX.chunk - 1))));
+  // one by one, never push(...list): a busy stretch answers with more logs than a call takes arguments (20.12., the
+  // first tick on live: "Maximum call stack size exceeded" after eight minutes of reading)
+  for (let a = from; a <= to; a += LX.chunk) for (const l of await piece(a, Math.min(to, a + LX.chunk - 1))) logs.push(l);
   return logs;
 }
 
 // one tick: forward to the head, one stretch backwards while the window is not covered, size of the leaders
 export async function liqExitsTick(env, { now = Date.now() } = {}) {
-  const url = callNodes(env), logsAt = logNodes(env), via = {};
+  const url = callNodes(env), logsAt = logNodes(env), via = {}, t0 = Date.now();
   if (await env.AGENT.get('lx:lock')) return { skipped: 'running' };
   await env.AGENT.put('lx:lock', '1', { expirationTtl: 300 });
   try {
@@ -336,7 +338,7 @@ export async function liqExitsTick(env, { now = Date.now() } = {}) {
     const back = jumped ? from : state.back ?? from;
     if (back > windowStart) ranges.push([Math.max(windowStart, back - LX.per_tick), back - 1]);
     const logs = [];
-    for (const [a, b] of ranges) logs.push(...(await readRange(logsAt, a, b, via)));
+    for (const [a, b] of ranges) for (const l of await readRange(logsAt, a, b, via)) logs.push(l);
     const evs = logs.map(decodeBurn).filter((e) => e && (e.a0 > 0n || e.a1 > 0n));
     // only pools that lost liquidity are looked up (the adds of every other pool are ten times as many and never count)
     await learnPools(url, [...new Set(evs.filter((e) => !e.add || state.pools[e.pool]).map((e) => e.pool))], meta);
@@ -404,7 +406,10 @@ export async function liqExitsTick(env, { now = Date.now() } = {}) {
     pruneMeta(meta, state.pools, LX.meta_cap);
     await env.AGENT.put('lx:state', JSON.stringify(state));
     await env.AGENT.put('lx:meta', JSON.stringify(meta));
-    return { ranges, logs: logs.length, counted, pools: Object.keys(state.pools).length, behind_blocks: head - state.cursor, via };
+    return { ranges, logs: logs.length, counted, pools: Object.keys(state.pools).length, behind_blocks: head - state.cursor, via, seconds: Math.round((Date.now() - t0) / 1000) };
+  } catch (e) {
+    // what stopped it, with the nodes that had answered and the time it took (lx:last shows it)
+    throw new Error(String(e?.message || e).slice(0, 120) + ' · logs via ' + JSON.stringify(via) + ' · ' + Math.round((Date.now() - t0) / 1000) + ' s');
   } finally {
     await env.AGENT.delete('lx:lock').catch(() => {});
   }

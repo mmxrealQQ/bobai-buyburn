@@ -153,6 +153,11 @@ ok(Math.abs(sizeOf(10, 1e9, 1, 2) - 40) < 1e-9, 'pool size: the token side count
     asked.length = 0;
     const late = await L.readRange(['https://good.test'], 10000, 14999, {}, { deadline: Date.now() - 1 });
     ok(late.readTo === 9999 && asked.length === 0, 'after the deadline no piece is begun');
+    // 'too heavy / rate-limited' is about the size: the same node carries the stretch in smaller pieces
+    nodes['https://heavy.test'] = (q) => { const p = q.params[0], a = parseInt(p.fromBlock, 16), b = parseInt(p.toBlock, 16); return b - a + 1 > 1300 ? { error: { code: -32602, message: 'request rejected: too heavy / rate-limited', data: 'this endpoint declined to execute an unusually heavy request' } } : { result: [lg(a), lg(b)] }; };
+    asked.length = 0;
+    const heavy = await L.readRange(['https://heavy.test'], 10000, 14999, {});
+    ok(heavy.readTo === 14999 && heavy.logs.length === 8 && asked.length === 6, 'a node that calls a piece too heavy is asked for smaller ones, not left alone (' + asked.length + ' requests, read to ' + heavy.readTo + ')');
     // the slow node is asked for 500 blocks at most (it needed ten seconds for that many)
     nodes['https://public-bsc.nownodes.io'] = nodes['https://good.test'];
     asked.length = 0;

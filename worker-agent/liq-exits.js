@@ -290,6 +290,7 @@ export function wholeAnswer(logs, a, b) {
 // answered last when it did not carry a piece.
 const MIN_PIECE = 50, HEAD_MARGIN = 20, READ_BUDGET_MS = 240000;
 const LIMITED = /too many requests|rate.?limit|budget exhausted|quota|limit exceeded$|fetch failed/i;
+const HEAVY = /too heavy|too complex|too large|unusually heavy/i;
 const START_CAP = { 'public-bsc.nownodes.io': 500 };
 export async function readRange(nodes, from, to, via = {}, { deadline = Infinity } = {}) {
   const logs = [], said = {}, cap = {}, off = {};
@@ -310,7 +311,9 @@ export async function readRange(nodes, from, to, via = {}, { deadline = Infinity
       if (r && wholeAnswer(r.result, a, b)) { via[h] = (via[h] || 0) + 1; got = r.result; break; }
       if (r) word = Array.isArray(r.result) ? 'an answer that cannot be the whole range (' + r.result.length + ' logs for ' + size + ' blocks)' : JSON.stringify(r.error || r).slice(0, 140);
       said[h] = word.slice(0, 140);
-      if (LIMITED.test(word)) { off[url] = true; continue; }
+      // "request rejected: too heavy / rate-limited" (pocket, from Cloudflare, for 5,000 blocks of a stretch with seven
+      // events a block) is about the size of the piece, not about how often we ask: a smaller piece, not a pause
+      if (LIMITED.test(word) && !HEAVY.test(word)) { off[url] = true; continue; }
       const named = /(?:maximum|limited to 0 -|ranges over) (\d+)/i.exec(word);
       cap[url] = Math.min(cap[url], named && Number(named[1]) < size ? Number(named[1]) : Math.floor(size / 2));
     }

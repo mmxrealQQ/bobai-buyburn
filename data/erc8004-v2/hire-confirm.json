@@ -1,6 +1,6 @@
 {
   "what_this_is": "What happened when every agent offered on /registry was asked for a price over ERC-8183. Only the negotiation step was sent; no skill was invoked.",
-  "measured_at": "2026-12-19T05:57:32.217Z",
+  "measured_at": "2026-12-20T09:07:50.894Z",
   "asked": 51,
   "quoted": 24,
   "agents": [

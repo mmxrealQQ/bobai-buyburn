@@ -2,16 +2,16 @@
   "what_this_is": "A census of the ERC-8004 identity registry on BNB Smart Chain: how many agents are registered, how many of those registrations are readable, how many name an endpoint, and how many of those endpoints answer.",
   "registry": "0x8004A169FB4a3325136EB29fA0ceB6D2e539a432",
   "chain": "eip155:56",
-  "measured_at": "2026-12-19T05:38:21.473Z",
-  "registered_ids": 425323,
-  "ids_scanned": 425323,
+  "measured_at": "2026-12-20T08:45:38.393Z",
+  "registered_ids": 425342,
+  "ids_scanned": 425342,
   "registrations": {
-    "parses": 173820,
+    "parses": 173827,
     "unparsable": 4837,
-    "empty": 12688,
-    "points_offchain": 233978,
+    "empty": 12690,
+    "points_offchain": 233988,
     "unread_after_retries": 0,
-    "active_flag": 171151,
+    "active_flag": 171158,
     "names_a_service": 2648,
     "has_http_endpoint": 2122,
     "endpoint_on_a_real_tld": 1667,
@@ -24,7 +24,7 @@
     "probed": 2122,
     "reachable": 1007,
     "dead": 1115,
-    "answering_mcp": 284,
+    "answering_mcp": 285,
     "serving_an_agent_card": 348,
     "a2a_callable": 339,
     "a2a_confirmed_by_probe": 3
@@ -48,5 +48,5 @@
   "quote_agents_asked": 50,
   "quoted_when_asked": 24,
   "quoted_of_hireable": 24,
-  "quotes_measured_at": "2026-12-19T05:57:32.217Z"
+  "quotes_measured_at": "2026-12-20T09:07:50.894Z"
 }

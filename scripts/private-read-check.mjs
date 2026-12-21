@@ -20,9 +20,9 @@ const JSON_OUT = (process.argv.find((a) => a.startsWith('--json=')) || '').slice
 const J = { measured_at: new Date().toISOString(), base, page: pre + '/scanner', ok: false, connected: false, failed_checks: [] };
 const CAKE = '0x0e09fabb73bd3ade0a17ecc321fd13a19e81ce82';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const port = 9300 + Math.floor(Math.random() * 150), prof = (process.env.TEMP || process.env.TMPDIR || '/tmp') + '/bobai-prof-' + port;
+const port = 9300 + Math.floor(Math.random() * 150), prof = (process.env.TEMP || process.env.TMPDIR || '/tmp') + '/bobai-prof-' + port + '-' + process.pid + '-' + Date.now();   // new for every run: a profile left behind by an earlier run keeps its switch on (21.12.2026: 85 were lying there, one in three runs started connecting)
 const ch = spawn('C:/Program Files/Google/Chrome/Application/chrome.exe', ['--headless=new', `--remote-debugging-port=${port}`, '--user-data-dir=' + prof, 'about:blank'], { stdio: 'ignore' });
-const bye = () => { try { ch.kill(); } catch {} try { fs.rmSync(prof, { recursive: true, force: true }); } catch {} };
+const bye = () => { try { ch.kill(); } catch {} try { fs.rmSync(prof, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 }); } catch {} };   // Windows holds the files for a moment after the kill
 process.on('exit', bye);
 let tab; for (let i = 0; i < 40 && !tab; i++) { await sleep(500); try { tab = await (await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: 'PUT' })).json(); } catch {} }
 if (!tab) { console.log('FAIL  Chrome did not start'); process.exit(1); }

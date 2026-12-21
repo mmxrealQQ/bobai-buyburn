@@ -1,5 +1,5 @@
 {
-  "measured_at": "2026-12-20T08:45:38.393Z",
+  "measured_at": "2026-12-21T12:27:13.686Z",
   "agents": [
     {
       "id": 374113,
@@ -265,6 +265,12 @@
       "ours": false
     },
     {
+      "id": 374107,
+      "label": "Brinkwatch by Pokter",
+      "category": "health-factor",
+      "ours": false
+    },
+    {
       "id": 269228,
       "label": "Health Factor Monitor",
       "category": "health-factor",
@@ -276,12 +282,6 @@
       "category": "health-factor",
       "ours": true,
       "seed": "health factor and liquidation distance for the Venus position at <ADDR>"
-    },
-    {
-      "id": 374107,
-      "label": "Brinkwatch by Pokter",
-      "category": "health-factor",
-      "ours": false
     },
     {
       "id": 340458,

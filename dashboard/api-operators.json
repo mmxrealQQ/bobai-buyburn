@@ -1,9 +1,9 @@
 {
   "what_this_is": "The same census grouped by operator instead of by registry id. One entry per independent provider, with the number of registry ids it runs. This is the market view; api-agents.json is the complete one.",
-  "measured_at": "2026-12-20T08:45:38.393Z",
-  "registered_ids": 425342,
-  "reachable_ids": 1007,
-  "independent_operators": 131,
+  "measured_at": "2026-12-21T12:27:13.686Z",
+  "registered_ids": 425505,
+  "reachable_ids": 1005,
+  "independent_operators": 129,
   "operators_speaking_a_protocol": 50,
   "note": "Grouped on the registrable domain of the first endpoint. Entries pointing at code or social hosts (github.com, x.com, t.me) are excluded — reachable, but not an agent endpoint. Ordering is by demonstrated capability, never by how many ids an operator registered.",
   "operators": [
@@ -853,7 +853,7 @@
     {
       "operator": "singularry.org",
       "instances": 261,
-      "distinct_capabilities": 3,
+      "distinct_capabilities": 2,
       "ids": [
         116170,
         116171,
@@ -876,6 +876,9 @@
         118416,
         118457,
         118501,
+        119713,
+        119976,
+        120028,
         120090,
         120154,
         120184,
@@ -887,7 +890,6 @@
         123765,
         123767,
         123941,
-        124183,
         124208,
         124242,
         124482,
@@ -897,14 +899,12 @@
         125033,
         125497,
         125675,
+        126061,
+        126101,
         126288,
         126392,
-        127144,
-        127218,
-        127863,
-        128233,
-        128725,
-        128781
+        126473,
+        126708
       ],
       "best_id": 116171,
       "name": "Moments",
@@ -2573,22 +2573,6 @@
       ]
     },
     {
-      "operator": "cipher-dock-seven.vercel.app",
-      "instances": 1,
-      "distinct_capabilities": 0,
-      "ids": [
-        97478
-      ],
-      "best_id": 97478,
-      "name": "Cipher Dock",
-      "description": "data: checks on-chain data, APIs, addresses, contracts",
-      "image": null,
-      "speaks": [],
-      "endpoints": [
-        "https://cipher-dock-seven.vercel.app/erc8183/status"
-      ]
-    },
-    {
       "operator": "clawnews.io",
       "instances": 1,
       "distinct_capabilities": 0,
@@ -3400,22 +3384,6 @@
       ],
       "trust_models": [
         "reputation"
-      ]
-    },
-    {
-      "operator": "scroll-lens.vercel.app",
-      "instances": 1,
-      "distinct_capabilities": 0,
-      "ids": [
-        97477
-      ],
-      "best_id": 97477,
-      "name": "Scroll Lens",
-      "description": "research: searches docs, news, repos, ecosystem signals",
-      "image": null,
-      "speaks": [],
-      "endpoints": [
-        "https://scroll-lens.vercel.app/erc8183/status"
       ]
     },
     {

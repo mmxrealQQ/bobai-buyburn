@@ -118,16 +118,15 @@ async function answerHf(task, rpcs) {
 
 // MCS-HF-2: the account on Venus's liquidation line. Each supplied market is weighted by THIS ACCOUNT's liquidation
 // threshold, Comptroller getEffectiveLtvFactor(account, vToken, 1) (0x19ef3e8b; it carries an e-mode pool's value), and
-// VAI minted against the account, mintedVAIs(account) (0x2bc7e29e), counts as debt at its face value, the way Venus's own
-// liquidity sum counts it. A block from before getEffectiveLtvFactor keeps the market's threshold and says so; an unread
-// VAI debt is an error, never a zero.
+// VAI minted against the account counts as debt at its face value, the way Venus's own liquidity sum counts it (with its
+// accrued interest, the VAI controller's repay amount): venus.js reads it and carries it in borrowed_usd. A block from before getEffectiveLtvFactor keeps the market's threshold
+// and says so.
 async function answerHfOnThreshold(task, pos, rd, tag, { primary, symbol, priceNow }) {
   const supplied = pos.positions.filter((p) => p.supplied_usd > 0);
-  const [vaiRaw, ...ltRaw] = await Promise.all([
-    rd('eth_call', [{ to: COMPTROLLER, data: '0x2bc7e29e' + word(task.account) }, tag]),
+  const ltRaw = await Promise.all([
     ...supplied.map((p) => rd('eth_call', [{ to: COMPTROLLER, data: '0x19ef3e8b' + word(task.account) + word(p.market) + word('1') }, tag]).catch(() => null)),
   ]);
-  const vaiUsd = Number(firstWord(vaiRaw)) / 1e18;
+  const vaiUsd = pos.vai_debt_usd;
   let fromMarket = 0;
   const lt = new Map(supplied.map((p, i) => {
     const v = ltRaw[i] ? Number(firstWord(ltRaw[i])) / 1e18 : null;
@@ -135,7 +134,7 @@ async function answerHfOnThreshold(task, pos, rd, tag, { primary, symbol, priceN
     return [p.market, v];
   }));
   const W = supplied.reduce((s, p) => s + p.supplied_usd * lt.get(p.market), 0);
-  const D = pos.borrowed_usd + vaiUsd;
+  const D = pos.borrowed_usd;
   const ltPrimary = primary ? lt.get(primary.market) : null;
   const wPrimary = primary ? primary.supplied_usd * ltPrimary : 0;
   const liqPrice = priceNow && wPrimary > 0 ? priceNow * (D - (W - wPrimary)) / wPrimary : null;
@@ -146,7 +145,7 @@ async function answerHfOnThreshold(task, pos, rd, tag, { primary, symbol, priceN
     primaryLiquidationPriceAtThresholdUsd: liqPrice == null ? null : Number(Math.max(0, liqPrice).toFixed(4)),
     repayUsdToReachTargetLiquidationHealth: Number(Math.max(0, D - W / task.target).toFixed(2)),
   };
-  return { out, context: { block: task.block, weighted_by: fromMarket ? `liquidation threshold (the market's own for ${fromMarket} of ${supplied.length} markets: getEffectiveLtvFactor did not answer at this block)` : 'this account\'s liquidation threshold (getEffectiveLtvFactor)', debt_usd: D, borrowed_markets_usd: pos.borrowed_usd, vai_debt_usd: vaiUsd, collateral_by_liquidation_threshold_usd: W, target: task.target, primary_market: primary?.market, primary_price_usd: priceNow, cross_check_agrees: pos.cross_check?.agrees } };
+  return { out, context: { block: task.block, weighted_by: fromMarket ? `liquidation threshold (the market's own for ${fromMarket} of ${supplied.length} markets: getEffectiveLtvFactor did not answer at this block)` : 'this account\'s liquidation threshold (getEffectiveLtvFactor)', debt_usd: D, borrowed_markets_usd: pos.borrowed_markets_usd, vai_debt_usd: vaiUsd, vai_minted_usd: pos.vai_minted_usd, collateral_by_liquidation_threshold_usd: W, target: task.target, primary_market: primary?.market, primary_price_usd: priceNow, cross_check_agrees: pos.cross_check?.agrees } };
 }
 
 function answerGrid(task) {

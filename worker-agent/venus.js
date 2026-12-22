@@ -39,6 +39,9 @@ const UNITROLLER = '0xfD36E2c2a6789Db23113685031d7F16329158384';
 //   symbol()                           0x95d89b41
 //   underlying()                       0x6f307dc3
 //   decimals()                         0x313ce567
+//   mintedVAIs(address)                0x2bc7e29e   -> VAI minted against the account (the principal), 18 decimals
+//   vaiController()                    0x9254f5e5
+//   getVAIRepayAmount(address)         0x78c2f922   -> on the VAI controller: principal plus accrued interest
 const SEL = {
   getAllMarkets: '0xb0772d0b',
   getAssetsIn: '0xabfceffc',
@@ -50,6 +53,9 @@ const SEL = {
   symbol: '0x95d89b41',
   underlying: '0x6f307dc3',
   decimals: '0x313ce567',
+  mintedVAIs: '0x2bc7e29e',
+  vaiController: '0x9254f5e5',
+  getVAIRepayAmount: '0x78c2f922',
 };
 
 const RPCS = [
@@ -202,11 +208,22 @@ export async function healthFactor(account, { block: atBlock = null, rpcs = null
   // endpoint, passed in as rpcs; the default stays one block behind the head.
   const via = rpcs || BATCH_RPCS;
   const block = atBlock ? '0x' + Number(atBlock).toString(16) : await pinnedBlock();
-  const [assetsRaw, liqRaw, oracleRaw] = await batchCall([
+  const [assetsRaw, liqRaw, oracleRaw, vaiRaw, vaiCtlRaw] = await batchCall([
     { to: UNITROLLER, data: SEL.getAssetsIn + addrArg(account) },
     { to: UNITROLLER, data: SEL.getAccountLiquidity + addrArg(account) },
     { to: UNITROLLER, data: SEL.oracle },
+    { to: UNITROLLER, data: SEL.mintedVAIs + addrArg(account) },
+    { to: UNITROLLER, data: SEL.vaiController },
   ], { block, rpcs: via });
+  // VAI MINTED AGAINST THE ACCOUNT IS DEBT (2026-12-22, operator: "vai-schulden in venus.js auch mitzaehlen"). Venus adds
+  // it at face value to the borrow side of its own liquidity sum; this file summed only the borrowed markets, so an
+  // account with VAI read a health factor too high, and one whose only debt is VAI read "nothing borrowed" (0x2ff8…8c58
+  // at block 140773749: "no debt" with 19.06 USD of headroom where Venus says 1.81). What Venus counts is the VAI
+  // controller's getVAIRepayAmount, the principal WITH its accrued interest (17.25 for that account against 12.52
+  // minted): with mintedVAIs alone the cross-check still disagreed by the interest. Read in round 2, below.
+  const vaiMinted = uint(vaiRaw, 0);
+  const vaiController = addrAt(vaiCtlRaw, 0);
+  const hasVaiController = /^0x[0-9a-fA-F]{40}$/.test(vaiController) && !/^0x0{40}$/.test(vaiController);
 
   const oracle = addrAt(oracleRaw, 0);
   const venusError = Number(uint(liqRaw, 0));
@@ -234,7 +251,9 @@ export async function healthFactor(account, { block: atBlock = null, rpcs = null
     calls.push({ to: oracle, data: SEL.getUnderlyingPrice + addrArg(m) });
     calls.push({ to: m, data: SEL.symbol });
   }
+  if (vaiMinted > 0n && hasVaiController) calls.push({ to: vaiController, data: SEL.getVAIRepayAmount + addrArg(account) });
   const res = await batchCall(calls, { block, rpcs: via });
+  const vaiDebt = vaiMinted > 0n && hasVaiController ? uint(res[markets.length * 4], 0) : vaiMinted;
 
   let weightedCollateral = 0n; // collateral after the protocol's own haircut
   let rawCollateral = 0n;      // before it, so the haircut is visible
@@ -304,6 +323,8 @@ export async function healthFactor(account, { block: atBlock = null, rpcs = null
 
   // Venus's own arithmetic, as the check. liquidity and shortfall are mutually
   // exclusive, so their difference is the signed headroom the protocol sees.
+  const borrowedMarkets = borrowed;
+  borrowed += vaiDebt;
   const venusHeadroom = venusLiquidity - venusShortfall;
   const ourHeadroom = weightedCollateral - borrowed;
   const drift = ourHeadroom - venusHeadroom;
@@ -330,13 +351,18 @@ export async function healthFactor(account, { block: atBlock = null, rpcs = null
       : hf < 1.15 ? 'Under 1.15 — a small adverse move liquidates this.'
       : hf < 1.5 ? 'Thin. Survivable, but not much room.'
       : 'Comfortable.',
+    // every borrowed market plus the VAI minted against the account
     borrowed_usd: num(borrowed),
+    borrowed_markets_usd: num(borrowedMarkets),
+    // what Venus counts: the VAI minted plus its accrued interest (the VAI controller's repay amount)
+    vai_debt_usd: num(vaiDebt),
+    vai_minted_usd: num(vaiMinted),
     collateral_usd: num(rawCollateral),
     collateral_after_haircut_usd: num(weightedCollateral),
     headroom_usd: num(ourHeadroom),
     // The two questions kept apart: how far from liquidation (above), and how
     // much more could be borrowed (the collateral factor's figure).
-    basis: 'health factor, liquidatable and headroom are on each market\'s liquidation threshold; borrowing power is on its collateral factor',
+    basis: 'health factor, liquidatable and headroom are on each market\'s liquidation threshold; borrowing power is on its collateral factor; debt is every borrowed market plus VAI minted against the account',
     borrowing_power_left_usd: num(borrowingPower - borrowed),
     markets_entered: markets.length,
     positions: positions.sort((a, b) => (b.supplied_usd + b.borrowed_usd) - (a.supplied_usd + a.borrowed_usd)),

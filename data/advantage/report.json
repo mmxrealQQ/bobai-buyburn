@@ -1,7 +1,7 @@
 {
   "what_this_is": "Three real tasks on BNB Smart Chain, each done twice: once by asking an agent, once by hand. Wall-clock and request counts, measured on one machine in one run.",
   "how_to_read_it": "The manual path is a script making the same calls a person would have to make — no page loads, no reading, no typing. Every ratio here is therefore a floor, not an estimate of what a person costs. Where a path could not answer at all, that is recorded as an unanswered question and never as a fast one.",
-  "measured_at": "2026-12-21T12:27:52.567Z",
+  "measured_at": "2026-12-22T05:10:24.468Z",
   "chain": "BNB Smart Chain (eip155:56)",
   "rpc": "https://bsc-dataseed.binance.org",
   "tasks": [
@@ -11,7 +11,7 @@
       "question": "I have $10,000 to provide as liquidity for CAKE/WBNB on PancakeSwap. Which of the five fee tiers should it go into?",
       "why_it_is_hard": "The pair lives in up to five pools at once. Every public interface ranks them by the capital already parked in them, and that is not what an LP is paid on.",
       "agent": {
-        "ms": 3482,
+        "ms": 2873,
         "requests": 1,
         "answer": {
           "answered": true,
@@ -19,8 +19,8 @@
           "most_capital_tier": "V2 0.25%",
           "capital_is_in_the_best_paying_tier": false,
           "window": {
-            "from_block": 140632782,
-            "to_block": 140640681,
+            "from_block": 140766395,
+            "to_block": 140774294,
             "blocks": 7900,
             "minutes": 59.3,
             "note": "A single sample of live chain, not a rate. It is not annualised here and should not be annualised from here: an hour of flow says what happened in that hour."
@@ -28,35 +28,35 @@
           "tiers": [
             {
               "tier": "V2 0.25%",
-              "capital_usd": 13709231.83,
-              "swaps": 41,
-              "fees_paid_usd": 10.510376,
-              "fees_per_1000_usd_parked": 0.000521
+              "capital_usd": 13774378.96,
+              "swaps": 61,
+              "fees_paid_usd": 6.684689,
+              "fees_per_1000_usd_parked": 0.00033
             },
             {
               "tier": "V3 0.01%",
-              "capital_usd": 5653.61,
-              "swaps": 102,
-              "fees_paid_usd": 0.008653,
-              "fees_per_1000_usd_parked": 0.001025
+              "capital_usd": 5698.25,
+              "swaps": 96,
+              "fees_paid_usd": 0.010288,
+              "fees_per_1000_usd_parked": 0.00121
             },
             {
               "tier": "V3 0.05%",
-              "capital_usd": 620995.29,
-              "swaps": 205,
-              "fees_paid_usd": 7.275057,
-              "fees_per_1000_usd_parked": 0.007732
+              "capital_usd": 626346.79,
+              "swaps": 177,
+              "fees_paid_usd": 11.435762,
+              "fees_per_1000_usd_parked": 0.01205
             },
             {
               "tier": "V3 0.25%",
-              "capital_usd": 3037174.38,
-              "swaps": 0,
-              "fees_paid_usd": 0,
-              "fees_per_1000_usd_parked": 0
+              "capital_usd": 3046381.43,
+              "swaps": 6,
+              "fees_paid_usd": 4.407031,
+              "fees_per_1000_usd_parked": 0.000984
             },
             {
               "tier": "V3 1.00%",
-              "capital_usd": 2182.59,
+              "capital_usd": 2190.98,
               "swaps": 0,
               "fees_paid_usd": 0,
               "fees_per_1000_usd_parked": 0
@@ -66,7 +66,7 @@
         "error": null
       },
       "manual": {
-        "ms": 935,
+        "ms": 941,
         "requests": 22,
         "answer": {
           "best_paying_tier": null,
@@ -78,31 +78,31 @@
           "tiers": [
             {
               "tier": "V2 0.25%",
-              "capital_usd": 13693129.819449699,
+              "capital_usd": 13759653.343919553,
               "swaps": null,
               "fees_paid_usd": null
             },
             {
               "tier": "V3 0.01%",
-              "capital_usd": 9484.662097097134,
+              "capital_usd": 9501.288600946844,
               "swaps": null,
               "fees_paid_usd": null
             },
             {
               "tier": "V3 0.05%",
-              "capital_usd": 790847.1833614975,
+              "capital_usd": 774703.9182983724,
               "swaps": null,
               "fees_paid_usd": null
             },
             {
               "tier": "V3 0.25%",
-              "capital_usd": 2085037.6602108502,
+              "capital_usd": 2022469.1121518093,
               "swaps": null,
               "fees_paid_usd": null
             },
             {
               "tier": "V3 1%",
-              "capital_usd": 1726.3177187248086,
+              "capital_usd": 1738.5743246321729,
               "swaps": null,
               "fees_paid_usd": null
             }
@@ -118,7 +118,7 @@
         "hire": "https://brainonbnb.com/registry#cat-yield-optimization",
         "what_it_delivers": "the same fee-tier measurement, delivered on-chain through the ERC-8183 escrow",
         "quote": {
-          "ms": 650,
+          "ms": 685,
           "requests": 1,
           "quoted": true,
           "price": "0.05 $U",
@@ -139,14 +139,14 @@
       "question": "Before I take a $2,500 position: what does that trade actually cost, and can the liquidity behind it be withdrawn tomorrow?",
       "why_it_is_hard": "The headline slippage a router shows is not the cost. Transfer tax, price impact and swap fee are three different numbers, and LP withdrawability is not on the token page at all.",
       "agent": {
-        "ms": 2844,
+        "ms": 1946,
         "requests": 1,
         "answer": {
-          "price_usd": 1.4204425673148384,
+          "price_usd": 1.4206493090781047,
           "pool": "PancakeSwap V2",
-          "hard_backing_usd": 6854616,
+          "hard_backing_usd": 6887189,
           "liquidity_basis": "quote side only — the hard asset in the pool. Counting both sides, as an LP would, is roughly twice this; that is what pancakeswap_fee_tiers reports as capital_usd.",
-          "share_of_liquidity_readable": 0.3432,
+          "share_of_liquidity_readable": 0.3441,
           "sell_cost_pct_at_size": {
             "sizeUsd": 2500,
             "sellCostPct": 0.286
@@ -169,13 +169,11 @@
               "method": "simulated at this block: what the pair would pay for the whole amount against what arrived after the transfer, from a fresh address with no history"
             },
             "tradesMeasured": {
-              "buys": 3,
+              "buys": 1,
               "sells": 3
             },
             "spreadPct": {
               "buy": [
-                0,
-                0,
                 0
               ],
               "sell": [
@@ -192,20 +190,20 @@
         "error": null
       },
       "manual": {
-        "ms": 227,
+        "ms": 218,
         "requests": 6,
         "answer": {
-          "price_usd": 1.4190478736145444,
+          "price_usd": 1.41913055181247,
           "pool": "PancakeSwap V2",
-          "hard_backing_usd": 6847885.556481634,
+          "hard_backing_usd": 6879826.671959776,
           "liquidity_basis": "quote side only — the WBNB reserve at the price feed",
           "share_of_liquidity_readable": null,
           "sell_cost_pct_at_size": {
             "sizeUsd": 2500,
-            "sellCostPct": 0.28631208599857927
+            "sellCostPct": 0.28614356020192644
           },
           "transfer_tax": null,
-          "lp_burned_pct": 0.00013774695486836713,
+          "lp_burned_pct": 0.00013774812985397985,
           "answered": false,
           "could_not_answer": "the transfer tax and the share of liquidity this pool represents are both missing. Neither is a field to read: the tax only exists in the difference between what a swap sent and what arrived, and the share needs every other pool on every other venue found first."
         },
@@ -218,7 +216,7 @@
         "hire": "https://brainonbnb.com/services",
         "what_it_delivers": "the one-off measurement is free by design; the continuous watch of the same pool is sold per x402 and over MCP as bsc_pool_watch",
         "quote": {
-          "ms": 57,
+          "ms": 64,
           "requests": 1,
           "status": 402,
           "quoted": true,
@@ -236,7 +234,7 @@
       "question": "Find me an agent on BNB Smart Chain that monitors a Venus health factor, and tell me what it charges.",
       "why_it_is_hard": "The identity registry holds hundreds of thousands of ids with no index and no search, and it grows every hour. Nothing about it is queryable by what an agent does.",
       "agent": {
-        "ms": 3295,
+        "ms": 3315,
         "requests": 3,
         "answer": {
           "answered": true,
@@ -285,16 +283,16 @@
         "error": null
       },
       "manual": {
-        "ms": 7640,
+        "ms": 8357,
         "requests": 187,
         "answer": {
           "answered": false,
           "could_not_answer": "no candidate was produced. The registry has no index: 150 ids were read to measure the rate, and that is 0.04% of it.",
-          "registry_ids_at_measurement": 425505,
+          "registry_ids_at_measurement": 425516,
           "sampled_ids": 150,
           "ids_with_a_document": 150,
-          "ms_per_id_measured": 51,
-          "extrapolated_hours_to_read_the_registry": 6,
+          "ms_per_id_measured": 56,
+          "extrapolated_hours_to_read_the_registry": 6.6,
           "note": "Reading every id is only step one: the documents then have to be fetched, parsed and probed before any of them can be called, and 1,060 of the endpoints that claim to exist do not answer."
         },
         "error": null
@@ -306,7 +304,7 @@
         "hire": "https://brainonbnb.com/registry#cat-health-factor",
         "what_it_delivers": "the health factor of a Venus position, delivered on-chain through the ERC-8183 escrow",
         "quote": {
-          "ms": 617,
+          "ms": 468,
           "requests": 1,
           "quoted": true,
           "price": "0.05 $U",

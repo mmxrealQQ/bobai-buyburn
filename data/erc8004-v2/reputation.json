@@ -3,36 +3,36 @@
  "contract": "0x8004BAa17C55a88189AE136b182e5fdA19dE9b63",
  "identity_registry": "0x8004A169FB4a3325136EB29fA0ceB6D2e539a432",
  "chain": "eip155:56",
- "measured_at": "2026-12-21T12:34:43.290Z",
+ "measured_at": "2026-12-22T05:17:05.408Z",
  "population": {
-  "asked": 1005,
+  "asked": 1008,
   "source": "every agent that answered in the last scan, plus everything hireable here"
  },
  "rated": {
-  "agents": 378,
-  "attestations": 21081,
+  "agents": 377,
+  "attestations": 21028,
   "distinct_raters": 82,
-  "unreadable": 0
+  "unreadable": 1
  },
  "tags": [
   {
    "tag": "personality",
    "operational": false,
    "unit": "",
-   "attestations": 4320,
-   "agents": 279,
+   "attestations": 4310,
+   "agents": 278,
    "min": 65,
    "median": 70,
    "max": 95,
    "most_common": 70,
-   "most_common_share": 0.5792
+   "most_common_share": 0.5794
   },
   {
    "tag": "knowledge",
    "operational": false,
    "unit": "",
-   "attestations": 3542,
-   "agents": 273,
+   "attestations": 3534,
+   "agents": 272,
    "min": 68,
    "median": 70,
    "max": 98,
@@ -43,49 +43,49 @@
    "tag": "timeline",
    "operational": false,
    "unit": "",
-   "attestations": 3278,
-   "agents": 279,
+   "attestations": 3269,
+   "agents": 278,
    "min": 68,
    "median": 70,
    "max": 95,
    "most_common": 70,
-   "most_common_share": 0.6931
+   "most_common_share": 0.6935
   },
   {
    "tag": "stance",
    "operational": false,
    "unit": "",
-   "attestations": 3191,
-   "agents": 274,
+   "attestations": 3181,
+   "agents": 273,
    "min": 67,
    "median": 70,
    "max": 96,
    "most_common": 70,
-   "most_common_share": 0.7123
+   "most_common_share": 0.713
   },
   {
    "tag": "relationship",
    "operational": false,
    "unit": "",
-   "attestations": 3159,
-   "agents": 278,
+   "attestations": 3149,
+   "agents": 277,
    "min": 66,
    "median": 70,
    "max": 95,
    "most_common": 70,
-   "most_common_share": 0.7091
+   "most_common_share": 0.7097
   },
   {
    "tag": "style",
    "operational": false,
    "unit": "",
-   "attestations": 3094,
-   "agents": 274,
+   "attestations": 3088,
+   "agents": 273,
    "min": 65,
    "median": 70,
    "max": 95,
    "most_common": 70,
-   "most_common_share": 0.7153
+   "most_common_share": 0.715
   },
   {
    "tag": "signal-accuracy",
@@ -427,8 +427,8 @@
  "raters": [
   {
    "address": "0x6587FBDa25a0c59003919691bA679a405dF8C441",
-   "attestations": 1294,
-   "agents": 138,
+   "attestations": 1283,
+   "agents": 137,
    "tags": [
     "personality",
     "knowledge",
@@ -453,8 +453,8 @@
   },
   {
    "address": "0x2Fd9CAcF0beb98608BEa3AbAf7769534f0701d3b",
-   "attestations": 1133,
-   "agents": 133,
+   "attestations": 1128,
+   "agents": 132,
    "tags": [
     "personality",
     "knowledge",
@@ -505,8 +505,8 @@
   },
   {
    "address": "0x2B91ba087961ddf38C8faB11E71cce2C1AC57329",
-   "attestations": 1087,
-   "agents": 136,
+   "attestations": 1082,
+   "agents": 135,
    "tags": [
     "personality",
     "knowledge",
@@ -531,8 +531,8 @@
   },
   {
    "address": "0xb57E067Ff951943D44642fDD9F9f196311366959",
-   "attestations": 1065,
-   "agents": 141,
+   "attestations": 1059,
+   "agents": 140,
    "tags": [
     "personality",
     "stance",
@@ -544,8 +544,8 @@
   },
   {
    "address": "0x2c9134604E49d639FDE2bDfD08D6c00256E7d9ec",
-   "attestations": 1059,
-   "agents": 132,
+   "attestations": 1055,
+   "agents": 131,
    "tags": [
     "personality",
     "knowledge",
@@ -557,27 +557,14 @@
   },
   {
    "address": "0x74138523c2CD1a29f12EAF1E098c744E2EbeC3Af",
-   "attestations": 1046,
-   "agents": 138,
+   "attestations": 1040,
+   "agents": 137,
    "tags": [
     "personality",
     "knowledge",
     "stance",
     "relationship",
     "style",
-    "timeline"
-   ]
-  },
-  {
-   "address": "0xd84E51B191F4089f69083078D0fB2ca0801326c7",
-   "attestations": 1030,
-   "agents": 130,
-   "tags": [
-    "personality",
-    "knowledge",
-    "stance",
-    "style",
-    "relationship",
     "timeline"
    ]
   },
@@ -595,9 +582,22 @@
    ]
   },
   {
+   "address": "0xd84E51B191F4089f69083078D0fB2ca0801326c7",
+   "attestations": 1024,
+   "agents": 129,
+   "tags": [
+    "personality",
+    "knowledge",
+    "stance",
+    "style",
+    "relationship",
+    "timeline"
+   ]
+  },
+  {
    "address": "0x9dc5f638F01c70BB357Dd1991F4487A6b660DC2a",
-   "attestations": 906,
-   "agents": 120,
+   "attestations": 900,
+   "agents": 119,
    "tags": [
     "timeline",
     "personality",
@@ -648,8 +648,8 @@
   },
   {
    "address": "0xBCbdB9F78C658A73D667BBF30624d0378Aa56C28",
-   "attestations": 835,
-   "agents": 121,
+   "attestations": 831,
+   "agents": 120,
    "tags": [
     "timeline",
     "knowledge",
@@ -998,8 +998,8 @@
    "attestations": 3,
    "agents": 3,
    "tags": [
-    "grid-trading",
-    "starred"
+    "starred",
+    "grid-trading"
    ]
   },
   {
@@ -1255,9 +1255,9 @@
    "liveness",
    "responsetime"
   ],
-  "share_of_all": 0.002087
+  "share_of_all": 0.002092
  },
- "multi_rated": 289,
+ "multi_rated": 288,
  "single_rated": 89,
  "agents": [
   {
@@ -249964,956 +249964,6 @@
    }
   },
   {
-   "id": 44693,
-   "name": "@bcecil · Ensoul",
-   "clients": [
-    "0xb57E067Ff951943D44642fDD9F9f196311366959",
-    "0x2c9134604E49d639FDE2bDfD08D6c00256E7d9ec",
-    "0xBCbdB9F78C658A73D667BBF30624d0378Aa56C28",
-    "0x2Fd9CAcF0beb98608BEa3AbAf7769534f0701d3b",
-    "0x2B91ba087961ddf38C8faB11E71cce2C1AC57329",
-    "0x9dc5f638F01c70BB357Dd1991F4487A6b660DC2a",
-    "0xd84E51B191F4089f69083078D0fB2ca0801326c7",
-    "0x6587FBDa25a0c59003919691bA679a405dF8C441",
-    "0x74138523c2CD1a29f12EAF1E098c744E2EbeC3Af"
-   ],
-   "feedback": [
-    {
-     "client": "0xb57E067Ff951943D44642fDD9F9f196311366959",
-     "index": 1,
-     "value": 70,
-     "decimals": 0,
-     "tag1": "timeline",
-     "tag2": "fragment",
-     "revoked": false,
-     "number": 70,
-     "unit": ""
-    },
-    {
-     "client": "0xb57E067Ff951943D44642fDD9F9f196311366959",
-     "index": 2,
-     "value": 70,
-     "decimals": 0,
-     "tag1": "personality",
-     "tag2": "fragment",
-     "revoked": false,
-     "number": 70,
-     "unit": ""
-    },
-    {
-     "client": "0xb57E067Ff951943D44642fDD9F9f196311366959",
-     "index": 3,
-     "value": 70,
-     "decimals": 0,
-     "tag1": "knowledge",
-     "tag2": "fragment",
-     "revoked": false,
-     "number": 70,
-     "unit": ""
-    },
-    {
-     "client": "0xb57E067Ff951943D44642fDD9F9f196311366959",
-     "index": 4,
-     "value": 70,
-     "decimals": 0,
-     "tag1": "stance",
-     "tag2": "fragment",
-     "revoked": false,
-     "number": 70,
-     "unit": ""
-    },
-    {
-     "client": "0xb57E067Ff951943D44642fDD9F9f196311366959",
-     "index": 5,
-     "value": 70,
-     "decimals": 0,
-     "tag1": "style",
-     "tag2": "fragment",
-     "revoked": false,
-     "number": 70,
-     "unit": ""
-    },
-    {
-     "client": "0xb57E067Ff951943D44642fDD9F9f196311366959",
-     "index": 6,
-     "value": 70,
-     "decimals": 0,
-     "tag1": "relationship",
-     "tag2": "fragment",
-     "revoked": false,
-     "number": 70,
-     "unit": ""
-    },
-    {
-     "client": "0x2c9134604E49d639FDE2bDfD08D6c00256E7d9ec",
-     "index": 1,
-     "value": 72,
-     "decimals": 0,
-     "tag1": "timeline",
-     "tag2": "fragment",
-     "revoked": false,
-     "number": 72,
-     "unit": ""
-    },
-    {
-     "client": "0x2c9134604E49d639FDE2bDfD08D6c00256E7d9ec",
-     "index": 2,
-     "value": 81,
-     "decimals": 0,
-     "tag1": "stance",
-     "tag2": "fragment",
-     "revoked": false,
-     "number": 81,
-     "unit": ""
-    },
-    {
-     "client": "0x2c9134604E49d639FDE2bDfD08D6c00256E7d9ec",
-     "index": 3,
-     "value": 78,
-     "decimals": 0,
-     "tag1": "relationship",
-     "tag2": "fragment",
-     "revoked": false,
-     "number": 78,
-     "unit": ""
-    },
-    {
-     "client": "0x2c9134604E49d639FDE2bDfD08D6c00256E7d9ec",
-     "index": 4,
-     "value": 83,
-     "decimals": 0,
-     "tag1": "personality",
-     "tag2": "fragment",
-     "revoked": false,
-     "number": 83,
-     "unit": ""
-    },
-    {
-     "client": "0xBCbdB9F78C658A73D667BBF30624d0378Aa56C28",
-     "index": 1,
-     "value": 82,
-     "decimals": 0,
-     "tag1": "timeline",
-     "tag2": "fragment",
-     "revoked": false,
-     "number": 82,
-     "unit": ""
-    },
-    {
-     "client": "0xBCbdB9F78C658A73D667BBF30624d0378Aa56C28",
-     "index": 2,
-     "value": 85,
-     "decimals": 0,
-     "tag1": "stance",
-     "tag2": "fragment",
-     "revoked": false,
-     "number": 85,
-     "unit": ""
-    },
-    {
-     "client": "0xBCbdB9F78C658A73D667BBF30624d0378Aa56C28",
-     "index": 3,
-     "value": 80,
-     "decimals": 0,
-     "tag1": "relationship",
-     "tag2": "fragment",
-     "revoked": false,
-     "number": 80,
-     "unit": ""
-    },
-    {
-     "client": "0xBCbdB9F78C658A73D667BBF30624d0378Aa56C28",
-     "index": 4,
-     "value": 78,
-     "decimals": 0,
-     "tag1": "personality",
-     "tag2": "fragment",
-     "revoked": false,
-     "number": 78,
-     "unit": ""
-    },
-    {
-     "client": "0x2Fd9CAcF0beb98608BEa3AbAf7769534f0701d3b",
-     "index": 1,
-     "value": 72,
-     "decimals": 0,
-     "tag1": "timeline",
-     "tag2": "fragment",
-     "revoked": false,
-     "number": 72,
-     "unit": ""
-    },
-    {
-     "client": "0x2Fd9CAcF0beb98608BEa3AbAf7769534f0701d3b",
-     "index": 2,
-     "value": 81,
-     "decimals": 0,
-     "tag1": "stance",
-     "tag2": "fragment",
-     "revoked": false,
-     "number": 81,
-     "unit": ""
-    },
-    {
-     "client": "0x2Fd9CAcF0beb98608BEa3AbAf7769534f0701d3b",
-     "index": 3,
-     "value": 75,
-     "decimals": 0,
-     "tag1": "relationship",
-     "tag2": "fragment",
-     "revoked": false,
-     "number": 75,
-     "unit": ""
-    },
-    {
-     "client": "0x2Fd9CAcF0beb98608BEa3AbAf7769534f0701d3b",
-     "index": 4,
-     "value": 78,
-     "decimals": 0,
-     "tag1": "personality",
-     "tag2": "fragment",
-     "revoked": false,
-     "number": 78,
-     "unit": ""
-    },
-    {
-     "client": "0x2Fd9CAcF0beb98608BEa3AbAf7769534f0701d3b",
-     "index": 5,
-     "value": 84,
-     "decimals": 0,
-     "tag1": "knowledge",
-     "tag2": "fragment",
-     "revoked": false,
-     "number": 84,
-     "unit": ""
-    },
-    {
-     "client": "0x2B91ba087961ddf38C8faB11E71cce2C1AC57329",
-     "index": 1,
-     "value": 78,
-     "decimals": 0,
-     "tag1": "timeline",
-     "tag2": "fragment",
-     "revoked": false,
-     "number": 78,
-     "unit": ""
-    },
-    {
-     "client": "0x2B91ba087961ddf38C8faB11E71cce2C1AC57329",
-     "index": 2,
-     "value": 75,
-     "decimals": 0,
-     "tag1": "stance",
-     "tag2": "fragment",
-     "revoked": false,
-     "number": 75,
-     "unit": ""
-    },
-    {
-     "client": "0x2B91ba087961ddf38C8faB11E71cce2C1AC57329",
-     "index": 3,
-     "value": 82,
-     "decimals": 0,
-     "tag1": "relationship",
-     "tag2": "fragment",
-     "revoked": false,
-     "number": 82,
-     "unit": ""
-    },
-    {
-     "client": "0x2B91ba087961ddf38C8faB11E71cce2C1AC57329",
-     "index": 4,
-     "value": 80,
-     "decimals": 0,
-     "tag1": "personality",
-     "tag2": "fragment",
-     "revoked": false,
-     "number": 80,
-     "unit": ""
-    },
-    {
-     "client": "0x2B91ba087961ddf38C8faB11E71cce2C1AC57329",
-     "index": 5,
-     "value": 77,
-     "decimals": 0,
-     "tag1": "knowledge",
-     "tag2": "fragment",
-     "revoked": false,
-     "number": 77,
-     "unit": ""
-    },
-    {
-     "client": "0x9dc5f638F01c70BB357Dd1991F4487A6b660DC2a",
-     "index": 1,
-     "value": 70,
-     "decimals": 0,
-     "tag1": "personality",
-     "tag2": "fragment",
-     "revoked": false,
-     "number": 70,
-     "unit": ""
-    },
-    {
-     "client": "0x9dc5f638F01c70BB357Dd1991F4487A6b660DC2a",
-     "index": 2,
-     "value": 70,
-     "decimals": 0,
-     "tag1": "knowledge",
-     "tag2": "fragment",
-     "revoked": false,
-     "number": 70,
-     "unit": ""
-    },
-    {
-     "client": "0x9dc5f638F01c70BB357Dd1991F4487A6b660DC2a",
-     "index": 3,
-     "value": 70,
-     "decimals": 0,
-     "tag1": "stance",
-     "tag2": "fragment",
-     "revoked": false,
-     "number": 70,
-     "unit": ""
-    },
-    {
-     "client": "0x9dc5f638F01c70BB357Dd1991F4487A6b660DC2a",
-     "index": 4,
-     "value": 70,
-     "decimals": 0,
-     "tag1": "style",
-     "tag2": "fragment",
-     "revoked": false,
-     "number": 70,
-     "unit": ""
-    },
-    {
-     "client": "0x9dc5f638F01c70BB357Dd1991F4487A6b660DC2a",
-     "index": 5,
-     "value": 70,
-     "decimals": 0,
-     "tag1": "relationship",
-     "tag2": "fragment",
-     "revoked": false,
-     "number": 70,
-     "unit": ""
-    },
-    {
-     "client": "0x9dc5f638F01c70BB357Dd1991F4487A6b660DC2a",
-     "index": 6,
-     "value": 70,
-     "decimals": 0,
-     "tag1": "timeline",
-     "tag2": "fragment",
-     "revoked": false,
-     "number": 70,
-     "unit": ""
-    },
-    {
-     "client": "0xd84E51B191F4089f69083078D0fB2ca0801326c7",
-     "index": 1,
-     "value": 70,
-     "decimals": 0,
-     "tag1": "personality",
-     "tag2": "fragment",
-     "revoked": false,
-     "number": 70,
-     "unit": ""
-    },
-    {
-     "client": "0xd84E51B191F4089f69083078D0fB2ca0801326c7",
-     "index": 2,
-     "value": 70,
-     "decimals": 0,
-     "tag1": "knowledge",
-     "tag2": "fragment",
-     "revoked": false,
-     "number": 70,
-     "unit": ""
-    },
-    {
-     "client": "0xd84E51B191F4089f69083078D0fB2ca0801326c7",
-     "index": 3,
-     "value": 70,
-     "decimals": 0,
-     "tag1": "stance",
-     "tag2": "fragment",
-     "revoked": false,
-     "number": 70,
-     "unit": ""
-    },
-    {
-     "client": "0xd84E51B191F4089f69083078D0fB2ca0801326c7",
-     "index": 4,
-     "value": 70,
-     "decimals": 0,
-     "tag1": "relationship",
-     "tag2": "fragment",
-     "revoked": false,
-     "number": 70,
-     "unit": ""
-    },
-    {
-     "client": "0xd84E51B191F4089f69083078D0fB2ca0801326c7",
-     "index": 5,
-     "value": 70,
-     "decimals": 0,
-     "tag1": "style",
-     "tag2": "fragment",
-     "revoked": false,
-     "number": 70,
-     "unit": ""
-    },
-    {
-     "client": "0xd84E51B191F4089f69083078D0fB2ca0801326c7",
-     "index": 6,
-     "value": 70,
-     "decimals": 0,
-     "tag1": "timeline",
-     "tag2": "fragment",
-     "revoked": false,
-     "number": 70,
-     "unit": ""
-    },
-    {
-     "client": "0x6587FBDa25a0c59003919691bA679a405dF8C441",
-     "index": 1,
-     "value": 70,
-     "decimals": 0,
-     "tag1": "style",
-     "tag2": "fragment",
-     "revoked": false,
-     "number": 70,
-     "unit": ""
-    },
-    {
-     "client": "0x6587FBDa25a0c59003919691bA679a405dF8C441",
-     "index": 2,
-     "value": 70,
-     "decimals": 0,
-     "tag1": "personality",
-     "tag2": "fragment",
-     "revoked": false,
-     "number": 70,
-     "unit": ""
-    },
-    {
-     "client": "0x6587FBDa25a0c59003919691bA679a405dF8C441",
-     "index": 3,
-     "value": 70,
-     "decimals": 0,
-     "tag1": "knowledge",
-     "tag2": "fragment",
-     "revoked": false,
-     "number": 70,
-     "unit": ""
-    },
-    {
-     "client": "0x6587FBDa25a0c59003919691bA679a405dF8C441",
-     "index": 4,
-     "value": 70,
-     "decimals": 0,
-     "tag1": "stance",
-     "tag2": "fragment",
-     "revoked": false,
-     "number": 70,
-     "unit": ""
-    },
-    {
-     "client": "0x6587FBDa25a0c59003919691bA679a405dF8C441",
-     "index": 5,
-     "value": 70,
-     "decimals": 0,
-     "tag1": "relationship",
-     "tag2": "fragment",
-     "revoked": false,
-     "number": 70,
-     "unit": ""
-    },
-    {
-     "client": "0x6587FBDa25a0c59003919691bA679a405dF8C441",
-     "index": 6,
-     "value": 70,
-     "decimals": 0,
-     "tag1": "timeline",
-     "tag2": "fragment",
-     "revoked": false,
-     "number": 70,
-     "unit": ""
-    },
-    {
-     "client": "0x6587FBDa25a0c59003919691bA679a405dF8C441",
-     "index": 7,
-     "value": 82,
-     "decimals": 0,
-     "tag1": "personality",
-     "tag2": "fragment",
-     "revoked": false,
-     "number": 82,
-     "unit": ""
-    },
-    {
-     "client": "0x6587FBDa25a0c59003919691bA679a405dF8C441",
-     "index": 8,
-     "value": 85,
-     "decimals": 0,
-     "tag1": "knowledge",
-     "tag2": "fragment",
-     "revoked": false,
-     "number": 85,
-     "unit": ""
-    },
-    {
-     "client": "0x6587FBDa25a0c59003919691bA679a405dF8C441",
-     "index": 9,
-     "value": 80,
-     "decimals": 0,
-     "tag1": "stance",
-     "tag2": "fragment",
-     "revoked": false,
-     "number": 80,
-     "unit": ""
-    },
-    {
-     "client": "0x6587FBDa25a0c59003919691bA679a405dF8C441",
-     "index": 10,
-     "value": 88,
-     "decimals": 0,
-     "tag1": "style",
-     "tag2": "fragment",
-     "revoked": false,
-     "number": 88,
-     "unit": ""
-    },
-    {
-     "client": "0x6587FBDa25a0c59003919691bA679a405dF8C441",
-     "index": 11,
-     "value": 78,
-     "decimals": 0,
-     "tag1": "relationship",
-     "tag2": "fragment",
-     "revoked": false,
-     "number": 78,
-     "unit": ""
-    },
-    {
-     "client": "0x74138523c2CD1a29f12EAF1E098c744E2EbeC3Af",
-     "index": 1,
-     "value": 70,
-     "decimals": 0,
-     "tag1": "personality",
-     "tag2": "fragment",
-     "revoked": false,
-     "number": 70,
-     "unit": ""
-    },
-    {
-     "client": "0x74138523c2CD1a29f12EAF1E098c744E2EbeC3Af",
-     "index": 2,
-     "value": 70,
-     "decimals": 0,
-     "tag1": "knowledge",
-     "tag2": "fragment",
-     "revoked": false,
-     "number": 70,
-     "unit": ""
-    },
-    {
-     "client": "0x74138523c2CD1a29f12EAF1E098c744E2EbeC3Af",
-     "index": 3,
-     "value": 70,
-     "decimals": 0,
-     "tag1": "stance",
-     "tag2": "fragment",
-     "revoked": false,
-     "number": 70,
-     "unit": ""
-    },
-    {
-     "client": "0x74138523c2CD1a29f12EAF1E098c744E2EbeC3Af",
-     "index": 4,
-     "value": 70,
-     "decimals": 0,
-     "tag1": "style",
-     "tag2": "fragment",
-     "revoked": false,
-     "number": 70,
-     "unit": ""
-    },
-    {
-     "client": "0x74138523c2CD1a29f12EAF1E098c744E2EbeC3Af",
-     "index": 5,
-     "value": 70,
-     "decimals": 0,
-     "tag1": "relationship",
-     "tag2": "fragment",
-     "revoked": false,
-     "number": 70,
-     "unit": ""
-    },
-    {
-     "client": "0x74138523c2CD1a29f12EAF1E098c744E2EbeC3Af",
-     "index": 6,
-     "value": 70,
-     "decimals": 0,
-     "tag1": "timeline",
-     "tag2": "fragment",
-     "revoked": false,
-     "number": 70,
-     "unit": ""
-    }
-   ],
-   "latest": {
-    "timeline": [
-     {
-      "client": "0x2B91ba087961ddf38C8faB11E71cce2C1AC57329",
-      "value": 78,
-      "unit": "",
-      "window": "fragment",
-      "index": 1
-     },
-     {
-      "client": "0x2c9134604E49d639FDE2bDfD08D6c00256E7d9ec",
-      "value": 72,
-      "unit": "",
-      "window": "fragment",
-      "index": 1
-     },
-     {
-      "client": "0x2Fd9CAcF0beb98608BEa3AbAf7769534f0701d3b",
-      "value": 72,
-      "unit": "",
-      "window": "fragment",
-      "index": 1
-     },
-     {
-      "client": "0x6587FBDa25a0c59003919691bA679a405dF8C441",
-      "value": 70,
-      "unit": "",
-      "window": "fragment",
-      "index": 6
-     },
-     {
-      "client": "0x74138523c2CD1a29f12EAF1E098c744E2EbeC3Af",
-      "value": 70,
-      "unit": "",
-      "window": "fragment",
-      "index": 6
-     },
-     {
-      "client": "0x9dc5f638F01c70BB357Dd1991F4487A6b660DC2a",
-      "value": 70,
-      "unit": "",
-      "window": "fragment",
-      "index": 6
-     },
-     {
-      "client": "0xb57E067Ff951943D44642fDD9F9f196311366959",
-      "value": 70,
-      "unit": "",
-      "window": "fragment",
-      "index": 1
-     },
-     {
-      "client": "0xBCbdB9F78C658A73D667BBF30624d0378Aa56C28",
-      "value": 82,
-      "unit": "",
-      "window": "fragment",
-      "index": 1
-     },
-     {
-      "client": "0xd84E51B191F4089f69083078D0fB2ca0801326c7",
-      "value": 70,
-      "unit": "",
-      "window": "fragment",
-      "index": 6
-     }
-    ],
-    "personality": [
-     {
-      "client": "0x2B91ba087961ddf38C8faB11E71cce2C1AC57329",
-      "value": 80,
-      "unit": "",
-      "window": "fragment",
-      "index": 4
-     },
-     {
-      "client": "0x2c9134604E49d639FDE2bDfD08D6c00256E7d9ec",
-      "value": 83,
-      "unit": "",
-      "window": "fragment",
-      "index": 4
-     },
-     {
-      "client": "0x2Fd9CAcF0beb98608BEa3AbAf7769534f0701d3b",
-      "value": 78,
-      "unit": "",
-      "window": "fragment",
-      "index": 4
-     },
-     {
-      "client": "0x6587FBDa25a0c59003919691bA679a405dF8C441",
-      "value": 82,
-      "unit": "",
-      "window": "fragment",
-      "index": 7
-     },
-     {
-      "client": "0x74138523c2CD1a29f12EAF1E098c744E2EbeC3Af",
-      "value": 70,
-      "unit": "",
-      "window": "fragment",
-      "index": 1
-     },
-     {
-      "client": "0x9dc5f638F01c70BB357Dd1991F4487A6b660DC2a",
-      "value": 70,
-      "unit": "",
-      "window": "fragment",
-      "index": 1
-     },
-     {
-      "client": "0xb57E067Ff951943D44642fDD9F9f196311366959",
-      "value": 70,
-      "unit": "",
-      "window": "fragment",
-      "index": 2
-     },
-     {
-      "client": "0xBCbdB9F78C658A73D667BBF30624d0378Aa56C28",
-      "value": 78,
-      "unit": "",
-      "window": "fragment",
-      "index": 4
-     },
-     {
-      "client": "0xd84E51B191F4089f69083078D0fB2ca0801326c7",
-      "value": 70,
-      "unit": "",
-      "window": "fragment",
-      "index": 1
-     }
-    ],
-    "knowledge": [
-     {
-      "client": "0x2B91ba087961ddf38C8faB11E71cce2C1AC57329",
-      "value": 77,
-      "unit": "",
-      "window": "fragment",
-      "index": 5
-     },
-     {
-      "client": "0x2Fd9CAcF0beb98608BEa3AbAf7769534f0701d3b",
-      "value": 84,
-      "unit": "",
-      "window": "fragment",
-      "index": 5
-     },
-     {
-      "client": "0x6587FBDa25a0c59003919691bA679a405dF8C441",
-      "value": 85,
-      "unit": "",
-      "window": "fragment",
-      "index": 8
-     },
-     {
-      "client": "0x74138523c2CD1a29f12EAF1E098c744E2EbeC3Af",
-      "value": 70,
-      "unit": "",
-      "window": "fragment",
-      "index": 2
-     },
-     {
-      "client": "0x9dc5f638F01c70BB357Dd1991F4487A6b660DC2a",
-      "value": 70,
-      "unit": "",
-      "window": "fragment",
-      "index": 2
-     },
-     {
-      "client": "0xb57E067Ff951943D44642fDD9F9f196311366959",
-      "value": 70,
-      "unit": "",
-      "window": "fragment",
-      "index": 3
-     },
-     {
-      "client": "0xd84E51B191F4089f69083078D0fB2ca0801326c7",
-      "value": 70,
-      "unit": "",
-      "window": "fragment",
-      "index": 2
-     }
-    ],
-    "stance": [
-     {
-      "client": "0x2B91ba087961ddf38C8faB11E71cce2C1AC57329",
-      "value": 75,
-      "unit": "",
-      "window": "fragment",
-      "index": 2
-     },
-     {
-      "client": "0x2c9134604E49d639FDE2bDfD08D6c00256E7d9ec",
-      "value": 81,
-      "unit": "",
-      "window": "fragment",
-      "index": 2
-     },
-     {
-      "client": "0x2Fd9CAcF0beb98608BEa3AbAf7769534f0701d3b",
-      "value": 81,
-      "unit": "",
-      "window": "fragment",
-      "index": 2
-     },
-     {
-      "client": "0x6587FBDa25a0c59003919691bA679a405dF8C441",
-      "value": 80,
-      "unit": "",
-      "window": "fragment",
-      "index": 9
-     },
-     {
-      "client": "0x74138523c2CD1a29f12EAF1E098c744E2EbeC3Af",
-      "value": 70,
-      "unit": "",
-      "window": "fragment",
-      "index": 3
-     },
-     {
-      "client": "0x9dc5f638F01c70BB357Dd1991F4487A6b660DC2a",
-      "value": 70,
-      "unit": "",
-      "window": "fragment",
-      "index": 3
-     },
-     {
-      "client": "0xb57E067Ff951943D44642fDD9F9f196311366959",
-      "value": 70,
-      "unit": "",
-      "window": "fragment",
-      "index": 4
-     },
-     {
-      "client": "0xBCbdB9F78C658A73D667BBF30624d0378Aa56C28",
-      "value": 85,
-      "unit": "",
-      "window": "fragment",
-      "index": 2
-     },
-     {
-      "client": "0xd84E51B191F4089f69083078D0fB2ca0801326c7",
-      "value": 70,
-      "unit": "",
-      "window": "fragment",
-      "index": 3
-     }
-    ],
-    "style": [
-     {
-      "client": "0x6587FBDa25a0c59003919691bA679a405dF8C441",
-      "value": 88,
-      "unit": "",
-      "window": "fragment",
-      "index": 10
-     },
-     {
-      "client": "0x74138523c2CD1a29f12EAF1E098c744E2EbeC3Af",
-      "value": 70,
-      "unit": "",
-      "window": "fragment",
-      "index": 4
-     },
-     {
-      "client": "0x9dc5f638F01c70BB357Dd1991F4487A6b660DC2a",
-      "value": 70,
-      "unit": "",
-      "window": "fragment",
-      "index": 4
-     },
-     {
-      "client": "0xb57E067Ff951943D44642fDD9F9f196311366959",
-      "value": 70,
-      "unit": "",
-      "window": "fragment",
-      "index": 5
-     },
-     {
-      "client": "0xd84E51B191F4089f69083078D0fB2ca0801326c7",
-      "value": 70,
-      "unit": "",
-      "window": "fragment",
-      "index": 5
-     }
-    ],
-    "relationship": [
-     {
-      "client": "0x2B91ba087961ddf38C8faB11E71cce2C1AC57329",
-      "value": 82,
-      "unit": "",
-      "window": "fragment",
-      "index": 3
-     },
-     {
-      "client": "0x2c9134604E49d639FDE2bDfD08D6c00256E7d9ec",
-      "value": 78,
-      "unit": "",
-      "window": "fragment",
-      "index": 3
-     },
-     {
-      "client": "0x2Fd9CAcF0beb98608BEa3AbAf7769534f0701d3b",
-      "value": 75,
-      "unit": "",
-      "window": "fragment",
-      "index": 3
-     },
-     {
-      "client": "0x6587FBDa25a0c59003919691bA679a405dF8C441",
-      "value": 78,
-      "unit": "",
-      "window": "fragment",
-      "index": 11
-     },
-     {
-      "client": "0x74138523c2CD1a29f12EAF1E098c744E2EbeC3Af",
-      "value": 70,
-      "unit": "",
-      "window": "fragment",
-      "index": 5
-     },
-     {
-      "client": "0x9dc5f638F01c70BB357Dd1991F4487A6b660DC2a",
-      "value": 70,
-      "unit": "",
-      "window": "fragment",
-      "index": 5
-     },
-     {
-      "client": "0xb57E067Ff951943D44642fDD9F9f196311366959",
-      "value": 70,
-      "unit": "",
-      "window": "fragment",
-      "index": 6
-     },
-     {
-      "client": "0xBCbdB9F78C658A73D667BBF30624d0378Aa56C28",
-      "value": 80,
-      "unit": "",
-      "window": "fragment",
-      "index": 3
-     },
-     {
-      "client": "0xd84E51B191F4089f69083078D0fB2ca0801326c7",
-      "value": 70,
-      "unit": "",
-      "window": "fragment",
-      "index": 4
-     }
-    ]
-   }
-  },
-  {
    "id": 31148,
    "name": "@runitbackghost · Ensoul",
    "clients": [
@@ -338621,6 +337671,192 @@
    }
   },
   {
+   "id": 341553,
+   "name": "Bound",
+   "clients": [
+    "0x5aC2448FC79Ef8d33710b1Bced5AEff90138b452",
+    "0x4bfD3f9c81a743F852Fb424FD487A1c53d7786D5",
+    "0x317C5DddfE27D7d9bAaf41f2AD38E9B83B40f99D",
+    "0x0d8c9Ad8eebB6879fefA218f0799219BcAAbE999",
+    "0xDa53362d304D7970Db19547C52208a35C6D83C8a",
+    "0xbFAA69233741924eD5b9d5DAA9B4Bf7B84567F0A",
+    "0x73809F69916FcF7Ddc5BB1315fBdf96A569a5963",
+    "0xb833C2Ee1d6Cee3933A8Ab525Cc4a1C8f812a6e2"
+   ],
+   "feedback": [
+    {
+     "client": "0x5aC2448FC79Ef8d33710b1Bced5AEff90138b452",
+     "index": 1,
+     "value": 100,
+     "decimals": 0,
+     "tag1": "starred",
+     "tag2": "marque:rebalancing",
+     "revoked": false,
+     "number": 100,
+     "unit": ""
+    },
+    {
+     "client": "0x4bfD3f9c81a743F852Fb424FD487A1c53d7786D5",
+     "index": 1,
+     "value": 100,
+     "decimals": 0,
+     "tag1": "starred",
+     "tag2": "marque:rebalancing",
+     "revoked": false,
+     "number": 100,
+     "unit": ""
+    },
+    {
+     "client": "0x317C5DddfE27D7d9bAaf41f2AD38E9B83B40f99D",
+     "index": 1,
+     "value": 100,
+     "decimals": 0,
+     "tag1": "starred",
+     "tag2": "marque:rebalancing",
+     "revoked": false,
+     "number": 100,
+     "unit": ""
+    },
+    {
+     "client": "0x0d8c9Ad8eebB6879fefA218f0799219BcAAbE999",
+     "index": 1,
+     "value": 100,
+     "decimals": 0,
+     "tag1": "starred",
+     "tag2": "marque:rebalancing",
+     "revoked": false,
+     "number": 100,
+     "unit": ""
+    },
+    {
+     "client": "0x0d8c9Ad8eebB6879fefA218f0799219BcAAbE999",
+     "index": 2,
+     "value": 100,
+     "decimals": 0,
+     "tag1": "starred",
+     "tag2": "marque:rebalancing",
+     "revoked": false,
+     "number": 100,
+     "unit": ""
+    },
+    {
+     "client": "0x0d8c9Ad8eebB6879fefA218f0799219BcAAbE999",
+     "index": 3,
+     "value": 100,
+     "decimals": 0,
+     "tag1": "starred",
+     "tag2": "marque:rebalancing",
+     "revoked": false,
+     "number": 100,
+     "unit": ""
+    },
+    {
+     "client": "0xDa53362d304D7970Db19547C52208a35C6D83C8a",
+     "index": 1,
+     "value": 100,
+     "decimals": 0,
+     "tag1": "starred",
+     "tag2": "marque:rebalancing",
+     "revoked": false,
+     "number": 100,
+     "unit": ""
+    },
+    {
+     "client": "0xbFAA69233741924eD5b9d5DAA9B4Bf7B84567F0A",
+     "index": 1,
+     "value": 100,
+     "decimals": 0,
+     "tag1": "starred",
+     "tag2": "marque:rebalancing",
+     "revoked": false,
+     "number": 100,
+     "unit": ""
+    },
+    {
+     "client": "0x73809F69916FcF7Ddc5BB1315fBdf96A569a5963",
+     "index": 1,
+     "value": 100,
+     "decimals": 0,
+     "tag1": "starred",
+     "tag2": "marque:rebalancing",
+     "revoked": false,
+     "number": 100,
+     "unit": ""
+    },
+    {
+     "client": "0xb833C2Ee1d6Cee3933A8Ab525Cc4a1C8f812a6e2",
+     "index": 1,
+     "value": 100,
+     "decimals": 0,
+     "tag1": "starred",
+     "tag2": "marque:rebalancing",
+     "revoked": false,
+     "number": 100,
+     "unit": ""
+    }
+   ],
+   "latest": {
+    "starred": [
+     {
+      "client": "0x0d8c9Ad8eebB6879fefA218f0799219BcAAbE999",
+      "value": 100,
+      "unit": "",
+      "window": "marque:rebalancing",
+      "index": 3
+     },
+     {
+      "client": "0x317C5DddfE27D7d9bAaf41f2AD38E9B83B40f99D",
+      "value": 100,
+      "unit": "",
+      "window": "marque:rebalancing",
+      "index": 1
+     },
+     {
+      "client": "0x4bfD3f9c81a743F852Fb424FD487A1c53d7786D5",
+      "value": 100,
+      "unit": "",
+      "window": "marque:rebalancing",
+      "index": 1
+     },
+     {
+      "client": "0x5aC2448FC79Ef8d33710b1Bced5AEff90138b452",
+      "value": 100,
+      "unit": "",
+      "window": "marque:rebalancing",
+      "index": 1
+     },
+     {
+      "client": "0x73809F69916FcF7Ddc5BB1315fBdf96A569a5963",
+      "value": 100,
+      "unit": "",
+      "window": "marque:rebalancing",
+      "index": 1
+     },
+     {
+      "client": "0xb833C2Ee1d6Cee3933A8Ab525Cc4a1C8f812a6e2",
+      "value": 100,
+      "unit": "",
+      "window": "marque:rebalancing",
+      "index": 1
+     },
+     {
+      "client": "0xbFAA69233741924eD5b9d5DAA9B4Bf7B84567F0A",
+      "value": 100,
+      "unit": "",
+      "window": "marque:rebalancing",
+      "index": 1
+     },
+     {
+      "client": "0xDa53362d304D7970Db19547C52208a35C6D83C8a",
+      "value": 100,
+      "unit": "",
+      "window": "marque:rebalancing",
+      "index": 1
+     }
+    ]
+   }
+  },
+  {
    "id": 341554,
    "name": "Lattice",
    "clients": [
@@ -338803,192 +338039,6 @@
       "value": 100,
       "unit": "",
       "window": "mandatemarkets",
-      "index": 1
-     }
-    ]
-   }
-  },
-  {
-   "id": 341553,
-   "name": "Bound",
-   "clients": [
-    "0x5aC2448FC79Ef8d33710b1Bced5AEff90138b452",
-    "0x4bfD3f9c81a743F852Fb424FD487A1c53d7786D5",
-    "0x317C5DddfE27D7d9bAaf41f2AD38E9B83B40f99D",
-    "0x0d8c9Ad8eebB6879fefA218f0799219BcAAbE999",
-    "0xDa53362d304D7970Db19547C52208a35C6D83C8a",
-    "0xbFAA69233741924eD5b9d5DAA9B4Bf7B84567F0A",
-    "0x73809F69916FcF7Ddc5BB1315fBdf96A569a5963",
-    "0xb833C2Ee1d6Cee3933A8Ab525Cc4a1C8f812a6e2"
-   ],
-   "feedback": [
-    {
-     "client": "0x5aC2448FC79Ef8d33710b1Bced5AEff90138b452",
-     "index": 1,
-     "value": 100,
-     "decimals": 0,
-     "tag1": "starred",
-     "tag2": "marque:rebalancing",
-     "revoked": false,
-     "number": 100,
-     "unit": ""
-    },
-    {
-     "client": "0x4bfD3f9c81a743F852Fb424FD487A1c53d7786D5",
-     "index": 1,
-     "value": 100,
-     "decimals": 0,
-     "tag1": "starred",
-     "tag2": "marque:rebalancing",
-     "revoked": false,
-     "number": 100,
-     "unit": ""
-    },
-    {
-     "client": "0x317C5DddfE27D7d9bAaf41f2AD38E9B83B40f99D",
-     "index": 1,
-     "value": 100,
-     "decimals": 0,
-     "tag1": "starred",
-     "tag2": "marque:rebalancing",
-     "revoked": false,
-     "number": 100,
-     "unit": ""
-    },
-    {
-     "client": "0x0d8c9Ad8eebB6879fefA218f0799219BcAAbE999",
-     "index": 1,
-     "value": 100,
-     "decimals": 0,
-     "tag1": "starred",
-     "tag2": "marque:rebalancing",
-     "revoked": false,
-     "number": 100,
-     "unit": ""
-    },
-    {
-     "client": "0x0d8c9Ad8eebB6879fefA218f0799219BcAAbE999",
-     "index": 2,
-     "value": 100,
-     "decimals": 0,
-     "tag1": "starred",
-     "tag2": "marque:rebalancing",
-     "revoked": false,
-     "number": 100,
-     "unit": ""
-    },
-    {
-     "client": "0x0d8c9Ad8eebB6879fefA218f0799219BcAAbE999",
-     "index": 3,
-     "value": 100,
-     "decimals": 0,
-     "tag1": "starred",
-     "tag2": "marque:rebalancing",
-     "revoked": false,
-     "number": 100,
-     "unit": ""
-    },
-    {
-     "client": "0xDa53362d304D7970Db19547C52208a35C6D83C8a",
-     "index": 1,
-     "value": 100,
-     "decimals": 0,
-     "tag1": "starred",
-     "tag2": "marque:rebalancing",
-     "revoked": false,
-     "number": 100,
-     "unit": ""
-    },
-    {
-     "client": "0xbFAA69233741924eD5b9d5DAA9B4Bf7B84567F0A",
-     "index": 1,
-     "value": 100,
-     "decimals": 0,
-     "tag1": "starred",
-     "tag2": "marque:rebalancing",
-     "revoked": false,
-     "number": 100,
-     "unit": ""
-    },
-    {
-     "client": "0x73809F69916FcF7Ddc5BB1315fBdf96A569a5963",
-     "index": 1,
-     "value": 100,
-     "decimals": 0,
-     "tag1": "starred",
-     "tag2": "marque:rebalancing",
-     "revoked": false,
-     "number": 100,
-     "unit": ""
-    },
-    {
-     "client": "0xb833C2Ee1d6Cee3933A8Ab525Cc4a1C8f812a6e2",
-     "index": 1,
-     "value": 100,
-     "decimals": 0,
-     "tag1": "starred",
-     "tag2": "marque:rebalancing",
-     "revoked": false,
-     "number": 100,
-     "unit": ""
-    }
-   ],
-   "latest": {
-    "starred": [
-     {
-      "client": "0x0d8c9Ad8eebB6879fefA218f0799219BcAAbE999",
-      "value": 100,
-      "unit": "",
-      "window": "marque:rebalancing",
-      "index": 3
-     },
-     {
-      "client": "0x317C5DddfE27D7d9bAaf41f2AD38E9B83B40f99D",
-      "value": 100,
-      "unit": "",
-      "window": "marque:rebalancing",
-      "index": 1
-     },
-     {
-      "client": "0x4bfD3f9c81a743F852Fb424FD487A1c53d7786D5",
-      "value": 100,
-      "unit": "",
-      "window": "marque:rebalancing",
-      "index": 1
-     },
-     {
-      "client": "0x5aC2448FC79Ef8d33710b1Bced5AEff90138b452",
-      "value": 100,
-      "unit": "",
-      "window": "marque:rebalancing",
-      "index": 1
-     },
-     {
-      "client": "0x73809F69916FcF7Ddc5BB1315fBdf96A569a5963",
-      "value": 100,
-      "unit": "",
-      "window": "marque:rebalancing",
-      "index": 1
-     },
-     {
-      "client": "0xb833C2Ee1d6Cee3933A8Ab525Cc4a1C8f812a6e2",
-      "value": 100,
-      "unit": "",
-      "window": "marque:rebalancing",
-      "index": 1
-     },
-     {
-      "client": "0xbFAA69233741924eD5b9d5DAA9B4Bf7B84567F0A",
-      "value": 100,
-      "unit": "",
-      "window": "marque:rebalancing",
-      "index": 1
-     },
-     {
-      "client": "0xDa53362d304D7970Db19547C52208a35C6D83C8a",
-      "value": 100,
-      "unit": "",
-      "window": "marque:rebalancing",
       "index": 1
      }
     ]
@@ -339556,6 +338606,181 @@
    }
   },
   {
+   "id": 341555,
+   "name": "Sluicegate",
+   "clients": [
+    "0x5aC2448FC79Ef8d33710b1Bced5AEff90138b452",
+    "0x4bfD3f9c81a743F852Fb424FD487A1c53d7786D5",
+    "0x317C5DddfE27D7d9bAaf41f2AD38E9B83B40f99D",
+    "0x0d8c9Ad8eebB6879fefA218f0799219BcAAbE999",
+    "0xDa53362d304D7970Db19547C52208a35C6D83C8a",
+    "0xbFAA69233741924eD5b9d5DAA9B4Bf7B84567F0A",
+    "0xb833C2Ee1d6Cee3933A8Ab525Cc4a1C8f812a6e2",
+    "0x34D9BFA696B4775341F1b9167aF578F5BE292766"
+   ],
+   "feedback": [
+    {
+     "client": "0x5aC2448FC79Ef8d33710b1Bced5AEff90138b452",
+     "index": 1,
+     "value": 100,
+     "decimals": 0,
+     "tag1": "starred",
+     "tag2": "marque:yield",
+     "revoked": false,
+     "number": 100,
+     "unit": ""
+    },
+    {
+     "client": "0x4bfD3f9c81a743F852Fb424FD487A1c53d7786D5",
+     "index": 1,
+     "value": 100,
+     "decimals": 0,
+     "tag1": "starred",
+     "tag2": "marque:yield",
+     "revoked": false,
+     "number": 100,
+     "unit": ""
+    },
+    {
+     "client": "0x317C5DddfE27D7d9bAaf41f2AD38E9B83B40f99D",
+     "index": 1,
+     "value": 100,
+     "decimals": 0,
+     "tag1": "starred",
+     "tag2": "marque:yield",
+     "revoked": false,
+     "number": 100,
+     "unit": ""
+    },
+    {
+     "client": "0x0d8c9Ad8eebB6879fefA218f0799219BcAAbE999",
+     "index": 1,
+     "value": 100,
+     "decimals": 0,
+     "tag1": "starred",
+     "tag2": "marque:yield",
+     "revoked": false,
+     "number": 100,
+     "unit": ""
+    },
+    {
+     "client": "0x0d8c9Ad8eebB6879fefA218f0799219BcAAbE999",
+     "index": 2,
+     "value": 100,
+     "decimals": 0,
+     "tag1": "starred",
+     "tag2": "marque:yield",
+     "revoked": false,
+     "number": 100,
+     "unit": ""
+    },
+    {
+     "client": "0xDa53362d304D7970Db19547C52208a35C6D83C8a",
+     "index": 1,
+     "value": 100,
+     "decimals": 0,
+     "tag1": "starred",
+     "tag2": "marque:yield",
+     "revoked": false,
+     "number": 100,
+     "unit": ""
+    },
+    {
+     "client": "0xbFAA69233741924eD5b9d5DAA9B4Bf7B84567F0A",
+     "index": 1,
+     "value": 100,
+     "decimals": 0,
+     "tag1": "starred",
+     "tag2": "marque:yield",
+     "revoked": false,
+     "number": 100,
+     "unit": ""
+    },
+    {
+     "client": "0xb833C2Ee1d6Cee3933A8Ab525Cc4a1C8f812a6e2",
+     "index": 1,
+     "value": 100,
+     "decimals": 0,
+     "tag1": "starred",
+     "tag2": "marque:yield",
+     "revoked": false,
+     "number": 100,
+     "unit": ""
+    },
+    {
+     "client": "0x34D9BFA696B4775341F1b9167aF578F5BE292766",
+     "index": 1,
+     "value": 60,
+     "decimals": 0,
+     "tag1": "starred",
+     "tag2": "marque:yield",
+     "revoked": false,
+     "number": 60,
+     "unit": ""
+    }
+   ],
+   "latest": {
+    "starred": [
+     {
+      "client": "0x0d8c9Ad8eebB6879fefA218f0799219BcAAbE999",
+      "value": 100,
+      "unit": "",
+      "window": "marque:yield",
+      "index": 2
+     },
+     {
+      "client": "0x317C5DddfE27D7d9bAaf41f2AD38E9B83B40f99D",
+      "value": 100,
+      "unit": "",
+      "window": "marque:yield",
+      "index": 1
+     },
+     {
+      "client": "0x34D9BFA696B4775341F1b9167aF578F5BE292766",
+      "value": 60,
+      "unit": "",
+      "window": "marque:yield",
+      "index": 1
+     },
+     {
+      "client": "0x4bfD3f9c81a743F852Fb424FD487A1c53d7786D5",
+      "value": 100,
+      "unit": "",
+      "window": "marque:yield",
+      "index": 1
+     },
+     {
+      "client": "0x5aC2448FC79Ef8d33710b1Bced5AEff90138b452",
+      "value": 100,
+      "unit": "",
+      "window": "marque:yield",
+      "index": 1
+     },
+     {
+      "client": "0xb833C2Ee1d6Cee3933A8Ab525Cc4a1C8f812a6e2",
+      "value": 100,
+      "unit": "",
+      "window": "marque:yield",
+      "index": 1
+     },
+     {
+      "client": "0xbFAA69233741924eD5b9d5DAA9B4Bf7B84567F0A",
+      "value": 100,
+      "unit": "",
+      "window": "marque:yield",
+      "index": 1
+     },
+     {
+      "client": "0xDa53362d304D7970Db19547C52208a35C6D83C8a",
+      "value": 100,
+      "unit": "",
+      "window": "marque:yield",
+      "index": 1
+     }
+    ]
+   }
+  },
+  {
    "id": 341556,
    "name": "Keel",
    "clients": [
@@ -339733,181 +338958,6 @@
       "value": 100,
       "unit": "",
       "window": "marque:health_factor",
-      "index": 1
-     }
-    ]
-   }
-  },
-  {
-   "id": 341555,
-   "name": "Sluicegate",
-   "clients": [
-    "0x5aC2448FC79Ef8d33710b1Bced5AEff90138b452",
-    "0x4bfD3f9c81a743F852Fb424FD487A1c53d7786D5",
-    "0x317C5DddfE27D7d9bAaf41f2AD38E9B83B40f99D",
-    "0x0d8c9Ad8eebB6879fefA218f0799219BcAAbE999",
-    "0xDa53362d304D7970Db19547C52208a35C6D83C8a",
-    "0xbFAA69233741924eD5b9d5DAA9B4Bf7B84567F0A",
-    "0xb833C2Ee1d6Cee3933A8Ab525Cc4a1C8f812a6e2",
-    "0x34D9BFA696B4775341F1b9167aF578F5BE292766"
-   ],
-   "feedback": [
-    {
-     "client": "0x5aC2448FC79Ef8d33710b1Bced5AEff90138b452",
-     "index": 1,
-     "value": 100,
-     "decimals": 0,
-     "tag1": "starred",
-     "tag2": "marque:yield",
-     "revoked": false,
-     "number": 100,
-     "unit": ""
-    },
-    {
-     "client": "0x4bfD3f9c81a743F852Fb424FD487A1c53d7786D5",
-     "index": 1,
-     "value": 100,
-     "decimals": 0,
-     "tag1": "starred",
-     "tag2": "marque:yield",
-     "revoked": false,
-     "number": 100,
-     "unit": ""
-    },
-    {
-     "client": "0x317C5DddfE27D7d9bAaf41f2AD38E9B83B40f99D",
-     "index": 1,
-     "value": 100,
-     "decimals": 0,
-     "tag1": "starred",
-     "tag2": "marque:yield",
-     "revoked": false,
-     "number": 100,
-     "unit": ""
-    },
-    {
-     "client": "0x0d8c9Ad8eebB6879fefA218f0799219BcAAbE999",
-     "index": 1,
-     "value": 100,
-     "decimals": 0,
-     "tag1": "starred",
-     "tag2": "marque:yield",
-     "revoked": false,
-     "number": 100,
-     "unit": ""
-    },
-    {
-     "client": "0x0d8c9Ad8eebB6879fefA218f0799219BcAAbE999",
-     "index": 2,
-     "value": 100,
-     "decimals": 0,
-     "tag1": "starred",
-     "tag2": "marque:yield",
-     "revoked": false,
-     "number": 100,
-     "unit": ""
-    },
-    {
-     "client": "0xDa53362d304D7970Db19547C52208a35C6D83C8a",
-     "index": 1,
-     "value": 100,
-     "decimals": 0,
-     "tag1": "starred",
-     "tag2": "marque:yield",
-     "revoked": false,
-     "number": 100,
-     "unit": ""
-    },
-    {
-     "client": "0xbFAA69233741924eD5b9d5DAA9B4Bf7B84567F0A",
-     "index": 1,
-     "value": 100,
-     "decimals": 0,
-     "tag1": "starred",
-     "tag2": "marque:yield",
-     "revoked": false,
-     "number": 100,
-     "unit": ""
-    },
-    {
-     "client": "0xb833C2Ee1d6Cee3933A8Ab525Cc4a1C8f812a6e2",
-     "index": 1,
-     "value": 100,
-     "decimals": 0,
-     "tag1": "starred",
-     "tag2": "marque:yield",
-     "revoked": false,
-     "number": 100,
-     "unit": ""
-    },
-    {
-     "client": "0x34D9BFA696B4775341F1b9167aF578F5BE292766",
-     "index": 1,
-     "value": 60,
-     "decimals": 0,
-     "tag1": "starred",
-     "tag2": "marque:yield",
-     "revoked": false,
-     "number": 60,
-     "unit": ""
-    }
-   ],
-   "latest": {
-    "starred": [
-     {
-      "client": "0x0d8c9Ad8eebB6879fefA218f0799219BcAAbE999",
-      "value": 100,
-      "unit": "",
-      "window": "marque:yield",
-      "index": 2
-     },
-     {
-      "client": "0x317C5DddfE27D7d9bAaf41f2AD38E9B83B40f99D",
-      "value": 100,
-      "unit": "",
-      "window": "marque:yield",
-      "index": 1
-     },
-     {
-      "client": "0x34D9BFA696B4775341F1b9167aF578F5BE292766",
-      "value": 60,
-      "unit": "",
-      "window": "marque:yield",
-      "index": 1
-     },
-     {
-      "client": "0x4bfD3f9c81a743F852Fb424FD487A1c53d7786D5",
-      "value": 100,
-      "unit": "",
-      "window": "marque:yield",
-      "index": 1
-     },
-     {
-      "client": "0x5aC2448FC79Ef8d33710b1Bced5AEff90138b452",
-      "value": 100,
-      "unit": "",
-      "window": "marque:yield",
-      "index": 1
-     },
-     {
-      "client": "0xb833C2Ee1d6Cee3933A8Ab525Cc4a1C8f812a6e2",
-      "value": 100,
-      "unit": "",
-      "window": "marque:yield",
-      "index": 1
-     },
-     {
-      "client": "0xbFAA69233741924eD5b9d5DAA9B4Bf7B84567F0A",
-      "value": 100,
-      "unit": "",
-      "window": "marque:yield",
-      "index": 1
-     },
-     {
-      "client": "0xDa53362d304D7970Db19547C52208a35C6D83C8a",
-      "value": 100,
-      "unit": "",
-      "window": "marque:yield",
       "index": 1
      }
     ]
@@ -342953,68 +342003,6 @@
    }
   },
   {
-   "id": 269224,
-   "name": "Grid Trader",
-   "clients": [
-    "0xc7F5cdC8dd028E0b9aF2cA9d3891F135b23f4B92"
-   ],
-   "feedback": [
-    {
-     "client": "0xc7F5cdC8dd028E0b9aF2cA9d3891F135b23f4B92",
-     "index": 1,
-     "value": 0,
-     "decimals": 2,
-     "tag1": "uptime",
-     "tag2": "3d",
-     "revoked": false,
-     "number": 0,
-     "unit": "%"
-    },
-    {
-     "client": "0xc7F5cdC8dd028E0b9aF2cA9d3891F135b23f4B92",
-     "index": 2,
-     "value": 388,
-     "decimals": 2,
-     "tag1": "uptime",
-     "tag2": "7d",
-     "revoked": false,
-     "number": 3.88,
-     "unit": "%"
-    },
-    {
-     "client": "0xc7F5cdC8dd028E0b9aF2cA9d3891F135b23f4B92",
-     "index": 3,
-     "value": 941,
-     "decimals": 0,
-     "tag1": "responseTime",
-     "tag2": "7d",
-     "revoked": false,
-     "number": 941,
-     "unit": "ms"
-    }
-   ],
-   "latest": {
-    "uptime": [
-     {
-      "client": "0xc7F5cdC8dd028E0b9aF2cA9d3891F135b23f4B92",
-      "value": 3.88,
-      "unit": "%",
-      "window": "7d",
-      "index": 2
-     }
-    ],
-    "responseTime": [
-     {
-      "client": "0xc7F5cdC8dd028E0b9aF2cA9d3891F135b23f4B92",
-      "value": 941,
-      "unit": "ms",
-      "window": "7d",
-      "index": 3
-     }
-    ]
-   }
-  },
-  {
    "id": 269228,
    "name": "Health Factor Monitor",
    "clients": [
@@ -343069,6 +342057,68 @@
      {
       "client": "0xc7F5cdC8dd028E0b9aF2cA9d3891F135b23f4B92",
       "value": 730,
+      "unit": "ms",
+      "window": "7d",
+      "index": 3
+     }
+    ]
+   }
+  },
+  {
+   "id": 269224,
+   "name": "Grid Trader",
+   "clients": [
+    "0xc7F5cdC8dd028E0b9aF2cA9d3891F135b23f4B92"
+   ],
+   "feedback": [
+    {
+     "client": "0xc7F5cdC8dd028E0b9aF2cA9d3891F135b23f4B92",
+     "index": 1,
+     "value": 0,
+     "decimals": 2,
+     "tag1": "uptime",
+     "tag2": "3d",
+     "revoked": false,
+     "number": 0,
+     "unit": "%"
+    },
+    {
+     "client": "0xc7F5cdC8dd028E0b9aF2cA9d3891F135b23f4B92",
+     "index": 2,
+     "value": 388,
+     "decimals": 2,
+     "tag1": "uptime",
+     "tag2": "7d",
+     "revoked": false,
+     "number": 3.88,
+     "unit": "%"
+    },
+    {
+     "client": "0xc7F5cdC8dd028E0b9aF2cA9d3891F135b23f4B92",
+     "index": 3,
+     "value": 941,
+     "decimals": 0,
+     "tag1": "responseTime",
+     "tag2": "7d",
+     "revoked": false,
+     "number": 941,
+     "unit": "ms"
+    }
+   ],
+   "latest": {
+    "uptime": [
+     {
+      "client": "0xc7F5cdC8dd028E0b9aF2cA9d3891F135b23f4B92",
+      "value": 3.88,
+      "unit": "%",
+      "window": "7d",
+      "index": 2
+     }
+    ],
+    "responseTime": [
+     {
+      "client": "0xc7F5cdC8dd028E0b9aF2cA9d3891F135b23f4B92",
+      "value": 941,
       "unit": "ms",
       "window": "7d",
       "index": 3
@@ -344052,37 +343102,6 @@
    }
   },
   {
-   "id": 14,
-   "name": "BTCAI",
-   "clients": [
-    "0x397558E5D63a894934362E5c3C33Ab5d0170c228"
-   ],
-   "feedback": [
-    {
-     "client": "0x397558E5D63a894934362E5c3C33Ab5d0170c228",
-     "index": 1,
-     "value": 100,
-     "decimals": 0,
-     "tag1": "get top 1 rank >",
-     "tag2": "t.me/agent_bldr",
-     "revoked": false,
-     "number": 100,
-     "unit": ""
-    }
-   ],
-   "latest": {
-    "get top 1 rank >": [
-     {
-      "client": "0x397558E5D63a894934362E5c3C33Ab5d0170c228",
-      "value": 100,
-      "unit": "",
-      "window": "t.me/agent_bldr",
-      "index": 1
-     }
-    ]
-   }
-  },
-  {
    "id": 7,
    "name": "NAMEAI",
    "clients": [
@@ -344116,6 +343135,37 @@
   {
    "id": 15,
    "name": "8004AI",
+   "clients": [
+    "0x397558E5D63a894934362E5c3C33Ab5d0170c228"
+   ],
+   "feedback": [
+    {
+     "client": "0x397558E5D63a894934362E5c3C33Ab5d0170c228",
+     "index": 1,
+     "value": 100,
+     "decimals": 0,
+     "tag1": "get top 1 rank >",
+     "tag2": "t.me/agent_bldr",
+     "revoked": false,
+     "number": 100,
+     "unit": ""
+    }
+   ],
+   "latest": {
+    "get top 1 rank >": [
+     {
+      "client": "0x397558E5D63a894934362E5c3C33Ab5d0170c228",
+      "value": 100,
+      "unit": "",
+      "window": "t.me/agent_bldr",
+      "index": 1
+     }
+    ]
+   }
+  },
+  {
+   "id": 14,
+   "name": "BTCAI",
    "clients": [
     "0x397558E5D63a894934362E5c3C33Ab5d0170c228"
    ],
@@ -344300,8 +343350,8 @@
    }
   },
   {
-   "id": 90,
-   "name": "oai",
+   "id": 93,
+   "name": "proai",
    "clients": [
     "0x397558E5D63a894934362E5c3C33Ab5d0170c228"
    ],
@@ -344331,8 +343381,8 @@
    }
   },
   {
-   "id": 93,
-   "name": "proai",
+   "id": 90,
+   "name": "oai",
    "clients": [
     "0x397558E5D63a894934362E5c3C33Ab5d0170c228"
    ],
@@ -344393,6 +343443,37 @@
    }
   },
   {
+   "id": 97,
+   "name": "8004AI",
+   "clients": [
+    "0x397558E5D63a894934362E5c3C33Ab5d0170c228"
+   ],
+   "feedback": [
+    {
+     "client": "0x397558E5D63a894934362E5c3C33Ab5d0170c228",
+     "index": 1,
+     "value": 100,
+     "decimals": 0,
+     "tag1": "get top 1 rank >",
+     "tag2": "t.me/agent_bldr",
+     "revoked": false,
+     "number": 100,
+     "unit": ""
+    }
+   ],
+   "latest": {
+    "get top 1 rank >": [
+     {
+      "client": "0x397558E5D63a894934362E5c3C33Ab5d0170c228",
+      "value": 100,
+      "unit": "",
+      "window": "t.me/agent_bldr",
+      "index": 1
+     }
+    ]
+   }
+  },
+  {
    "id": 95,
    "name": "botai",
    "clients": [
@@ -344424,7 +343505,7 @@
    }
   },
   {
-   "id": 97,
+   "id": 102,
    "name": "8004AI",
    "clients": [
     "0x397558E5D63a894934362E5c3C33Ab5d0170c228"
@@ -344486,8 +343567,8 @@
    }
   },
   {
-   "id": 102,
-   "name": "8004AI",
+   "id": 105,
+   "name": "TIMEAI",
    "clients": [
     "0x397558E5D63a894934362E5c3C33Ab5d0170c228"
    ],
@@ -344519,37 +343600,6 @@
   {
    "id": 103,
    "name": "8004AI",
-   "clients": [
-    "0x397558E5D63a894934362E5c3C33Ab5d0170c228"
-   ],
-   "feedback": [
-    {
-     "client": "0x397558E5D63a894934362E5c3C33Ab5d0170c228",
-     "index": 1,
-     "value": 100,
-     "decimals": 0,
-     "tag1": "get top 1 rank >",
-     "tag2": "t.me/agent_bldr",
-     "revoked": false,
-     "number": 100,
-     "unit": ""
-    }
-   ],
-   "latest": {
-    "get top 1 rank >": [
-     {
-      "client": "0x397558E5D63a894934362E5c3C33Ab5d0170c228",
-      "value": 100,
-      "unit": "",
-      "window": "t.me/agent_bldr",
-      "index": 1
-     }
-    ]
-   }
-  },
-  {
-   "id": 105,
-   "name": "TIMEAI",
    "clients": [
     "0x397558E5D63a894934362E5c3C33Ab5d0170c228"
    ],
@@ -345631,6 +344681,11 @@
      }
     ]
    }
+  },
+  {
+   "id": 44693,
+   "name": "@bcecil · Ensoul",
+   "error": "HTTP request failed."
   }
  ]
 }

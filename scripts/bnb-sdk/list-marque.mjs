@@ -14,7 +14,7 @@ import { privateKeyToAccount } from 'viem/accounts';
 
 dotenv.config({ path: path.resolve(import.meta.dirname, '../../.env'), quiet: true });
 const SITE = 'https://marque.trade';
-const TESTS = { yield: 'MCS-YIELD-1', grid: 'MCS-GRID-1', rebalancing: 'MCS-REB-1', health_factor: 'MCS-HF-1' };
+const TESTS = { yield: 'MCS-YIELD-1', grid: 'MCS-GRID-1', rebalancing: 'MCS-REB-1', health_factor: 'MCS-HF-2' }; // HF-2 since 2026-12-22: Marque refuses the old id ("Provide claimToken, endpoint, testId and kind")
 const rawArgs = process.argv.slice(2);
 const fromDefi = rawArgs.includes('--from') && rawArgs[rawArgs.indexOf('--from') + 1] === 'defi';
 const [tokenId, endpoint, category] = rawArgs.filter((a, i) => a !== '--from' && rawArgs[i - 1] !== '--from');

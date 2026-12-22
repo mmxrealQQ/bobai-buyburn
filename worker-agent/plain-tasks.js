@@ -6,6 +6,8 @@
 //   MCS-REB-1    a PancakeSwap V3 position to re-centre       -> range-task.js
 //   MCS-HF-1     a Venus account: health factor, its biggest collateral, the
 //                price that liquidates it, the repay that restores a target
+//   MCS-HF-2     the same account on Venus's liquidation line (2026-12-22):
+//                each market by this account's liquidation threshold, VAI as debt
 //   MCS-GRID-1   a grid between two prices with capital, levels, stop, fee
 //   MCS-YIELD-1  the best net-of-cost route for a stablecoin, with a hurdle
 // Each answer is computed, never templated: the Venus account and rates are
@@ -26,8 +28,10 @@ export function parseTask(text = '') {
   const t = String(text);
   const range = parseRangeTask(t);
   if (range) return { kind: 'range', range };
-  if (/Venus/i.test(t) && /Account:\s*0x[0-9a-fA-F]{40}/.test(t) && /health factor/i.test(t)) {
-    return { kind: 'hf', account: t.match(/Account:\s*(0x[0-9a-fA-F]{40})/)[1], block: blockOf(t), target: Number(t.match(/health factor of\s*([\d.]+)/i)?.[1]) || 2, fields: fieldsOf(t) };
+  // MCS-HF-2 (2026-12-22) never says "health factor": it asks for the account's "liquidation health" and names the target
+  // as "bring it to 2.5". Before this it fell through to the usual reply and all five fields were graded "not provided".
+  if (/Venus/i.test(t) && /Account:\s*0x[0-9a-fA-F]{40}/.test(t) && /health factor|liquidation health/i.test(t)) {
+    return { kind: 'hf', account: t.match(/Account:\s*(0x[0-9a-fA-F]{40})/)[1], block: blockOf(t), target: Number(t.match(/(?:health factor of|liquidation health(?: of)?|bring it to)\s*(\d+(?:\.\d+)?)/i)?.[1]) || 2, onThreshold: /liquidation health/i.test(t), fields: fieldsOf(t) };
   }
   if (/grid/i.test(t) && /lower bound/i.test(t) && /upper bound/i.test(t)) {
     return { kind: 'grid', lower: numAfter(t, 'lower bound'), upper: numAfter(t, 'upper bound'), capital: numAfter(t, 'capital'), levels: numAfter(t, 'levels'), stop: numAfter(t, 'stop price'), feeBps: numAfter(t, 'fee per trade'), block: blockOf(t), geometric: /geometric/i.test(t.split('Return strict JSON')[0]), fields: fieldsOf(t) };
@@ -71,6 +75,8 @@ const str = (hex) => {
 };
 const tagOf = (block) => (block ? '0x' + block.toString(16) : 'latest');
 const VBNB = '0xa07c5b74c9b40447a954e1466938b865b6bbea36';
+const COMPTROLLER = '0xfD36E2c2a6789Db23113685031d7F16329158384';
+const word = (hex) => String(hex).replace(/^0x/, '').toLowerCase().padStart(64, '0');
 
 async function answerHf(task, rpcs) {
   const pos = await healthFactor(task.account, { block: task.block, rpcs });
@@ -97,6 +103,7 @@ async function answerHf(task, rpcs) {
   // reaches HF 1.0 with every other market held still.
   const units = primary ? Number(BigInt(primary.supplied_underlying_raw)) / 10 ** decimals : 0;
   const priceNow = units > 0 ? primary.supplied_usd / units : null;
+  if (task.onThreshold) return answerHfOnThreshold(task, pos, rd, tag, { primary, symbol, priceNow });
   const wPrimary = primary ? primary.counts_toward_borrowing_usd : 0;
   const liqPrice = priceNow && wPrimary > 0 ? priceNow * (D - (C - wPrimary)) / wPrimary : null;
   const out = {
@@ -107,6 +114,39 @@ async function answerHf(task, rpcs) {
     repayUsdToReachTarget: Number(Math.max(0, D - C / task.target).toFixed(2)),
   };
   return { out, context: { block: task.block, borrowed_usd: D, weighted_by: 'collateral factor', collateral_by_factor_usd: C, collateral_by_liquidation_threshold_usd: C_LT, health_factor_by_liquidation_threshold: pos.health_factor, primary_market: primary?.market, primary_price_usd: priceNow, liquidation_threshold: primary?.liquidation_threshold, cross_check_agrees: pos.cross_check?.agrees } };
+}
+
+// MCS-HF-2: the account on Venus's liquidation line. Each supplied market is weighted by THIS ACCOUNT's liquidation
+// threshold, Comptroller getEffectiveLtvFactor(account, vToken, 1) (0x19ef3e8b; it carries an e-mode pool's value), and
+// VAI minted against the account, mintedVAIs(account) (0x2bc7e29e), counts as debt at its face value, the way Venus's own
+// liquidity sum counts it. A block from before getEffectiveLtvFactor keeps the market's threshold and says so; an unread
+// VAI debt is an error, never a zero.
+async function answerHfOnThreshold(task, pos, rd, tag, { primary, symbol, priceNow }) {
+  const supplied = pos.positions.filter((p) => p.supplied_usd > 0);
+  const [vaiRaw, ...ltRaw] = await Promise.all([
+    rd('eth_call', [{ to: COMPTROLLER, data: '0x2bc7e29e' + word(task.account) }, tag]),
+    ...supplied.map((p) => rd('eth_call', [{ to: COMPTROLLER, data: '0x19ef3e8b' + word(task.account) + word(p.market) + word('1') }, tag]).catch(() => null)),
+  ]);
+  const vaiUsd = Number(firstWord(vaiRaw)) / 1e18;
+  let fromMarket = 0;
+  const lt = new Map(supplied.map((p, i) => {
+    const v = ltRaw[i] ? Number(firstWord(ltRaw[i])) / 1e18 : null;
+    if (v == null || !(v >= 0 && v <= 1)) { fromMarket++; return [p.market, p.liquidation_threshold]; }
+    return [p.market, v];
+  }));
+  const W = supplied.reduce((s, p) => s + p.supplied_usd * lt.get(p.market), 0);
+  const D = pos.borrowed_usd + vaiUsd;
+  const ltPrimary = primary ? lt.get(primary.market) : null;
+  const wPrimary = primary ? primary.supplied_usd * ltPrimary : 0;
+  const liqPrice = priceNow && wPrimary > 0 ? priceNow * (D - (W - wPrimary)) / wPrimary : null;
+  const out = {
+    liquidationHealthFactor: D > 0 ? Number((W / D).toFixed(3)) : null,
+    primaryCollateralSymbol: symbol,
+    primaryLiquidationThreshold: ltPrimary,
+    primaryLiquidationPriceAtThresholdUsd: liqPrice == null ? null : Number(Math.max(0, liqPrice).toFixed(4)),
+    repayUsdToReachTargetLiquidationHealth: Number(Math.max(0, D - W / task.target).toFixed(2)),
+  };
+  return { out, context: { block: task.block, weighted_by: fromMarket ? `liquidation threshold (the market's own for ${fromMarket} of ${supplied.length} markets: getEffectiveLtvFactor did not answer at this block)` : 'this account\'s liquidation threshold (getEffectiveLtvFactor)', debt_usd: D, borrowed_markets_usd: pos.borrowed_usd, vai_debt_usd: vaiUsd, collateral_by_liquidation_threshold_usd: W, target: task.target, primary_market: primary?.market, primary_price_usd: priceNow, cross_check_agrees: pos.cross_check?.agrees } };
 }
 
 function answerGrid(task) {

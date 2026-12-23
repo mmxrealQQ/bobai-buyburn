@@ -27,6 +27,13 @@ const HEDGE_MS = 25000, BUDGET_MS = 90000, EXTRA_MS = 60000, MAX_TUNNELS = 3;
 // would have called "Not private" at 90 s although they were seconds from done. So when the set time ends and a
 // tunnel has neither come up nor failed, the page waits EXTRA_MS more, once, and says so; a tunnel that has failed
 // gets nothing extra. Nothing else changes: no read leaves before a route is proven.
+// FIREFOX WAITS LONGER FOR A SECOND TUNNEL (2026-12-23). Measured on the live page in Firefox on a two-core laptop,
+// three pairs of runs: with a second tunnel at HEDGE_MS beside the first, "On" after 75 s, never (151 s) and 108 s;
+// with none beside it, 79, 30 and 74 s. A tunnel alone was up in about 30 s, or had failed by itself after about
+// 46 s and was replaced. Three pairs are a hint and no proof, so the change is small: in Firefox a second tunnel
+// beside one that is still working starts after a minute instead of 25 s. A tunnel that fails is replaced at once
+// there as everywhere, and no other browser is touched.
+const HEDGE_FIREFOX_MS = 60000, FIREFOX = /\bFirefox\/\d/.test((typeof navigator !== 'undefined' && navigator.userAgent) || '');
 // an exit that does not answer is left after 8 s per protocol version (about 17 s), and the tunnel tries the next
 const TUNNEL_OPTS = { iprAttemptTimeoutMs: 8000, iprMaxAttempts: 5 };
 // the three RPC nodes a scan reads (scanner-chain.js: RPCS[0], RPCS[1], LOGS_RPCS[0]); their connections are opened at connect
@@ -233,7 +240,7 @@ function connect() {
         tunnel(echo, mine).then((t) => { if (over) t.close(); else end(resolve, t); },   // a tunnel that comes up after the race is closed, not kept
           (e) => { live--; last = String(e && e.message || e); if (over) return; if (PR.tunnels < MAX_TUNNELS) start(); else if (live === 0) end(reject, new Error(last)); });
       };
-      const hedge = setTimeout(start, HEDGE_MS);
+      const hedge = setTimeout(start, FIREFOX ? HEDGE_FIREFOX_MS : HEDGE_MS);
       const giveUp = () => end(reject, new Error(last || 'no exit answered in time'));
       let budget = setTimeout(() => { if (over) return; if (live > 0) { PR.slow = true; paint(); budget = setTimeout(giveUp, EXTRA_MS); } else giveUp(); }, BUDGET_MS);
       start();

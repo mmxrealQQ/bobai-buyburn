@@ -69,7 +69,8 @@ const el = () => { const kids = {}, e = { style: {}, kids, hidden: false, textCo
 // (the waits are generous: on the 4 GB laptop a stand-in tunnel that should be up in 40 ms has taken 280)
 // (extra = the one more wait for a tunnel still under way when the set time ends, 2026-12-20; 0 here unless a pin is
 // about it, so the older pins keep their times. peekAt = read the row's line that many ms into the connecting.)
-async function race(plan, { hedge = 2000, budget = 6000, waitMs = 9000, slow = 120, probe = 60, extra = 0, peekAt = 0 } = {}) {
+// (ua = the browser's name as the page reads it; hedgeFx = Firefox's own wait for a second tunnel, 2026-12-23.)
+async function race(plan, { hedge = 2000, budget = 6000, waitMs = 9000, slow = 120, probe = 60, extra = 0, peekAt = 0, ua = '', hedgeFx = 60000 } = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'prd-race-')), g = globalThis, direct = [];
   fs.writeFileSync(path.join(dir, 'tunnel.mjs'), FAKE_TUNNEL); fs.writeFileSync(path.join(dir, 'request.mjs'), FAKE_REQUEST);
   g.__fake = { n: 0, plan, opts: [], via: [], closed: [], busy: {}, peak: {}, all: 0, state: {} };
@@ -77,7 +78,7 @@ async function race(plan, { hedge = 2000, budget = 6000, waitMs = 9000, slow = 1
   delete g.sessionStorage;
   // Web Locks as a browser gives them, one set per stand-in page (Node's own are process-wide and would be shared by every page here)
   const taken = new Set();
-  Object.defineProperty(g, 'navigator', { configurable: true, value: { locks: { request: async (name, opts, cb) => { if (taken.has(name)) return cb(null); taken.add(name); try { return await cb({ name }); } finally { taken.delete(name); } } } } });
+  Object.defineProperty(g, 'navigator', { configurable: true, value: { userAgent: ua, locks: { request: async (name, opts, cb) => { if (taken.has(name)) return cb(null); taken.add(name); try { return await cb({ name }); } finally { taken.delete(name); } } } } });
   g.__fake_seats = taken;
   g.window = { fetch: async (u) => { direct.push(String(u && u.url ? u.url : u)); return new Response('ip=203.0.113.9\nloc=XX\n'); } };
   g.location = { origin: 'https://site.test', href: 'https://site.test/scanner', host: 'site.test', search: '', reload() { reloads++; } };
@@ -87,7 +88,8 @@ async function race(plan, { hedge = 2000, budget = 6000, waitMs = 9000, slow = 1
   const copy = src.replace("TUNNEL = '/vendor/nym-3.1.2/mix-tunnel.js'", () => 'TUNNEL = ' + JSON.stringify(pathToFileURL(path.join(dir, 'tunnel.mjs')).href))
     .replace("REQUEST = '/vendor/nym-3.1.2/request.js'", () => 'REQUEST = ' + JSON.stringify(pathToFileURL(path.join(dir, 'request.mjs')).href))
     .replace('HEDGE_MS = 25000, BUDGET_MS = 90000, EXTRA_MS = 60000', () => `HEDGE_MS = ${hedge}, BUDGET_MS = ${budget}, EXTRA_MS = ${extra}`)
-    .replace('SLOW_MS = 30000, PROBE_MS = 10000', () => `SLOW_MS = ${slow}, PROBE_MS = ${probe}`);
+    .replace('SLOW_MS = 30000, PROBE_MS = 10000', () => `SLOW_MS = ${slow}, PROBE_MS = ${probe}`)
+    .replace('HEDGE_FIREFOX_MS = 60000', () => `HEDGE_FIREFOX_MS = ${hedgeFx}`);
   const file = path.join(dir, 'module.mjs'); fs.writeFileSync(file, copy);
   const changed = copy !== src && copy.includes(`HEDGE_MS = ${hedge}, BUDGET_MS = ${budget}, EXTRA_MS = ${extra}`) && copy.includes(`SLOW_MS = ${slow}, PROBE_MS = ${probe}`) && !copy.includes('/vendor/');
   await import(pathToFileURL(file).href);
@@ -139,6 +141,25 @@ async function race(plan, { hedge = 2000, budget = 6000, waitMs = 9000, slow = 1
   is('1p tunnels that have failed get no extra wait: the page says so at once', q.state === 'failed' && q.why === 'noroute' && q.ms < 2500, JSON.stringify({ ms: q.ms, state: q.state, why: q.why }));
   q.done();
   is('1q the page waits one minute more, not more', /HEDGE_MS = 25000, BUDGET_MS = 90000, EXTRA_MS = 60000, MAX_TUNNELS = 3;/.test(src) && src.split('setTimeout(giveUp, EXTRA_MS)').length === 2 && /Connecting takes up to two and a half minutes/.test(src), 'the three waits as set');
+  // FIREFOX WAITS LONGER FOR A SECOND TUNNEL (2026-12-23). Measured that day on the live page in Firefox on a two-core
+  // laptop, three pairs: with a second tunnel at 25 s beside the first, On after 75 s, never (151 s) and 108 s; with
+  // none beside it, 79, 30 and 74 s. A tunnel alone was up in about 30 s or had failed by itself after about 46 s. So
+  // in Firefox a second tunnel beside a working first comes only after a minute; a failed one is replaced at once as
+  // everywhere, and every other browser keeps its 25 s.
+  const FX = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:146.0) Gecko/20100101 Firefox/146.0', CR = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36';
+  const fa = await race([{ ms: 400 }, { ms: 20 }], { hedge: 50, hedgeFx: 5000, ua: FX });
+  is('1w in Firefox a first tunnel that is still working gets no second beside it at the usual time, and carries the reads itself', fa.changed && fa.state === 'on' && fa.tunnels === 1 && fa.started === 1 && fa.read === 'tunnel 1' && fa.leaked === 0, JSON.stringify({ state: fa.state, tunnels: fa.tunnels, started: fa.started, read: fa.read }));
+  fa.done();
+  const fb = await race([{ ms: 400 }, { ms: 20 }], { hedge: 50, hedgeFx: 5000, ua: CR });
+  is('1x in another browser the same slow first tunnel still gets its second at the usual time', fb.state === 'on' && fb.tunnels === 2 && fb.read === 'tunnel 2', JSON.stringify({ state: fb.state, tunnels: fb.tunnels, read: fb.read }));
+  fb.done();
+  const fc = await race([{ err: 'operation timed out', ms: 20 }, { ms: 20 }], { hedge: 50, hedgeFx: 5000, ua: FX });
+  is('1y in Firefox a tunnel that fails is replaced at once all the same', fc.state === 'on' && fc.tunnels === 2 && fc.read === 'tunnel 2' && fc.ms < 3000 && fc.leaked === 0, JSON.stringify({ state: fc.state, tunnels: fc.tunnels, ms: fc.ms }));
+  fc.done();
+  const fd = await race([{ hang: true }, { ms: 30 }], { hedge: 50, hedgeFx: 600, ua: FX });
+  is('1z in Firefox a first tunnel that is neither up nor down after its longer wait gets a second, and the second carries the reads', fd.state === 'on' && fd.tunnels === 2 && fd.read === 'tunnel 2' && fd.ms >= 580 && fd.leaked === 0, JSON.stringify({ state: fd.state, tunnels: fd.tunnels, ms: fd.ms }));
+  fd.done();
+  is('2a Firefox is told by its name alone, and its wait is one minute', /HEDGE_FIREFOX_MS = 60000, FIREFOX = \/\\bFirefox\\\/\\d\/\.test\(/.test(src) && src.includes('setTimeout(start, FIREFOX ? HEDGE_FIREFOX_MS : HEDGE_MS)'), 'the wait as set');
   const s = await race([{ sameIp: true, ms: 10 }, { sameIp: true, ms: 10 }, { sameIp: true, ms: 10 }]);
   is('1k a tunnel whose far side still sees the visitor\'s own address never counts as up, and is closed', s.state === 'failed' && s.why === 'other' && /the tunnel did not come up/.test(s.msg) && s.closed.length === 3 && /^refused/.test(s.read), JSON.stringify(s));
   s.done();

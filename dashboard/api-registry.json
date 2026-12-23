@@ -2,16 +2,16 @@
   "what_this_is": "A census of the ERC-8004 identity registry on BNB Smart Chain: how many agents are registered, how many of those registrations are readable, how many name an endpoint, and how many of those endpoints answer.",
   "registry": "0x8004A169FB4a3325136EB29fA0ceB6D2e539a432",
   "chain": "eip155:56",
-  "measured_at": "2026-12-22T05:09:45.784Z",
-  "registered_ids": 425516,
-  "ids_scanned": 425516,
+  "measured_at": "2026-12-23T04:31:48.957Z",
+  "registered_ids": 425556,
+  "ids_scanned": 425556,
   "registrations": {
-    "parses": 173837,
+    "parses": 173845,
     "unparsable": 4837,
-    "empty": 12690,
-    "points_offchain": 234152,
+    "empty": 12693,
+    "points_offchain": 234181,
     "unread_after_retries": 0,
-    "active_flag": 171166,
+    "active_flag": 171174,
     "names_a_service": 2648,
     "has_http_endpoint": 2122,
     "endpoint_on_a_real_tld": 1667,
@@ -22,14 +22,14 @@
   "reachability": {
     "claim_an_endpoint": 2122,
     "probed": 2122,
-    "reachable": 1008,
-    "dead": 1114,
-    "answering_mcp": 285,
-    "serving_an_agent_card": 347,
-    "a2a_callable": 338,
+    "reachable": 1007,
+    "dead": 1115,
+    "answering_mcp": 295,
+    "serving_an_agent_card": 348,
+    "a2a_callable": 339,
     "a2a_confirmed_by_probe": 3
   },
-  "independent_operators": 132,
+  "independent_operators": 131,
   "method": {
     "registrations": "Every id read via tokenURI() on the registry. Ids the nodes refused are retried until they answer; the count above reports what remained unreadable after that, so a percentage here is never a statement about node availability.",
     "reachability": "Every claimed HTTP endpoint contacted once. Any HTTP response counts as reachable, including 401, 403 and 404 — only a failed connection counts as dead. MCP endpoints were sent a real tools/list; agent cards had to parse as JSON.",
@@ -48,5 +48,5 @@
   "quote_agents_asked": 50,
   "quoted_when_asked": 24,
   "quoted_of_hireable": 24,
-  "quotes_measured_at": "2026-12-22T05:28:25.278Z"
+  "quotes_measured_at": "2026-12-23T04:52:16.557Z"
 }

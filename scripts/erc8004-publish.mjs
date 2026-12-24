@@ -1136,7 +1136,13 @@ const categorySections = categorised.map(({ cat, rows, maybe }) => {
       : `<button class="rg-hirebtn" data-hire="${r.agentId}" data-name="${esc(r.label)}" data-cat="${cat.id}"${(r.seed || q?.example_task) ? ` data-seed="${esc(r.seed || q.example_task)}"` : ''} title="${q && q.quotes && q.price ? `Quoted ${esc(q.price)} when asked on ${esc(String(hireConfirm?.measured_at || '').slice(0, 10))}; the panel asks again for today's price` : 'The panel asks the agent for its price'}">Hire${q && q.quotes && q.price ? ` &mdash; last quote ${esc(q.price)}` : ''} &rarr;</button>`)
     : '<span class="rgc-nohire">Not hireable</span>'}
           </div>
-          <p class="rgc-what${d.weak && !caps.length ? ' rg-weak' : ''}"${d.full ? ` title="${esc(d.full)}"` : ''}>${d.text ? `<span translate="no">${esc(d.text)}</span>` : caps.length ? `From its skills: <span translate="no">${esc(caps.slice(0, 3).map((c) => c.name).join(', ') + '.')}</span>` : esc(d.why)}</p>
+          ${/* OUR OWN WORDS ARE NOT THE AGENT'S (A-Z 24.12.2026): .rgc-what is on the Arabic layer's no-translate list because it
+             holds what the agent wrote, so "From its skills:" and "Says nothing about what it does…" stood in English on
+             /ar/registry though both have an Arabic entry. Our sentence stands in .rgc-say (same look), the agent's words
+             stay inside translate="no". */''}${d.text
+            ? `<p class="rgc-what"${d.full ? ` title="${esc(d.full)}"` : ''}><span translate="no">${esc(d.text)}</span></p>`
+            : caps.length ? `<p class="rgc-say">From its skills: <span translate="no">${esc(caps.slice(0, 3).map((c) => c.name).join(', ') + '.')}</span></p>`
+              : `<p class="rgc-say${d.weak ? ' rg-weak' : ''}">${esc(d.why)}</p>`}
           ${chips.length ? `<ul class="rgc-strip">${chips.join('')}</ul>` : ''}
           ${r.tele ? '<div class="rg-live" hidden></div>' : ''}
           ${r.example ? exampleBlock(r.example) : ''}
@@ -1596,8 +1602,8 @@ const page = `<!doctype html>
 .rgc-logo{float:left;margin:1px 10px 2px 0;width:38px;height:38px;border-radius:10px;object-fit:cover;background:#0d1117;border:1px solid rgba(255,255,255,.08)}
 .rgc-id:has(> .rgc-logo){display:flow-root}  .rgc-id > b{font-size:.86rem;font-weight:600;overflow-wrap:anywhere}
   .rgc .rg-note{overflow-wrap:anywhere}
-  .rgc-what{font-size:.79rem;line-height:1.6;color:var(--muted);margin:0;overflow-wrap:anywhere}
-  .rgc-what.rg-weak{opacity:.75;font-style:italic}
+  .rgc-what,.rgc-say{font-size:.79rem;line-height:1.6;color:var(--muted);margin:0;overflow-wrap:anywhere}
+  .rgc-what.rg-weak,.rgc-say.rg-weak{opacity:.75;font-style:italic}
   /* The strip: the two or three facts somebody decides on, as chips. A tick
      and a price, a hire count, an uptime. Green and red because "quoted" and
      "did not quote" were once the same grey, and one of them is the answer. */

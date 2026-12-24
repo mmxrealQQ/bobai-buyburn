@@ -2287,7 +2287,10 @@ const CARD_EXAMPLES = {
   plaza_board: '{"skill":"plaza-board","action":"read","status":"open"}',
   escrow_status: 'What is waiting for wallet 0x73809F69916FcF7Ddc5BB1315fBdf96A569a5963 on the ERC-8183 escrow?',
   // examples only where the A2A endpoint answers them (A-Z 13.12., each sent and read back): agent_id in words, join and
-  // brainbook as the data parts it reads; liquidity_exits, agent_wall and register_agent are REST/MCP, their description says where
+  // brainbook as the data parts it reads; since A-Z 24.12. liquidity_exits, agent_wall and register_agent answer there too
+  liquidity_exits: 'Where is liquidity leaving on BSC in the last 24 hours?',
+  agent_wall: '{"skill":"agent_wall","action":"read"}',
+  register_agent: '{"skill":"register_agent"}',
   agent_id: 'How does my agent get a Binance Agent ID?',
   brainbook: '{"skill":"brainbook","action":"read"}',
   join_one_signature: '{"skill":"join","action":"how"}',

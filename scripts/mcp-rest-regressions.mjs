@@ -26,5 +26,19 @@ ok('bobai_liquidity: wbnb_side_usd = the WBNB reserve × BNB/USD', /wbnb_side_us
 ok('bobai_liquidity: liquidity_basis names both sides and the hard side', /liquidity_basis: '[^']*both sides[^']*hard side/.test(liq));
 ok('bobai_liquidity: liquidity_usd is still both sides', /const liqUsd = 2 \* wbnb \* bnbUsd;/.test(w));
 
+// A-Z 24.12.2026: a preflight on /api/* is answered before any tool runs and allows the headers the docs name
+{
+  const at = w.indexOf("request.method === 'OPTIONS' && url.pathname.startsWith('/api/')"), run = w.indexOf('if (REST_TOOLS[url.pathname] || WITH_ADDRESS[url.pathname]) {');
+  ok('REST: OPTIONS on /api/* is answered before the tool block', at > 0 && at < run);
+  const blk = w.slice(at, at + 700);
+  ok('REST: the preflight is a 204 with no body', /new Response\(null, \{ status: 204/.test(blk));
+  ok('REST: it allows X-Scan-Pass and both payment headers', /Allow-Headers': '[^']*X-Scan-Pass[^']*PAYMENT-SIGNATURE[^']*X-PAYMENT'/.test(blk));
+  const ll = readFileSync(new URL('../dashboard/llms.txt', import.meta.url), 'utf8');
+  const head = ll.match(/## The (\w+) tools agents use most/), rows = (ll.slice(ll.indexOf(head?.[0] || '~')).split(/\n## /)[0].match(/^\| [a-z0-9_]+ \|/gm) || []).length;
+  const WORD = { ten: 10, eleven: 11, twelve: 12, nine: 9 };
+  ok('llms.txt: the heading counts the rows of its table', !!head && WORD[head[1]] === rows, `${head?.[1]} vs ${rows} rows`);
+  ok('/api without the slash redirects to the index', /^\/api \/api\/ 301$/m.test(readFileSync(new URL('../dashboard/_redirects', import.meta.url), 'utf8')));
+}
+
 console.log(fails ? `\n${fails} FAIL` : '\nall PASS');
 process.exitCode = fails ? 1 : 0;

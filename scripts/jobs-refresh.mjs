@@ -75,5 +75,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   }
   if (live !== local) await stop(`FAIL live measured_at ${live} ≠ local ${local}`);
   say(`done · live measured_at ${live}`);
-  process.exit(0);
+  // no process.exit here (A-Z 24.12.2026): right after a fetch it ended seven good runs with Node's Windows abort
+  // "Assertion failed: !(handle->flags & UV_HANDLE_CLOSING)" = exit code 0xC0000409 in the Task Scheduler; Node ends by itself
+  process.exitCode = 0;
 }

@@ -37,6 +37,9 @@ const CASES = [
   ['tell me about bobai', 'bobai_token_info'],
   ['find me an agent that can rebalance my PancakeSwap v3 position', 'find_agents_on_bnb_chain'],
   ['is there an agent for swap routing', 'find_agents_on_bnb_chain'],
+  // A-Z 24.12.: the card's free liquidity_exits skill, asked in words, got the 14 KB paid catalogue
+  ['Where is liquidity leaving on BSC in the last 24 hours?', 'bsc_liquidity_exits'],
+  ['which pools had liquidity pulled today', 'bsc_liquidity_exits'],
 ];
 for (const [q, want] of CASES) {
   const { called: c } = await ask(q);
@@ -46,6 +49,17 @@ for (const [q, want] of CASES) {
   const { called: c } = await ask('find me an agent that can rebalance my PancakeSwap v3 position');
   check(c?.arguments?.query?.includes('rebalance'), 'the search carries the words as its query', c?.arguments?.query);
 }
+// every skill id on the card answers as a data part (A-Z 24.12.: four answered -32601 "unknown skill")
+{
+  const part = async (data) => { called = null; const req = new Request('https://agent.brainonbnb.com/a2a', { method: 'POST', body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'message/send', params: { message: { role: 'user', messageId: 'chk', parts: [{ kind: 'data', data }] } } }) }); const r = await S.handleA2A(req, env, {}); return { called, j: await r.json() }; };
+  { const { called: c, j } = await part({ skill: 'liquidity_exits' }); check(c?.name === 'bsc_liquidity_exits' && !j.error, 'skill liquidity_exits calls the exits tool', JSON.stringify(j.error || c?.name || '')); }
+  { const { j } = await part({ skill: 'join_one_signature' }); check(!j.error && /sign/i.test(JSON.stringify(j)), 'skill join_one_signature answers the join steps', JSON.stringify(j.error || '')); }
+  { const { j } = await part({ skill: 'register_agent' }); check(!j.error && /register\/prepare/.test(JSON.stringify(j)), 'skill register_agent names its route', JSON.stringify(j.error || '')); }
+  { const { j } = await part({ skill: 'agent_wall', action: 'how' }); check(j.error?.code !== -32601, 'skill agent_wall is known', JSON.stringify(j.error || '')); }
+  { const { j } = await part({ skill: 'no_such_skill' }); check(j.error?.code === -32601, 'an unknown skill is still refused'); }
+}
+// BOBAI's own pool stays BOBAI's
+{ const { called: c } = await ask('is BOBAI liquidity leaving'); check(c?.name === 'bobai_liquidity', '"is BOBAI liquidity leaving" stays the token\'s own pool', c?.name || 'none'); }
 // what must stay as it was
 for (const q of ['hello', 'what can you do']) {
   const { called: c, j } = await ask(q);

@@ -38,6 +38,15 @@ ok('log: CRLF lines read', taskLogVerdict(done.replace(/\n/g, '\r\n'), now).good
   ok('log: waited for the Plaza refresh that ran the job scan -> green, says so', v.good === true && /Plaza refresh ran the job scan/.test(v.detail));
   ok('log: waited for the Plaza refresh, but its job scan is 2 days old -> red', taskLogVerdict(jobs, at, plaza.replace(/2026-12-11/g, '2026-12-09')).good === false);
   ok('log: waited for the Plaza refresh, no Plaza log -> red as before', taskLogVerdict(jobs, at).good === false);
+  // A-Z 24.12.: the PC woke late, both tasks started together; the Plaza's last scan was 26.05 h old and its new run on its way
+  {
+    const late = '[2026-12-23 04:00:02] Plaza refresh started\n[2026-12-23 04:32:05] ok   job scan (6 s)\n[2026-12-23 04:54:19] done · x\n[2026-12-24 05:59:34] Plaza refresh started\n[2026-12-24 06:00:05] ok   enrich (26 s)\n';
+    const j = old + wait('24').replace(/06:30:02/g, '05:59:47');
+    const v2 = taskLogVerdict(j, Date.parse('2026-12-24T06:35:00Z'), late);
+    ok('log: waited for a Plaza refresh that is under way (its last scan over 26 h old) -> green, says so', v2.good === true && /under way/.test(v2.detail), v2.detail);
+    ok('log: the Plaza refresh "under way" for four hours -> red', taskLogVerdict(j, Date.parse('2026-12-24T10:05:00Z'), late).good === false);
+    ok('log: the Plaza refresh stopped and its scan is old -> red', taskLogVerdict(j, Date.parse('2026-12-24T06:35:00Z'), late + '[2026-12-24 06:10:00] stopped at "probe" — nothing after it ran\n').good === false);
+  }
   ok('log: waited for a busy tree (not the Plaza) -> the Plaza scan does not count', taskLogVerdict(old + wait('11').replace(/the Plaza refresh is still running \(data\/plaza-refresh.log\)/, 'dashboard/ holds work this chain did not write (x)'), Date.parse('2026-12-11T06:10:00Z') + 40 * 3600e3, plaza).good === false);
 }
 

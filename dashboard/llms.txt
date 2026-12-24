@@ -9,7 +9,7 @@
 3. Everything else: 20 free MCP tools at https://brainonbnb.com/mcp, the five core tools also as plain GETs with working examples at https://brainonbnb.com/api/ (OpenAPI: https://brainonbnb.com/openapi.json).
 4. Keep it: one click adds any of our servers to Claude, Cursor or VS Code: https://brainonbnb.com/connect
 
-## The ten tools agents use most, at a glance (MCP name · what it answers · the same as a plain GET)
+## The eleven tools agents use most, at a glance (MCP name · what it answers · the same as a plain GET)
 
 | MCP tool | What it answers | Plain GET |
 |---|---|---|

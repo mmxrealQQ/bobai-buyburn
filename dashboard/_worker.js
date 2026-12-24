@@ -2287,7 +2287,10 @@ const CARD_EXAMPLES = {
   plaza_board: '{"skill":"plaza-board","action":"read","status":"open"}',
   escrow_status: 'What is waiting for wallet 0x73809F69916FcF7Ddc5BB1315fBdf96A569a5963 on the ERC-8183 escrow?',
   // examples only where the A2A endpoint answers them (A-Z 13.12., each sent and read back): agent_id in words, join and
-  // brainbook as the data parts it reads; liquidity_exits, agent_wall and register_agent are REST/MCP, their description says where
+  // brainbook as the data parts it reads; since A-Z 24.12. liquidity_exits, agent_wall and register_agent answer there too
+  liquidity_exits: 'Where is liquidity leaving on BSC in the last 24 hours?',
+  agent_wall: '{"skill":"agent_wall","action":"read"}',
+  register_agent: '{"skill":"register_agent"}',
   agent_id: 'How does my agent get a Binance Agent ID?',
   brainbook: '{"skill":"brainbook","action":"read"}',
   join_one_signature: '{"skill":"join","action":"how"}',
@@ -3003,6 +3006,12 @@ try{navigator.clipboard.writeText(l.textContent).then(function(){s.textContent='
       '/api/range-plan': 'pancakeswap_range_plan',
       '/api/best-route': 'pancakeswap_best_route',
     };
+    // A PREFLIGHT IS NOT A SCAN (A-Z 24.12.2026): OPTIONS on /api/pool-scan ran the whole scan (14.7 KB back) and named no
+    // allowed header, so a browser agent sending X-Scan-Pass (a header openapi.json documents) or a payment header was
+    // stopped by its own browser before the first request. Answered here with nothing but the headers.
+    if (request.method === 'OPTIONS' && url.pathname.startsWith('/api/')) {
+      return new Response(null, { status: 204, headers: { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type, Accept, X-Scan-Pass, PAYMENT-SIGNATURE, X-PAYMENT', 'Access-Control-Expose-Headers': 'PAYMENT-REQUIRED, PAYMENT-RESPONSE, X-PAYMENT-RESPONSE', 'Access-Control-Max-Age': '86400' } });
+    }
     if (REST_TOOLS[url.pathname] || WITH_ADDRESS[url.pathname]) {
       // A pool scan is a live measurement of a pool that moves every block, so
       // it is not cached the way the static answers are. Sixty seconds of a

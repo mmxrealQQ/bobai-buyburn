@@ -27,4 +27,4 @@ for (const a of areas) {
 console.log(bad === 0
   ? `${results.length} checks, everything running\n`
   : `${results.length} checks, ${bad} FAILING\n`);
-process.exit(bad ? 1 : 0);
+process.exitCode = bad ? 1 : 0;   // not process.exit right after the fetches: Node on Windows aborts there at times (0xC0000409, A-Z 24.12.2026)

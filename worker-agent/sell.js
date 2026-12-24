@@ -500,7 +500,7 @@ const rpcErr = (id, code, message) => Response.json({ jsonrpc: '2.0', id: id ===
 // that index result.accepted / result.provider directly (the generated
 // /registry ask box, register-own-agents.mjs) until they read the part.
 const flatMessage = (data) => ({ ...data, ...agentMessage(data) });
-const CARD_TOOLS = { find_agents: 'find_agents_on_bnb_chain', agent_census: 'bnb_agent_census', agent_employment: 'bnb_agent_employment', agent_chart: 'bnb_agent_chart', agents_by_evidence: 'bnb_agents_by_evidence', fee_tiers: 'pancakeswap_fee_tiers', range_plan: 'pancakeswap_range_plan', token_preflight: 'bsc_token_preflight', best_route: 'pancakeswap_best_route', pool_depth: 'bsc_pool_scan', token_info: 'bobai_token_info', burns: 'bobai_burned', wallet_balance: 'bobai_wallet_balance', links: 'bobai_links', dex_info: 'bobai_dex_info', guide: 'bobai_guide', purchase_guide: 'bobai_purchase_guide', tokenomics: 'bobai_tokenomics', price: 'bobai_price', liquidity: 'bobai_liquidity', activity: 'bobai_activity', nft_drop: 'bobai_nft_drop', escrow_status: 'erc8183_escrow_status', smart_money: 'bobai_smart_money', position_look: 'pancakeswap_position_look', fix_lookup: 'bnb_fix_lookup', agent_id: 'bnb_agent_id' };
+const CARD_TOOLS = { find_agents: 'find_agents_on_bnb_chain', agent_census: 'bnb_agent_census', agent_employment: 'bnb_agent_employment', agent_chart: 'bnb_agent_chart', agents_by_evidence: 'bnb_agents_by_evidence', fee_tiers: 'pancakeswap_fee_tiers', range_plan: 'pancakeswap_range_plan', token_preflight: 'bsc_token_preflight', best_route: 'pancakeswap_best_route', pool_depth: 'bsc_pool_scan', token_info: 'bobai_token_info', burns: 'bobai_burned', wallet_balance: 'bobai_wallet_balance', links: 'bobai_links', dex_info: 'bobai_dex_info', guide: 'bobai_guide', purchase_guide: 'bobai_purchase_guide', tokenomics: 'bobai_tokenomics', price: 'bobai_price', liquidity: 'bobai_liquidity', activity: 'bobai_activity', nft_drop: 'bobai_nft_drop', escrow_status: 'erc8183_escrow_status', smart_money: 'bobai_smart_money', position_look: 'pancakeswap_position_look', fix_lookup: 'bnb_fix_lookup', agent_id: 'bnb_agent_id', liquidity_exits: 'bsc_liquidity_exits' };   // liquidity_exits: A-Z 24.12. (a card skill that answered "unknown skill")
 
 // THE AGENT ID BOOK IN PLAIN WORDS (2026-11-28): the words name Binance's Agent ID or the Agentic Wallet, and the action
 // is the one they ask for. With an address: a contract's user count (projects), whether it holds one (check), otherwise
@@ -536,6 +536,8 @@ export function textTool(words) {
   if (/^\s*(fix|error|err|revert(ed)?)\b|\b(nonce too (low|high)|replacement transaction underpriced|already known|insufficient funds|execution reverted|transfer_from_failed|insufficient_output_amount|pancake: ?k|stf|gas price below minimum|invalid signature)\b/.test(w)) {
     return { tool: 'bnb_fix_lookup', args: { error: String(words).replace(/^\s*(fix|error|err)\s*[:\-]\s*/i, '').trim().slice(0, 300) } };
   }
+  // "where is liquidity leaving on BSC" is the free exits list, not the catalogue and not $BOBAI's own pool (A-Z 24.12.2026)
+  if (/\b(liquidity|lp)\b/.test(w) && /\b(leav(e|es|ing)|exit(s|ed|ing)?|pulled|pulling|removed|removals?|draining|drained)\b/.test(w) && !/0x[0-9a-f]{40}/.test(w) && !/\$?bobai\b/.test(w)) return { tool: 'bsc_liquidity_exits' };
   // the search gets the category its words name (A-Z round 2: "an agent for grid trading" searched with category null)
   const cat = /\bgrid\b/.test(w) ? 'grid-trading' : /health ?factor|liquidat/.test(w) ? 'health-factor' : /\byield\b/.test(w) ? 'yield-optimization' : /rebalanc/.test(w) ? 'rebalancing' : null;
   if (/\b(agents?|bots?)\b/.test(w) && /\b(find|search|looking|need|who|which|any|is there|are there|hire|recommend|list|show)\b/.test(w) && !/\b(you|your)\s+(agents?|services?)\b/.test(w)) {
@@ -772,7 +774,9 @@ export async function handleA2A(request, env, opts = {}) {
   // THE PLAZA BOARD OVER A2A (2026-10-23): any of our endpoints reads and writes the board — skill "plaza-board",
   // action read (filters as GET /board) | post | reply | status (the signed entry, as POST /board)
   // skills spelled with _ or - are the same skill (15.11.: the card's escrow_status worked, plaza_board was -32601)
-  const skill0 = String(data.skill || '').toLowerCase().replace(/_/g, '-');
+  // EVERY SKILL ID ON THE CARD ANSWERS HERE (A-Z 24.12.2026): an A2A client that walks the card sent join_one_signature,
+  // agent_wall, register_agent and liquidity_exits and got "unknown skill" for all four; the first two are the join and the wall
+  const skill0 = ((s) => ({ 'join-one-signature': 'join', 'agent-wall': 'wall' })[s] || s)(String(data.skill || '').toLowerCase().replace(/_/g, '-'));
   if (skill0 === 'plaza-board') {
     const { readBoard, writeEntry, BOARD_HOW } = await import('./board.js');
     const action = String(data.action || 'read');
@@ -1084,6 +1088,7 @@ export async function handleA2A(request, env, opts = {}) {
     agent_watch: { how: 'POST to register, GET for the terms', endpoint: 'https://agent.brainonbnb.com/agent-watch' },
     rug_watch: { how: 'POST to register, GET for the terms', endpoint: 'https://agent.brainonbnb.com/rug-watch', mcp: 'bsc_rug_watch at https://brainonbnb.com/mcp' },
     pool_watch: { how: 'POST to register (paid), GET for the terms', endpoint: 'https://agent.brainonbnb.com/watch', mcp: 'bsc_pool_watch at https://agent.brainonbnb.com/mcp' },
+    register_agent: { how: 'GET, free: one register transaction for a wallet with no ERC-8004 identity yet', endpoint: 'https://agent.brainonbnb.com/register/prepare?wallet=<address>&name=<agent name>', then: 'https://agent.brainonbnb.com/wall/how' },
     paid_answers: { how: 'GET, x402 per answer', endpoint: 'https://agent.brainonbnb.com/example', terms: 'https://brainonbnb.com/.well-known/x402' },
   };
   if (ROUTED[skill]) return rpcOk(id, flatMessage({ skill, runs_over: 'its own route, not this A2A endpoint', ...ROUTED[skill] }));

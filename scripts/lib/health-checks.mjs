@@ -320,6 +320,12 @@ export function taskLogVerdict(text, now = Date.now(), coverText = null) {
     const scans = coverText.split(/\r?\n/).filter((l) => /^\[\d{4}-\d\d-\d\d \d\d:\d\d:\d\d\] ok +job scan/.test(l));
     const scan = scans[scans.length - 1];
     if (scan && (now - at(scan)) / 3600e3 <= 26) return { good: true, detail: `the Plaza refresh ran the job scan ${((now - at(scan)) / 3600e3).toFixed(1)} h ago (this task waited for it)` };
+    // THE PLAZA REFRESH UNDER WAY COUNTS TOO (A-Z 24.12.2026): the PC woke late, both tasks started in the same second, this
+    // one waited, and until the Plaza reached its job scan the point was red for work on its way (its last scan 26.05 h old).
+    // Under way = the Plaza log's last mark is "started" and under 3 h old, the same bound the Plaza's own verdict uses.
+    const marks = coverText.split(/\r?\n/).filter((l) => /^\[\d{4}-\d\d-\d\d \d\d:\d\d:\d\d\] (Plaza refresh started|done|stopped)/.test(l));
+    const mark = marks[marks.length - 1];
+    if (mark && /\] Plaza refresh started/.test(mark) && now - at(mark) >= 0 && now - at(mark) < 3 * 3600e3) return { good: true, detail: `the Plaza refresh is under way since ${mark.slice(1, 17)} UTC and runs the job scan itself (this task waited for it)` };
   }
   // a run that only waited for a busy working tree (2.12.) is no failure: the verdict reads the run before it, and allows
   // two days since that one was done (a tree busy longer turns red)

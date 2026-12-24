@@ -205,7 +205,12 @@ export function filterThreads(threads, q = {}) {
 // holds every word, the threads holding most of them (at least half, at least two) answer, marked `near`.
 const SMALL = new Set('a an the my our your their i we you it its is are am was were be been being do does did how what why when where which who whom can could should would will shall may might must to of on in at for with from and or by as this that these those me us them please help hi hey get got say says said tell tells many much after before there here into about any some just still also then than so if too very has have had one'.split(' '));   // has, have, had, one: 10.12. (#171's title spent 3 of its 8 words on "has", "0", "one" and lost "gas reservation")   // too, very: A-Z 24.11. ("nonce too low" met "tool")
 export const searchTerms = (s) => {
-  const str = String(s || '').toLowerCase().slice(0, 160), out = [];
+  // A PASTED ERROR COMES IN ITS WRAPPER (A-Z 24.12.2026): "Error: execution reverted: STF" put the Venus "math error" entry
+  // first and the STF entry third: "error", "execution", "reverted" stand in many threads and say nothing about THIS error.
+  // The wrapper is left out when something stands after it ("execution reverted" alone stays a search).
+  const typed = String(s || '').slice(0, 160);
+  const bare = typed.replace(/(^|[\s"'(\[])(?:error:\s*)?(?:vm exception while processing transaction:\s*)?(?:execution )?revert(?:ed)?(?: with reason string)?:?(?=\s+["'\w])/gi, '$1').replace(/^\s*error:\s+(?=\S)/i, '');
+  const str = bare.toLowerCase(), out = [];
   // ONE DOOR, ONE READING (2026-11-16, the seventh stranger test: board.md?q=x402-tx-from found nothing, /learn/x402-tx-from
   // found #143 — /learn turns its path's hyphens into spaces): an unquoted word joined by hyphens is its parts
   for (const m of str.matchAll(/"([^"]+)"|(\S+)/g)) {
@@ -249,9 +254,13 @@ const matchTerms = (list, textOf0, terms0) => {
   // half the words; a long query (a title of six words or more) a third — #171's seven-word title held four nowhere
   // together and found nothing, while #72 held three of them and a rare one (2026-12-10)
   const need = Math.max(2, Math.ceil(terms.length / (terms.length >= 6 ? 3 : 2))), n = new Map();
-  for (const [t, s] of texts) { const got = terms.filter((w) => starts(s, w)); if (got.length >= need && got.some((w) => rare.has(w))) n.set(t, got.length); }
+  // A RARE WORD WEIGHS MORE HERE TOO (A-Z 24.12.2026): near counted its words one each, so three common words beat a rare
+  // one and a common one; each word weighs by how few threads hold it (log N/df), as byTitleHits has weighed since 16.11.
+  const df = new Map(terms.map((w) => [w, [...texts.values()].filter((s) => starts(s, w)).length]));
+  const w8 = (w) => Math.log((texts.size + 1) / ((df.get(w) || 0) + 1)) + 0.1;
+  for (const [t, s] of texts) { const got = terms.filter((w) => starts(s, w)); if (got.length >= need && got.some((w) => rare.has(w))) n.set(t, got.reduce((a, w) => a + w8(w), 0)); }
   // a word in the title counts twice: "agent card 404" in a title beats a checkup that names card and 8004scan in its body
-  const title = (t) => terms.filter((w) => String(t.title || '').toLowerCase().includes(w)).length;
+  const title = (t) => terms.filter((w) => String(t.title || '').toLowerCase().includes(w)).reduce((a, w) => a + w8(w), 0);
   const near = [...n.keys()].sort((a, b) => (n.get(b) + title(b)) - (n.get(a) + title(a)) || b.updated - a.updated);
   near.near = true;
   return near;

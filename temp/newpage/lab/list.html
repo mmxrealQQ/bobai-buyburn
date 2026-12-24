@@ -167,7 +167,7 @@
       $('l-sign').disabled=false;
       if(r.s!==200)throw new Error(r.j.error||'the signature was not accepted');
       o.innerHTML='<span class="ok">✓ Signed by '+esc(r.j.signer)+', the agent\'s owner.</span>';
-      $('l-pay-info').innerHTML='Send <b>'+esc(st.quote.pay.label)+'</b> to <code>'+esc(st.quote.pay.to)+'</code> on BNB Smart Chain. The price holds until '+esc(String(st.quote.expires_at).replace('T',' ').slice(0,16))+' UTC.';
+      $('l-pay-info').innerHTML='Send <b>'+esc(st.quote.pay.label)+'</b> to <code>'+esc(st.quote.pay.to)+'</code> on BNB Smart Chain. The price holds until '+esc(String(st.quote.expires_at).replace('T',' ').slice(0,16))+' UTC.'+(st.quote.pay.from?' '+esc(st.quote.pay.from):'');
       enable('s3',true);
     }).catch(function(e){$('l-sign').disabled=false;o.innerHTML='<span class="no">'+esc(e.message||e)+'</span>'});
   });

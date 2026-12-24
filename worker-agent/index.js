@@ -1320,7 +1320,8 @@ async function chargeX402(env, { payTo, price, description, resource, proof, sol
     // simulated and sent from the provider wallet; the transaction it produces
     // is then read like any direct USD1 transfer and claimed once.
     const st = await settleEip3009(env, inner, { payTo, price });
-    if (!st.ok) return { ok: false, status: 402, body: { error: 'payment not accepted', stage: st.stage, reason: st.reason, ...(st.tx ? { tx: st.tx } : {}) } };
+    // a settlement on its way is said as one (A-Z 24.12.2026): the same request again takes it up, nothing is charged twice
+    if (!st.ok) return { ok: false, status: 402, body: { error: st.pending ? 'payment on its way' : 'payment not accepted', stage: st.stage, reason: st.reason, ...(st.tx ? { tx: st.tx } : {}), ...(st.pending ? { pending: true, retry_after_seconds: 60, retry: 'the same request, with the same payment header' } : {}) } };
     tx = st.tx; asset = st.label || 'USD1'; // USD1 or $U (2026-10-22): the token the signature was made for
     check = await verifyPayment(env, tx, payTo, price, st.asset, st.label);
     for (let i = 0; i < 2 && !check.ok; i++) { await new Promise((r) => setTimeout(r, 1500)); check = await verifyPayment(env, tx, payTo, price, st.asset, st.label); }

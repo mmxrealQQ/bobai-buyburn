@@ -16,6 +16,24 @@ function secret() {
   } catch { return null; }
 }
 
+// A RUN THAT ENDED WITHOUT A WORD (A-Z 24.12.2026). On 7.12. the Plaza refresh wrote "started", "ok enrich" and then
+// nothing: the PC went to sleep eleven minutes in. A run that dies says nothing, so nobody is told until the health
+// check of the next day. The next run reads the log before it writes its own "started": when the run before it has
+// neither "done" nor "stopped" nor "waited" and its last line is over ninety minutes old (the longest step, the probe,
+// is silent for up to fifty), it ended without a word. Returns { started, after, last } or null. Pure.
+export function brokenRun(text, now = Date.now(), quietMs = 90 * 60e3) {
+  const lines = String(text || '').split(/\r?\n/).filter((l) => /^\[\d{4}-\d\d-\d\d \d\d:\d\d:\d\d\]/.test(l));
+  let i = -1; lines.forEach((l, k) => { if (/\] .*refresh started$/.test(l)) i = k; });
+  if (i < 0) return null;
+  const run = lines.slice(i);
+  if (run.some((l) => /\] (done|stopped|waited|FAIL live|the run of )/.test(l))) return null;
+  const last = run[run.length - 1], at = Date.parse(last.slice(1, 20).replace(' ', 'T') + 'Z');
+  if (!(now - at > quietMs)) return null;
+  const step = [...run].reverse().map((l) => l.match(/\] (?:ok|FAIL)\s+(.+?) \(\d+ s\)$/)).find(Boolean);
+  return { started: run[0].slice(1, 17), after: step ? step[1] : null, last: last.slice(1, 17) };
+}
+export const brokenRunLine = (b) => `the run of ${b.started} UTC ended without a word ${b.after ? `after "${b.after}"` : 'right after its start'} (last line ${b.last} UTC: the PC slept or the process died) — nothing after that step ran that day`;
+
 // one line to the operator's private chat; never throws (a task's own result must not hang on Telegram)
 export async function tellOperator(text, { fetchImpl = fetch } = {}) {
   const s = secret();

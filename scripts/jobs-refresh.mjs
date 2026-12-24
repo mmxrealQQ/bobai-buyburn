@@ -14,7 +14,7 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { tellOperator } from './lib/task-alarm.mjs';
+import { tellOperator, brokenRun, brokenRunLine } from './lib/task-alarm.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const LOG = path.join(ROOT, 'data', 'jobs-refresh.log');
@@ -53,6 +53,9 @@ const STEPS = [
 ];
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  // the run before this one, if it ended without a word, is said now and told to the operator once (A-Z 24.12.2026)
+  { let before = ''; try { before = fs.readFileSync(LOG, 'utf8'); } catch { before = ''; }
+    const b = brokenRun(before); if (b) { say(brokenRunLine(b)); await tellOperator('⚠️ Jobs refresh (local task): ' + brokenRunLine(b) + ' · log data/jobs-refresh.log'); } }
   say('jobs refresh started');
   for (const [name, cmd, args] of STEPS) {
     if (plazaBusy()) { say(`waited before "${name}": the Plaza refresh is still running (data/plaza-refresh.log) — it publishes and deploys these files itself; the next run tries again`); process.exit(0); } // no alarm

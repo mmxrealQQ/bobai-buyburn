@@ -9,7 +9,7 @@
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { tellOperator } from './lib/task-alarm.mjs';
+import { tellOperator, brokenRun, brokenRunLine } from './lib/task-alarm.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const LOG = path.join(ROOT, 'data', 'plaza-refresh.log');
@@ -64,6 +64,9 @@ function foreignChanges() {
 // Only a tree busy for more than two days turns the health check red (taskLogVerdict), so a stuck chain is still seen.
 const wait = (msg) => { say(msg); process.exit(0); };
 const stop = async (msg) => { say(msg); await tellOperator('⚠️ Plaza refresh (local task): ' + msg + ' · log data/plaza-refresh.log'); process.exit(1); };
+// the run before this one, if it ended without a word, is said now and told to the operator once (A-Z 24.12.2026)
+{ let before = ''; try { before = fs.readFileSync(LOG, 'utf8'); } catch { before = ''; }
+  const b = brokenRun(before); if (b) { say(brokenRunLine(b)); await tellOperator('⚠️ Plaza refresh (local task): ' + brokenRunLine(b) + ' · log data/plaza-refresh.log'); } }
 say('Plaza refresh started');
 for (const [name, cmd, args, opt = {}] of STEPS) {
   if (name === 'scan' || name.startsWith('deploy')) {

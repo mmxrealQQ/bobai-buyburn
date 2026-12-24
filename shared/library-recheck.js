@@ -152,6 +152,11 @@ export async function recheckOne(t, fetchFn, { timeoutMs = 15000, retryPauseMs =
   // the first worker run (11.12.): two public-node 429s and one slow answer cost two lessons their mark — a failed read
   // is asked once more after a pause
   if (verdict === 'failed') { await new Promise((r) => setTimeout(r, retryPauseMs)); a = await ask(); verdict = judge(a); }
+  // A BUSY NODE GETS A LONGER BREATH, THE SAME NODE (A-Z 24.12.2026: on 23.12. three entries stood as "failed" on a 429, a 429
+  // and a 403, and one of them answered at once by hand). Still failed after the short pause: once more after six times
+  // that. Not another node: some lessons are about what one named node answers, and asking a second one would test
+  // something else.
+  if (verdict === 'failed') { await new Promise((r) => setTimeout(r, retryPauseMs * 6)); a = await ask(); verdict = judge(a); }
   // twice before it stands — also when the first read failed (the review of 11.12.: a 429 and then ONE differing answer
   // stood as "changed")
   if (verdict === 'changed') { a = await ask(); verdict = judge(a); }

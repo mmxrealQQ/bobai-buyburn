@@ -75,7 +75,7 @@ No API key, no account, no signup. Measurement only — nothing here is financia
 
 - **Asset**: USD1 (\`${asset}\`) on BNB Smart Chain (\`${network}\`); the standard x402 route (way 2 below) settles the same amount in USDC
 - **Pay to**: \`${payTo}\`
-- **Header**: \`PAYMENT-SIGNATURE\` (x402 v2) on every resource; \`/answer\` and \`/tip\` also read \`X-PAYMENT\` (the v1 header)
+- **Header**: \`PAYMENT-SIGNATURE\` (x402 v2) or \`X-PAYMENT\` (the v1 header): every resource reads both
 
 Four ways to pay the same price into the same wallet, and one at half the
 price in $BOBAI, advertised side by side in every 402 in this order. A client

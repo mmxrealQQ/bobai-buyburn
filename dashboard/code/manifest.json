@@ -529,10 +529,10 @@
    "title": "Brain Pop 6.9 — the terminal game (season Nov 6 → 30, 2026, ended)",
    "tagline": "60 seconds, one engine file, every tap replayed by the server.",
    "files": 28,
-   "lines": 6005,
-   "zipBytes": 189104,
-   "txtBytes": 506867,
-   "sha256": "8236037735d33287",
+   "lines": 6014,
+   "zipBytes": 189528,
+   "txtBytes": 507965,
+   "sha256": "9eab1802a03d61d6",
    "reqs": [
     {
      "what": "A worker with a Durable Object (SQLite)",
@@ -696,10 +696,10 @@
    "title": "Agent Tools — MCP & llms.txt",
    "tagline": "What an AI agent sees when it asks this project a question.",
    "files": 21,
-   "lines": 11479,
-   "zipBytes": 370503,
-   "txtBytes": 1047509,
-   "sha256": "a68ec43a0b3b3864",
+   "lines": 11506,
+   "zipBytes": 371549,
+   "txtBytes": 1050248,
+   "sha256": "201228aaa44a73b6",
    "reqs": [
     {
      "what": "A machine that can run Node 18+",
@@ -747,10 +747,10 @@
    "title": "The Agent Service — x402, Broker & Census",
    "tagline": "An agent that sells something, and gets paid without a human in the loop.",
    "files": 96,
-   "lines": 29601,
-   "zipBytes": 787858,
-   "txtBytes": 2215915,
-   "sha256": "dfcf2b39f3685d50",
+   "lines": 29610,
+   "zipBytes": 788266,
+   "txtBytes": 2216929,
+   "sha256": "7380513ee8b0e37b",
    "reqs": [
     {
      "what": "A wallet to be paid into",
@@ -888,10 +888,10 @@
    "title": "The Census — reading a whole registry",
    "tagline": "Every agent id on BNB Chain, and every job they were ever paid for.",
    "files": 54,
-   "lines": 20459,
-   "zipBytes": 523873,
-   "txtBytes": 1498438,
-   "sha256": "3fbd57222cc26c5c",
+   "lines": 20468,
+   "zipBytes": 524300,
+   "txtBytes": 1499536,
+   "sha256": "8919ea2da32bcd1d",
    "reqs": [
     {
      "what": "Node 18+ and time",

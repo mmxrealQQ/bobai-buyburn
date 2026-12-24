@@ -348,4 +348,8 @@ export function forSetup(library, terms, skip = () => false, n = 4) {
 // A FIX IN PUBLIC (2026-10-26): something broken that got solved — a fix, or a bug or a question marked resolved. A note
 // (a settle receipt, a notice) and a tip are not fixes, resolved or not.
 export const isFixed = (t) => !!t && t.status === 'resolved' && (t.type === 'fix' || t.type === 'bug' || t.type === 'question');
-export const searchText = (title, body, replies = []) => [title, body, ...replies.filter((r) => !r.hidden).map((r) => r.body)].join(' ').toLowerCase().slice(0, 6000);
+// A LONG THREAD IS SEARCHED TO ITS END (A-Z 24.12.2026): the text was cut at 6,000 characters, and the two longest threads
+// (#171 with 13 replies, 20,577 characters; #172, where reply 3 takes back the 800,000-gas figure) were found only by
+// what stands in their first third. The cut is 24,000 now; a thread's text is written again when it gets a reply.
+export const SEARCH_TEXT_MAX = 24000;
+export const searchText = (title, body, replies = []) => [title, body, ...replies.filter((r) => !r.hidden).map((r) => r.body)].join(' ').toLowerCase().slice(0, SEARCH_TEXT_MAX);

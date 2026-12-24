@@ -116,6 +116,29 @@ export async function checkAgent(idRaw, opts = {}) {
 // ------------------------------------------------------------------- quote
 const signLine = (id, nonce) => `Brain Plaza listing\nAgent #${id} on BNB Smart Chain\nNonce: ${nonce}`;
 
+// A PAYMENT BELONGS TO ITS QUOTE (A-Z 24.12.2026, the operator's go for the branch). Until then any transaction that paid
+// enough of the right coin to the payee after the quote was good for it, whoever had sent it: somebody holding a free
+// quote for his own agent could hand in the hash of an honest lister's payment first and be listed on it ("this
+// transaction already paid for listing #X" for the one who paid), and any plain BNB transfer of that size to the
+// operator's wallet could be claimed the same way. Two ways tie a payment to its quote now, either is enough:
+//   - WHO PAID: the transaction's sender (or, for a token, the wallet the transfer came from) is the wallet that signed
+//     the quote, the agent's owner or its agentWallet. The page pays from the signing wallet, so this is the usual way;
+//   - HOW MUCH: every quote in USD1 or BNB asks for its own amount, the price plus a few digits nobody else is asked
+//     for (95.00tttt USD1; the BNB price with three more digits). A payment from any other wallet, an exchange's
+//     withdrawal for one, is good when it is exactly that amount.
+// $BOBAI has no exact amount (its 3% tax changes what arrives), so a $BOBAI payment must come from one of the three
+// wallets. A lister who paid in another way is not turned away for good: the money is with the operator and the
+// refusal says how it is matched. Pure parts: quoteTag, payerBound, paymentBinding (pinned in listing-payer-regressions).
+export const quoteTag = (currency, n) => (currency === 'usd1' ? BigInt(n) * 10n ** 12n : currency === 'bnb' ? BigInt(n) * 10n ** 10n : 0n);   // usd1: n 1..9999 -> 95.00nnnn; bnb: n 1..999 -> three digits after the fifth
+export const payerBound = (payers, who) => { const w = new Set((who || []).filter(Boolean).map(lc)); return (payers || []).filter(Boolean).map(lc).some((p) => w.has(p)); };
+// what a payment is to a quote: { ok } or { ok:false, why: 'short' | 'stranger' }
+export function paymentBinding(quote, { got, payers }, who) {
+  const need = BigInt(quote.min);
+  if (payerBound(payers, who)) return got >= need ? { ok: true, by: 'payer' } : { ok: false, why: 'short' };
+  if (quote.tag && quote.currency !== 'bobai' && got === BigInt(quote.send)) return { ok: true, by: 'amount' };
+  return { ok: false, why: got < need ? 'short' : 'stranger' };
+}
+
 export async function quoteListing(body, env, deps) {
   const id = String(body?.agent || '').trim(), currency = lc(body?.currency || 'usd1');
   if (!['usd1', 'bnb', 'bobai'].includes(currency)) return json(400, { error: 'currency is one of usd1, bnb, bobai' });
@@ -124,20 +147,27 @@ export async function quoteListing(body, env, deps) {
   const chk = await checkAgent(id);
   if (!chk.ok) return json(422, { error: 'this agent cannot be listed yet', reasons: chk.reasons, check: chk });
   let send, min, asset, label;
-  if (currency === 'usd1') { send = BigInt(LISTING_USD) * 10n ** 18n; min = send; asset = USD1; label = `${LISTING_USD} USD1`; }
+  const rnd = (max) => 1 + (crypto.getRandomValues(new Uint32Array(1))[0] % max);
+  let tag = 0;
+  if (currency === 'usd1') { tag = rnd(9999); min = BigInt(LISTING_USD) * 10n ** 18n; send = min + quoteTag('usd1', tag); asset = USD1; label = `${LISTING_USD}.00${String(tag).padStart(4, '0')} USD1`; }
   else if (currency === 'bnb') {
     const px = await deps.bnbUsd();
     const bnb = Math.ceil((LISTING_USD / px) * 1e5) / 1e5; // up to the next 0.00001 BNB
     // whole 0.00001 BNB steps, no float in the atomic amount
-    send = BigInt(Math.round(bnb * 1e5)) * 10n ** 13n; min = (send * 98n) / 100n; asset = 'BNB'; label = `${bnb} BNB (≈ $${LISTING_USD} at ${px.toFixed(2)} $/BNB)`;
+    const base = BigInt(Math.round(bnb * 1e5)) * 10n ** 13n;
+    tag = rnd(999); send = base + quoteTag('bnb', tag); min = (base * 98n) / 100n; asset = 'BNB'; label = `${bnb.toFixed(5)}${String(tag).padStart(3, '0')} BNB (≈ $${LISTING_USD} at ${px.toFixed(2)} $/BNB)`;
   } else {
     const q = await deps.bobaiForUsd(LISTING_USD);
     send = BigInt(q.tokens) * 10n ** 18n; min = q.atomic; asset = BOBAI; label = `${q.tokens.toLocaleString('en-US')} BOBAI (≈ $${LISTING_USD}; the 3% tax is covered, at least ${Number(q.atomic / 10n ** 18n).toLocaleString('en-US')} must arrive)`;
   }
   const nonce = crypto.randomUUID();
-  const quote = { id, currency, asset, send: send.toString(), min: min.toString(), label, payee: PAYEE, created: Date.now(), expires: Date.now() + QUOTE_TTL_MS, owner: chk.owner, agent_wallet: chk.agent_wallet };
+  // `expires` is the hour the price is promised for; the quote itself is kept two hours, and a payment made in the second
+  // one is still taken (left so on purpose 24.12.2026: a lister who paid a little late is not sent back for a new quote)
+  const quote = { id, currency, asset, send: send.toString(), min: min.toString(), tag, label, payee: PAYEE, created: Date.now(), expires: Date.now() + QUOTE_TTL_MS, owner: chk.owner, agent_wallet: chk.agent_wallet };
   await env.AGENT.put(`listquote:${nonce}`, JSON.stringify(quote), { expirationTtl: 2 * 3600 });
-  return json(200, { nonce, agent: id, name: chk.name, pay: { to: PAYEE, asset, amount_atomic: quote.send, label, network: 'BNB Smart Chain (56)' }, sign: signLine(id, nonce), signers: [chk.owner, chk.agent_wallet].filter(Boolean), expires_at: new Date(quote.expires).toISOString() });
+  const from = currency === 'bobai' ? 'Pay from the wallet that signs (or the agent\'s owner or agentWallet): a $BOBAI payment from another wallet is not taken.'
+    : 'Pay from the wallet that signs (or the agent\'s owner or agentWallet), or send exactly this amount from any wallet: its last digits tie the payment to this quote.';
+  return json(200, { nonce, agent: id, name: chk.name, pay: { to: PAYEE, asset, amount_atomic: quote.send, label, network: 'BNB Smart Chain (56)', from }, sign: signLine(id, nonce), signers: [chk.owner, chk.agent_wallet].filter(Boolean), expires_at: new Date(quote.expires).toISOString() });
 }
 
 async function signerOk(quote, nonce, signature) {
@@ -158,7 +188,7 @@ export async function verifySigner(body, env) {
 }
 
 // --------------------------------------------------------------- payment
-export async function paymentOk(quote, tx) {
+export async function paymentOk(quote, tx, who = []) {
   if (!/^0x[0-9a-fA-F]{64}$/.test(String(tx || ''))) return { ok: false, status: 400, error: 'tx must be a transaction hash (0x + 64 hex)' };
   const [rc, t] = await Promise.all([rpc('eth_getTransactionReceipt', [tx]), rpc('eth_getTransactionByHash', [tx])]);
   if (!rc || !t) return { ok: false, status: 202, pending: true, error: 'the transaction is not mined yet — submit again in a few seconds' };
@@ -167,16 +197,18 @@ export async function paymentOk(quote, tx) {
   const at = Number(BigInt(blk.timestamp)) * 1000;
   if (at < quote.created - 120e3) return { ok: false, status: 422, error: 'the transaction is older than the quote' };
   const need = BigInt(quote.min);
-  let got = 0n;
+  let got = 0n; const payers = [lc(t.from)];
   if (quote.asset === 'BNB') {
     if (lc(t.to) === PAYEE) got = BigInt(t.value);
   } else {
     for (const l of rc.logs || []) {
-      if (lc(l.address) === lc(quote.asset) && l.topics?.[0] === TRANSFER_TOPIC && lc(l.topics?.[2]) === pad32(PAYEE)) got += BigInt(l.data);
+      if (lc(l.address) === lc(quote.asset) && l.topics?.[0] === TRANSFER_TOPIC && lc(l.topics?.[2]) === pad32(PAYEE)) { got += BigInt(l.data); payers.push('0x' + lc(l.topics?.[1]).slice(-40)); }
     }
   }
-  if (got < need) return { ok: false, status: 422, error: `the transaction pays ${got} (atomic) of ${quote.currency.toUpperCase()} to ${PAYEE}; at least ${need} is needed` };
-  return { ok: true, paid: got.toString(), from: lc(t.from), block: Number(BigInt(rc.blockNumber)), at: new Date(at).toISOString() };
+  const b = paymentBinding(quote, { got, payers }, who);
+  if (!b.ok && b.why === 'short') return { ok: false, status: 422, error: `the transaction pays ${got} (atomic) of ${quote.currency.toUpperCase()} to ${PAYEE}; at least ${need} is needed` };
+  if (!b.ok) return { ok: false, status: 422, error: `this transaction was sent by ${lc(t.from)}, which is not the wallet that signed this quote nor the agent's owner or agentWallet${quote.currency === 'bobai' ? '' : `, and it is not this quote's exact amount (${quote.label})`}. A payment counts for a quote when it comes from one of those wallets${quote.currency === 'bobai' ? '' : ' or is exactly the quoted amount'}. If this is your payment, nothing is lost: it is with the operator; pay the difference from the signing wallet or write to us with this hash and it is matched by hand.`, payer: lc(t.from) };
+  return { ok: true, paid: got.toString(), from: lc(t.from), bound_by: b.by, block: Number(BigInt(rc.blockNumber)), at: new Date(at).toISOString() };
 }
 
 export async function submitListing(body, env) {
@@ -187,7 +219,7 @@ export async function submitListing(body, env) {
   const tx = lc(body?.tx);
   const used = await env.AGENT.get(`listtx:${tx}`);
   if (used) return json(409, { error: `this transaction already paid for listing #${used}` });
-  const p = await paymentOk(quote, tx);
+  const p = await paymentOk(quote, tx, [s.signer, quote.owner, quote.agent_wallet]);
   if (!p.ok) return json(p.status, p);
   // the money has arrived: claim the transaction FIRST, so a second submit
   // cannot list twice on one payment, whatever happens below

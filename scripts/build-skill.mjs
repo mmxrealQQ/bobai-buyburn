@@ -93,7 +93,7 @@ for (const name of SKILLS) {
   const members = fs.readdirSync(path.join(OUT_DIR, '.stage', name)).sort();
   const plain = `${name}.tar`;
   execFileSync('tar', [
-    '--sort=name', '--mtime=@0', '--owner=0', '--group=0', '--numeric-owner',
+    '--sort=name', '--mtime=@315619200', '--owner=0',   // 1980-01-02: FAT and exFAT cannot hold 1970, tar ended with "Cannot utime" and a failing exit code there (A-Z 24.12.2026) '--group=0', '--numeric-owner',
     '-cf', plain, '-C', path.join('.stage', name), ...members,
   ], { cwd: OUT_DIR, stdio: 'inherit' });
   fs.writeFileSync(tar, zlib.gzipSync(fs.readFileSync(path.join(OUT_DIR, plain)), { level: 9 }));

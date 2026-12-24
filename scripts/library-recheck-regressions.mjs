@@ -72,6 +72,10 @@ ok('PUT and DELETE are never sent', parseCurl('curl -s -X PUT https://a.b -d x')
   A = answers([{ body: 'x', status: 429 }, { body: pad('12') }]); const r2 = await recheckOne(T89, A.f, { retryPauseMs: 0, ours: () => true }); ok('a 429, then the answer on the second ask: same', r2.verdict === 'same' && A.seen.length === 2, JSON.stringify(r2));
   // the review of 11.12.: after a failed first read, ONE differing answer stood as "changed"
   A = answers([{ body: 'x', status: 429 }, { body: pad('6') }, { body: pad('12') }]); const r3 = await recheckOne(T89, A.f, { retryPauseMs: 0, ours: () => true }); ok('a 429, a differing answer, then the right one: same (a difference is asked twice, always)', r3.verdict === 'same' && A.seen.length === 3, JSON.stringify(r3));
+  // A-Z 24.12.2026: a busy node is asked a third time, after a longer pause, before the entry stands as failed
+  A = answers([{ body: 'x', status: 429 }, { body: 'x', status: 429 }, { body: pad('12') }]); { const r4 = await recheckOne(T89, A.f, { retryPauseMs: 0, ours: () => true }); ok('a 429 twice, then the answer on the third ask: same', r4.verdict === 'same' && A.seen.length === 3, JSON.stringify(r4)); }
+  A = answers([{ body: 'x', status: 429 }, { body: 'x', status: 403 }, { body: 'x', status: 429 }]); { const r5 = await recheckOne(T89, A.f, { retryPauseMs: 0, ours: () => true }); ok('three refusals: failed, after three asks and no more', r5.verdict === 'failed' && A.seen.length === 3, JSON.stringify(r5)); }
+  { const t0 = Date.now(); A = answers([{ body: 'x', status: 429 }, { body: 'x', status: 429 }, { body: pad('12') }]); await recheckOne(T89, A.f, { retryPauseMs: 30, ours: () => true }); const ms = Date.now() - t0; ok('the third ask waits six times the first pause', ms >= 200 && ms < 1500, ms + ' ms'); }
   A = answers([{ body: 'x', status: 429 }, { body: pad('6') }, { body: pad('6') }]); ok('a 429, then the difference twice: changed', (await recheckOne(T89, A.f, { retryPauseMs: 0, ours: () => true })).verdict === 'changed' && A.seen.length === 3);
   A = answers([{ body: 'x', status: 503 }]); ok('HTTP 503: failed', (await recheckOne(T89, A.f, { retryPauseMs: 0, ours: () => true })).verdict === 'failed');
   const { record } = await recheckLibrary([T89, { id: 5, title: 'hidden', hidden: true, body: '' }, { id: 6, title: 'no check', body: '' }], answers([{ body: pad('12') }]).f, { method: 'test', retryPauseMs: 0, ours: () => true });
@@ -86,6 +90,9 @@ ok('PUT and DELETE are never sent', parseCurl('curl -s -X PUT https://a.b -d x')
   ok('look claims nothing', !/re-check/.test(e[3].dated || ''), e[3].dated);
   const md = lessonsMarkdown([T(1), T(2), T(3)], rc);
   ok('the head says how many hold and how many differ, with the record', /1 lessons hold exactly as written, 1 differ/.test(md) && md.includes('api-library-recheck.json'));
+  ok('with nothing unanswered the head does not mention it', !/got no answer/.test(md));
+  const md3 = lessonsMarkdown([T(1), T(2), T(3)], { ...rc, counts: { same: 1, changed: 0, failed: 3 } }), md1 = lessonsMarkdown([T(1)], { ...rc, counts: { same: 1, failed: 1 } });
+  ok('the head says how many got no answer (A-Z 24.12.: three 429/403 stood unsaid under "every check … was run again")', /none differs, 3 got no answer from their node that day/.test(md3) && /1 got no answer from its node that day/.test(md1), md3.split('\n').find((l) => /Re-checked/.test(l)));
   ok('without a re-check the list stands as before', !/re-check/i.test(lessonsMarkdown([T(1)]))); }
 
 console.log(fails ? `\n${fails} FAILED` : '\nlibrary-recheck: all pins hold');

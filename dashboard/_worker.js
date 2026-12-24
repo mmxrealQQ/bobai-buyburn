@@ -1476,7 +1476,7 @@ async function runTool(rawName, args, caller = {}) {
       return {
         highest_id: live?.highest_id ?? null,
         last_checked_at: live?.last_checked_at ?? null,
-        highest_id_checked_at: live?.high_water_checked_at ?? null,
+        ...(live?.high_water_checked_at ? { highest_id_checked_at: live.high_water_checked_at } : {}),   // only when the run recorded it (A-Z 24.12.: it stood as null beside a filled last_checked_at)
         note: `The figures below are the full scan of ${String(j.measured_at || '?').slice(0, 10)} (measured_at, registered_ids). highest_id and last_checked_at are the live high-water mark of the registry, read again every few hours; the two differ by the registrations since the scan.`,
         registered_ids: j.registered_ids,
         registrations_that_parse: j.registrations?.parses,
@@ -3603,6 +3603,14 @@ function langLayer(res, enPath, search, ar, dict, embedded) {
   if (!ar) return rw.transform(res);
   const T = (s) => { const v = translate(dict, s); return typeof v === 'string' ? v : null; };
   let skip = 0, buf = '', ldBuf = '';
+  const faqQ = []; let fq = null, fpart = '';
+  const faqPiece = (into) => ({ text(t) {
+    fpart += t.text; if (!t.lastInTextNode) return;
+    const whole = decodeHtml(fpart); fpart = ''; if (!fq) return;
+    const v = /[A-Za-z]{2}/.test(whole) ? translate(dict, whole) : null;
+    if (v === undefined) fq.miss = true;
+    fq[into] += typeof v === 'string' ? v : whole;
+  } });
   // an element without an end tag (<input translate="no">, 2026-12-13 A-Z: /ar/agent-id stopped at its name field, the
   // throw ended the stream) has no text to skip: only an element that can close is counted
   const deep = { element(e) { if (e.selfClosing || e.canHaveContent === false) return; try { e.onEndTag(() => { skip--; }); skip++; } catch { /* no end tag */ } } };
@@ -3642,10 +3650,10 @@ function langLayer(res, enPath, search, ar, dict, embedded) {
         const keep = (o) => {
           if (Array.isArray(o)) return o.map(keep).filter((x) => x !== null);
           if (!o || typeof o !== 'object') return o;
-          if (o['@type'] === 'FAQPage' && Array.isArray(o.mainEntity)) {
-            const me = o.mainEntity.filter((q) => { const a = q && q.acceptedAnswer && q.acceptedAnswer.text; return !a || !!T(a); });
-            return me.length ? { ...o, mainEntity: me, inLanguage: 'ar' } : null;
-          }
+          // the FAQ's structured data is written from the Arabic page itself, at its end (faqLd below, A-Z 24.12.2026): an
+          // answer here is one long English string, and the dictionary holds the page's texts piece by piece, so not one of
+          // the 21 answers had an entry and /ar/faq, /ar/ and /ar/classic went out with no FAQ data at all
+          if (o['@type'] === 'FAQPage' && Array.isArray(o.mainEntity)) return null;
           if (o['@graph']) return { ...o, '@graph': keep(o['@graph']) };
           return o['@context'] || o['@type'] ? { ...o, inLanguage: 'ar' } : o;
         };
@@ -3654,6 +3662,14 @@ function langLayer(res, enPath, search, ar, dict, embedded) {
       } catch { out = src; }
       t.replace(out, { html: true });
     } })
+    // THE FAQ'S STRUCTURED DATA FROM THE ARABIC PAGE (A-Z 24.12.2026): each question and its answer are put together from the
+    // same pieces the reader sees translated (the text between the links, each link's words), and the FAQPage is written
+    // before </body>. A question with one piece that has no Arabic entry is left out: no half-Arabic answer for a search
+    // engine (the rule of 13.12.). The marks that keep a figure left-to-right on the page are not part of the data.
+    .on('details.faq-item', { element() { fq = { q: '', a: '', miss: false }; faqQ.push(fq); } })
+    .on('details.faq-item > summary', faqPiece('q'))
+    .on('details.faq-item .faq-body', faqPiece('a'))
+    .on('body', { element(e) { e.onEndTag((end) => { const ld = faqLd(faqQ); if (ld) end.before(`<script type="application/ld+json">${ld}</script>`, { html: true }); }); } })
     .onDocument({ text(t) {
       if (skip > 0) { buf = ''; return; }
       buf += t.text;
@@ -3663,6 +3679,13 @@ function langLayer(res, enPath, search, ar, dict, embedded) {
       t.replace(out != null ? escapeHtml(out) : whole, { html: true });
     } });
   return rw.transform(res);
+}
+// the FAQPage of an Arabic page, from the questions collected while it streamed; null when none is whole
+export function faqLd(list) {
+  const clean = (x) => String(x || '').replace(/[\u2066-\u2069\u25BE]/g, '').replace(/\s+/g, ' ').trim();
+  const me = (list || []).filter((q) => q && !q.miss).map((q) => ({ q: clean(q.q), a: clean(q.a) })).filter((q) => q.q && q.a)
+    .map((q) => ({ '@type': 'Question', name: q.q, acceptedAnswer: { '@type': 'Answer', text: q.a } }));
+  return me.length ? JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage', inLanguage: 'ar', mainEntity: me }).replace(/</g, '\\u003c') : null;
 }
 // the builder sheet's folder in the build (see the /builder route); the deploy writes the real name here, never the repo
 const BUILDER_DIR = '__BUILDER_DIR__';

@@ -18,7 +18,7 @@
 //         scripts/library-block.html — the markup for the homepage section
 
 import {readFileSync, writeFileSync, readdirSync, statSync, mkdirSync, rmSync, existsSync} from 'node:fs';
-import {join, relative, dirname} from 'node:path';
+import {join, relative, dirname, resolve, basename} from 'node:path';
 import {deflateRawSync} from 'node:zlib';
 import {createHash} from 'node:crypto';
 
@@ -364,6 +364,8 @@ Included: the worker, the kit, our own theme as a worked example, and the pins.`
   {
     group: 'apps',
     slug: 'brainscreener',
+    // the questionnaires are other people's work (A-Z 24.12.2026: the bundle said "MIT licensed" over all of it)
+    licence: 'MIT covers the code. The questionnaire texts (the items of each instrument) stay under their authors\' terms, cited in each *-data.js file.',
     title: 'brainScreener',
     tagline: 'Thirteen self-tests. No accounts, no tracking, no backend.',
     about: `ADHD, IQ, depression, anxiety, trauma, personality and more — each an
@@ -491,6 +493,37 @@ function walk(abs, exts, acc = []) {
   return acc;
 }
 
+// A BUNDLE CARRIES WHAT ITS FILES IMPORT (A-Z 24.12.2026). The page says a bundle is "packaged so someone who is not us
+// can read it and run it", and seven of seventeen stopped at their first line: buyback-bot.js requires
+// ./shared/tax-owed.js, the worker's entry imports sixteen files beside it, and the entries list named none of them.
+// Every relative import, export-from, import() and require() of a bundled script is followed, and the file it names
+// joins the bundle (and is followed in turn). What cannot join (too large, a lock or secrets file, outside the
+// repository) is named in the README under "What is NOT in here", so a reader knows before running.
+// Pinned in scripts/library-imports-regressions.mjs.
+export const IMPORT_RE = /(?:\bimport\s+(?:[^'"()]*?\sfrom\s+)?|\bexport\s+[^'"]*?\sfrom\s+|\bimport\s*\(\s*|\brequire\s*\(\s*)(['"])(\.{1,2}\/[^'"\n]+)\1/g;
+export function followImports(files, {root = ROOT, read = (p) => readFileSync(p, 'utf8'), isFile = (p) => existsSync(p) && statSync(p).isFile(), size = (p) => statSync(p).size} = {}) {
+  const have = new Set(files), queue = [...files], left = [];
+  while (queue.length) {
+    const abs = queue.pop();
+    if (!/\.(m?js|cjs)$/i.test(abs)) continue;
+    let src; try { src = read(abs); } catch { continue; }
+    for (const m of src.matchAll(IMPORT_RE)) {
+      const base = resolve(dirname(abs), m[2].replace(/[?#].*$/, ''));   // a browser import carries its version: ./scanner-chain.js?v=45
+      const hit = [base, base + '.js', base + '.mjs', base + '.cjs', join(base, 'index.js')].find(isFile);
+      if (!hit || have.has(hit)) continue;
+      have.add(hit);
+      const rel = relative(root, hit).replace(/\\/g, '/'), name = basename(hit);
+      if (rel.split('/').includes('node_modules')) continue;
+      const why = rel.startsWith('..') ? 'outside the repository'
+        : (SKIP_FILE.has(name) || name.startsWith('.env') || name.endsWith('.dev.vars')) ? 'a lock or secrets file'
+        : size(hit) > MAX_FILE ? 'too large for a bundle' : '';
+      if (why) { left.push({path: rel, why, from: relative(root, abs).replace(/\\/g, '/')}); continue; }
+      files.push(hit); queue.push(hit);
+    }
+  }
+  return left;
+}
+
 function collect(bundle) {
   const exts = bundle.exts || TEXT_EXT;
   const files = [];
@@ -505,6 +538,9 @@ function collect(bundle) {
   // back LF regardless of what was served, so a CRLF file rendered in the viewer
   // no longer matches its own source, and the line count printed on the page no
   // longer matches the one printed in the viewer.
+  const named = new Set(files);
+  bundle.leftOut = followImports(files);
+  bundle.followed = files.filter((p) => !named.has(p)).length;
   return [...new Set(files)].sort().map(abs => ({
     path: relative(ROOT, abs).replace(/\\/g, '/'),
     body: readFileSync(abs, 'utf8').replace(/\r\n/g, '\n').replace(/\n+$/, ''),
@@ -793,7 +829,7 @@ ${files.map(f => '- `' + f.path + '`  (' + f.body.split('\n').length + ' lines)'
 
 ## What is NOT in here
 
-No private keys, no API tokens, no bot tokens, no wallet files. Every secret is
+${(b.leftOut || []).length ? 'Files this code imports that are not part of the bundle:\n\n' + b.leftOut.map(l => '- `' + l.path + '`  (' + l.why + '; imported by `' + l.from + '`)').join('\n') + '\n\n' : ''}No private keys, no API tokens, no bot tokens, no wallet files. Every secret is
 supplied at runtime through the environment — in the Cloudflare workers via
 \`wrangler secret put\`, locally via a \`.env\` file you create yourself. The
 config files name the variables and nothing more.
@@ -811,7 +847,7 @@ Brain On BNB AI — https://brainonbnb.com
 This bundle: ${SITE}/${b.slug}.zip
 The same files as one text file, for handing to an AI: ${SITE}/${b.slug}.txt
 
-Built by AI, start to finish. MIT licensed — see LICENSE.
+Built by AI, start to finish. ${b.licence || 'MIT licensed — see LICENSE.'}
 `;
 }
 
@@ -825,7 +861,7 @@ function flatten(b, files) {
 # Everything else:   ${SITE}/index.txt
 #
 # No secrets are present: they are supplied at runtime through the environment.
-# MIT licensed.
+# ${b.licence || 'MIT licensed.'}
 
 `;
   return head + files.map(f =>
@@ -841,6 +877,7 @@ for (const b of BUNDLES) {
   const files = src.map(f => ({path: f.path, body: redact(f.body)}));
   for (const f of files) problems.push(...scan(f.path, f.body));
   built.push({b, files});
+  if (b.followed || b.leftOut.length) console.log(`  ${b.slug}: ${b.followed} imported file(s) joined${b.leftOut.length ? ', left out: ' + b.leftOut.map(l => l.path + ' (' + l.why + ')').join(', ') : ''}`);
 }
 
 if (problems.length) {

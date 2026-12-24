@@ -35,7 +35,7 @@ import { parseAbi, formatEther, formatUnits, parseEther, parseUnits, encodeFunct
 import {
   refuseCollect, refuseSweep, sweepable, refuseIncrease, refuseRebalance, refuseRelocate, splitFees, resetForward, reserveCollect, widthClassOf, rangeLeft, ONE_SIDED_GAP_TICKS, pickWidth, ladderDecision, ladderHeal, resumeSide,
   GAS_RESERVE_BNB, MAX_SWEEP_USD, INCREASE_GAS_BUDGET_BNB, MIN_INCREASE_BNB, FEE_SHARE_KEPT_PCT, V2_SWAP_FEE_PCT,
-  MIN_GAS_BNB,
+  MIN_GAS_BNB, sweepFloorBnb, SWEEP_GAS_UNITS,
 } from './lp-guards.js';
 
 export const ADDR = {
@@ -683,7 +683,9 @@ export async function planSweep(pub, source, feed = null) {
     bobaiOut = (await read(pub, ADDR.V2_ROUTER, ABI.ROUTER, 'getAmountsOut', [amount, [source.token, ADDR.WBNB, ADDR.BOBAI]]))[2];
     impliedUsd = (bn(bnbOut) * bnbUsd) / Number(formatUnits(amount, source.decimals));
   }
-  const state = { symbol: source.symbol, balance: Number(formatUnits(amount, source.decimals)), kept: Number(formatUnits(balance < keepRaw ? balance : keepRaw, source.decimals)), bnbEquivalent: bn(bnbOut), gasBnb: bn(gasBal), bnbUsd, feedAgeS, impliedUsd };
+  // what a sweep's gas costs today, for the floor (lp-guards.js sweepFloorBnb); unread = the fixed floor stands
+  const gasCostBnb = await pub.getGasPrice().then((g) => bn((g * GAS_BUMP_PLAIN / 10n < 50_000_000n ? 50_000_000n : g * GAS_BUMP_PLAIN / 10n) * BigInt(SWEEP_GAS_UNITS))).catch(() => null);
+  const state = { gasCostBnb, symbol: source.symbol, balance: Number(formatUnits(amount, source.decimals)), kept: Number(formatUnits(balance < keepRaw ? balance : keepRaw, source.decimals)), bnbEquivalent: bn(bnbOut), gasBnb: bn(gasBal), bnbUsd, feedAgeS, impliedUsd };
   return {
     step: 'sweep', source, state, no: refuseSweep(state), amount, bnbOut, bobaiOut,
     summary: {
@@ -691,6 +693,7 @@ export async function planSweep(pub, source, feed = null) {
       balance: Number(formatUnits(balance, source.decimals)), kept: state.kept, sweeping: Number(formatUnits(amount, source.decimals)),
       bnb_equivalent: state.bnbEquivalent, implied_usd: impliedUsd == null ? null : Number(impliedUsd.toFixed(4)),
       capped: balance > keepRaw + capRaw, wallet_bnb: state.gasBnb,
+      floor_bnb: Number(sweepFloorBnb(state).toFixed(6)), gas_of_a_sweep_bnb: gasCostBnb == null ? null : Number(gasCostBnb.toFixed(8)),
     },
   };
 }

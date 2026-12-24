@@ -37,7 +37,7 @@ import {
 } from '../shared/lp-agent.js';
 import {
   refuseCollect, refuseSweep, sweepable, refuseIncrease, refuseRebalance, refuseRelocate, HOME_POOL, rebalanceWait, depositForcesReset, DEPOSIT_RESET_SHARE, RESET_AFTER_HOURS,
-  GAS_RESERVE_BNB, MIN_GAS_BNB, MIN_COLLECT_BNB, MIN_SWEEP_BNB, MIN_INCREASE_BNB, MIN_REBALANCE_BNB,
+  GAS_RESERVE_BNB, MIN_GAS_BNB, MIN_COLLECT_BNB, MIN_SWEEP_BNB, MIN_INCREASE_BNB, MIN_REBALANCE_BNB, sweepFloorBnb, SWEEP_GAS_UNITS, SWEEP_MAX_GAS_SHARE, MIN_SWEEP_USD, SWEEP_FLOOR_WORDS,
   splitFees, FEE_SHARE_KEPT_PCT, resetForward, MIN_RESET_FORWARD_BNB, reserveCollect, RESERVE_COLLECT_MIN_BNB,
   widthUpgrade, widthClassOf, rangeLeft, RANGE_LEFT_TICKS, ONE_SIDED_GAP_TICKS, pickWidth, WIDTH_FLOOR_PCT, WIDTH_UPGRADE_ENABLED, ladderDecision, LADDER_GATE, ladderActive, ladderHeal, resumeSide, ladderActsInWatch,
 } from '../shared/lp-guards.js';
@@ -388,6 +388,27 @@ if (SELF) {
   check('five dollars of USD1 on a wallet with gas', refuseSweep(healthySweep), false);
   check('the same in $U', refuseSweep({ ...healthySweep, symbol: '$U' }), false);
   check('a plan stage with no quote yet', refuseSweep({ ...healthySweep, impliedUsd: null }), false);
+  // THE FLOOR FOLLOWS THE GAS (A-Z 24.12.2026): what a sweep's gas costs at 0.05 gwei and at 1 gwei
+  const gasAt = (gwei) => SWEEP_GAS_UNITS * gwei * 1e-9, low = gasAt(0.05), high = gasAt(1);
+  is('gas of a sweep at 0.05 gwei is about two hundred-thousandths of a BNB', near(low, 0.0000225, 1e-9));
+  is('at 0.05 gwei and 700 $/BNB the floor is the half dollar (0.000714 BNB), not the gas', near(sweepFloorBnb({ gasCostBnb: low, bnbUsd: 700 }), 0.5 / 700, 1e-9));
+  is('at 1 gwei the floor is twenty times the gas (0.009 BNB): dearer gas, higher floor', near(sweepFloorBnb({ gasCostBnb: high, bnbUsd: 700 }), high / SWEEP_MAX_GAS_SHARE, 1e-12) && sweepFloorBnb({ gasCostBnb: high, bnbUsd: 700 }) > MIN_SWEEP_BNB);
+  is('the gas price not read: the old fixed floor stands', sweepFloorBnb({ bnbUsd: 700 }) === MIN_SWEEP_BNB && sweepFloorBnb({ gasCostBnb: null, bnbUsd: 700 }) === MIN_SWEEP_BNB && sweepFloorBnb({ gasCostBnb: 0, bnbUsd: 700 }) === MIN_SWEEP_BNB && sweepFloorBnb() === MIN_SWEEP_BNB);
+  is('no BNB price: the fixed floor too', sweepFloorBnb({ gasCostBnb: low, bnbUsd: 0 }) === MIN_SWEEP_BNB);
+  // the three balances that waited on 24.12.: 1.2 USD1, 1.7 $U, 0.1 USDC at about 700 $/BNB
+  const cheap = { ...healthySweep, gasCostBnb: low };
+  check('1.2 USD1 at 0.05 gwei is swept (it waited under 0.004 BNB since 21 Oct)', refuseSweep({ ...cheap, balance: 1.2, bnbEquivalent: 1.2 / 700 }), false);
+  check('1.7 $U at 0.05 gwei is swept', refuseSweep({ ...cheap, symbol: '$U', balance: 1.7, bnbEquivalent: 1.7 / 700 }), false);
+  check('0.1 USDC stays: under the half dollar', refuseSweep({ ...cheap, symbol: 'USDC', balance: 0.1, bnbEquivalent: 0.1 / 700 }), true);
+  check('0.49 USD1 stays, 0.51 goes', refuseSweep({ ...cheap, balance: 0.49, bnbEquivalent: 0.49 / 700 }), true);
+  check('… 0.51 goes', refuseSweep({ ...cheap, balance: 0.51, bnbEquivalent: 0.51 / 700 }), false);
+  check('the same 1.2 USD1 with no gas price read stays, as before the change', refuseSweep({ ...healthySweep, balance: 1.2, bnbEquivalent: 1.2 / 700 }), true);
+  check('at 1 gwei five dollars stay (gas would be over 5 % of it)', refuseSweep({ ...healthySweep, gasCostBnb: high, balance: 5, bnbEquivalent: 5 / 700 }), true);
+  check('at 1 gwei seven dollars go', refuseSweep({ ...healthySweep, gasCostBnb: high, balance: 7, bnbEquivalent: 7 / 700 }), false);
+  is('gas is never more than 5 % of a sweep the floor lets through', [0.05, 0.1, 0.3, 1, 3].every((g) => gasAt(g) / sweepFloorBnb({ gasCostBnb: gasAt(g), bnbUsd: 700 }) <= SWEEP_MAX_GAS_SHARE + 1e-12));
+  is('the refusal names the floor of the day and why', /below the 0\.000714 BNB floor \(20 times the gas of a sweep today, and never under \$0\.50\)/.test(refuseSweep({ ...cheap, balance: 0.1, bnbEquivalent: 0.1 / 700 })) && /the fixed floor: the gas price was not read/.test(refuseSweep({ ...healthySweep, balance: 0.5, bnbEquivalent: 0.0007 })));
+  is('the other refusals still come first (no gas on the wallet, a stale feed, a route off a dollar)', /not enough gas/.test(refuseSweep({ ...cheap, gasBnb: 0.0001 })) && /min old/.test(refuseSweep({ ...cheap, feedAgeS: 7200 })) && /outside 0\.90/.test(refuseSweep({ ...cheap, impliedUsd: 0.5 })));
+  is('the rule in words says twenty times and the half dollar', SWEEP_FLOOR_WORDS === 'worth at least 20 times the gas of the split and at least $0.50' && MIN_SWEEP_USD === 0.5);
   // the reserve a source keeps for its own hires (11.11.: the sweep took 0x7380's hire money, Bound refused)
   const e18 = 10n ** 18n;
   is('a balance under the reserve sweeps nothing', sweepable(33n * e18 / 10n, 4n * e18, 50n * e18) === 0n);

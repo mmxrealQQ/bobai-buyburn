@@ -2,7 +2,7 @@
 # A concentrated-liquidity range and its reserve, kept by a cron: collect, re-set, grow. No human in the loop.
 #
 # This is the complete defi-agent bundle as a single file, so it can be read in
-# one fetch. 20 files, 8121 lines.
+# one fetch. 20 files, 8164 lines.
 # Download as a zip: https://brainonbnb.com/code/defi-agent.zip
 # Everything else:   https://brainonbnb.com/code/index.txt
 #
@@ -388,7 +388,7 @@ import {
 } from '../shared/lp-agent.js';
 import {
   refuseCollect, refuseSweep, sweepable, refuseIncrease, refuseRebalance, refuseRelocate, HOME_POOL, rebalanceWait, depositForcesReset, DEPOSIT_RESET_SHARE, RESET_AFTER_HOURS,
-  GAS_RESERVE_BNB, MIN_GAS_BNB, MIN_COLLECT_BNB, MIN_SWEEP_BNB, MIN_INCREASE_BNB, MIN_REBALANCE_BNB,
+  GAS_RESERVE_BNB, MIN_GAS_BNB, MIN_COLLECT_BNB, MIN_SWEEP_BNB, MIN_INCREASE_BNB, MIN_REBALANCE_BNB, sweepFloorBnb, SWEEP_GAS_UNITS, SWEEP_MAX_GAS_SHARE, MIN_SWEEP_USD, SWEEP_FLOOR_WORDS,
   splitFees, FEE_SHARE_KEPT_PCT, resetForward, MIN_RESET_FORWARD_BNB, reserveCollect, RESERVE_COLLECT_MIN_BNB,
   widthUpgrade, widthClassOf, rangeLeft, RANGE_LEFT_TICKS, ONE_SIDED_GAP_TICKS, pickWidth, WIDTH_FLOOR_PCT, WIDTH_UPGRADE_ENABLED, ladderDecision, LADDER_GATE, ladderActive, ladderHeal, resumeSide, ladderActsInWatch,
 } from '../shared/lp-guards.js';
@@ -739,6 +739,27 @@ if (SELF) {
   check('five dollars of USD1 on a wallet with gas', refuseSweep(healthySweep), false);
   check('the same in $U', refuseSweep({ ...healthySweep, symbol: '$U' }), false);
   check('a plan stage with no quote yet', refuseSweep({ ...healthySweep, impliedUsd: null }), false);
+  // THE FLOOR FOLLOWS THE GAS (A-Z 24.12.2026): what a sweep's gas costs at 0.05 gwei and at 1 gwei
+  const gasAt = (gwei) => SWEEP_GAS_UNITS * gwei * 1e-9, low = gasAt(0.05), high = gasAt(1);
+  is('gas of a sweep at 0.05 gwei is about two hundred-thousandths of a BNB', near(low, 0.0000225, 1e-9));
+  is('at 0.05 gwei and 700 $/BNB the floor is the half dollar (0.000714 BNB), not the gas', near(sweepFloorBnb({ gasCostBnb: low, bnbUsd: 700 }), 0.5 / 700, 1e-9));
+  is('at 1 gwei the floor is twenty times the gas (0.009 BNB): dearer gas, higher floor', near(sweepFloorBnb({ gasCostBnb: high, bnbUsd: 700 }), high / SWEEP_MAX_GAS_SHARE, 1e-12) && sweepFloorBnb({ gasCostBnb: high, bnbUsd: 700 }) > MIN_SWEEP_BNB);
+  is('the gas price not read: the old fixed floor stands', sweepFloorBnb({ bnbUsd: 700 }) === MIN_SWEEP_BNB && sweepFloorBnb({ gasCostBnb: null, bnbUsd: 700 }) === MIN_SWEEP_BNB && sweepFloorBnb({ gasCostBnb: 0, bnbUsd: 700 }) === MIN_SWEEP_BNB && sweepFloorBnb() === MIN_SWEEP_BNB);
+  is('no BNB price: the fixed floor too', sweepFloorBnb({ gasCostBnb: low, bnbUsd: 0 }) === MIN_SWEEP_BNB);
+  // the three balances that waited on 24.12.: 1.2 USD1, 1.7 $U, 0.1 USDC at about 700 $/BNB
+  const cheap = { ...healthySweep, gasCostBnb: low };
+  check('1.2 USD1 at 0.05 gwei is swept (it waited under 0.004 BNB since 21 Oct)', refuseSweep({ ...cheap, balance: 1.2, bnbEquivalent: 1.2 / 700 }), false);
+  check('1.7 $U at 0.05 gwei is swept', refuseSweep({ ...cheap, symbol: '$U', balance: 1.7, bnbEquivalent: 1.7 / 700 }), false);
+  check('0.1 USDC stays: under the half dollar', refuseSweep({ ...cheap, symbol: 'USDC', balance: 0.1, bnbEquivalent: 0.1 / 700 }), true);
+  check('0.49 USD1 stays, 0.51 goes', refuseSweep({ ...cheap, balance: 0.49, bnbEquivalent: 0.49 / 700 }), true);
+  check('… 0.51 goes', refuseSweep({ ...cheap, balance: 0.51, bnbEquivalent: 0.51 / 700 }), false);
+  check('the same 1.2 USD1 with no gas price read stays, as before the change', refuseSweep({ ...healthySweep, balance: 1.2, bnbEquivalent: 1.2 / 700 }), true);
+  check('at 1 gwei five dollars stay (gas would be over 5 % of it)', refuseSweep({ ...healthySweep, gasCostBnb: high, balance: 5, bnbEquivalent: 5 / 700 }), true);
+  check('at 1 gwei seven dollars go', refuseSweep({ ...healthySweep, gasCostBnb: high, balance: 7, bnbEquivalent: 7 / 700 }), false);
+  is('gas is never more than 5 % of a sweep the floor lets through', [0.05, 0.1, 0.3, 1, 3].every((g) => gasAt(g) / sweepFloorBnb({ gasCostBnb: gasAt(g), bnbUsd: 700 }) <= SWEEP_MAX_GAS_SHARE + 1e-12));
+  is('the refusal names the floor of the day and why', /below the 0\.000714 BNB floor \(20 times the gas of a sweep today, and never under \$0\.50\)/.test(refuseSweep({ ...cheap, balance: 0.1, bnbEquivalent: 0.1 / 700 })) && /the fixed floor: the gas price was not read/.test(refuseSweep({ ...healthySweep, balance: 0.5, bnbEquivalent: 0.0007 })));
+  is('the other refusals still come first (no gas on the wallet, a stale feed, a route off a dollar)', /not enough gas/.test(refuseSweep({ ...cheap, gasBnb: 0.0001 })) && /min old/.test(refuseSweep({ ...cheap, feedAgeS: 7200 })) && /outside 0\.90/.test(refuseSweep({ ...cheap, impliedUsd: 0.5 })));
+  is('the rule in words says twenty times and the half dollar', SWEEP_FLOOR_WORDS === 'worth at least 20 times the gas of the split and at least $0.50' && MIN_SWEEP_USD === 0.5);
   // the reserve a source keeps for its own hires (11.11.: the sweep took 0x7380's hire money, Bound refused)
   const e18 = 10n ** 18n;
   is('a balance under the reserve sweeps nothing', sweepable(33n * e18 / 10n, 4n * e18, 50n * e18) === 0n);
@@ -2572,7 +2593,7 @@ import { parseAbi, formatEther, formatUnits, parseEther, parseUnits, encodeFunct
 import {
   refuseCollect, refuseSweep, sweepable, refuseIncrease, refuseRebalance, refuseRelocate, splitFees, resetForward, reserveCollect, widthClassOf, rangeLeft, ONE_SIDED_GAP_TICKS, pickWidth, ladderDecision, ladderHeal, resumeSide,
   GAS_RESERVE_BNB, MAX_SWEEP_USD, INCREASE_GAS_BUDGET_BNB, MIN_INCREASE_BNB, FEE_SHARE_KEPT_PCT, V2_SWAP_FEE_PCT,
-  MIN_GAS_BNB,
+  MIN_GAS_BNB, sweepFloorBnb, SWEEP_GAS_UNITS,
 } from './lp-guards.js';
 
 export const ADDR = {
@@ -3220,7 +3241,9 @@ export async function planSweep(pub, source, feed = null) {
     bobaiOut = (await read(pub, ADDR.V2_ROUTER, ABI.ROUTER, 'getAmountsOut', [amount, [source.token, ADDR.WBNB, ADDR.BOBAI]]))[2];
     impliedUsd = (bn(bnbOut) * bnbUsd) / Number(formatUnits(amount, source.decimals));
   }
-  const state = { symbol: source.symbol, balance: Number(formatUnits(amount, source.decimals)), kept: Number(formatUnits(balance < keepRaw ? balance : keepRaw, source.decimals)), bnbEquivalent: bn(bnbOut), gasBnb: bn(gasBal), bnbUsd, feedAgeS, impliedUsd };
+  // what a sweep's gas costs today, for the floor (lp-guards.js sweepFloorBnb); unread = the fixed floor stands
+  const gasCostBnb = await pub.getGasPrice().then((g) => bn((g * GAS_BUMP_PLAIN / 10n < 50_000_000n ? 50_000_000n : g * GAS_BUMP_PLAIN / 10n) * BigInt(SWEEP_GAS_UNITS))).catch(() => null);
+  const state = { gasCostBnb, symbol: source.symbol, balance: Number(formatUnits(amount, source.decimals)), kept: Number(formatUnits(balance < keepRaw ? balance : keepRaw, source.decimals)), bnbEquivalent: bn(bnbOut), gasBnb: bn(gasBal), bnbUsd, feedAgeS, impliedUsd };
   return {
     step: 'sweep', source, state, no: refuseSweep(state), amount, bnbOut, bobaiOut,
     summary: {
@@ -3228,6 +3251,7 @@ export async function planSweep(pub, source, feed = null) {
       balance: Number(formatUnits(balance, source.decimals)), kept: state.kept, sweeping: Number(formatUnits(amount, source.decimals)),
       bnb_equivalent: state.bnbEquivalent, implied_usd: impliedUsd == null ? null : Number(impliedUsd.toFixed(4)),
       capped: balance > keepRaw + capRaw, wallet_bnb: state.gasBnb,
+      floor_bnb: Number(sweepFloorBnb(state).toFixed(6)), gas_of_a_sweep_bnb: gasCostBnb == null ? null : Number(gasCostBnb.toFixed(8)),
     },
   };
 }
@@ -4681,7 +4705,25 @@ export const MIN_GAS_BNB = 0.0015;
 export const MIN_COLLECT_BNB = 0.002;
 // Income worth less than this stays where it landed: approve + swap is about
 // 0.0002 BNB at 1 gwei, so anything under 0.004 would lose more than 5% to gas.
+// Since 24.12.2026 this fixed sum is only the fallback for a day the gas price cannot be read (sweepFloorBnb below).
 export const MIN_SWEEP_BNB = 0.004;
+// THE FLOOR IS THE GAS, NOT A FIXED SUM (A-Z 24.12.2026, the operator's go for the branch): 0.004 BNB was sized for
+// 1 gwei, and BSC runs at 0.05. On that day 1.2 USD1, 1.7 $U and 0.1 USDC had waited in the income wallets, the USD1
+// since 21 Oct: about 3 dollars, 47 % of everything the AI side had earned, with no operator half and no $BOBAI
+// bought, while the gas of a sweep was about one cent. The same rule the liquidity part has had since 22.10.
+// (lp-agent.js liquiditySplit): a sweep runs when its gas (SWEEP_GAS_UNITS at today's price: approve, the swap into
+// $BOBAI, the operator's transfer, with room) is at most SWEEP_MAX_GAS_SHARE of what it moves, and never under
+// MIN_SWEEP_USD (dust). At 1 gwei that asks for more than the old 0.004 did: dearer gas, higher floor.
+export const SWEEP_GAS_UNITS = 450000;
+export const SWEEP_MAX_GAS_SHARE = 0.05;
+export const MIN_SWEEP_USD = 0.5;
+// pure: the floor of one sweep in BNB. gasCostBnb = what SWEEP_GAS_UNITS cost now; unread = the old fixed floor.
+export function sweepFloorBnb({ gasCostBnb, bnbUsd } = {}) {
+  if (!(Number(gasCostBnb) > 0) || !(Number(bnbUsd) > 0)) return MIN_SWEEP_BNB;
+  return Math.max(MIN_SWEEP_USD / Number(bnbUsd), Number(gasCostBnb) / SWEEP_MAX_GAS_SHARE);
+}
+// the rule in words, one sentence for every place that tells it (the DeFi page, /buys, the agent's own answers)
+export const SWEEP_FLOOR_WORDS = `worth at least ${Math.round(1 / SWEEP_MAX_GAS_SHARE)} times the gas of the split and at least $${MIN_SWEEP_USD.toFixed(2)}`;
 // An income wallet needs this much to pay for its own approve + swap.
 export const MIN_SWEEP_GAS_BNB = 0.0005;
 // The most a single sweep moves from one wallet. Not a refusal: a larger
@@ -4859,8 +4901,9 @@ export function refuseSweep(state) {
   if (state.gasBnb < MIN_SWEEP_GAS_BNB) return `the wallet holds ${Number(state.gasBnb).toFixed(6)} BNB, not enough gas for approve + swap`;
   if (state.feedAgeS > 3600) return `Chainlink BNB/USD is ${Math.round(state.feedAgeS / 60)} min old — not a live price, so the route cannot be checked`;
   if (!(state.bnbUsd >= 100 && state.bnbUsd <= 5000)) return `Chainlink reports BNB at $${state.bnbUsd} — outside the plausible range, not trusting it`;
-  if (state.bnbEquivalent < MIN_SWEEP_BNB)
-    return `${Number(state.balance).toFixed(4)} ${sym} is worth ${Number(state.bnbEquivalent).toFixed(6)} BNB, below the ${MIN_SWEEP_BNB} BNB floor — gas would eat it. It stays until more arrives.`;
+  const floor = sweepFloorBnb(state);
+  if (state.bnbEquivalent < floor)
+    return `${Number(state.balance).toFixed(4)} ${sym} is worth ${Number(state.bnbEquivalent).toFixed(6)} BNB, below the ${Number(floor.toFixed(6))} BNB floor (${Number(state.gasCostBnb) > 0 ? `${Math.round(1 / SWEEP_MAX_GAS_SHARE)} times the gas of a sweep today, and never under $${MIN_SWEEP_USD.toFixed(2)}` : 'the fixed floor: the gas price was not read'}) — gas would eat it. It stays until more arrives.`;
   if (state.impliedUsd != null && (state.impliedUsd < 0.9 || state.impliedUsd > 1.1))
     return `the route prices ${sym} at $${state.impliedUsd.toFixed(4)} — outside 0.90–1.10, refusing to sell into that`;
   return null;
@@ -7327,7 +7370,7 @@ import {
 import { readLpWindows, verdict, measuredResetCost, readLpTicks, recordLpTick } from '../worker-agent/lp-windows.js';
 import { trimHistory, ARCHIVE_KEY } from '../shared/lp-flow.js';
 import { alertsOf, nodeHiccupOnly } from '../shared/lp-alerts.js';
-import { rebalanceWait, splitFees, widthUpgrade, depositForcesReset, rangeLeft, RESET_AFTER_HOURS, HOME_POOL, LADDER_GATE, ladderActsInWatch, ladderActive, MIN_SWEEP_BNB } from '../shared/lp-guards.js';
+import { rebalanceWait, splitFees, widthUpgrade, depositForcesReset, rangeLeft, RESET_AFTER_HOURS, HOME_POOL, LADDER_GATE, ladderActsInWatch, ladderActive, SWEEP_FLOOR_WORDS } from '../shared/lp-guards.js';
 
 export const KV_KEY = 'lp:agent';
 // When the agent first saw the price outside the range, so an hourly check
@@ -7993,7 +8036,7 @@ function dailyNote(env) {
   const bobai = env.SWEEP_LIQ === 'on'
     ? 'half buys $BOBAI: half of that stays in the income wallet, never sold, and half is paired into the $BOBAI/WBNB pool with the LP burned when its gas is at most 5% of it'
     : 'half buys $BOBAI that stays in the income wallet, never sold';
-  return `Once a day: what the AI side earned (the income wallets) is split once it is over ${MIN_SWEEP_BNB} BNB — half goes to the operator in the coin it was paid in, ${bobai} (sweep; the DeFi capital is not touched by it); the fees the PancakeSwap V3 position earned are sold for BNB and split in thirds — a third stays as capital, a third is paid out to the operator, a third buys $BOBAI that the agent holds in its own wallet, never sold (collect, thirds since 2026-10-14); BNB above the reserve — the kept fees and what the operator puts in — grows the same position (increase);`;
+  return `Once a day: what the AI side earned (the income wallets) is split once it is ${SWEEP_FLOOR_WORDS} — half goes to the operator in the coin it was paid in, ${bobai} (sweep; the DeFi capital is not touched by it); the fees the PancakeSwap V3 position earned are sold for BNB and split in thirds — a third stays as capital, a third is paid out to the operator, a third buys $BOBAI that the agent holds in its own wallet, never sold (collect, thirds since 2026-10-14); BNB above the reserve — the kept fees and what the operator puts in — grows the same position (increase);`;
 }
 
 ==============================================================================

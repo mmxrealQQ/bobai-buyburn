@@ -936,11 +936,14 @@ export async function planRebalance(pub, address, { record = null, widthOverride
       value_bnb: Number(valueBnb.toFixed(6)),
       ...(p.reserve && poolInfo ? { reserve: { position: String(p.reserve.tokenId), ticks: [Number(p.reserve.pos[5]), Number(p.reserve.pos[6])], value_bnb: Number(positionSide(p.reserve.pos, poolInfo.sqrtP, wbnbIs0).valueBnb.toFixed(6)), side: positionSide(p.reserve.pos, poolInfo.sqrtP, wbnbIs0).side }, value_with_reserve_bnb: Number((valueBnb + positionSide(p.reserve.pos, poolInfo.sqrtP, wbnbIs0).valueBnb).toFixed(6)) } : {}),
       width_pct: width, width_basis: widthBasis,
-      expected_net_usd_per_day: pick ? pick.earnings.net_usd_per_day : null,
+      // THE FIGURE OF THE WIDTH IN USE (A-Z 24.12.2026): with the width named by hand (±20%) the record still printed the
+      // expected net of ITS OWN pick (±10%) beside it — "width_pct 20 … −0.0585 a day" while the ±20 row read −0.0135,
+      // the shortfall told four times too large. The row of the width in use answers; the record's pick stands apart.
+      ...expectedNet(record, pick, width, widthOverride != null),
       new_ticks: ticks ? [ticks.tickLower, ticks.tickUpper] : null,
       trade: trade ? (trade.sell === 'other' ? `sell ${(trade.amount / 1e18).toFixed(6)} of ${other} for WBNB` : `buy the other side with ${(trade.amount / 1e18).toFixed(6)} WBNB`) : null,
       fees_owed_bnb: Number((Number(owedWei) / 1e18).toFixed(6)),
-      fees_to_bobai_bnb: share ? Number((Number(share.forward) / 1e18).toFixed(6)) : 0,
+      ...shareParts(share),
       fees_kept_pct: share ? share.pct : null,
     },
   };
@@ -1075,6 +1078,24 @@ async function buyBobaiHold(pub, send, owner, bnbWei) {
 // capital (LP_FEE_KEEP_PCT = 33.34, splitFees) and the rest — the profit share — is halved here: one half goes to the
 // operator's wallet as BNB (he adds liquidity from there), the other half buys $BOBAI the agent holds. The same function
 // for the collect, the re-set and the move, so the three can never split differently.
+// pure: the expected net a day for the width a re-set would use, and the record's own pick beside it when they differ
+export function expectedNet(record, pick, width, byHand) {
+  if (!byHand) return { expected_net_usd_per_day: pick ? pick.earnings?.net_usd_per_day ?? null : null };
+  const row = (Array.isArray(record?.rows) ? record.rows : []).find((r) => r && Number(r.width) === Number(width)) || null;
+  const own = row?.earnings?.net_usd_per_day ?? null;
+  return {
+    expected_net_usd_per_day: own,
+    ...(row?.extrapolated ? { expected_net_basis: 'read off the widest replayed width, not replayed itself' } : {}),
+    ...(pick && Number(pick.width) !== Number(width) ? { record_pick: { width_pct: pick.width, expected_net_usd_per_day: pick.earnings?.net_usd_per_day ?? null } } : {}),
+  };
+}
+// pure: what a re-set shares out of the fees it found, in its parts. `fees_to_bobai_bnb` used to carry the WHOLE share
+// (the operator's third with the $BOBAI third: 66.66 % of the fees under the name of 33.33 %; A-Z 24.12.2026)
+export function shareParts(share) {
+  if (!share) return { fees_shared_out_bnb: 0, fees_to_operator_bnb: 0, fees_to_bobai_bnb: 0 };
+  const whole = BigInt(share.forward), op = whole / 2n, f6 = (w) => Number((Number(w) / 1e18).toFixed(6));
+  return { fees_shared_out_bnb: f6(whole), fees_to_operator_bnb: f6(op), fees_to_bobai_bnb: f6(whole - op) };
+}
 async function profitShare(pub, send, owner, shareWei) {
   const toOperator = shareWei / 2n, toBobai = shareWei - toOperator;
   if (toOperator > 0n) await send("send the operator's third of the fees as BNB", { to: OPERATOR_WALLET, value: toOperator });
@@ -1392,7 +1413,7 @@ export async function planRelocate(pub, address, { toPool = null, widthOverride 
       new_ticks: ticks ? [ticks.tickLower, ticks.tickUpper] : null,
       trades: trades.length ? trades : null,
       fees_owed_bnb: Number((Number(owedWei) / 1e18).toFixed(6)),
-      fees_to_bobai_bnb: share ? Number((Number(share.forward) / 1e18).toFixed(6)) : 0,
+      ...shareParts(share),
       fees_kept_pct: share ? share.pct : null,
       ...(move ? { move: move.move, move_why: move.why } : {}),
     },

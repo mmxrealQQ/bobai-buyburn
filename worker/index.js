@@ -22,8 +22,9 @@ const BOB_WBNB_PAIR = '0x3c79593e01A7f7FeD5d0735B16621e2D52A6bC58';
 const BOBAI_WBNB_PAIR = '0x6eaDD4CB786898B34929444988380ed0CC6fD9A6';
 const PRIZE_POOL_WALLET = '0x5E4102520A71B2AA18a1208330d4848dea4BD105';
 // The liquidity agent's wallet (worker-lp): it holds the PancakeSwap V3
-// CAKE/BNB position, grows it from what arrives and sends half of the fees it
-// earns back here to be burned. Operator's instruction 2026-09-09.
+// CAKE/BNB position and grows it from what arrives. Nothing of its fees comes
+// back here: since 2026-10-14 they are split in thirds in that wallet (capital,
+// $BOBAI the agent holds, the operator). Operator's instruction 2026-09-09.
 const LP_AGENT_WALLET = '0xbFAA69233741924eD5b9d5DAA9B4Bf7B84567F0A';
 const MIN_BNB = parseEther('0.001');
 const GAS_RESERVE = parseEther('0.003');

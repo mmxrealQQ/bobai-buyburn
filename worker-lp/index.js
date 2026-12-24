@@ -270,7 +270,8 @@ export async function agentTick(env, { dry = false, steps = STEPS, watch = false
   const keptPct = splitFees(0n, env.LP_FEE_KEEP_PCT).pct;
   await run('collect', async () => {
     const plan = await planCollect(pub, lp.address, ladder);
-    const split = { kept_pct: keptPct, buyback_pct: 100 - keptPct };
+    // by its parts (A-Z 24.12.2026): "buyback_pct 66.66" named the operator's third and the $BOBAI third as one buyback
+    const out = 100 - keptPct, split = { kept_pct: keptPct, shared_out_pct: out, bobai_pct: Number((out / 2).toFixed(2)), operator_pct: Number((out / 2).toFixed(2)) };
     if (plan.no) return { ...plan.summary, ...split, acted: false, why: plan.no };
     if (dry) return { ...plan.summary, ...split, acted: false, why: `dry run — would have collected, kept ${keptPct}% as capital and forwarded the rest`, would_forward_bnb_about: plan.state.owedBnbEquivalent };
     const txs = [];

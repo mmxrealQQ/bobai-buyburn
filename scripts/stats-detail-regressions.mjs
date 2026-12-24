@@ -273,6 +273,19 @@ console.log('\ndashboard/_worker.js: what is posted to /hit');
   ok('the route sends the record through it', /etagJson\(request, \{ \.\.\.recordForReader\(rec, url\.searchParams\.get\('history'\) === 'all' \|\| ownPageAsks\(request\)\), flow, ladder/.test(src));
 }
 
+// 3c. /buys "waiting" is read from the last daily run (A-Z 24.12.2026): the history holds only runs that did something
+{
+  const { waitingFrom } = await import(pathToFileURL(path.join(ROOT, 'worker-agent', 'index.js')).href);
+  const acted = { at: '2026-12-23T04:23:00Z', steps: { sweep: [{ source: 'x402-u', balance: 1.65 }] } };
+  const today = { at: '2026-12-24T04:23:00Z', steps: { sweep: [{ source: 'x402-u', balance: 1.7 }] } };
+  ok('the last daily run answers, though it moved nothing and is not in the history', waitingFrom({ last: today }, [acted]) === today);
+  ok('a dry run is not the last run', waitingFrom({ last: { ...today, dry: true } }, [acted]) === acted);
+  ok('a last run without a sweep step (an hourly look): the newest of the history', waitingFrom({ last: { at: 'x', steps: { rebalance: {} } } }, [acted]) === acted);
+  ok('no record at all: nothing waits, no throw', waitingFrom(null, []) === null && waitingFrom(undefined, undefined) === null);
+  const src = fs.readFileSync(path.join(ROOT, 'worker-agent', 'index.js'), 'utf8');
+  ok('/buys reads what waits through it', /const last = waitingFrom\(rec, hist\);/.test(src));
+}
+
 // 4. Marque keeps an agent listed only with a probe answered in the last 24 h (2026-10-06): the agent worker asks for one
 //    every 8 hours, in the first quarter hour of 00, 08 and 16 UTC — three a day, never a gap of 24 h.
 {

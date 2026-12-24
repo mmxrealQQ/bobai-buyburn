@@ -11,9 +11,9 @@
    "tagline": "The bot that has run every ten minutes since launch.",
    "files": 3,
    "lines": 2009,
-   "zipBytes": 31035,
+   "zipBytes": 31121,
    "txtBytes": 94709,
-   "sha256": "4f411ff8f1c83569",
+   "sha256": "f7e5a631a34cefba",
    "reqs": [
     {
      "what": "A wallet with a little gas in it",
@@ -53,10 +53,10 @@
    "title": "DeFi Agent — a PancakeSwap V3 range that runs itself",
    "tagline": "A concentrated-liquidity range and its reserve, kept by a cron: collect, re-set, grow. No human in the loop.",
    "files": 17,
-   "lines": 7714,
-   "zipBytes": 203363,
-   "txtBytes": 632220,
-   "sha256": "00847c4de7e1a8a7",
+   "lines": 7715,
+   "zipBytes": 203353,
+   "txtBytes": 632359,
+   "sha256": "3180e729f10b2347",
    "reqs": [
     {
      "what": "A wallet that holds the position",
@@ -116,9 +116,9 @@
    "tagline": "The hourly one that pays out the creator share.",
    "files": 3,
    "lines": 661,
-   "zipBytes": 14651,
+   "zipBytes": 14715,
    "txtBytes": 34923,
-   "sha256": "344a6c8c2f0f9ae6",
+   "sha256": "58a5219a9f2c73c2",
    "reqs": [
     {
      "what": "A wallet that receives the tax",
@@ -707,9 +707,9 @@
    "tagline": "An agent that sells something, and gets paid without a human in the loop.",
    "files": 95,
    "lines": 29462,
-   "zipBytes": 784196,
-   "txtBytes": 2206134,
-   "sha256": "7213420d5f82a223",
+   "zipBytes": 784211,
+   "txtBytes": 2206139,
+   "sha256": "2215269a46d47737",
    "reqs": [
     {
      "what": "A wallet to be paid into",
@@ -847,9 +847,9 @@
    "tagline": "Every agent id on BNB Chain, and every job they were ever paid for.",
    "files": 7,
    "lines": 5191,
-   "zipBytes": 119434,
-   "txtBytes": 344209,
-   "sha256": "bd64ece3a6fd9dc4",
+   "zipBytes": 119445,
+   "txtBytes": 344237,
+   "sha256": "2d8dd21fe6bdbf21",
    "reqs": [
     {
      "what": "Node 18+ and time",

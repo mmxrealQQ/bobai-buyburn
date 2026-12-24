@@ -1,5 +1,6 @@
-// The DeFi agent's tick: AI income into the position, half of the position's
-// fees kept as capital, the other half into $BOBAI the agent holds.
+// The DeFi agent's tick. Since 2026-10-14: the position's fees in thirds (capital, $BOBAI the agent
+// holds, the operator), AI income half to the operator and half into $BOBAI. Before that: AI income
+// into the position, half of the fees kept as capital, the other half into $BOBAI.
 //
 // THE FLOW, as the user set it on 2026-09-02 (fee rule as of 2026-09-09)
 //   1. everything the AI side earns (USD1 for watches, $U for delivered jobs)

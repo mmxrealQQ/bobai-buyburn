@@ -13,6 +13,7 @@
 //
 // No network: every fetch to /hit is captured, anything else is refused.
 import { registerHooks } from 'node:module';
+import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
@@ -251,6 +252,25 @@ console.log('\ndashboard/_worker.js: what is posted to /hit');
   ok('the tag as the edge may pass it on (without W/) still matches', strong.status === 304, String(strong.status));
   const changed = await etagJson(new Request('https://agent.brainonbnb.com/lp/agent', { headers: { 'if-none-match': tag } }), { ...rec, last: { acted: false } });
   ok('a changed record is sent whole, with a new tag', changed.status === 200 && changed.headers.get('etag') !== tag, String(changed.status));
+}
+
+// 3b. The record in one fetch (A-Z 24.12.2026): a plain request gets a week of runs, not all 183 (885 KB)
+{
+  const { recordForReader, ownPageAsks, RECORD_RUNS } = await import(pathToFileURL(path.join(ROOT, 'worker-agent', 'index.js')).href);
+  const rec = { last: { at: 'z' }, note: 'n', history: Array.from({ length: 183 }, (_, i) => ({ at: 'run' + i, steps: { collect: { acted: true, text: 'x'.repeat(3000) } } })) };
+  const slim = recordForReader(rec, false), full = recordForReader(rec, true);
+  ok('a plain request gets the newest runs, and they are the newest', slim.history.length === RECORD_RUNS && slim.history[RECORD_RUNS - 1].at === 'run182' && slim.history[0].at === 'run' + (183 - RECORD_RUNS));
+  ok('… with the count of all runs and where every run is', slim.history_total === 183 && /\?history=all/.test(slim.history_note) && /lp\/portfolio/.test(slim.history_note));
+  ok('… and is a small part of the whole record', JSON.stringify(slim).length < JSON.stringify(full).length / 10, `${JSON.stringify(slim).length} of ${JSON.stringify(full).length}`);
+  ok('every run on request, with no note', full.history.length === 183 && full.history_total === 183 && !('history_note' in full));
+  ok('the rest of the record is untouched either way', slim.last === rec.last && slim.note === 'n' && full.last === rec.last);
+  ok('a record shorter than a week is sent whole', recordForReader({ history: [{ at: 'a' }, { at: 'b' }] }, false).history.length === 2 && !('history_note' in recordForReader({ history: [{ at: 'a' }] }, false)));
+  ok('a record with no history does not break', recordForReader({ last: 1 }, false).history_total === 0 && recordForReader(null, false).history.length === 0);
+  const from = (h) => new Request('https://agent.brainonbnb.com/lp/agent', { headers: h });
+  ok('our own pages are told by Origin or Referer', ownPageAsks(from({ origin: 'https://brainonbnb.com' })) && ownPageAsks(from({ referer: 'https://brainonbnb.com/defi' })) && ownPageAsks(from({ origin: 'https://svc-preview.bobai-dashboard.pages.dev' })));
+  ok('a stranger, a lookalike host and no header are not our pages', !ownPageAsks(from({})) && !ownPageAsks(from({ origin: 'https://brainonbnb.com.evil.example' })) && !ownPageAsks(from({ origin: 'https://example.org' })) && !ownPageAsks(from({ origin: 'http://brainonbnb.com' })));
+  const src = fs.readFileSync(path.join(ROOT, 'worker-agent', 'index.js'), 'utf8');
+  ok('the route sends the record through it', /etagJson\(request, \{ \.\.\.recordForReader\(rec, url\.searchParams\.get\('history'\) === 'all' \|\| ownPageAsks\(request\)\), flow, ladder/.test(src));
 }
 
 // 4. Marque keeps an agent listed only with a probe answered in the last 24 h (2026-10-06): the agent worker asks for one

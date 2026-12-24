@@ -347,6 +347,19 @@ const thankJson = async (request, obj, status = 200, extra = {}) => status === 2
 // page — 424 KB (54 KB compressed) each time, while the record changes about once an hour. With an ETag the same record
 // answers 304 and no body; the answer is as fresh as before (no-cache: the browser always asks). A weak tag, because the
 // edge compresses the body and keeps only a weak one.
+// THE RECORD IN ONE FETCH (A-Z 24.12.2026). /lp/agent carried every run since 2 Sep: 183 runs, 885 KB, and llms.txt,
+// the agent's card and /status all send a calling agent there — one fetch filled or overflowed its context. A plain
+// request now gets the newest seven runs (a week) with history_total and where the rest is; every run with
+// ?history=all, and to our own pages, whose terminal draws its scenes from all of them (told by the Origin or Referer
+// a browser sends). last, last_check, flow, ladder and the rest are as before: flow is still summed over every run.
+export const RECORD_RUNS = 7;
+export const ownPageAsks = (request) => /^https:\/\/([a-z0-9-]+\.)?(brainonbnb\.com|bobai-dashboard\.pages\.dev)(\/|$)/.test(request.headers.get('origin') || request.headers.get('referer') || '');
+export function recordForReader(rec, all) {
+  const hist = Array.isArray(rec?.history) ? rec.history : [];
+  if (all || hist.length <= RECORD_RUNS) return { ...rec, history: hist, history_total: hist.length };
+  const shown = hist.slice(-RECORD_RUNS);
+  return { ...rec, history: shown, history_total: hist.length, history_note: `the newest ${shown.length} of ${hist.length} runs. Every run: https://agent.brainonbnb.com/lp/agent?history=all (close to a megabyte). The position alone, in a few KB: https://agent.brainonbnb.com/lp/portfolio · day by day: https://agent.brainonbnb.com/lp/series` };
+}
 export async function etagJson(request, obj) {
   const body = JSON.stringify(obj, null, 2);
   const d = new Uint8Array(await crypto.subtle.digest('SHA-1', new TextEncoder().encode(body)));
@@ -3200,7 +3213,7 @@ ${pageTail}`;
         try { ladder = JSON.parse((await env.AGENT.get('lp:ladder')) || 'null'); } catch { ladder = null; }
         // `cadence` is the route convention every record route answers with;
         // the record's own timetable (daily, hourly, watch) rides beside it.
-        return etagJson(request, { ...rec, flow, ladder, cadence: 'daily', cadence_detail: rec.cadence && typeof rec.cadence === 'object' ? rec.cadence : null });
+        return etagJson(request, { ...recordForReader(rec, url.searchParams.get('history') === 'all' || ownPageAsks(request)), flow, ladder, cadence: 'daily', cadence_detail: rec.cadence && typeof rec.cadence === 'object' ? rec.cadence : null });
       }
       // THE RECORD, READABLE. The homepage, /agents and the Telegram alert all
       // say "the daily record is here" and pointed a person at raw JSON. The

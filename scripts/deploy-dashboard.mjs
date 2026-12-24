@@ -185,6 +185,36 @@ export function ecoNav(html, rel = '', ecoV = '1') {
   return out.replace(/<\/head>/i, `<link rel="stylesheet" href="/eco.css?v=${ecoV}">\n</head>`);
 }
 
+// ONE BUILD AT A TIME (A-Z 24.12.2026). The build folder is one folder, emptied at the start of every run, and nothing
+// kept two runs apart: on 6.12. and 11.12. the nightly Plaza refresh stopped at "deploy site" with a copy error for a
+// file a second deploy (a session's own) had just removed under it, and the registry stayed a day old. A run now takes
+// a lock file beside the build folder (its pid and time); another run waits for it up to three minutes and then stops
+// with the reason, deploying nothing. A lock whose process is gone, or that is over fifteen minutes old, is nobody's.
+export const LOCK_STALE_MS = 15 * 60e3, LOCK_WAIT_MS = 3 * 60e3;
+// 'free' (no lock, unreadable, stale, its process gone, or our own) | 'held'
+export function lockVerdict(text, now = Date.now(), alive = () => true, self = process.pid) {
+  let l = null; try { l = JSON.parse(text); } catch { return 'free'; }
+  if (!l || !Number.isFinite(l.pid) || !Number.isFinite(l.at)) return 'free';
+  if (l.pid === self) return 'free';
+  if (now - l.at > LOCK_STALE_MS || now < l.at - 60e3) return 'free';
+  return alive(l.pid) ? 'held' : 'free';
+}
+const pidAlive = (pid) => { try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } };
+export async function takeBuildLock(file, { waitMs = LOCK_WAIT_MS, stepMs = 5000, now = () => Date.now(), alive = pidAlive, say = () => {} } = {}) {
+  const t0 = now(); let told = false;
+  for (;;) {
+    let text = null; try { text = fs.readFileSync(file, 'utf8'); } catch { text = null; }
+    if (text == null || lockVerdict(text, now(), alive) === 'free') {
+      try { if (text != null) fs.rmSync(file, { force: true }); fs.writeFileSync(file, JSON.stringify({ pid: process.pid, at: now() }), { flag: 'wx' }); return { ok: true, waited: now() - t0 }; }
+      catch { /* another run wrote it in the same moment: read it on the next turn */ }
+    }
+    if (now() - t0 >= waitMs) { let l = {}; try { l = JSON.parse(fs.readFileSync(file, 'utf8')); } catch { /* gone again */ } return { ok: false, pid: l.pid, since: l.at ? new Date(l.at).toISOString() : null }; }
+    if (!told) { told = true; say('another build of the site is under way — waiting for it (up to three minutes)'); }
+    await new Promise((r) => setTimeout(r, stepMs));
+  }
+}
+export function freeBuildLock(file) { try { if (JSON.parse(fs.readFileSync(file, 'utf8')).pid === process.pid) fs.rmSync(file, { force: true }); } catch { /* not ours, or gone */ } }
+
 if (process.argv.includes('--self-test') && process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   let n = 0, bad = 0;
   const is = (what, cond) => { n++; if (!cond) bad++; console.log(`${cond ? 'ok  ' : 'FAIL'}  ${what}`); };
@@ -234,6 +264,28 @@ if (process.argv.includes('--self-test') && process.argv[1] && path.resolve(proc
   is('a changed word is caught', checkPage('p', page, stripComments(page).replace('Hello', 'Hallo')).some((p) => /reader sees/.test(p)));
   is('a comment left standing is caught', checkPage('p', page, page).some((p) => /still stand/.test(p)));
   is('a page that lost a third of itself is caught', checkPage('p', page + '<p>' + 'x'.repeat(400) + '</p>', stripComments(page)).some((p) => /shrank/.test(p)));
+  // the build lock (A-Z 24.12.2026)
+  {
+    const t = 1_800_000_000_000, L = (pid, at) => JSON.stringify({ pid, at });
+    is('lock: another live process, a minute old -> held', lockVerdict(L(4242, t - 60e3), t, () => true, 1) === 'held');
+    is('lock: its process is gone -> free', lockVerdict(L(4242, t - 60e3), t, () => false, 1) === 'free');
+    is('lock: sixteen minutes old -> free, whatever the process', lockVerdict(L(4242, t - 16 * 60e3), t, () => true, 1) === 'free');
+    is('lock: our own -> free', lockVerdict(L(1, t - 60e3), t, () => true, 1) === 'free');
+    is('lock: not a lock at all -> free', lockVerdict('', t) === 'free' && lockVerdict('{"pid":"x"}', t) === 'free');
+    const os = await import('node:os'); const file = path.join(os.tmpdir(), `bobai-lock-test-${process.pid}-${Date.now()}`);
+    const a = await takeBuildLock(file, { waitMs: 0 });
+    is('lock: a free lock is taken and names this process', a.ok && JSON.parse(fs.readFileSync(file, 'utf8')).pid === process.pid);
+    fs.writeFileSync(file, L(process.pid + 1, Date.now()));
+    const b = await takeBuildLock(file, { waitMs: 60, stepMs: 20, alive: () => true });
+    is('lock: held by a live run -> not taken after the wait, and the holder named', b.ok === false && b.pid === process.pid + 1 && JSON.parse(fs.readFileSync(file, 'utf8')).pid === process.pid + 1);
+    freeBuildLock(file);
+    is('lock: a foreign lock is not removed by us', fs.existsSync(file));
+    setTimeout(() => fs.rmSync(file, { force: true }), 40);
+    const c = await takeBuildLock(file, { waitMs: 2000, stepMs: 20, alive: () => true });
+    is('lock: taken as soon as the other run lets go', c.ok === true && c.waited < 1500);
+    freeBuildLock(file);
+    is('lock: our own lock is removed when we are done', !fs.existsSync(file));
+  }
   console.log(`\n${n - bad}/${n} checks behave in both directions`);
   process.exit(bad ? 1 : 0);
 }
@@ -251,6 +303,10 @@ async function main() {
   // eco.css is linked with a hash of its content, so a changed bar reaches every device without a version to bump
   const ECO_V = crypto.createHash('sha256').update(fs.readFileSync(path.join(SRC, 'eco.css'))).digest('hex').slice(0, 10);
   const dry = process.argv.includes('--dry');
+  const LOCK = OUT + '.lock';
+  const lock = await takeBuildLock(LOCK, { say: (t) => console.log(t) });
+  if (!lock.ok) { console.log(`another build of the site has held the build folder since ${lock.since || 'an unknown time'} (pid ${lock.pid ?? '?'}) — nothing was built, nothing was deployed. Run again when it is done.`); process.exit(1); }
+  process.on('exit', () => freeBuildLock(LOCK));
   fs.rmSync(OUT, { recursive: true, force: true });
   let pages = 0, linked = 0, copied = 0, before = 0, after = 0;
   const minified = [];
@@ -340,8 +396,10 @@ async function main() {
     console.log(`\n${problems.length} problem(s) — nothing was deployed.`);
     process.exit(1);
   }
-  if (dry) { console.log('dry run — nothing was deployed.'); process.exit(0); }
+  // no process.exit on the good ways out (A-Z 24.12.2026): on Windows it ended a finished dry run with Node's abort
+  // (exit code 127, "Assertion failed: !(handle->flags & UV_HANDLE_CLOSING)"); Node ends by itself
+  if (dry) { console.log('dry run — nothing was deployed.'); process.exitCode = 0; return; }
 
   const r = spawnSync('npx', ['wrangler', 'pages', 'deploy', OUT, '--project-name=bobai-dashboard', '--branch=main', '--commit-dirty=true'], { cwd: ROOT, stdio: 'inherit', shell: true });
-  process.exit(r.status == null ? 1 : r.status);
+  process.exitCode = r.status == null ? 1 : r.status;
 }

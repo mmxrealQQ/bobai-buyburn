@@ -2,6 +2,7 @@
 // 21.11. to 28.11. on the Plaza refresh's own output (advantage.html) and nobody saw it. Pins: the jobs refresh accepts
 // what the Plaza refresh writes and still refuses anything else; a stopped run reads red in health (taskLogVerdict);
 // the alarm goes to the operator's private chat only, escaped, and never throws. Offline.
+import fs from 'node:fs';
 import { OWN_OUTPUT } from './jobs-refresh.mjs';
 import { taskLogVerdict } from './lib/health-checks.mjs';
 import { tellOperator } from './lib/task-alarm.mjs';
@@ -48,6 +49,26 @@ ok('log: CRLF lines read', taskLogVerdict(done.replace(/\n/g, '\r\n'), now).good
     ok('log: the Plaza refresh stopped and its scan is old -> red', taskLogVerdict(j, Date.parse('2026-12-24T06:35:00Z'), late + '[2026-12-24 06:10:00] stopped at "probe" — nothing after it ran\n').good === false);
   }
   ok('log: waited for a busy tree (not the Plaza) -> the Plaza scan does not count', taskLogVerdict(old + wait('11').replace(/the Plaza refresh is still running \(data\/plaza-refresh.log\)/, 'dashboard/ holds work this chain did not write (x)'), Date.parse('2026-12-11T06:10:00Z') + 40 * 3600e3, plaza).good === false);
+}
+
+// a run that ended without a word (A-Z 24.12.2026; the log of 7.12.: started, ok enrich, then the PC slept)
+{
+  const { brokenRun, brokenRunLine } = await import('./lib/task-alarm.mjs');
+  const good = '[2026-12-06 04:00:02] Plaza refresh started\n[2026-12-06 04:54:00] done · x\n';
+  const died = good + '[2026-12-07 04:33:01] Plaza refresh started\n[2026-12-07 04:33:07] ok   scan (6 s)\n[2026-12-07 04:33:33] ok   enrich (26 s)\n    wrote something\n';
+  const next = Date.parse('2026-12-08T04:00:00Z');
+  const b = brokenRun(died, next);
+  ok('broken run: started, two steps, then nothing for a day -> named with its last step', !!b && b.started === '2026-12-07 04:33' && b.after === 'enrich' && b.last === '2026-12-07 04:33');
+  ok('broken run: the line says the day, the step and that nothing ran after it', !!b && /run of 2026-12-07 04:33 UTC ended without a word after "enrich"/.test(brokenRunLine(b)));
+  ok('broken run: a run that said done -> nothing', brokenRun(good, next) === null);
+  ok('broken run: a run that stopped or waited said so itself -> nothing', brokenRun(died + '[2026-12-07 04:40:00] stopped at "probe" — nothing after it ran\n', next) === null && brokenRun(good + '[2026-12-07 06:30:02] jobs refresh started\n[2026-12-07 06:30:02] waited before "job scan": the Plaza refresh is still running\n', next) === null);
+  ok('broken run: silent for forty minutes (the probe) -> may still be under way, nothing', brokenRun(died, Date.parse('2026-12-07T05:13:00Z')) === null);
+  ok('broken run: silent for two hours -> named', !!brokenRun(died, Date.parse('2026-12-07T06:40:00Z')));
+  ok('broken run: died right after its start -> named without a step', (() => { const x = brokenRun(good + '[2026-12-07 04:33:01] Plaza refresh started\n', next); return !!x && x.after === null && /right after its start/.test(brokenRunLine(x)); })());
+  ok('broken run: told once — the line itself closes that run for the next reader', brokenRun(died + '[2026-12-08 04:00:01] ' + brokenRunLine(b) + '\n', next + 6 * 3600e3) === null);
+  ok('broken run: an empty or missing log -> nothing', brokenRun('', next) === null && brokenRun(null, next) === null);
+  const P = fs.readFileSync(new URL('./plaza-refresh.mjs', import.meta.url), 'utf8'), J = fs.readFileSync(new URL('./jobs-refresh.mjs', import.meta.url), 'utf8');
+  ok('both tasks read the log for a broken run before they write "started"', P.indexOf('brokenRun(before)') > 0 && P.indexOf('brokenRun(before)') < P.indexOf("say('Plaza refresh started')") && J.indexOf('brokenRun(before)') > 0 && J.indexOf('brokenRun(before)') < J.indexOf("say('jobs refresh started')"));
 }
 
 // the alarm

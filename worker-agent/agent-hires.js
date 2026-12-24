@@ -24,7 +24,7 @@ import { accountForAgent } from './agent-wallets.js';
 export const HIRES = [
   // PAUSED 2.12.2026 (operator: "ja mach das wir niemanden mehr bezahlen"): every hire of an outside agent is off
   { by: 302257, slug: 'health-factor', seller: 341556, sellerName: 'Keel', site: 'Marque', needsOwn: 'its own health factor (the Venus log of the 05:00 run)',
-    paused: 'operator 2 Dec 2026: "mach dass wir niemanden mehr bezahlen" — no outside agent is paid any more',
+    paused: 'paused by the operator on 2 Dec 2026: no outside agent is paid any more',
     task: (w) => `Venus health factor of ${w} on BNB Chain: health factor, liquidation price and the repay that restores a safe level` },
   // PAUSED 23.10. (operator: "ja, 1"): Sluicegate accepted job 57047 (22.10.) and job 57055 (23.10.) — "delivery
   // started" — and submitted neither; Keel and Bound deliver within minutes. Nothing more is paid to it; both budgets

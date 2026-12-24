@@ -2,7 +2,7 @@
 # A concentrated-liquidity range and its reserve, kept by a cron: collect, re-set, grow. No human in the loop.
 #
 # This is the complete defi-agent bundle as a single file, so it can be read in
-# one fetch. 17 files, 7714 lines.
+# one fetch. 17 files, 7715 lines.
 # Download as a zip: https://brainonbnb.com/code/defi-agent.zip
 # Everything else:   https://brainonbnb.com/code/index.txt
 #
@@ -6865,8 +6865,9 @@ export async function recordLpWindow(env, { settle = true } = {}) {
 === FILE: worker-lp/index.js
 ==============================================================================
 
-// The DeFi agent's tick: AI income into the position, half of the position's
-// fees kept as capital, the other half into $BOBAI the agent holds.
+// The DeFi agent's tick. Since 2026-10-14: the position's fees in thirds (capital, $BOBAI the agent
+// holds, the operator), AI income half to the operator and half into $BOBAI. Before that: AI income
+// into the position, half of the fees kept as capital, the other half into $BOBAI.
 //
 // THE FLOW, as the user set it on 2026-09-02 (fee rule as of 2026-09-09)
 //   1. everything the AI side earns (USD1 for watches, $U for delivered jobs)

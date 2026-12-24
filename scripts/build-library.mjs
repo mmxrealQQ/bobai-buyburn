@@ -57,8 +57,10 @@ const BUNDLES = [
     slug: 'buyback-bot',
     title: 'Buyback & Burn Bot',
     tagline: 'The bot that has run every ten minutes since launch.',
-    about: `Collects the trading tax, swaps it to BNB, buys $BOBAI back off the market
-and sends it to the dead address. Runs as a Cloudflare Worker on a cron trigger, writes
+    about: `Collects the 3% trading tax, swaps it to BNB and splits it in thirds: one third buys
+$BOBAI back off the market and sends it to the dead address, one third is added to the $BOBAI pool
+as liquidity, one third is the creator share. Earlier phases of the tax, each with its dates, are
+in the same file. Runs as a Cloudflare Worker on a cron trigger, writes
 one log entry per cycle to KV, and serves that log publicly so the dashboard can read it.
 The local Node script is the same logic as a manual fallback.`,
     run: ['npx wrangler deploy', 'or locally: npm i && node -r dotenv/config buyback-bot.js'],
@@ -82,14 +84,13 @@ The local Node script is the same logic as a manual fallback.`,
     title: 'DeFi Agent — a PancakeSwap V3 range that runs itself',
     tagline: 'A concentrated-liquidity range and its reserve, kept by a cron: collect, re-set, grow. No human in the loop.',
     about: `Holds a PancakeSwap V3 range in CAKE/BNB 0.05% — and a reserve range below the price when BNB waits — and looks after them. Once a day it
-collects the fees: half stays as capital, half buys $BOBAI that the agent holds. Every hour it
-checks the range; a range the price has left is re-set beside the price with the one token it
-ended in — one-sided, nothing is sold at the low or bought at the high. BNB that arrives while
-the range waits above the price opens a reserve range below it, a buy ladder under the sell
-ladder, and the two merge again once they hold the same token. A deposit is in the position
-within ten minutes. The width is not a setting: every hour a window of the pool's swaps is
-recorded, every candidate width is replayed over the last week with the agent's own re-set
-cost, and the width that ended the most ahead against simply holding is the one in use. Every
+collects the fees and splits them in thirds: one stays as capital, one buys $BOBAI that the
+agent holds, one is paid out to the operator. Every hour it checks the range; when the price has
+stayed outside it for the wait its own record sets, the range is re-set centred on the price,
+with one swap that balances the two tokens. The width is set by hand (±20% in our deployment);
+every hour a window of the pool's swaps is recorded and every candidate width is replayed over
+the last week with the agent's own re-set cost, so the record shows what each width would have
+done. Every
 decision is a pure function in one guards file, pinned in both directions by a self-test, and
 every run — including the ones that decided to do nothing — is written to a public record.`,
     reqs: [
@@ -118,7 +119,8 @@ every run — including the ones that decided to do nothing — is written to a 
     tagline: 'The hourly one that pays out the creator share.',
     about: `Sweeps the creator share out of the tax wallet on its own schedule and unwraps
 WBNB back to native BNB so the buyback bot always finds spendable gas. Small on purpose —
-it is the piece that keeps the big bot from starving.`,
+it is the piece that keeps the big bot from starving. Since 9 Nov 2026 it also pays the share
+out as it sweeps: 80% to the operator, the rest split among the project's builders.`,
     reqs: [
       {what: 'A wallet that receives the tax', ours: 'the same wallet the buyback bot spends from',
        alt: 'any wallet — it only needs to be the one your token routes its fee to'},

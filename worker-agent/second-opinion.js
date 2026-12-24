@@ -16,7 +16,7 @@ export const SELLER = { id: 344119, name: 'Mandate Range-1', site: 'https://www.
 // answers 'refused' at once, pays nothing and writes no row; the LP worker does not retry a refusal, and a re-set never
 // depended on the opinion (stillDue reads the position, not the answer), so it simply goes on without the wait.
 // Switch on again: PAUSED = null.
-export const PAUSED = 'operator 2 Dec 2026: "mach dass wir niemanden mehr bezahlen" — no outside agent is paid any more';
+export const PAUSED = 'paused by the operator on 2 Dec 2026: no outside agent is paid any more';
 export const SUBJECT = '0xbFAA69233741924eD5b9d5DAA9B4Bf7B84567F0A'; // the DeFi agent's wallet
 const U = '0xcE24439F2D9C6a2289F741120FE202248B666666';
 const MAX_PRICE = 50000000000000000n, MAX_PER_DAY = 3, LOG_KEY = 'opinion:log', LOG_CAP = 60;

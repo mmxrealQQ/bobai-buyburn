@@ -39,7 +39,7 @@ import {
 import { readLpWindows, verdict, measuredResetCost, readLpTicks, recordLpTick } from '../worker-agent/lp-windows.js';
 import { trimHistory, ARCHIVE_KEY } from '../shared/lp-flow.js';
 import { alertsOf, nodeHiccupOnly } from '../shared/lp-alerts.js';
-import { rebalanceWait, splitFees, widthUpgrade, depositForcesReset, rangeLeft, RESET_AFTER_HOURS, HOME_POOL, LADDER_GATE, ladderActsInWatch, ladderActive, MIN_SWEEP_BNB } from '../shared/lp-guards.js';
+import { rebalanceWait, splitFees, widthUpgrade, depositForcesReset, rangeLeft, RESET_AFTER_HOURS, HOME_POOL, LADDER_GATE, ladderActsInWatch, ladderActive, SWEEP_FLOOR_WORDS } from '../shared/lp-guards.js';
 
 export const KV_KEY = 'lp:agent';
 // When the agent first saw the price outside the range, so an hourly check
@@ -705,5 +705,5 @@ function dailyNote(env) {
   const bobai = env.SWEEP_LIQ === 'on'
     ? 'half buys $BOBAI: half of that stays in the income wallet, never sold, and half is paired into the $BOBAI/WBNB pool with the LP burned when its gas is at most 5% of it'
     : 'half buys $BOBAI that stays in the income wallet, never sold';
-  return `Once a day: what the AI side earned (the income wallets) is split once it is over ${MIN_SWEEP_BNB} BNB — half goes to the operator in the coin it was paid in, ${bobai} (sweep; the DeFi capital is not touched by it); the fees the PancakeSwap V3 position earned are sold for BNB and split in thirds — a third stays as capital, a third is paid out to the operator, a third buys $BOBAI that the agent holds in its own wallet, never sold (collect, thirds since 2026-10-14); BNB above the reserve — the kept fees and what the operator puts in — grows the same position (increase);`;
+  return `Once a day: what the AI side earned (the income wallets) is split once it is ${SWEEP_FLOOR_WORDS} — half goes to the operator in the coin it was paid in, ${bobai} (sweep; the DeFi capital is not touched by it); the fees the PancakeSwap V3 position earned are sold for BNB and split in thirds — a third stays as capital, a third is paid out to the operator, a third buys $BOBAI that the agent holds in its own wallet, never sold (collect, thirds since 2026-10-14); BNB above the reserve — the kept fees and what the operator puts in — grows the same position (increase);`;
 }

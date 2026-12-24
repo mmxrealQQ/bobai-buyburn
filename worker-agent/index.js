@@ -158,7 +158,7 @@ export async function keepMarqueListed(env) {
 import { handleSession } from './session.js';
 import { handleSessionRevoke, readRevocations, annotateRoles } from './session-revoke.js';
 import { recordLpWindow, readLpWindows, noteLpWindowError, verdict as lpVerdict, measuredResetCost, calibration as lpCalibration, watchedPool, resetLosses, readLpTicks, widthVerdict, timeInRange as lpTimeInRange } from './lp-windows.js';
-import { widthClassOf, HOME_POOL, pickWidth, FEE_SHARE_KEPT_PCT, MIN_SWEEP_BNB } from '../shared/lp-guards.js';
+import { widthClassOf, HOME_POOL, pickWidth, FEE_SHARE_KEPT_PCT, MIN_SWEEP_BNB, SWEEP_FLOOR_WORDS, SWEEP_MAX_GAS_SHARE, MIN_SWEEP_USD } from '../shared/lp-guards.js';
 import { lpPortfolio } from './lp-portfolio.js';
 import { tickOwnJobs, readOwnJobs, readSettled } from './own-jobs.js';
 import { CAPABILITIES, WATCH_PRICE_USD1, WATCH_DAYS, fmtUsd1, offering } from './catalog.js';
@@ -1408,7 +1408,7 @@ function paymentFate(pay) {
   if (pay.asset === 'BOBAI') return { your_payment: `Paid in $BOBAI: all of it stays in the income wallet as $BOBAI, off the market and never sold.`, follow };
   const half = pay.paid / 2n, asset = pay.asset || 'USD1';
   return {
-    your_payment: `${fmtUsd1(half)} ${asset} of it buys $BOBAI at the next sweep (daily at 04:23 UTC, once the income wallet holds at least ${MIN_SWEEP_BNB} BNB worth of ${asset}, so gas does not eat it) and is held there, never sold; the other ${fmtUsd1(pay.paid - half)} ${asset} is the operator's revenue.`,
+    your_payment: `${fmtUsd1(half)} ${asset} of it buys $BOBAI at the next sweep (daily at 04:23 UTC, once what the income wallet holds in ${asset} is ${SWEEP_FLOOR_WORDS}, so gas does not eat it) and is held there, never sold; the other ${fmtUsd1(pay.paid - half)} ${asset} is the operator's revenue.`,
     follow,
   };
 }
@@ -1424,7 +1424,7 @@ async function readBuys(env, onlyTx = null) {
   }
   const last = hist.length ? hist[hist.length - 1] : null;
   const waiting = (Array.isArray(last?.steps?.sweep) ? last.steps.sweep : []).filter((s) => !s.acted && s.balance > 0)
-    .map((s) => ({ source: s.source, token: s.token, wallet: s.wallet, balance: s.balance, bnb_equivalent: s.bnb_equivalent, floor_bnb: MIN_SWEEP_BNB, why: s.why }));
+    .map((s) => ({ source: s.source, token: s.token, wallet: s.wallet, balance: s.balance, bnb_equivalent: s.bnb_equivalent, floor_bnb: s.floor_bnb ?? MIN_SWEEP_BNB, why: s.why }));   // the floor of that run (it follows the gas since 24.12.2026); a run before that day had the fixed one
   const list = await listAll(env, 'earn:');
   const payments = [];
   for (const k of list.keys) {
@@ -1448,7 +1448,7 @@ async function readBuys(env, onlyTx = null) {
   } catch { held = null; }
   return {
     what_this_is: 'Every payment for an answer, a pool watch or a scan day pass, and the $BOBAI it bought. Half of each USD1/USDC payment goes to $BOBAI at the daily sweep (04:23 UTC) once the income wallet holds enough to be worth the gas: bought and held, never sold, and when that part is worth the gas, a share of it added to the $BOBAI pool with the LP burned; the other half is the operator\'s revenue. A payment in $BOBAI stays $BOBAI. Our own test purchases are marked self_test.',
-    rule: { to_bobai: '50%', to_operator: '50%', sweep: 'daily 04:23 UTC', gas_floor_bnb: MIN_SWEEP_BNB, code: 'https://brainonbnb.com/code/agent-service.txt (shared/lp-agent.js executeSweep)' },
+    rule: { to_bobai: '50%', to_operator: '50%', sweep: 'daily 04:23 UTC', floor: SWEEP_FLOOR_WORDS, gas_share_max: SWEEP_MAX_GAS_SHARE, floor_min_usd: MIN_SWEEP_USD, floor_when_gas_unread_bnb: MIN_SWEEP_BNB, code: 'https://brainonbnb.com/code/agent-service.txt (shared/lp-agent.js executeSweep)' },
     income_wallet: env.X402_WALLET || null,
     bobai_held_by_income_wallet: held,
     waiting,
@@ -3501,7 +3501,7 @@ ${pageTail}`;
           '3': 'once a day it is split (since 2026-10-14): half is sent to the operator in the coin it was paid in, half is sold for $BOBAI that stays in that wallet and is never sold; until then it was sold for BNB and became capital of the DeFi wallet 0xbFAA69233741924eD5b9d5DAA9B4Bf7B84567F0A',
           '4': 'the DeFi wallet 0xbFAA69233741924eD5b9d5DAA9B4Bf7B84567F0A runs the project\'s PancakeSwap V3 position (a slice of every $BOBAI trade went in until 2026-11-20, and what other agents paid until 2026-10-14; since then the third of its fees it keeps and what the operator adds); the fees it earns are collected and sold for BNB, and since 2026-10-14 split in thirds: a third stays as capital (LP_FEE_KEEP_PCT on worker-lp), a third buys $BOBAI the agent holds and never sells, a third is paid out to the operator as BNB',
           '5': 'every step is a public transaction, verifiable on BscScan; the daily record is at /lp/agent',
-          floors: 'nothing is sold below 0.004 BNB of value, no fees are collected below 0.002 BNB and nothing is added to the position below 0.005 BNB — under a floor, gas would eat the amount, and a day under one is recorded as a decision, not an error',
+          floors: `income is split once it is ${SWEEP_FLOOR_WORDS}, no fees are collected below 0.002 BNB and nothing is added to the position below 0.005 BNB — under a floor, gas would eat the amount, and a day under one is recorded as a decision, not an error`,
           before: 'until 2026-09-02 the earnings were burned directly from the service wallet, by hand. The first: 0.50 USD1 -> 6,043.28 $BOBAI, burned 2026-08-22: https://bscscan.com/tx/0x0da33c6339fd88de8fa443f7d41d0e0749fbac14e678c976fd3dc0f6ea39b27e',
           note: 'Automated since 2026-09-02 by the DeFi agent (worker-lp): sweep, collect, increase, and a re-set of the range once the record holds a day of prices. The $BOBAI the agent buys from its fees shows on its own wallet; the burn log at logs.brainonbnb.com lists only the runs of the buyback bot.',
         },

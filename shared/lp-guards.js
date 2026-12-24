@@ -28,7 +28,25 @@ export const MIN_GAS_BNB = 0.0015;
 export const MIN_COLLECT_BNB = 0.002;
 // Income worth less than this stays where it landed: approve + swap is about
 // 0.0002 BNB at 1 gwei, so anything under 0.004 would lose more than 5% to gas.
+// Since 24.12.2026 this fixed sum is only the fallback for a day the gas price cannot be read (sweepFloorBnb below).
 export const MIN_SWEEP_BNB = 0.004;
+// THE FLOOR IS THE GAS, NOT A FIXED SUM (A-Z 24.12.2026, the operator's go for the branch): 0.004 BNB was sized for
+// 1 gwei, and BSC runs at 0.05. On that day 1.2 USD1, 1.7 $U and 0.1 USDC had waited in the income wallets, the USD1
+// since 21 Oct: about 3 dollars, 47 % of everything the AI side had earned, with no operator half and no $BOBAI
+// bought, while the gas of a sweep was about one cent. The same rule the liquidity part has had since 22.10.
+// (lp-agent.js liquiditySplit): a sweep runs when its gas (SWEEP_GAS_UNITS at today's price: approve, the swap into
+// $BOBAI, the operator's transfer, with room) is at most SWEEP_MAX_GAS_SHARE of what it moves, and never under
+// MIN_SWEEP_USD (dust). At 1 gwei that asks for more than the old 0.004 did: dearer gas, higher floor.
+export const SWEEP_GAS_UNITS = 450000;
+export const SWEEP_MAX_GAS_SHARE = 0.05;
+export const MIN_SWEEP_USD = 0.5;
+// pure: the floor of one sweep in BNB. gasCostBnb = what SWEEP_GAS_UNITS cost now; unread = the old fixed floor.
+export function sweepFloorBnb({ gasCostBnb, bnbUsd } = {}) {
+  if (!(Number(gasCostBnb) > 0) || !(Number(bnbUsd) > 0)) return MIN_SWEEP_BNB;
+  return Math.max(MIN_SWEEP_USD / Number(bnbUsd), Number(gasCostBnb) / SWEEP_MAX_GAS_SHARE);
+}
+// the rule in words, one sentence for every place that tells it (the DeFi page, /buys, the agent's own answers)
+export const SWEEP_FLOOR_WORDS = `worth at least ${Math.round(1 / SWEEP_MAX_GAS_SHARE)} times the gas of the split and at least $${MIN_SWEEP_USD.toFixed(2)}`;
 // An income wallet needs this much to pay for its own approve + swap.
 export const MIN_SWEEP_GAS_BNB = 0.0005;
 // The most a single sweep moves from one wallet. Not a refusal: a larger
@@ -206,8 +224,9 @@ export function refuseSweep(state) {
   if (state.gasBnb < MIN_SWEEP_GAS_BNB) return `the wallet holds ${Number(state.gasBnb).toFixed(6)} BNB, not enough gas for approve + swap`;
   if (state.feedAgeS > 3600) return `Chainlink BNB/USD is ${Math.round(state.feedAgeS / 60)} min old — not a live price, so the route cannot be checked`;
   if (!(state.bnbUsd >= 100 && state.bnbUsd <= 5000)) return `Chainlink reports BNB at $${state.bnbUsd} — outside the plausible range, not trusting it`;
-  if (state.bnbEquivalent < MIN_SWEEP_BNB)
-    return `${Number(state.balance).toFixed(4)} ${sym} is worth ${Number(state.bnbEquivalent).toFixed(6)} BNB, below the ${MIN_SWEEP_BNB} BNB floor — gas would eat it. It stays until more arrives.`;
+  const floor = sweepFloorBnb(state);
+  if (state.bnbEquivalent < floor)
+    return `${Number(state.balance).toFixed(4)} ${sym} is worth ${Number(state.bnbEquivalent).toFixed(6)} BNB, below the ${Number(floor.toFixed(6))} BNB floor (${Number(state.gasCostBnb) > 0 ? `${Math.round(1 / SWEEP_MAX_GAS_SHARE)} times the gas of a sweep today, and never under $${MIN_SWEEP_USD.toFixed(2)}` : 'the fixed floor: the gas price was not read'}) — gas would eat it. It stays until more arrives.`;
   if (state.impliedUsd != null && (state.impliedUsd < 0.9 || state.impliedUsd > 1.1))
     return `the route prices ${sym} at $${state.impliedUsd.toFixed(4)} — outside 0.90–1.10, refusing to sell into that`;
   return null;

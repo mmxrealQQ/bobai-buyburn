@@ -33,7 +33,7 @@ import { privateKeyToAccount } from 'viem/accounts';
 import {
   RPCS, INCOME_SOURCES, ADDR, liquiditySplit, SWEEP_LIQ_MIN_USD, splitForRange, amountsForRange, minsForRange, MINT_DRIFT_TICKS, tradeToRatio, TRADE_DUST_WBNB, unwindCalls, ticksAround, readBnbUsd, sender, v3SwapArgs, swapNote, swapFloor, bobaiBuyFloor, requoteOnce, POOL_SWAP_FLOOR_BPS,
   planSweep, executeSweep, planCollect, executeCollect, planIncrease, executeIncrease,
-  planRebalance, planRelocate, executeRelocate, executeRebalance, ticksAdjacent, positionSide, planLadder, healLadder, readPosition, mintedIn, heldIds, HELD_IDS_CAP, shareShortfallSale, gasPriceNow, GAS_BUMP_PLAIN, GAS_BUMP_RESET,
+  planRebalance, planRelocate, executeRelocate, executeRebalance, ticksAdjacent, positionSide, planLadder, healLadder, readPosition, mintedIn, heldIds, HELD_IDS_CAP, shareShortfallSale, gasPriceNow, GAS_BUMP_PLAIN, GAS_BUMP_RESET, PROVIDER_HIRE_KEEP, PROVIDER_HIRE_KEEP_WHEN_ON,
 } from '../shared/lp-agent.js';
 import {
   refuseCollect, refuseSweep, sweepable, refuseIncrease, refuseRebalance, refuseRelocate, HOME_POOL, rebalanceWait, depositForcesReset, DEPOSIT_RESET_SHARE, RESET_AFTER_HOURS,
@@ -419,7 +419,8 @@ if (SELF) {
   is('the refusal names the reserve', /keeps for its own hires/.test(refuseSweep({ ...healthySweep, balance: 0, kept: 3.3 })));
   // 12.11.: the log read "the 3.2798673873069237 $U the wallet keeps" — the reserve is said in cents
   is('the reserve is said in cents, not 16 digits', /the 3\.28 \$U the wallet keeps/.test(refuseSweep({ ...healthySweep, symbol: '$U', balance: 0, kept: 3.2798673873069237 })));
-  is('the provider source keeps 4 $U', INCOME_SOURCES.find((s) => s.key === 'provider')?.keep === 4);
+  // since 24.12.2026 the reserve follows the hire: 0 while it is paused, 4 when it runs (scripts/provider-keep-regressions.mjs holds it against agent-hires.js)
+  is('the provider source keeps what the hire needs: nothing while it is paused, 4 $U when it runs', INCOME_SOURCES.find((s) => s.key === 'provider')?.keep === PROVIDER_HIRE_KEEP && [0, PROVIDER_HIRE_KEEP_WHEN_ON].includes(PROVIDER_HIRE_KEEP) && PROVIDER_HIRE_KEEP_WHEN_ON === 4);
 
   console.log('increase');
   const healthyIncrease = { positions: 1, spendableBnb: 0.02, inRange: true };

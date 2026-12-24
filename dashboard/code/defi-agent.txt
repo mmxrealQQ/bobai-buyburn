@@ -2,7 +2,7 @@
 # A concentrated-liquidity range and its reserve, kept by a cron: collect, re-set, grow. No human in the loop.
 #
 # This is the complete defi-agent bundle as a single file, so it can be read in
-# one fetch. 20 files, 8164 lines.
+# one fetch. 20 files, 8173 lines.
 # Download as a zip: https://brainonbnb.com/code/defi-agent.zip
 # Everything else:   https://brainonbnb.com/code/index.txt
 #
@@ -384,7 +384,7 @@ import { privateKeyToAccount } from 'viem/accounts';
 import {
   RPCS, INCOME_SOURCES, ADDR, liquiditySplit, SWEEP_LIQ_MIN_USD, splitForRange, amountsForRange, minsForRange, MINT_DRIFT_TICKS, tradeToRatio, TRADE_DUST_WBNB, unwindCalls, ticksAround, readBnbUsd, sender, v3SwapArgs, swapNote, swapFloor, bobaiBuyFloor, requoteOnce, POOL_SWAP_FLOOR_BPS,
   planSweep, executeSweep, planCollect, executeCollect, planIncrease, executeIncrease,
-  planRebalance, planRelocate, executeRelocate, executeRebalance, ticksAdjacent, positionSide, planLadder, healLadder, readPosition, mintedIn, heldIds, HELD_IDS_CAP, shareShortfallSale, gasPriceNow, GAS_BUMP_PLAIN, GAS_BUMP_RESET,
+  planRebalance, planRelocate, executeRelocate, executeRebalance, ticksAdjacent, positionSide, planLadder, healLadder, readPosition, mintedIn, heldIds, HELD_IDS_CAP, shareShortfallSale, gasPriceNow, GAS_BUMP_PLAIN, GAS_BUMP_RESET, PROVIDER_HIRE_KEEP, PROVIDER_HIRE_KEEP_WHEN_ON,
 } from '../shared/lp-agent.js';
 import {
   refuseCollect, refuseSweep, sweepable, refuseIncrease, refuseRebalance, refuseRelocate, HOME_POOL, rebalanceWait, depositForcesReset, DEPOSIT_RESET_SHARE, RESET_AFTER_HOURS,
@@ -770,7 +770,8 @@ if (SELF) {
   is('the refusal names the reserve', /keeps for its own hires/.test(refuseSweep({ ...healthySweep, balance: 0, kept: 3.3 })));
   // 12.11.: the log read "the 3.2798673873069237 $U the wallet keeps" — the reserve is said in cents
   is('the reserve is said in cents, not 16 digits', /the 3\.28 \$U the wallet keeps/.test(refuseSweep({ ...healthySweep, symbol: '$U', balance: 0, kept: 3.2798673873069237 })));
-  is('the provider source keeps 4 $U', INCOME_SOURCES.find((s) => s.key === 'provider')?.keep === 4);
+  // since 24.12.2026 the reserve follows the hire: 0 while it is paused, 4 when it runs (scripts/provider-keep-regressions.mjs holds it against agent-hires.js)
+  is('the provider source keeps what the hire needs: nothing while it is paused, 4 $U when it runs', INCOME_SOURCES.find((s) => s.key === 'provider')?.keep === PROVIDER_HIRE_KEEP && [0, PROVIDER_HIRE_KEEP_WHEN_ON].includes(PROVIDER_HIRE_KEEP) && PROVIDER_HIRE_KEEP_WHEN_ON === 4);
 
   console.log('increase');
   const healthyIncrease = { positions: 1, spendableBnb: 0.02, inRange: true };
@@ -2633,6 +2634,9 @@ const ZERO = '0x0000000000000000000000000000000000000000';
 
 // The wallets the AI side is paid into, and what each one earns. Each is used
 // for nothing else, which is what makes its history the earnings record.
+// what the provider wallet keeps for the DeFi agent's own hire: 4 $U while that hire runs, nothing while it is paused
+export const PROVIDER_HIRE_KEEP_WHEN_ON = 4;
+export const PROVIDER_HIRE_KEEP = 0;
 export const INCOME_SOURCES = [
   {
     key: 'x402', name: 'x402 service', keyEnv: 'X402_PRIVATE_KEY',
@@ -2663,9 +2667,14 @@ export const INCOME_SOURCES = [
     wallet: '0x73809F69916FcF7Ddc5BB1315fBdf96A569a5963',
     token: '0xcE24439F2D9C6a2289F741120FE202248B666666', symbol: '$U', decimals: 18,
     earns: '$U released from ERC-8183 job escrows',
-    // 2026-11-11 (operator go): the DeFi agent's daily Bound hire (0.15 $U) pays from this wallet; the sweep leaves
-    // 4 $U (~26 days of hires, topped up from the NFT relayer) and takes only what lies above (sweepable, lp-guards.js).
-    keep: 4,
+    // 2026-11-11 (operator go): the DeFi agent's daily Bound hire (0.15 $U) pays from this wallet; the sweep left
+    // 4 $U (~26 days of hires, topped up from the NFT relayer) and took only what lies above (sweepable, lp-guards.js).
+    // NO HIRE, NO RESERVE (A-Z 24.12.2026, the operator's go for the branch): that hire has been paused since 2 Dec (as
+    // every hire of an outside agent, worker-agent/agent-hires.js), and the 4 $U still stood between this wallet's income
+    // and its split: what escrows released here was never divided, no operator half, no $BOBAI. PROVIDER_HIRE_KEEP is
+    // 0 while the hire is paused and must be 4 again the day it is switched on: scripts/provider-keep-regressions.mjs
+    // holds the two together and turns red when one changes without the other.
+    keep: PROVIDER_HIRE_KEEP,
   },
   // The same wallet, USDC (2026-10-14, the wallet map): 0.208 USDC lay on the provider and no sweep knew it
   {

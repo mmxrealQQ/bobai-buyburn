@@ -54,10 +54,10 @@
    "title": "DeFi Agent — a PancakeSwap V3 range that runs itself",
    "tagline": "A concentrated-liquidity range and its reserve, kept by a cron: collect, re-set, grow. No human in the loop.",
    "files": 20,
-   "lines": 8164,
-   "zipBytes": 214795,
-   "txtBytes": 660636,
-   "sha256": "c7baa06b60225f15",
+   "lines": 8173,
+   "zipBytes": 215256,
+   "txtBytes": 661801,
+   "sha256": "cf671a6890936710",
    "reqs": [
     {
      "what": "A wallet that holds the position",
@@ -747,10 +747,10 @@
    "title": "The Agent Service — x402, Broker & Census",
    "tagline": "An agent that sells something, and gets paid without a human in the loop.",
    "files": 96,
-   "lines": 29632,
-   "zipBytes": 789234,
-   "txtBytes": 2219580,
-   "sha256": "0d90b34db9e1b793",
+   "lines": 29640,
+   "zipBytes": 789540,
+   "txtBytes": 2220357,
+   "sha256": "08ea2bdd56bed59f",
    "reqs": [
     {
      "what": "A wallet to be paid into",
@@ -888,10 +888,10 @@
    "title": "The Census — reading a whole registry",
    "tagline": "Every agent id on BNB Chain, and every job they were ever paid for.",
    "files": 54,
-   "lines": 20490,
-   "zipBytes": 525125,
-   "txtBytes": 1501907,
-   "sha256": "c023f2c9c0ac465b",
+   "lines": 20498,
+   "zipBytes": 525432,
+   "txtBytes": 1502684,
+   "sha256": "1b34c1cca7f7f2b0",
    "reqs": [
     {
      "what": "Node 18+ and time",

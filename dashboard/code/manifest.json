@@ -10,10 +10,10 @@
    "title": "Buyback & Burn Bot",
    "tagline": "The bot that has run every ten minutes since launch.",
    "files": 4,
-   "lines": 2076,
-   "zipBytes": 32902,
-   "txtBytes": 98676,
-   "sha256": "364ec9fe6a2e497a",
+   "lines": 2078,
+   "zipBytes": 32989,
+   "txtBytes": 98856,
+   "sha256": "d8ea123be865c2bf",
    "reqs": [
     {
      "what": "A wallet with a little gas in it",
@@ -54,10 +54,10 @@
    "title": "DeFi Agent — a PancakeSwap V3 range that runs itself",
    "tagline": "A concentrated-liquidity range and its reserve, kept by a cron: collect, re-set, grow. No human in the loop.",
    "files": 20,
-   "lines": 8173,
-   "zipBytes": 215256,
-   "txtBytes": 661801,
-   "sha256": "cf671a6890936710",
+   "lines": 8195,
+   "zipBytes": 216124,
+   "txtBytes": 663648,
+   "sha256": "d7b3687f31cc8f42",
    "reqs": [
     {
      "what": "A wallet that holds the position",
@@ -697,9 +697,9 @@
    "tagline": "What an AI agent sees when it asks this project a question.",
    "files": 21,
    "lines": 11506,
-   "zipBytes": 371549,
-   "txtBytes": 1050248,
-   "sha256": "201228aaa44a73b6",
+   "zipBytes": 371554,
+   "txtBytes": 1050255,
+   "sha256": "caee53ba509be8d0",
    "reqs": [
     {
      "what": "A machine that can run Node 18+",
@@ -747,10 +747,10 @@
    "title": "The Agent Service — x402, Broker & Census",
    "tagline": "An agent that sells something, and gets paid without a human in the loop.",
    "files": 96,
-   "lines": 29720,
-   "zipBytes": 792495,
-   "txtBytes": 2229058,
-   "sha256": "a17d9d864bf95422",
+   "lines": 29749,
+   "zipBytes": 793482,
+   "txtBytes": 2231244,
+   "sha256": "e8d4c9eb94c76197",
    "reqs": [
     {
      "what": "A wallet to be paid into",
@@ -888,10 +888,10 @@
    "title": "The Census — reading a whole registry",
    "tagline": "Every agent id on BNB Chain, and every job they were ever paid for.",
    "files": 54,
-   "lines": 20498,
-   "zipBytes": 525432,
-   "txtBytes": 1502684,
-   "sha256": "1b34c1cca7f7f2b0",
+   "lines": 20519,
+   "zipBytes": 526205,
+   "txtBytes": 1504311,
+   "sha256": "407f5460a4048b5e",
    "reqs": [
     {
      "what": "Node 18+ and time",

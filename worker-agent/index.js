@@ -360,6 +360,12 @@ export function recordForReader(rec, all) {
   const shown = hist.slice(-RECORD_RUNS);
   return { ...rec, history: shown, history_total: hist.length, history_note: `the newest ${shown.length} of ${hist.length} runs. Every run: https://agent.brainonbnb.com/lp/agent?history=all (close to a megabyte). The position alone, in a few KB: https://agent.brainonbnb.com/lp/portfolio · day by day: https://agent.brainonbnb.com/lp/series` };
 }
+// the run whose sweep step says what waits now: the last daily run when it looked at the income wallets, else the newest in the history
+export function waitingFrom(rec, hist) {
+  const l = rec?.last;
+  if (l && !l.dry && Array.isArray(l.steps?.sweep)) return l;
+  return Array.isArray(hist) && hist.length ? hist[hist.length - 1] : null;
+}
 export async function etagJson(request, obj) {
   const body = JSON.stringify(obj, null, 2);
   const d = new Uint8Array(await crypto.subtle.digest('SHA-1', new TextEncoder().encode(body)));
@@ -1423,7 +1429,9 @@ async function readBuys(env, onlyTx = null) {
   for (const e of hist) for (const s of Array.isArray(e.steps?.sweep) ? e.steps.sweep : []) {
     if (s.acted && !s.error && s.bobai_bought != null) sweeps.push({ at: e.at, source: s.source, token: s.token, sold: s.sold, to_operator: s.to_operator, bobai_bought: s.bobai_bought, txs: s.txs || [] });
   }
-  const last = hist.length ? hist[hist.length - 1] : null;
+  // WHAT WAITS IS READ FROM THE LAST DAILY RUN (A-Z 24.12.2026): the history holds the runs that did something, so a day
+  // on which nothing moved left "waiting" at the figures of an older one (1.65 $U shown, 1.70 on the chain)
+  const last = waitingFrom(rec, hist);
   const waiting = (Array.isArray(last?.steps?.sweep) ? last.steps.sweep : []).filter((s) => !s.acted && s.balance > 0)
     .map((s) => ({ source: s.source, token: s.token, wallet: s.wallet, balance: s.balance, bnb_equivalent: s.bnb_equivalent, floor_bnb: s.floor_bnb ?? MIN_SWEEP_BNB, why: s.why }));   // the floor of that run (it follows the gas since 24.12.2026); a run before that day had the fixed one
   const list = await listAll(env, 'earn:');
@@ -1448,7 +1456,7 @@ async function readBuys(env, onlyTx = null) {
     held = hex && hex !== '0x' ? Number(BigInt(hex) / 10n ** 15n) / 1000 : null;
   } catch { held = null; }
   return {
-    what_this_is: 'Every payment for an answer, a pool watch or a scan day pass, and the $BOBAI it bought. Half of each USD1/USDC payment goes to $BOBAI at the daily sweep (04:23 UTC) once the income wallet holds enough to be worth the gas: bought and held, never sold, and when that part is worth the gas, a share of it added to the $BOBAI pool with the LP burned; the other half is the operator\'s revenue. A payment in $BOBAI stays $BOBAI. Our own test purchases are marked self_test.',
+    what_this_is: 'Every payment for an answer, a pool watch or a scan day pass, and the $BOBAI it bought. Half of each USD1, USDC or $U payment goes to $BOBAI at the daily sweep (04:23 UTC) once the income wallet holds enough to be worth the gas: bought and held, never sold, and when that part is worth the gas, a share of it added to the $BOBAI pool with the LP burned; the other half is the operator\'s revenue. A payment in $BOBAI stays $BOBAI. Our own test purchases are marked self_test.',
     rule: { to_bobai: '50%', to_operator: '50%', sweep: 'daily 04:23 UTC', floor: SWEEP_FLOOR_WORDS, gas_share_max: SWEEP_MAX_GAS_SHARE, floor_min_usd: MIN_SWEEP_USD, floor_when_gas_unread_bnb: MIN_SWEEP_BNB, code: 'https://brainonbnb.com/code/agent-service.txt (shared/lp-agent.js executeSweep)' },
     income_wallet: env.X402_WALLET || null,
     bobai_held_by_income_wallet: held,

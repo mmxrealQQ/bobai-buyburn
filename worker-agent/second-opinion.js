@@ -42,7 +42,9 @@ async function balanceOfU(rpc, who) {
   return BigInt(r || '0x0');
 }
 export async function readOpinions(env) {
-  try { return JSON.parse((await env.AGENT.get(LOG_KEY)) || '[]'); } catch { return []; }
+  // rows stored before 24.12.2026 carry the pause in the operator's own words: read back in the wording of PAUSED
+  const said = (r) => (r && typeof r.reason === 'string' && /^operator 2 Dec 2026: "/.test(r.reason) ? { ...r, reason: PAUSED } : r);
+  try { return JSON.parse((await env.AGENT.get(LOG_KEY)) || '[]').map(said); } catch { return []; }
 }
 // One attempt is one row: a row written while the attempt is under way (same `at`) is replaced by its later state.
 async function log(env, row) {

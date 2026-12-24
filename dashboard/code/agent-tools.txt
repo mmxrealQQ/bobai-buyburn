@@ -2,7 +2,7 @@
 # What an AI agent sees when it asks this project a question.
 #
 # This is the complete agent-tools bundle as a single file, so it can be read in
-# one fetch. 21 files, 11470 lines.
+# one fetch. 21 files, 11479 lines.
 # Download as a zip: https://brainonbnb.com/code/agent-tools.zip
 # Everything else:   https://brainonbnb.com/code/index.txt
 #
@@ -3716,26 +3716,35 @@ export default {
 // A 404 is kept too, briefly (2026-11-28: /chart/999999999 took 3.2 s for its 404 now and then, so the page did not know
 // the id was unknown and pointed to a record that does not exist): 10 minutes fresh, an hour as the spare, as a marker
 // {"__status":404} — short, because an id nobody holds today can be registered tomorrow.
+// A YOUNG SPARE SHORTENS THE WAIT (A-Z 24.12.2026, measured: the first reader after two idle minutes waited 1.8-2.5 s
+// for /registry, /services and /defi, every other reader 0.1 s — and on a quiet site most readers are that first one).
+// With a spare kept less than six hours ago the page waits 400 ms for the source, not 2.2 s: a quick source (and a
+// quick 404) still wins, a slow one hands over to the spare and renews both copies in the background. A spare older
+// than that, or one kept before this day (no x-kept), is waited for as before.
 const GONE = '{"__status":404}';
 async function edgeRecord(u, ctx, waitMs = 2200) {
+  const YOUNG_MS = 6 * 3600e3, YOUNG_WAIT_MS = 400;
   const cache = caches.default, fresh = new Request(u), su = new URL(u);
   su.searchParams.set('_spare', '1');
   const spare = new Request(su.toString());
   const read = async (r) => { const json = r ? await r.json().catch(() => null) : null; return json && json.__status === 404 ? { status: 404, json: null } : json ? { status: 200, json } : null; };
   const hit = await read(await cache.match(fresh).catch(() => null));
   if (hit) return hit;
-  const keep = (body, s) => new Response(body, { headers: { 'content-type': 'application/json', 'cache-control': `public, max-age=${s}` } });
+  const keep = (body, s, at = 0) => new Response(body, { headers: { 'content-type': 'application/json', 'cache-control': `public, max-age=${s}`, ...(at ? { 'x-kept': String(at) } : {}) } });
   const f = fetch(u, { headers: { 'user-agent': 'brainonbnb-site-record' }, signal: AbortSignal.timeout(15000) }).then(async (x) => {
-    if (x.status === 404) { await Promise.all([cache.put(fresh, keep(GONE, 600)), cache.put(spare, keep(GONE, 3600))]).catch(() => {}); return { status: 404, json: null }; }
+    if (x.status === 404) { await Promise.all([cache.put(fresh, keep(GONE, 600)), cache.put(spare, keep(GONE, 3600, Date.now()))]).catch(() => {}); return { status: 404, json: null }; }
     if (!x.ok) return { status: x.status, json: null };
     const body = await x.text(), json = JSON.parse(body);
-    await Promise.all([cache.put(fresh, keep(body, 120)), cache.put(spare, keep(body, 86400))]).catch(() => {});
+    await Promise.all([cache.put(fresh, keep(body, 120)), cache.put(spare, keep(body, 86400, Date.now()))]).catch(() => {});
     return { status: 200, json };
   }).catch(() => ({ status: 0, json: null }));
   ctx.waitUntil(f);
-  const got = await Promise.race([f, new Promise((res) => setTimeout(() => res(null), waitMs))]);
+  const spRes = await cache.match(spare).catch(() => null);
+  const keptAt = Number(spRes?.headers?.get('x-kept') || 0);
+  const sp = await read(spRes);
+  const young = !!sp && keptAt > 0 && Date.now() - keptAt < YOUNG_MS;
+  const got = await Promise.race([f, new Promise((res) => setTimeout(() => res(null), young ? Math.min(waitMs, YOUNG_WAIT_MS) : waitMs))]);
   if (got && (got.json || got.status === 404)) return got;
-  const sp = await read(await cache.match(spare).catch(() => null));
   return sp ? { ...sp, spare: true } : got || { status: 0, json: null };
 }
 

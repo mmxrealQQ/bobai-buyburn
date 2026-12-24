@@ -1,9 +1,9 @@
 {
   "what_this_is": "The same census grouped by operator instead of by registry id. One entry per independent provider, with the number of registry ids it runs. This is the market view; api-agents.json is the complete one.",
-  "measured_at": "2026-12-23T04:31:48.957Z",
-  "registered_ids": 425556,
-  "reachable_ids": 1007,
-  "independent_operators": 131,
+  "measured_at": "2026-12-24T06:45:56.281Z",
+  "registered_ids": 425600,
+  "reachable_ids": 1008,
+  "independent_operators": 132,
   "operators_speaking_a_protocol": 50,
   "note": "Grouped on the registrable domain of the first endpoint. Entries pointing at code or social hosts (github.com, x.com, t.me) are excluded — reachable, but not an agent endpoint. Ordering is by demonstrated capability, never by how many ids an operator registered.",
   "operators": [
@@ -265,7 +265,7 @@
         "Catalog, Free Samples & Strategy Validation",
         "Closed-Candle Technical Pattern Signals",
         "Market Technical, Behavioral & Verdict Snapshot",
-        "9-Venue Perp Funding, OI, Spot-Perp Carry & Arbitrage Snapshot",
+        "8-Venue Perp Funding, OI, Spot-Perp Carry & Arbitrage Snapshot",
         "Pre-Trade EVM & Solana Token Security & DEX Liquidity Audit",
         "Prediction-Market Arbitrage & Mover Scanner",
         "Historical Strategy Backtest",
@@ -908,7 +908,6 @@
         123759,
         123764,
         123765,
-        123767,
         123941,
         124183,
         124208,
@@ -920,11 +919,12 @@
         125033,
         125497,
         125675,
+        126061,
         126101,
+        126288,
         126392,
         126473,
-        126708,
-        126745
+        126708
       ],
       "best_id": 116171,
       "name": "Moments",
@@ -3611,6 +3611,22 @@
       "speaks": [],
       "endpoints": [
         "https://trenches.bid"
+      ]
+    },
+    {
+      "operator": "ts.net",
+      "instances": 1,
+      "distinct_capabilities": 0,
+      "ids": [
+        334760
+      ],
+      "best_id": 334760,
+      "name": "BNB Agent Studio Mainnet Seller",
+      "description": "BSC Mainnet ERC-8183 service seller — real negotiated quote service, mainnet",
+      "image": null,
+      "speaks": [],
+      "endpoints": [
+        "https://inbook-y1-plus.tail3e3640.ts.net:8443"
       ]
     },
     {

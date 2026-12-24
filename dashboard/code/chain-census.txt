@@ -2,7 +2,7 @@
 # Every agent id on BNB Chain, and every job they were ever paid for.
 #
 # This is the complete chain-census bundle as a single file, so it can be read in
-# one fetch. 54 files, 20490 lines.
+# one fetch. 54 files, 20498 lines.
 # Download as a zip: https://brainonbnb.com/code/chain-census.zip
 # Everything else:   https://brainonbnb.com/code/index.txt
 #
@@ -6269,6 +6269,9 @@ const ZERO = '0x0000000000000000000000000000000000000000';
 
 // The wallets the AI side is paid into, and what each one earns. Each is used
 // for nothing else, which is what makes its history the earnings record.
+// what the provider wallet keeps for the DeFi agent's own hire: 4 $U while that hire runs, nothing while it is paused
+export const PROVIDER_HIRE_KEEP_WHEN_ON = 4;
+export const PROVIDER_HIRE_KEEP = 0;
 export const INCOME_SOURCES = [
   {
     key: 'x402', name: 'x402 service', keyEnv: 'X402_PRIVATE_KEY',
@@ -6299,9 +6302,14 @@ export const INCOME_SOURCES = [
     wallet: '0x73809F69916FcF7Ddc5BB1315fBdf96A569a5963',
     token: '0xcE24439F2D9C6a2289F741120FE202248B666666', symbol: '$U', decimals: 18,
     earns: '$U released from ERC-8183 job escrows',
-    // 2026-11-11 (operator go): the DeFi agent's daily Bound hire (0.15 $U) pays from this wallet; the sweep leaves
-    // 4 $U (~26 days of hires, topped up from the NFT relayer) and takes only what lies above (sweepable, lp-guards.js).
-    keep: 4,
+    // 2026-11-11 (operator go): the DeFi agent's daily Bound hire (0.15 $U) pays from this wallet; the sweep left
+    // 4 $U (~26 days of hires, topped up from the NFT relayer) and took only what lies above (sweepable, lp-guards.js).
+    // NO HIRE, NO RESERVE (A-Z 24.12.2026, the operator's go for the branch): that hire has been paused since 2 Dec (as
+    // every hire of an outside agent, worker-agent/agent-hires.js), and the 4 $U still stood between this wallet's income
+    // and its split: what escrows released here was never divided, no operator half, no $BOBAI. PROVIDER_HIRE_KEEP is
+    // 0 while the hire is paused and must be 4 again the day it is switched on: scripts/provider-keep-regressions.mjs
+    // holds the two together and turns red when one changes without the other.
+    keep: PROVIDER_HIRE_KEEP,
   },
   // The same wallet, USDC (2026-10-14, the wallet map): 0.208 USDC lay on the provider and no sweep knew it
   {

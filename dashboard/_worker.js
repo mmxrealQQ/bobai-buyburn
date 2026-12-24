@@ -3006,6 +3006,12 @@ try{navigator.clipboard.writeText(l.textContent).then(function(){s.textContent='
       '/api/range-plan': 'pancakeswap_range_plan',
       '/api/best-route': 'pancakeswap_best_route',
     };
+    // A PREFLIGHT IS NOT A SCAN (A-Z 24.12.2026): OPTIONS on /api/pool-scan ran the whole scan (14.7 KB back) and named no
+    // allowed header, so a browser agent sending X-Scan-Pass (a header openapi.json documents) or a payment header was
+    // stopped by its own browser before the first request. Answered here with nothing but the headers.
+    if (request.method === 'OPTIONS' && url.pathname.startsWith('/api/')) {
+      return new Response(null, { status: 204, headers: { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type, Accept, X-Scan-Pass, PAYMENT-SIGNATURE, X-PAYMENT', 'Access-Control-Expose-Headers': 'PAYMENT-REQUIRED, PAYMENT-RESPONSE, X-PAYMENT-RESPONSE', 'Access-Control-Max-Age': '86400' } });
+    }
     if (REST_TOOLS[url.pathname] || WITH_ADDRESS[url.pathname]) {
       // A pool scan is a live measurement of a pool that moves every block, so
       // it is not cached the way the static answers are. Sixty seconds of a

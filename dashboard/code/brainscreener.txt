@@ -7,7 +7,7 @@
 # Everything else:   https://brainonbnb.com/code/index.txt
 #
 # No secrets are present: they are supplied at runtime through the environment.
-# MIT licensed.
+# MIT covers the code. The questionnaire texts (the items of each instrument) stay under their authors' terms, cited in each *-data.js file.
 
 
 ==============================================================================

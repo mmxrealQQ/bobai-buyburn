@@ -239,7 +239,10 @@ function usdIn(root){
   const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:t=>{const p=t.parentElement,a=p&&p.closest('a');return !p||p.closest(skip)||(a&&!a.querySelector('p,div'))||!AMT_HAS.test(t.data)?2:1}});
   while(w.nextNode())nodes.push(w.currentNode);
   for(const t of nodes){
-    const p=t.parentElement,row=(p.closest('tr,li')||p).textContent;let m,cut=null;AMT_RX.lastIndex=0;
+    // EACH PART OF A RUN HAS ITS OWN DOLLARS (A-Z 24.12.2026): a run's row holds burn, liquidity and creator side by side, and
+    // "a $ figure close by" meant the burn's dollars — "LIQ ADD 0.0071 BNB" and "CREATOR 0.0071 BNB" stood without any.
+    // Close by is read inside the part (.run-parts > span), in every other row inside the row as before.
+    const p=t.parentElement,row=(p.closest('.run-parts>span,tr,li')||p).textContent;let m,cut=null;AMT_RX.lastIndex=0;
     while((m=AMT_RX.exec(t.data))){const s=m.index+m[1].length,e=m.index+m[0].length,txt=t.data.slice(s,e),at=row.indexOf(txt);
       const near=at<0?'':row.slice(Math.max(0,at-30),at)+row.slice(at+txt.length,at+txt.length+45);
       if(/\$\s?\d|≈\s?<?\$/.test(near))continue;

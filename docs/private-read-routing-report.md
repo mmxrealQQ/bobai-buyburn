@@ -1,6 +1,6 @@
 # Private read: routing report
 
-Measured 2026-12-23 04:41 UTC by `scripts/private-read-check.mjs` in headless Chrome against https://brainonbnb.com/scanner, one scan of CAKE (`0x0e09fabb73bd3ade0a17ecc321fd13a19e81ce82`).
+Measured 2026-12-24 07:41 UTC by `scripts/private-read-check.mjs` in headless Chrome against https://brainonbnb.com/scanner, one scan of CAKE (`0x0e09fabb73bd3ade0a17ecc321fd13a19e81ce82`).
 Every figure below is from that one run; run the check again to get your own.
 
 ## a. Every outbound flow, mixnet or clearnet
@@ -9,14 +9,14 @@ With the switch on:
 
 | Host | Route | Reads | Median, mixnet | Median, direct (switch off) |
 |---|---|---|---|---|
-| bsc.publicnode.com | mixnet | 58 | 1266 ms | 51 ms |
-| api.gopluslabs.io | mixnet | 1 | 852 ms | 587 ms |
-| api.dexscreener.com | mixnet | 1 | 983 ms | 623 ms |
-| bsc.api.pocket.network | mixnet | 6 | 755 ms | 63 ms |
-| bsc-mainnet.public.blastapi.io | mixnet | 3 | 1740 ms | 405 ms |
-| bsc-rpc.publicnode.com | mixnet | 4 | 1003 ms | 295 ms |
-| brainonbnb.com | mixnet | 1 | 1921 ms | 2740 ms |
-| bsc-dataseed.bnbchain.org | mixnet | 2 | 4518 ms | 289 ms |
+| bsc.publicnode.com | mixnet | 46 | 2477 ms | 41 ms |
+| api.gopluslabs.io | mixnet | 1 | 1031 ms | 330 ms |
+| api.dexscreener.com | mixnet | 1 | 3236 ms | 217 ms |
+| bsc.api.pocket.network | mixnet | 7 (+1 failed) | 1295 ms | 58 ms |
+| bsc-mainnet.public.blastapi.io | mixnet | 3 | 2868 ms | 162 ms |
+| bsc-rpc.publicnode.com | mixnet | 5 | 11129 ms | 209 ms |
+| brainonbnb.com | mixnet | 1 | 5955 ms | 4053 ms |
+| bsc-dataseed.bnbchain.org | mixnet | 2 | 8037 ms | 217 ms |
 | brainonbnb.com (HTML, scripts, styles, pictures, /i18n, /vendor) | clearnet | | | |
 | brainonbnb.com/cdn-cgi/trace | clearnet, once | 1 | | |
 | mixnet gateway (WebSocket, chosen by the network) | clearnet to the gateway: this is the tunnel itself | | | |
@@ -28,7 +28,7 @@ The clearnet exceptions, and why:
 
 ## b. The source address the far side sees
 
-The same echo, asked both ways in the page: directly it answered with the visitor's address (not printed here), through the mixnet with **185.100.84.188 (RO)**. The switch only shows "on" when the two differ; if they are equal, or the echo does not answer, the state is "failed" and no read is sent.
+The same echo, asked both ways in the page: directly it answered with the visitor's address (not printed here), through the mixnet with **103.106.230.58 (TW)**. The switch only shows "on" when the two differ; if they are equal, or the echo does not answer, the state is "failed" and no read is sent.
 
 ## c. A check that detects or prevents a bypass
 
@@ -40,21 +40,21 @@ The same echo, asked both ways in the page: directly it answered with the visito
 
 | | Direct | Mixnet |
 |---|---|---|
-| Whole scan of CAKE | 7 s | 99 s |
-| Connecting (code, tunnel, proof) | – | 11.9 s |
-| One read, bsc.publicnode.com (median) | 51 ms | 1266 ms |
-| One read, api.gopluslabs.io (median) | 587 ms | 852 ms |
-| One read, api.dexscreener.com (median) | 623 ms | 983 ms |
-| One read, bsc.api.pocket.network (median) | 63 ms | 755 ms |
-| One read, bsc-mainnet.public.blastapi.io (median) | 405 ms | 1740 ms |
+| Whole scan of CAKE | 5 s | 217 s |
+| Connecting (code, tunnel, proof) | – | 23.0 s |
+| One read, bsc.publicnode.com (median) | 41 ms | 2477 ms |
+| One read, api.gopluslabs.io (median) | 330 ms | 1031 ms |
+| One read, api.dexscreener.com (median) | 217 ms | 3236 ms |
+| One read, bsc.api.pocket.network (median) | 58 ms | 1295 ms |
+| One read, bsc-mainnet.public.blastapi.io (median) | 162 ms | 2868 ms |
 
-76 reads went through the mixnet in this scan, 0 failed.
+66 reads went through the mixnet in this scan, 1 failed.
 
 ## e. BNB Chain's own node as a second witness (use of the BNB stack)
 
 Every figure of a scan is read from nodes other companies run. BNB Chain runs RPC endpoints of its own (`bsc-dataseed.bnbchain.org` and its siblings, from BNB Chain's JSON-RPC documentation). When a result stands, the page asks the same few reads (the token's supply, the scanned pool, the pool that prices BNB) at ONE block of both: BNB Chain's own node and the node that carried the scan, and compares the answers word for word. One line under the result says what came back: the same, different (a warning), or not answered.
 
-In this run: through the mixnet **the same** at block 140962541, 3 reads (bsc-dataseed.bnbchain.org / bsc.publicnode.com); in the direct scan **the same** at block 140962259, 3 reads.
+In this run: through the mixnet **the same** at block 141178328, 3 reads (bsc-dataseed.bnbchain.org / bsc.publicnode.com); in the direct scan **the same** at block 141177784, 3 reads.
 
 - With the switch on, the witness reads travel through the mixnet like every other read; `bsc-dataseed.bnbchain.org` is in the table of (a) with its reads and its latency.
 - Why BNB Chain's nodes are the witness and not the carrier, measured 19 Dec 2026: they answer `eth_call`, a batch of 25 and Multicall3 and allow a browser (CORS), but refuse `eth_getLogs` outright and keep state for about 127 blocks, under a minute. A scan needs an hour of swap logs. So the block that is compared is the own node's head less 20.
@@ -62,6 +62,6 @@ In this run: through the mixnet **the same** at block 140962541, 3 reads (bsc-da
 - Pinned offline by `scripts/second-witness-regressions.mjs`: two stand-in nodes that agree, that disagree, that do not answer.
 
 
-Both scan times run until the last read has ended. The direct one includes the one read the private scan leaves out; on this host that quick first card alone (`/api/preflight`) took 3 s, so the direct result itself stood on the page well before that.
+Both scan times run until the last read has ended. The direct one includes the one read the private scan leaves out; on this host that quick first card alone (`/api/preflight`) took 4 s, so the direct result itself stood on the page well before that.
 
 Connecting does not always succeed at the first try: on 16 Dec 2026 about one connection in four ended in "operation timed out", and on 17 Dec six of six, each at the exit. The page can hold more than one tunnel, each its own worker, so it needs no reload: a tunnel that is neither up nor down after 25 s gets a second beside it, one that fails is replaced (three in all), and the first to prove its route carries the reads; the others are closed. Each tunnel leaves an exit that does not answer after about 17 s and tries the next. Without a proven route after 90 s the page says "Not private" with the reason the tunnel gave, sends nothing, and offers "Try again"; if a tunnel is still on its way at that moment, neither up nor failed, the page waits one more minute, once, and says so in the row. A tunnel can also die in the middle of a scan: a read that fails, or has no answer after 30 s, has the tunnel asked for its echo; if that is not answered either, another tunnel is brought up and proven like the first, and the reads that were waiting are sent again through it (every read of the page asks and changes nothing, so a second sending is safe). Each tunnel comes to its gateway under a name of its own, so two tunnels of one page, or of two tabs, are not taken for one client. In this run 1 tunnel was started.

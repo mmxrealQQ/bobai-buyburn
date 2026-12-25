@@ -24,8 +24,19 @@ ok('a symbol is never turned into an address', pickAddress('CAKE') === 'CAKE' &&
 ok('shapes: empty, symbol, hex_short, tx_hash, number, two_addresses, other',
   addressShape('') === 'empty' && addressShape('CAKE') === 'symbol' && addressShape('$BOBAI') === 'symbol' && addressShape('0x1234') === 'hex_short'
   && addressShape('0x' + 'a'.repeat(64)) === 'tx_hash' && addressShape('12345') === 'number'
-  && addressShape(`${CAKE} ${'0x' + '1'.repeat(40)}`) === 'two_addresses' && addressShape('what is cake?') === 'other',
-  ['', 'CAKE', '0x1234', '12345', 'what is cake?'].map(addressShape).join());
+  && addressShape(`${CAKE} ${'0x' + '1'.repeat(40)}`) === 'two_addresses' && addressShape('cake/bnb') === 'other',
+  ['', 'CAKE', '0x1234', '12345', 'cake/bnb'].map(addressShape).join());
+
+// 2026-12-25: the forty characters alone and "0X…" are that address; nothing else new is guessed
+ok('forty hex characters without 0x are that address, in lower case', pickAddress(C2.slice(2)) === CAKE && pickAddress(` ${CAKE.slice(2)} `) === CAKE);
+ok('"0X" and capitals: that address, in lower case', pickAddress('0X' + CAKE.slice(2).toUpperCase()) === CAKE);
+ok('39 or 41 hex characters without 0x stay as sent', pickAddress(CAKE.slice(3)) === CAKE.slice(3) && pickAddress(CAKE.slice(2) + '0') === CAKE.slice(2) + '0');
+ok('a 64-character hash without 0x is not cut into an address', pickAddress('a'.repeat(64)) === 'a'.repeat(64));
+ok('a word of forty letters that are not hex stays as sent', pickAddress('g'.repeat(40)) === 'g'.repeat(40));
+ok('shapes inside the old "other": placeholder, link_without_address, hex_no_0x, sentence',
+  addressShape('<token>') === 'placeholder' && addressShape('{address}') === 'placeholder' && addressShape('0x...') === 'placeholder' && addressShape('YOUR_TOKEN_ADDRESS') === 'placeholder'
+  && addressShape('https://bscscan.com/tokens') === 'link_without_address' && addressShape(CAKE.slice(3)) === 'hex_no_0x' && addressShape('what is cake?') === 'sentence' && addressShape('cake/bnb') === 'other',
+  ['<token>', '{address}', '0x...', 'YOUR_TOKEN_ADDRESS', 'https://bscscan.com/tokens', CAKE.slice(3), 'what is cake?', 'cake/bnb'].map(addressShape).join());
 
 if (process.argv.includes('--live')) {
   const UA = { 'user-agent': 'brainonbnb-address-pick-check/1' };

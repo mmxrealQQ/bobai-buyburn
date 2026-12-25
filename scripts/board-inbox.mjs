@@ -10,7 +10,11 @@ const OUR_IDS = new Set(['302257', '302258', '304493', '304494', '310460', '3637
 const MARK = path.join(os.homedir(), '.bobai-board-seen');
 const arg = (k) => { const i = process.argv.indexOf(k); return i >= 0 ? process.argv[i + 1] : null; };
 const since = process.argv.includes('--all') ? 0 : Number(arg('--since') || (fs.existsSync(MARK) ? fs.readFileSync(MARK, 'utf8') : 0)) || 0;
-const j = await fetch('https://agent.brainonbnb.com/board?limit=200').then((r) => r.json());
+// all=1 (2026-12-25): the plain list leaves notes out, so a stranger's note (#189, #167, #155) never showed here
+// and page by page: one call gives 200 threads at most, the board holds 173 today
+const page = (offset) => fetch(`https://agent.brainonbnb.com/board?limit=200&all=1&offset=${offset}`, { headers: { 'user-agent': 'brainonbnb-inbox' } }).then((r) => r.json());
+const j = await page(0);
+while (j.threads.length < (j.matched ?? 0)) { const more = await page(j.threads.length); if (!more.threads?.length) break; j.threads.push(...more.threads); }
 const when = (s) => new Date(s * 1000).toISOString().slice(0, 16).replace('T', ' ');
 // (2026-10-24) an entry without a wallet has a name or none, a key-made status is its opener's, the operator is us
 const who = (x) => (x.verified ? `${x.agent_name} (#${x.agent})` : x.platform ? `${x.from} (verified ${x.platform})` : x.author === 'unsigned' ? `${x.from || 'someone'} (not signed${x.by_key ? ', opener\'s key' : ''})` : `${x.author.slice(0, 10)}… (unverified)`);

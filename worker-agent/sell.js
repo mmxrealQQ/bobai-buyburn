@@ -234,6 +234,9 @@ export const SERVICES = {
     needs: { position: 'the PancakeSwap V3 position id (tokenId)', address: 'or the wallet that holds it (0x…); with several, the plan is for the one holding the most liquidity' },
   },
 };
+// ONLY ITS OWN NAMES (2026-12-25): this table is read with names that come from outside, and a plain object also answers
+// to "constructor", "toString" and "__proto__": /answer?service=constructor was quoted a price for a service that does not exist.
+Object.setPrototypeOf(SERVICES, null);
 
 // THE SET AND EARN PRICE (2026-10-27, operator's go: "Preis auf 0.01 bis 5.11."). Every BNB Set and Earn entrant has to
 // hire three agents before 5 Nov 12:00 UTC, and the ones hired are the cheap ones (Mandate's at 0.01); ours stood at 0.10.
@@ -721,6 +724,7 @@ export const AGENT_SERVICE = {
   rebalancer: 'rebalance_plan',
   'lp-placement': 'lp_tier_plan',
 };
+Object.setPrototypeOf(AGENT_SERVICE, null);   // only its own names, like SERVICES
 
 // AN AGENT'S OWN ENDPOINT SELLS ITS OWN SERVICE — unless the request plainly
 // asks for another of ours (2026-10-04). Selling a portfolio rebalance to
@@ -728,6 +732,7 @@ export const AGENT_SERVICE = {
 // asked; the honest reply names the agent that does it. Open or matching
 // wording still gets this agent's quote.
 const SLUG_OF = Object.fromEntries(Object.entries(AGENT_SERVICE).map(([slug, svc]) => [svc, slug]));
+Object.setPrototypeOf(SLUG_OF, null);   // only its own names, like SERVICES
 const ownSentence = (s) => `I sell one thing on BNB Chain: ${s.name}. ${String(s.deliverables).match(/^.*?\.(?=\s|$)/)?.[0] || s.deliverables} Hireable over ERC-8183 for ${s.price_display} with a signed quote (skill negotiate-erc8183-job), or per answer over x402 at https://agent.brainonbnb.com/answer?service=${s.id}.`;
 // A PRICE CHECK IS NOT A TASK (2026-10-22): Marque asks every listed agent for its price with skill "negotiate", task
 // "marque-quote-probe: price check for a <its category> task. No job will be created from this quote", deliverables

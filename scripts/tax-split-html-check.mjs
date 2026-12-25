@@ -17,7 +17,10 @@ for (const path of ['/token', '/', '/classic']) {
   const pcts = [...flow.matchAll(/<div class="p"[^>]*>([^<]*)<\/div>/g)].map((m) => m[1].trim());
   const sum = Math.round(pcts.reduce((a, x) => a + (parseFloat(x.replace('~', '')) || 0), 0) * 100) / 100;
   pin(`${path}: the boxes a reader sees add up to 3%`, sum === 3 && !pcts.some((x) => x.startsWith('~')), `${pcts.join(' + ')} = ${sum}%`);
-  pin(`${path}: no box of a share that is not running stays hidden in the page`, !/display:none/.test(flow));
+  // since 1 Dec 2026 the BOB burn is over and its box stays in the page, hidden, reading 0%: a reader without a browser
+  // reads "0% Burn $BOB", which is true. What must never come back is a hidden box that holds a share (the six parts of 4.1%).
+  const hidden = [...flow.matchAll(/<div class="tf" style="display:none"><div class="p"[^>]*>([^<]*)<\/div>/g)].map((m) => m[1].trim());
+  pin(`${path}: a box that stays hidden in the page holds no share (it reads 0%)`, hidden.every((x) => x === '0%'), hidden.join(' ') || 'none hidden');
   const step = (html.match(/<span id="step-split">([^<]*)<\/span>/) || [])[1] || '';
   const stepSum = Math.round([...step.matchAll(/([\d.]+)%/g)].reduce((a, m) => a + Number(m[1]), 0) * 100) / 100;
   pin(`${path}: the step names every part and they add up to 3%`, stepSum === 3 && !/~1\/1\/1/.test(step), step || '(none)');

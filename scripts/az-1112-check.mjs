@@ -14,7 +14,9 @@ const call = (u, name, args) => rpc(u, 'tools/call', { name, arguments: args }).
 const text = (r) => (r?.content || []).map((c) => c.text).join(' ');
 
 // MCP: a refusal is a refusal (isError), with an example
-for (const [name, args, word] of [['erc8183_escrow_status', {}, '40 hex'], ['bnb_fix_lookup', {}, 'Pancake: K'], ['plaza_board_read', { thread: 'abc' }, 'digits only'], ['find_agents_on_bnb_chain', {}, 'health factor']]) {
+// (bnb_fix_lookup without words left this list on 25.12.2026: since 11.12. it answers every lesson with a hint naming
+// the argument, on purpose, held by guessed-paths-regressions; here it had stood red for two weeks unseen)
+for (const [name, args, word] of [['erc8183_escrow_status', {}, '40 hex'], ['plaza_board_read', { thread: 'abc' }, 'digits only'], ['find_agents_on_bnb_chain', {}, 'health factor']]) {
   const r = await call(`${SITE}/mcp`, name, args);
   say(r?.isError === true && text(r).includes(word), `/mcp ${name} ${JSON.stringify(args)} is refused with isError and an example ("${text(r).slice(0, 70)}")`);
 }

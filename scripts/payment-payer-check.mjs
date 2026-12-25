@@ -62,4 +62,4 @@ async function receiptOf(tx) {
 }
 
 console.log(fails ? `\n${fails} FAILED` : '\npayment-payer: all pins hold');
-process.exit(fails ? 1 : 0);
+process.exitCode = fails ? 1 : 0;   // not process.exit: Node on Windows aborts (exit 127) after the verdict when a fetch is still closing

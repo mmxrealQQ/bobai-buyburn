@@ -26,7 +26,7 @@ const check = (ok, what, detail = '') => { ok ? pass++ : fail++; console.log(`${
 {
   const b = await (await fetch(`${AGENT}/buys?r=${Date.now()}`)).json().catch(() => null);
   const st = await (await fetch(`${AGENT}/stats`)).json().catch(() => ({}));
-  check(!!b && b.rule?.to_bobai === '50%' && b.rule?.gas_floor_bnb === 0.004 && /0x[0-9a-fA-F]{40}/.test(b.income_wallet || ''), '/buys states the rule, the gas floor and the income wallet', b ? JSON.stringify(b.rule) : 'no answer');
+  check(!!b && b.rule?.to_bobai === '50%' && b.rule?.gas_share_max === 0.05 && b.rule?.floor_min_usd === 0.5 && b.rule?.floor_when_gas_unread_bnb === 0.004 /* the floor since 24.12.2026: 20 times the gas and at least half a dollar; 0.004 BNB only when the gas price is unread */ && /0x[0-9a-fA-F]{40}/.test(b.income_wallet || ''), '/buys states the rule, the gas floor and the income wallet', b ? JSON.stringify(b.rule) : 'no answer');
   check(!!b && b.payments?.length === st.earned?.count, '/buys lists every payment /stats counts', `${b?.payments?.length} vs ${st.earned?.count}`);
   check(!!b && b.from_strangers === st.earned?.from_strangers?.count, 'and the same number from strangers', `${b?.from_strangers} vs ${st.earned?.from_strangers?.count}`);
   check(!!b?.payments && b.payments.every((p) => typeof p.bobai === 'string' && p.bobai.length > 10), 'every payment says what became of its $BOBAI half');

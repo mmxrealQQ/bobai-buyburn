@@ -80,7 +80,8 @@ for (const [t, name, quote] of INF) {
   check(j.tax?.buySource === 'measured' || j.tax?.sellSource === 'measured' || /has not traded/.test(j.tax?.reason || ''), `${name}: the tax is measured from its own trades through the Vault`, `${j.tax?.buyPct}%/${j.tax?.sellPct}% · ${j.tax?.source} · trades ${JSON.stringify(j.tax?.tradesMeasured || null)}`);
   check(j.onePercentDepth?.buyUsd > 0 && j.onePercentDepth?.sellUsd > 0, `${name}: the 1% depth each way`, `${j.onePercentDepth?.buyUsd} / ${j.onePercentDepth?.sellUsd}`);
   const ds = await (await fetch(`https://api.dexscreener.com/latest/dex/tokens/${t}`)).json().catch(() => null);
-  const ref = (ds?.pairs || []).filter((x) => x.chainId === 'bsc' && x.priceUsd).sort((a, b) => (b.liquidity?.usd || 0) - (a.liquidity?.usd || 0))[0];
+  // (25.12.2026: AEON's only indexed pair held $1.49 and was 52 times off; a pool that small is no price to hold ours against)
+  const ref = (ds?.pairs || []).filter((x) => x.chainId === 'bsc' && x.priceUsd && (x.liquidity?.usd || 0) >= 1000).sort((a, b) => (b.liquidity?.usd || 0) - (a.liquidity?.usd || 0))[0];
   const dev = ref ? Math.abs(j.price.usd / Number(ref.priceUsd) - 1) : null;
   check(dev == null || dev < 0.1, `${name}: price within 10% of the index's`, dev == null ? 'no index price to compare' : `${j.price.usd.toPrecision(5)} vs ${Number(ref.priceUsd).toPrecision(5)} (${(dev * 100).toFixed(1)}%)`);
 }

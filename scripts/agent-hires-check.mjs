@@ -31,4 +31,4 @@ say(failed.every((r) => r.reason && (r.txs || []).length < 5 && r.txs.every((t) 
 const answered = rows.filter((r) => r.status === 'answered');
 say(answered.every((r) => r.answer?.url && (r.by !== 302257 || r.answer.health_factor != null) && (r.by !== 363709 || r.answer.in_range != null)), `every "answered" names where its answer was read and its figure (${answered.map((r) => `${r.seller_name}${r.answer?.health_factor != null ? ' HF ' + r.answer.health_factor : ''}${r.agrees != null ? (r.agrees ? ' agrees' : ' DISAGREES') : ''}`).join('; ') || 'none yet'})`);
 console.log(fails ? `\n${fails} FAIL` : '\nall PASS');
-process.exit(fails ? 1 : 0);
+process.exitCode = fails ? 1 : 0;   // not process.exit: with a fetch still closing, Node on Windows aborts (exit 127) after "all PASS"

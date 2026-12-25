@@ -30,4 +30,4 @@ say(nested.accepted === true && !!nestedBy && nestedBy.toLowerCase() === String(
 const real = await send('lp-placement', { skill: 'negotiate', task_description: 'rebalance my holdings: 0x55d398326f99059fF775485246999027B3197955 600 USD, 0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c 400 USD, to 50/50', terms: { deliverables: 'a rebalance plan' } });
 say(real.accepted === false && /rebalancer/.test(String(real.reason || '')), `a real rebalance task to the fee tier agent is still sent on to the rebalancer: "${String(real.reason || JSON.stringify(real)).slice(0, 110)}"`);
 console.log(fails ? `\n${fails} FAIL` : '\nall PASS');
-process.exit(fails ? 1 : 0);
+process.exitCode = fails ? 1 : 0;   // not process.exit: on Windows Node can abort (exit 127) after the verdict while a fetch is still closing

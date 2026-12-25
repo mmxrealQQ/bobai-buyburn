@@ -20,4 +20,4 @@ for (const [slug, id] of Object.entries(AGENTS)) {
   say(/^0x[0-9a-f]{130}$/i.test(d.provider_sig || '') && String(d.provider_address || '').toLowerCase() === String(wallet).toLowerCase(), `#${id} ${slug}: its example is quoted, signed by ${d.provider_address || '—'} (agentWallet ${wallet})${d.reason ? ' · ' + d.reason : ''}`);
 }
 console.log(fails ? `\n${fails} FAIL` : '\nall PASS');
-process.exit(fails ? 1 : 0);
+process.exitCode = fails ? 1 : 0;   // not process.exit: on Windows Node can abort (exit 127) after the verdict while a fetch is still closing

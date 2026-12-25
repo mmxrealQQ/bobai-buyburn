@@ -133,4 +133,4 @@ if (process.argv.includes('--live')) {
   for (const [n, ok] of live) { if (!ok) bad++; console.log(`${ok ? 'PASS' : 'FAIL'}  live: ${n}`); }
 }
 console.log(bad ? `${bad} FAIL` : 'all PASS');
-process.exit(bad ? 1 : 0);
+process.exitCode = bad ? 1 : 0;   // not process.exit: on Windows Node can abort (exit 127) after the verdict while a fetch is still closing

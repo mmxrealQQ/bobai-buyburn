@@ -49,4 +49,4 @@ const factoryOf = async (pool) => '0x' + ((await (await fetch('https://bsc-datas
   check(j.quotable && /^PancakeSwap/.test(j.pool?.venue || ''), 'CAKE is still measured in its PancakeSwap pool', j.pool?.venue);
 }
 console.log(`\n${pass} pass, ${fail} fail`);
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;   // not process.exit: on Windows Node can abort (exit 127) after the verdict while a fetch is still closing

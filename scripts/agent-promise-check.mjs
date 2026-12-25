@@ -103,4 +103,4 @@ const mcp = async (slug, method, params) => (await (await fetch(`${AGENT}/${slug
   check(!/Every tool on this server is free\./.test(g), 'MCP: bobai_guide no longer says every tool is free (the pool scan is free to 1,000 a day)');
 }
 console.log(`\n${pass} pass, ${fail} fail`);
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;   // not process.exit: on Windows Node can abort (exit 127) after the verdict while a fetch is still closing

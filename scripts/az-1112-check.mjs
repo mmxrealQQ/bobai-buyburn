@@ -118,4 +118,4 @@ for (const [u, m] of [[`${AGENT}/answer?service=health_factor`, 'GET'], [`${AGEN
   say(chain >= 3, `bsc_pool_scan CAKE: the other pools' depth is read from the chain (${chain} chain, ${list.length - chain} index)`);
 }
 console.log(fails ? `\n${fails} FAIL` : '\nall PASS');
-process.exit(fails ? 1 : 0);
+process.exitCode = fails ? 1 : 0;   // not process.exit: on Windows Node can abort (exit 127) after the verdict while a fetch is still closing

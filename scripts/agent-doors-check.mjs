@@ -31,4 +31,4 @@ for (const door of DOORS) {
   }
 }
 console.log(fails ? `FAIL  ${fails}` : 'PASS  six agent doors: a greeting with a call that works, an example that answers, a hint on every miss');
-process.exit(fails ? 1 : 0);
+process.exitCode = fails ? 1 : 0;   // not process.exit: on Windows Node can abort (exit 127) after the verdict while a fetch is still closing

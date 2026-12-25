@@ -34,4 +34,4 @@ is('PC12 range-plan says whether its window ranks the widths, and why it chose i
 is('PC13 the page prices the trade on the best route, hides an unranked width, shows no slippage figure, and the result with losses', /you_keep_pct/.test(page.text) && /window_ranks_the_widths === false/.test(page.text) && !/slippage_bps_needed/.test(page.text) && /profit_bnb/.test(page.text));
 is('PC14 lp/portfolio carries the result the page shows (pnl.profit_bnb, change_pct, put_in.bnb)', typeof folio.pnl?.profit_bnb === 'number' && typeof folio.pnl?.change_pct === 'number' && typeof folio.put_in?.bnb === 'number');
 console.log(`\n${pass} PASS, ${fail} FAIL`);
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;   // not process.exit: on Windows Node can abort (exit 127) after the verdict while a fetch is still closing

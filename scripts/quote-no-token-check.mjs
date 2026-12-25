@@ -26,4 +26,4 @@ say(acc(hf) === true, 'health-factor: still quoted without an address (the payin
 const rb = env(await ask('rebalancer', 'Price a rebalance.'));
 say(acc(rb) === true && /No holdings or position were named/.test(deliv(rb)), 'rebalancer: no holdings named — quoted, and the terms say the hiring wallet\'s holdings are read');
 console.log(bad ? `\n${bad} FAIL` : '\nall PASS');
-process.exit(bad ? 1 : 0);
+process.exitCode = bad ? 1 : 0;   // not process.exit: on Windows Node can abort (exit 127) after the verdict while a fetch is still closing

@@ -90,4 +90,4 @@ for (const [t, name] of [['0x0e09fabb73bd3ade0a17ecc321fd13a19e81ce82', 'CAKE'],
   check(j?.quotable === true && j.pool?.kind === 'v2' && j.pool?.venue === 'PancakeSwap V2', `${name}: keeps its PancakeSwap V2 pool`, `${j?.pool?.venue} ${j?.pool?.kind}`);
 }
 console.log(`\n${pass} PASS, ${fail} FAIL`);
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;   // not process.exit: on Windows Node can abort (exit 127) after the verdict while a fetch is still closing

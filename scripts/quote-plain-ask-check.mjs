@@ -26,4 +26,4 @@ say(acc(grid) === true && /service grid_plan/.test(deliv(grid)) && !/No service 
 const wrong = env(await ask({ task_description: 'Quote this.', service: 'tarot_reading' }));
 say(acc(wrong) === false, 'a service field naming nothing we sell: still declined');
 console.log(bad ? `\n${bad} FAIL` : '\nall PASS');
-process.exit(bad ? 1 : 0);
+process.exitCode = bad ? 1 : 0;   // not process.exit: on Windows Node can abort (exit 127) after the verdict while a fetch is still closing

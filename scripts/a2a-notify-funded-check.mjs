@@ -47,4 +47,4 @@ for (const slug of [...AGENTS, null]) {
 }
 
 console.log(`\n${pass} pass, ${fail} fail`);
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;   // not process.exit: on Windows Node can abort (exit 127) after the verdict while a fetch is still closing

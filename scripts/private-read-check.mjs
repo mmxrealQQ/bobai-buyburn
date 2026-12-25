@@ -110,7 +110,11 @@ await sleep(12000);                                                    // the tw
 
 // A WHOLE SCAN THROUGH THE TUNNEL
 const d1 = await scan(300), out = d1.out;
-ok('a whole scan of CAKE completes through the mixnet', d1.secs > 0, d1.secs ? `${d1.secs} s (direct: ${d0.secs} s)` : 'no result in 300 s: ' + String(await txt('#sc-status')).slice(0, 120));
+// where the page stood when a scan did not end (2026-12-25: three red days said "0 reads" or "41 reads" and nothing on
+// whether the tunnel had died, a spare was coming up, or reads were still waiting on a living tunnel)
+const stood = d1.secs ? null : await ev(`(()=>{const p=window.__privateRead||{};const f=Object.entries(p.flows||{}).map(([h,x])=>h+' '+(x.n-x.fail)+' ok/'+x.fail+' failed').join(', ');return {state:p.state,tunnels:p.tunnels||0,swaps:p.swaps||0,swapping:!!p.swapping,pending:p.pending||0,error:p.error||null,row:((document.getElementById('prd-msg')||{}).innerText||'').slice(0,140),flows:f}})()`);
+if (stood) J.stood_still = { state: stood.state, tunnels: stood.tunnels, swaps: stood.swaps, swapping: stood.swapping, pending: stood.pending };
+ok('a whole scan of CAKE completes through the mixnet', d1.secs > 0, d1.secs ? `${d1.secs} s (direct: ${d0.secs} s)` : 'no result in 300 s: ' + String(await txt('#sc-status')).slice(0, 120) + ' · the page stood at: ' + JSON.stringify(stood));
 if (!AR) {
   const swaps = (out.match(/([\d,]+)\s*\n\s*Swaps/) || [])[1];
   ok('the swaps of the last hour are counted', !!swaps && !/log node did not answer/.test(out), swaps ? swaps + ' swaps' : 'the log node did not answer');

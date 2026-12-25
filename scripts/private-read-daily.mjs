@@ -55,6 +55,13 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     const r = spawnSync(process.execPath, [path.join(ROOT, 'scripts', 'private-read-check.mjs'), 'https://brainonbnb.com', '--json=' + tmp, '--report'], { cwd: ROOT, encoding: 'utf8', timeout: 15 * 60e3, maxBuffer: 16 * 1024 * 1024 });
     const tail = `${r.stdout || ''}`.trim().split('\n').slice(-2).join(' | ');
     console.log('the check: ' + (tail || 'no output') + (r.error ? ' · ' + r.error.message : ''));
+    // A RED RUN KEEPS ITS LINES (2026-12-25): three of eight days the run connected and the scan then stood still (21.,
+    // 24., 25.12.), a run alone half an hour later passed each time, and only the last two lines of the red run were
+    // kept, so which read stood still could not be read afterwards. The whole output of the newest red run stays in
+    // data/private-read-red.log (a .log file: not in git, not in the public copy); a run that passes leaves it alone.
+    if (!/all PASS\s*$/.test(`${r.stdout || ''}`.trim())) {
+      try { fs.writeFileSync(path.join(ROOT, 'data', 'private-read-red.log'), `${new Date().toISOString()}${r.error ? ' · ' + r.error.message : ''}\n${r.stdout || ''}${r.stderr ? '\n--- stderr\n' + r.stderr : ''}`); } catch { /* the report matters more than its log */ }
+    }
   }
   let j = null; try { j = JSON.parse(fs.readFileSync(tmp, 'utf8')); } catch { j = null; }
   if (!from) { try { fs.rmSync(tmp, { force: true }); } catch { /* a temp file */ } }

@@ -34,7 +34,7 @@ if (token) {
   check(c.reserve != null && Math.abs(c.reserve - state.reserve) <= Math.max(1e-6, state.reserve * 0.02), 'its reserve is the Portal\'s own (read here independently)', `${c.reserve} vs ${state.reserve}`);
   const ds = await (await fetch(`https://api.dexscreener.com/latest/dex/tokens/${token}`)).json().catch(() => ({}));
   const px = Number((ds.pairs || [])[0]?.priceUsd);
-  check(px > 0 && c.priceUsd > 0 && Math.abs(c.priceUsd / px - 1) < 0.05, 'the price agrees with the index within 5%', `${c.priceUsd?.toPrecision(4)} vs ${px?.toPrecision(4)}`);
+  check(c.priceUsd > 0 && (!(px > 0) || Math.abs(c.priceUsd / px - 1) < 0.05), 'the price agrees with the index within 5%' + (px > 0 ? '' : ' (not compared: the index has no price for it today)'), `${c.priceUsd?.toPrecision(4)} vs ${px?.toPrecision(4)}`);
   const over = (c.tradeCost || []).filter((r) => r.sizeUsd > (c.reserveUsd ?? Infinity));
   check(over.every((r) => r.sellCostPct == null && /holds/.test(r.note || '')), 'every sell larger than the money in the curve is marked unpayable', `${over.length} sizes above $${c.reserveUsd}`);
   check(!(c.indexLiquidityUsd > c.reserveUsd) || /virtual|index figures/.test(j.reason || '') , 'the index\'s figure is set beside the real one', `index $${c.indexLiquidityUsd} · curve $${c.reserveUsd}`);

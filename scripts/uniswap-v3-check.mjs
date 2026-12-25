@@ -24,8 +24,12 @@ const scan = async (a) => (await fetch(`${BASE}/api/pool-scan?address=${a}&r=${D
 const factoryOf = async (pool) => '0x' + ((await (await fetch('https://bsc-dataseed.binance.org', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'eth_call', params: [{ to: pool, data: '0xc45a0155' }, 'latest'] }) })).json()).result || '').slice(-40);
 
 {
-  const j = await scan(TOKEN);
-  check(j.quotable && j.pool?.venue === 'Uniswap V3', 'a token whose market is a Uniswap V3 pool is measured there', j.pool ? `${j.pool.venue} ${j.pool.address}` : (j.reason || j.error || '').slice(0, 110));
+  // A SAMPLE IS A MARKET OF ITS DAY (2026-12-25): BTW's deepest pool is now a PancakeSwap Infinity pool, and five lines
+  // went red for a market that moved. When the token's market is no longer Uniswap V3, the four pool checks run on the
+  // pasted Uniswap V3 pool instead, and one line says the sample wants renewing: that line is no FAIL of the scanner.
+  let j = await scan(TOKEN);
+  if (j.quotable && j.pool?.venue !== 'Uniswap V3') { console.log(`NOTE  the sample token's market moved (${j.pool?.venue}): its pool checks run on the pasted Uniswap V3 pool; pick a new sample token when one is at hand`); j = await scan(PASTED); }
+  check(j.quotable && j.pool?.venue === 'Uniswap V3', 'a Uniswap V3 pool is measured as one', j.pool ? `${j.pool.venue} ${j.pool.address}` : (j.reason || j.error || '').slice(0, 110));
   if (j.pool?.address) {
     check((await factoryOf(j.pool.address)) === UNI, 'that pool\'s factory() is Uniswap\'s (asked here)');
     const ds = await (await fetch(`https://api.dexscreener.com/latest/dex/pairs/bsc/${j.pool.address}`)).json().catch(() => ({}));

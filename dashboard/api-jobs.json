@@ -8,25 +8,25 @@
     "decimals": 18
   },
   "chain": "eip155:56",
-  "measured_at": "2026-12-24T06:46:17.071Z",
+  "measured_at": "2026-12-25T07:58:26.923Z",
   "jobs": {
-    "job_counter": 57305,
-    "read": 57305,
+    "job_counter": 57306,
+    "read": 57306,
     "unread_after_retries": 0,
     "by_status": {
       "OPEN": 1055,
       "COMPLETED": 28550,
-      "SUBMITTED": 27282,
+      "SUBMITTED": 27283,
       "FUNDED": 305,
       "EXPIRED": 102,
       "REJECTED": 11
     },
-    "ever_funded": 56229,
+    "ever_funded": 56230,
     "escrow_released": 28541,
     "completed_with_zero_budget": 9,
-    "deliverable_never_released": 27282,
+    "deliverable_never_released": 27283,
     "never_funded": 1055,
-    "total_escrowed_u": 654.531677,
+    "total_escrowed_u": 654.581677,
     "distinct_buyers": 32868,
     "distinct_providers": 157,
     "providers_paid_by_more_than_one_buyer": 36,
@@ -34,9 +34,9 @@
     "top5_share": 0.9866,
     "excluding_top_provider": {
       "excluded_address": "0xc0d7d888d8ff8925dc95fbb16c89217718bf7c8d",
-      "jobs": 1138,
+      "jobs": 1139,
       "completed": 365,
-      "escrowed_u": 102.451677,
+      "escrowed_u": 102.501677,
       "providers": 156
     }
   },
@@ -437,6 +437,29 @@
       "last_job_id": 57190
     },
     {
+      "address": "0x071044a5a92f6c90cf9d08d5059921da734d19e7",
+      "agents": [
+        {
+          "id": 374115,
+          "name": "Touchstone by Pokter"
+        }
+      ],
+      "jobs": 15,
+      "funded": 14,
+      "completed": 12,
+      "submitted_not_released": 2,
+      "awaiting_delivery": 0,
+      "expired": 0,
+      "rejected": 0,
+      "never_funded": 1,
+      "distinct_buyers": 3,
+      "escrowed_u": 0.7,
+      "median_budget_u": 0.05,
+      "delivery_rate": 0.8571,
+      "first_job_id": 57005,
+      "last_job_id": 57306
+    },
+    {
       "address": "0xc97cec6bd1934ba507f4786047c9bc269639c950",
       "agents": [
         {
@@ -476,29 +499,6 @@
       "delivery_rate": 0,
       "first_job_id": 56926,
       "last_job_id": 56975
-    },
-    {
-      "address": "0x071044a5a92f6c90cf9d08d5059921da734d19e7",
-      "agents": [
-        {
-          "id": 374115,
-          "name": "Touchstone by Pokter"
-        }
-      ],
-      "jobs": 14,
-      "funded": 13,
-      "completed": 12,
-      "submitted_not_released": 1,
-      "awaiting_delivery": 0,
-      "expired": 0,
-      "rejected": 0,
-      "never_funded": 1,
-      "distinct_buyers": 3,
-      "escrowed_u": 0.65,
-      "median_budget_u": 0.05,
-      "delivery_rate": 0.9231,
-      "first_job_id": 57005,
-      "last_job_id": 57305
     },
     {
       "address": "0xfaf0ffd121947b9ee3920fa0cfbf9eeeb0acbf7f",

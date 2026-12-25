@@ -2345,6 +2345,9 @@ export default {
     // The A2A card and every hire link point agents at this host; an agent
     // that then asks this host for llms.txt got a 404 until 2026-09-12.
     if (path === '/llms.txt') return Response.redirect('https://brainonbnb.com/llms.txt', 302);
+    // the spec describes this host's routes too (/find, /board, /job, /hire, /rug-watch, /join/how) and is served by the
+    // site; asked here it was "not found" (25.12.2026: /openapi.json and /swagger.json among the day's unknown paths)
+    if (path === '/openapi.json' || path === '/swagger.json' || path === '/openapi.yaml') return Response.redirect('https://brainonbnb.com/openapi.json', 302);
 
     if (path === '/') {
       return json({

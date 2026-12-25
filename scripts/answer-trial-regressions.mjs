@@ -71,5 +71,25 @@ const idx = await (await worker.fetch(new Request('https://agent.brainonbnb.com/
 ok('GET /answer names the free first answer', /free/.test(String(idx.first_answer_free)));
 ok('GET /answer quotes 0.05', /^0\.05 per answer/.test(String(idx.price)), String(idx.price).slice(0, 40));
 
+// THE SERVICE NAMED IN THE BODY (2026-12-25): POST /answer with {"service":"health_factor"} and no ?service= was told
+// "unknown service". The body's name counts when the address names none; the address wins when both are there.
+{
+  store.clear();
+  const bare = async (body, q = '') => { const x = await worker.fetch(new Request('https://agent.brainonbnb.com/answer' + q, { method: 'POST', headers: { 'content-type': 'application/json', 'cf-connecting-ip': '203.0.113.8', 'user-agent': 'brainonbnb-paycheck/1' }, body: body == null ? undefined : JSON.stringify(body) }), env, ctx); return { status: x.status, j: await x.json().catch(() => ({})) }; };
+  const res = (x) => String((x.j.accepts || [])[0]?.resource || '');
+  let b = await bare({ service: 'health_factor' });
+  ok('POST /answer with the service in the body: the 402 of that service', b.status === 402 && /answer\?service=health_factor$/.test(res(b)), `${b.status} ${res(b) || b.j.error}`);
+  b = await bare({ service: 'grid_plan' }, '?service=yield_plan');
+  ok('the address wins over the body', b.status === 402 && /service=yield_plan$/.test(res(b)), `${b.status} ${res(b)}`);
+  b = await bare({ service: 'constructor' });
+  ok('a name in the body that is no service: 400, no terms', b.status === 400 && b.j.error === 'unknown service' && !b.j.accepts && !b.j.name_it, `${b.status} ${JSON.stringify(b.j).slice(0, 80)}`);
+  b = await bare({ service: 42 });
+  ok('a service that is not a word is no service: 400', b.status === 400 && b.j.error === 'unknown service', String(b.status));
+  b = await bare(null);
+  ok('POST /answer naming nothing: 400, and the answer says where to name it', b.status === 400 && /JSON body/.test(String(b.j.name_it)) && Array.isArray(b.j.services), `${b.status} ${String(b.j.name_it).slice(0, 60)}`);
+  b = await bare({ service: 'nope_nothing' });
+  ok('a named service that does not exist is not told "none was named"', b.status === 400 && !b.j.name_it, JSON.stringify(b.j).slice(0, 80));
+}
+
 console.log(fails ? `${fails} FAIL` : 'all pass');
 process.exit(fails ? 1 : 0);

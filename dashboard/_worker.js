@@ -2085,7 +2085,13 @@ async function handleMcp(request, note = () => {}, own = false, sub = null, ourW
           if (lim && !lim.ok) return new Response(JSON.stringify(rpcOk(id, { content: [{ type: 'text', text: `${lim.body.error}\n\ncode: ${lim.body.code} — ${lim.body.hint}` }], structuredContent: lim.body, isError: true })), { headers: cors });
         }
         // the thank-you note (shared/thanks.js): free, a tip welcome, never required — on a caller's first answer only
-        const read = await runTool(params?.name, params?.arguments || {}, { ip: request.headers.get('cf-connecting-ip') });
+        // WHO ASKED, WHEN OUR AGENT WORKER RELAYS (2026-12-25): its answer door and its agents' MCP servers call this
+        // server for an outside caller, and every such caller counted as the worker's one address: one free rug watch
+        // and five board entries a day for all of them together (a stranger's note, #189, came that way). The worker
+        // already names the caller for the scan quota (x-scan-quota-key "ip:<address>", vouched for with the operator
+        // secret); that address is the caller for the tools too. Without the secret the header means nothing.
+        const vouched = WORKER_ENV?.HIT_SECRET && request.headers.get('x-hit-secret') === WORKER_ENV.HIT_SECRET ? String(request.headers.get('x-scan-quota-key') || '') : '';
+        const read = await runTool(params?.name, params?.arguments || {}, { ip: vouched.startsWith('ip:') && vouched.length > 5 ? vouched.slice(3, 67) : request.headers.get('cf-connecting-ip') });
         const raw = withWatchOffer(params?.name, read);
         if ((DEPRECATED_TOOL_NAMES[params?.name] || params?.name) === 'bsc_pool_scan') note(raw?.watch_this_pool ? 'poolscan:offer' : `poolscan:nooffer:${scanShape(read)}`);
         const said = (await firstCall(request)) ? withThanks(raw) : raw;

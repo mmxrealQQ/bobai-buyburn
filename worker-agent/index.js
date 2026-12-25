@@ -1567,6 +1567,7 @@ async function sellAnswer(env, ctx, payTo, serviceId, body, proof, trialKey = nu
   const service = SERVICES[serviceId];
   // nothing is charged on an unknown id: a payment counts as used only once an answer is delivered (5.11.)
   if (!service) return { status: 400, body: { error: 'unknown service', services: Object.keys(SERVICES), charged: false,
+    ...(serviceId ? {} : { name_it: 'No service was named. Name one in the address, /answer?service=<id>, or as "service" in the JSON body of a POST.' }),
     note: 'Nothing was charged. A payment already sent stays good: repeat the request with one of these services. The free tools (bsc_token_preflight, bobai_token and 18 more) are at https://brainonbnb.com/mcp' } };
   const resource = `https://agent.brainonbnb.com/answer?service=${serviceId}`;
   const description = `${service.name} — one answer`;
@@ -2344,6 +2345,9 @@ export default {
     // The A2A card and every hire link point agents at this host; an agent
     // that then asks this host for llms.txt got a 404 until 2026-09-12.
     if (path === '/llms.txt') return Response.redirect('https://brainonbnb.com/llms.txt', 302);
+    // the spec describes this host's routes too (/find, /board, /job, /hire, /rug-watch, /join/how) and is served by the
+    // site; asked here it was "not found" (25.12.2026: /openapi.json and /swagger.json among the day's unknown paths)
+    if (path === '/openapi.json' || path === '/swagger.json' || path === '/openapi.yaml') return Response.redirect('https://brainonbnb.com/openapi.json', 302);
 
     if (path === '/') {
       return json({
@@ -3851,7 +3855,11 @@ ${pageTail}`;
     // payment answers 402 with the terms; POST with PAYMENT-SIGNATURE delivers.
     if (path === '/answer') {
       if (!payTo) return json({ error: 'service not configured to receive payments yet' }, 503);
-      const id = url.searchParams.get('service') || '';
+      let id = url.searchParams.get('service') || '';
+      // (the counter says 'none' when no service was named and 'unknown' for a name that is none: 36 'unknown' on 25.12. could not be told apart)
+      // THE SERVICE NAMED IN THE BODY (2026-12-25): POST /answer with {"service":"health_factor", ...} and no ?service= was told
+      // "unknown service", though it names one. The query still wins when both are there.
+      if (!id && request.method === 'POST') { const b0 = await request.clone().json().catch(() => null); if (b0 && typeof b0.service === 'string') id = b0.service.trim().slice(0, 60); }
       // A FREE TOOL ASKED AT THE PAID DOOR IS ANSWERED FREE (2026-11-05): on 4.11. a visitor tried answer?service=bobai_price
       // five times with a tx hash and a holder pass and got "unknown service" each time. A name the free toolbox knows is
       // passed to brainonbnb.com/mcp (query fields + the body's params as arguments); nothing is charged, a proof is not used.
@@ -3888,12 +3896,12 @@ ${pageTail}`;
         if (getProof) {
           const q = Object.fromEntries([...url.searchParams].filter(([k]) => k !== 'service'));
           const out = await sellAnswer(env, ctx, payTo, id, { task: q.task || '', params: q }, getProof);
-          note(`sell:answer:${SERVICES[id] ? id : 'unknown'}:paid:${out.status}`);
+          note(`sell:answer:${SERVICES[id] ? id : id ? 'unknown' : 'none'}:paid:${out.status}`);
           missed(`answer:${id}`, getProof, out);
           return json(out.body, out.status, out.headers || {});
         }
         const out = await sellAnswer(env, ctx, payTo, id, {}, null);
-        note(`sell:answer:${SERVICES[id] ? id : 'unknown'}:terms`);
+        note(`sell:answer:${SERVICES[id] ? id : id ? 'unknown' : 'none'}:terms`);
         return json(out.body, out.status, out.headers || {});
       }
       if (request.method === 'POST') {
@@ -3904,7 +3912,7 @@ ${pageTail}`;
         const trialKey = proof || ownCheck || selfTest ? null : await trialKeyOf(request);
         const out = await sellAnswer(env, ctx, payTo, id, body || {}, proof, trialKey);
         // terms = asked the price; paid:<status> = came back with a proof; trial = the free first answer delivered.
-        note(`sell:answer:${SERVICES[id] ? id : 'unknown'}:${proof ? 'paid:' + out.status : out.status === 200 ? 'trial' : out.status === 422 ? 'trial:422' : 'terms'}`);
+        note(`sell:answer:${SERVICES[id] ? id : id ? 'unknown' : 'none'}:${proof ? 'paid:' + out.status : out.status === 200 ? 'trial' : out.status === 422 ? 'trial:422' : 'terms'}`);
         missed(`answer:${id}`, proof, out);
         return json(out.body, out.status, out.headers || {});
       }

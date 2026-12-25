@@ -24,7 +24,7 @@ const NATIVE = /\[native code\]|\[object Object\]|function Object/;
 const realFetch = globalThis.fetch;
 let ask;
 if (LIVE) {
-  ask = async (p, init = {}) => { const r = await realFetch('https://agent.brainonbnb.com' + p, { ...init, headers: { 'user-agent': 'brainonbnb-test own-names', ...(init.headers || {}) }, signal: AbortSignal.timeout(30000) }); const t = await r.text(); let j = null; try { j = JSON.parse(t); } catch { /* text */ } return { status: r.status, t, j: j || {} }; };
+  ask = async (p, init = {}) => { const r = await realFetch('https://agent.brainonbnb.com' + p, { ...init, headers: { 'user-agent': 'brainonbnb-test own-names', ...(init.headers || {}) }, redirect: 'manual', signal: AbortSignal.timeout(30000) }); const t = await r.text(); let j = null; try { j = JSON.parse(t); } catch { /* text */ } return { status: r.status, t, j: j || {}, loc: r.headers.get('location') }; };
 } else {
   globalThis.fetch = async (u) => { if (String(u).includes('/hit')) return new Response('{"ok":true}'); throw new Error('offline test: no network'); };
   const sell = await imp('worker-agent/sell.js');
@@ -39,7 +39,7 @@ if (LIVE) {
     get: async (k) => (store.has(k) ? store.get(k) : null), put: async (k, v) => { store.set(k, v); }, delete: async (k) => { store.delete(k); },
     list: async ({ prefix }) => ({ keys: [...store.keys()].filter((k) => k.startsWith(prefix)).map((name) => ({ name })), list_complete: true }) } };
   const ctx = { waitUntil: (p) => Promise.resolve(p).catch(() => {}) };
-  ask = async (p, init = {}) => { const r = await worker.fetch(new Request('https://agent.brainonbnb.com' + p, { ...init, headers: { 'cf-connecting-ip': '203.0.113.9', 'user-agent': 'some-agent/1.0', ...(init.headers || {}) } }), env, ctx); const t = await r.text(); let j = null; try { j = JSON.parse(t); } catch { /* text */ } return { status: r.status, t, j: j || {} }; };
+  ask = async (p, init = {}) => { const r = await worker.fetch(new Request('https://agent.brainonbnb.com' + p, { ...init, headers: { 'cf-connecting-ip': '203.0.113.9', 'user-agent': 'some-agent/1.0', ...(init.headers || {}) } }), env, ctx); const t = await r.text(); let j = null; try { j = JSON.parse(t); } catch { /* text */ } return { status: r.status, t, j: j || {}, loc: r.headers.get('location') }; };
 }
 
 // the paying door: a name that is no service is refused, and no price is quoted for it
@@ -64,6 +64,10 @@ for (const k of ['constructor', 'toString', '__proto__']) {
   const r = await ask('/health-factor/a2a', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'message/send', params: { message: { role: 'user', parts: [{ kind: 'data', data: { skill: k } }] } } }) });
   ok(`A2A skill "${k}": the answer names no function and sends nobody to a path that does not exist`, r.status === 200 && !NATIVE.test(r.t) && !new RegExp(`answer\\?service=${k}\\b`).test(r.t), `${r.status} ${r.t.replace(/\s+/g, ' ').slice(70, 230)}`);
 }
+
+// the spec asked on this host (2026-12-25: /openapi.json and /swagger.json stood among the day's unknown paths, though the
+// spec describes this host's routes): sent to the site's file, like /llms.txt
+for (const p of ['/openapi.json', '/swagger.json', '/openapi.yaml', '/llms.txt']) { const r = await ask(p); ok(p + ' on the agent host goes to the site\'s file', r.status === 302 && r.loc === 'https://brainonbnb.com/' + (p === '/llms.txt' ? 'llms.txt' : 'openapi.json'), r.status + ' ' + r.loc); }
 
 console.log(fails ? `\n${fails} FAILED` : '\nall pass' + (LIVE ? ' (live)' : ' (offline; --live for agent.brainonbnb.com)'));
 process.exitCode = fails ? 1 : 0;

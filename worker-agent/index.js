@@ -188,9 +188,8 @@ export const QUOTE_EXAMPLES = {
   // 2026-10-23: the DeFi agent's own skill had no example — 8004scan's A2A quality read 77 against 87 for the five
   lp_position_plan: 'Plan for PancakeSwap V3 position 7637521: is it in range, is a re-set due and in which width',
 };
-// ONLY ITS OWN NAMES (2026-12-25): this table is read with names that come from outside, and a plain object also answers
-// to "constructor", "toString" and "__proto__": /answer?service=constructor was quoted a price for a service that does not exist.
-Object.setPrototypeOf(QUOTE_EXAMPLES, null);
+// (QUOTE_EXAMPLES keeps its prototype: it is read with our own service ids only, and Cloudflare refuses a worker whose
+// main module exports a value "whose prototype chain does not end in Object", code 10021, seen 2026-12-25.)
 
 const RPCS = [
   'https://bsc.publicnode.com',

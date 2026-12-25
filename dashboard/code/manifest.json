@@ -747,10 +747,10 @@
    "title": "The Agent Service — x402, Broker & Census",
    "tagline": "An agent that sells something, and gets paid without a human in the loop.",
    "files": 96,
-   "lines": 29755,
-   "zipBytes": 793711,
-   "txtBytes": 2231784,
-   "sha256": "5216f2267348225f",
+   "lines": 29764,
+   "zipBytes": 794041,
+   "txtBytes": 2232653,
+   "sha256": "8e48586495d5ac43",
    "reqs": [
     {
      "what": "A wallet to be paid into",
@@ -888,10 +888,10 @@
    "title": "The Census — reading a whole registry",
    "tagline": "Every agent id on BNB Chain, and every job they were ever paid for.",
    "files": 54,
-   "lines": 20519,
-   "zipBytes": 526205,
-   "txtBytes": 1504311,
-   "sha256": "407f5460a4048b5e",
+   "lines": 20524,
+   "zipBytes": 526370,
+   "txtBytes": 1504763,
+   "sha256": "5f745d6d2ed23c92",
    "reqs": [
     {
      "what": "Node 18+ and time",

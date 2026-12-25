@@ -2,7 +2,7 @@
 # An agent that sells something, and gets paid without a human in the loop.
 #
 # This is the complete agent-service bundle as a single file, so it can be read in
-# one fetch. 96 files, 29755 lines.
+# one fetch. 96 files, 29764 lines.
 # Download as a zip: https://brainonbnb.com/code/agent-service.zip
 # Everything else:   https://brainonbnb.com/code/index.txt
 #
@@ -11006,7 +11006,7 @@ export async function handleFind(url, env = null) {
   // Our own cards and registrations say "health-factor-monitoring" (and the
   // track's spellings vary), so those name the same category (2026-10-12: an
   // agent copying the category from our card was told it does not exist).
-  const ALIAS = { 'health-factor-monitoring': 'health-factor', 'yield-optimisation': 'yield-optimization', yield: 'yield-optimization', grid: 'grid-trading', rebalance: 'rebalancing' };
+  const ALIAS = { __proto__: null, 'health-factor-monitoring': 'health-factor', 'yield-optimisation': 'yield-optimization', yield: 'yield-optimization', grid: 'grid-trading', rebalance: 'rebalancing' };
   const rawCategory = (url.searchParams.get('category') || '').trim().toLowerCase().replace(/[\s_]+/g, '-') || null;
   const wantCategory = rawCategory ? (ALIAS[rawCategory] || rawCategory) : null;
   if (wantCategory && !CATEGORY_IDS.includes(wantCategory)) {
@@ -13316,6 +13316,7 @@ const OWN_CARDS = {
   rebalancer: { id: 304494, name: 'Brain on BNB — Portfolio Rebalance Pricer' },
   'lp-placement': { id: 310460, name: 'Brain on BNB — PancakeSwap Fee Tier Placement' },
 };
+Object.setPrototypeOf(OWN_CARDS, null);   // only its own names (2026-12-25, see SERVICES in sell.js)
 import { watchFundedJobs } from './job-watch.js';
 // KEPT LISTED ON MARQUE (2026-10-06). Marque lists an agent only while its endpoint answered a probe in the last 24 h,
 // and it does not probe by itself: on 6.10. five of our six had dropped off its marketplace, and #363709's test had been
@@ -13375,6 +13376,9 @@ export const QUOTE_EXAMPLES = {
   // 2026-10-23: the DeFi agent's own skill had no example — 8004scan's A2A quality read 77 against 87 for the five
   lp_position_plan: 'Plan for PancakeSwap V3 position 7637521: is it in range, is a re-set due and in which width',
 };
+// ONLY ITS OWN NAMES (2026-12-25): this table is read with names that come from outside, and a plain object also answers
+// to "constructor", "toString" and "__proto__": /answer?service=constructor was quoted a price for a service that does not exist.
+Object.setPrototypeOf(QUOTE_EXAMPLES, null);
 
 const RPCS = [
   'https://bsc.publicnode.com',
@@ -24811,6 +24815,9 @@ export const SERVICES = {
     needs: { position: 'the PancakeSwap V3 position id (tokenId)', address: 'or the wallet that holds it (0x…); with several, the plan is for the one holding the most liquidity' },
   },
 };
+// ONLY ITS OWN NAMES (2026-12-25): this table is read with names that come from outside, and a plain object also answers
+// to "constructor", "toString" and "__proto__": /answer?service=constructor was quoted a price for a service that does not exist.
+Object.setPrototypeOf(SERVICES, null);
 
 // THE SET AND EARN PRICE (2026-10-27, operator's go: "Preis auf 0.01 bis 5.11."). Every BNB Set and Earn entrant has to
 // hire three agents before 5 Nov 12:00 UTC, and the ones hired are the cheap ones (Mandate's at 0.01); ours stood at 0.10.
@@ -25298,6 +25305,7 @@ export const AGENT_SERVICE = {
   rebalancer: 'rebalance_plan',
   'lp-placement': 'lp_tier_plan',
 };
+Object.setPrototypeOf(AGENT_SERVICE, null);   // only its own names, like SERVICES
 
 // AN AGENT'S OWN ENDPOINT SELLS ITS OWN SERVICE — unless the request plainly
 // asks for another of ours (2026-10-04). Selling a portfolio rebalance to
@@ -25305,6 +25313,7 @@ export const AGENT_SERVICE = {
 // asked; the honest reply names the agent that does it. Open or matching
 // wording still gets this agent's quote.
 const SLUG_OF = Object.fromEntries(Object.entries(AGENT_SERVICE).map(([slug, svc]) => [svc, slug]));
+Object.setPrototypeOf(SLUG_OF, null);   // only its own names, like SERVICES
 const ownSentence = (s) => `I sell one thing on BNB Chain: ${s.name}. ${String(s.deliverables).match(/^.*?\.(?=\s|$)/)?.[0] || s.deliverables} Hireable over ERC-8183 for ${s.price_display} with a signed quote (skill negotiate-erc8183-job), or per answer over x402 at https://agent.brainonbnb.com/answer?service=${s.id}.`;
 // A PRICE CHECK IS NOT A TASK (2026-10-22): Marque asks every listed agent for its price with skill "negotiate", task
 // "marque-quote-probe: price check for a <its category> task. No job will be created from this quote", deliverables

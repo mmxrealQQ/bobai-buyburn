@@ -80,11 +80,17 @@ const terms = (q) => String(q || '')
   .filter((t) => t.length > 1 && !STOP.has(t))
   .slice(0, 12);
 
+// A SKILL IS WORDS (2026-12-25, found by the openapi pin): a scanned card gives each skill as its name, a string; our
+// own six stand in the list as { name, description }, and String() made "[object Object]" of them: their skills
+// counted for nothing in the match and went out as objects among strings. One reading for both forms.
+export const skillText = (s) => (typeof s === "string" ? s : s && typeof s === "object" ? [s.name || s.id, s.description].filter(Boolean).join(": ") : "");
+const skillsOf = (a) => (a.skills || []).map(skillText).filter(Boolean);
+
 // Everything an agent says about itself, in one string, for counting how
 // many agents use a word at all.
 const hayOf = (a) => [
   ...(a.tools || []).map((t) => `${t.name} ${t.description || ''}`),
-  ...(a.skills || []).map(String), a.name || '', a.description || '',
+  ...skillsOf(a), a.name || '', a.description || '',
   ...(a.declared_services || []).map((x) => x.name || ''),
 ].join(' ').toLowerCase();
 
@@ -112,7 +118,7 @@ export function termWeights(pool, ts) {
 export function score(agent, ts, w = null) {
   if (!ts.length) return 0;
   const tools = (agent.tools || []).map((t) => `${t.name} ${t.description || ''}`.toLowerCase());
-  const skills = (agent.skills || []).map((s) => String(s).toLowerCase());
+  const skills = skillsOf(agent).map((s) => s.toLowerCase());
   const name = String(agent.name || '').toLowerCase();
   const desc = String(agent.description || '').toLowerCase();
   const svc = (agent.declared_services || []).map((s) => String(s.name || '').toLowerCase()).join(' ');
@@ -304,7 +310,7 @@ export async function handleFind(url, env = null) {
         speaks: a.speaks || [],
         endpoints: a.endpoints || [],
         ...(a.tools?.length ? { tools: a.tools.slice(0, 12).map((t) => t.name) } : {}),
-        ...(a.skills?.length ? { skills: a.skills.slice(0, 12) } : {}),
+        ...(skillsOf(a).length ? { skills: skillsOf(a).slice(0, 12) } : {}),
         ...(a.agent_card ? { agent_card: a.agent_card } : {}),
         ...(catOf.has(a.id) ? { categorised: { as: catOf.get(a.id).category, how: catOf.get(a.id).source, evidence: catOf.get(a.id).detail } } : {}),
         // the escrow answer the Plaza page shows, so an agent can choose from /find alone (2026-10-27)

@@ -35,7 +35,7 @@ const route = src.slice(src.indexOf("'/api/pool-scan': 'bsc_pool_scan'"), src.in
 check(/poolscan:nooffer:\$\{scanShape\(out\)\}/.test(route), 'REST counts an answer without the offer by its shape');
 check(/const outsideScan = !isOwn && !siteCall/.test(route), 'the site\'s own pages and our own workers stay out of the scan counters');
 const catchPart = route.slice(route.indexOf('} catch (e) {'));
-check(/if \(outsideScan\) count\(null, \[`poolscan:err:\$\{[^`]*\}`, `poolscanua:\$\{product\}`\]\)/.test(catchPart), 'a refused outside scan counts poolscan:err:<code> and its client');
+check(/if \(outsideScan\) count\(null, \[`poolscan:err:\$\{[^`]*\}`, `poolscanua:\$\{product\}`[^\n]{0,120}?\]\)/.test(catchPart), 'a refused outside scan counts poolscan:err:<code> and its client');
 check(/poolscan:nooffer:\$\{scanShape\(read\)\}/.test(src), 'MCP counts with the same shape');
 check(!/poolscan:nooffer:\$\{String\([a-z]+\?\.pool\?\.kind \|\| 'none'\)/.test(src), "no counter still lumps every poolless scan under 'none'");
 

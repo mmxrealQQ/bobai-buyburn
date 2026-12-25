@@ -41,12 +41,21 @@ const NEEDS_BROWSER = new Set(['layout-audit.mjs']);
 // run as it is. Added 2026-09-20, the day brainscreener-regressions.cjs arrived
 // from another project's session and stood in no run at all.
 const IS_A_TEST = /-regressions\.[cm]js$/;
+// CHECKS THAT NEED NO NETWORK BUT CARRY ANOTHER NAME (2026-12-25): fourteen *-check.mjs files hold rules offline (the
+// payment ledger, the tax phases, one alert per buy, the escrow price ...) and stood in no run: they ran when somebody
+// thought of them, and two had gone red unseen (pool-scan-shape since 5 Nov, routes-room since 27 Nov). Each was read
+// and run by hand before it was listed: no network, no write outside a scratch folder, no --confirm, a verdict in
+// seconds. Listed by name with the arguments it runs with; a check that asks the network stays a check by hand.
+const OFFLINE_CHECKS = new Map([['payment-ledger-check.mjs', []], ['tax-phase-check.mjs', []], ['tg-alert-gate-check.mjs', []], ['giggle-pot-check.mjs', []],
+  ['buy-fold-check.mjs', []], ['pool-scan-shape-check.mjs', []], ['health-dispatch-check.mjs', []], ['routes-room-check.mjs', []], ['find-check.mjs', []],
+  ['sell-sim-check.mjs', []], ['curve-check.mjs', []], ['escrow-sale-check.mjs', []], ['address-pick-check.mjs', []], ['grid-numbers-check.mjs', ['--offline']]]);
+const argsOf = (rel) => (IS_A_TEST.test(rel) ? [] : OFFLINE_CHECKS.get(path.basename(rel)) || ['--self-test']);
 
 const dirs = ['scripts', ...(BROWSER ? ['scripts/dashboard-check'] : [])];
 const files = dirs.flatMap((d) => fs.readdirSync(path.join(ROOT, d))
   .filter((f) => /\.[cm]js$/.test(f) && f !== SELF)
   .map((f) => path.join(d, f)))
-  .filter((rel) => IS_A_TEST.test(rel) || BRANCH.test(fs.readFileSync(path.join(ROOT, rel), 'utf8')))
+  .filter((rel) => IS_A_TEST.test(rel) || OFFLINE_CHECKS.has(path.basename(rel)) || BRANCH.test(fs.readFileSync(path.join(ROOT, rel), 'utf8')))
   .filter((rel) => BROWSER || !NEEDS_BROWSER.has(path.basename(rel)))
   .filter((rel) => !only || path.basename(rel).includes(only))
   .sort();
@@ -58,7 +67,7 @@ const failed = [];
 const t0 = Date.now();
 for (const rel of files) {
   const started = Date.now();
-  const r = spawnSync(process.execPath, [path.join(ROOT, rel), ...(IS_A_TEST.test(rel) ? [] : ['--self-test'])], { cwd: ROOT, encoding: 'utf8', timeout: TIMEOUT_MS, maxBuffer: 32 * 1024 * 1024 });
+  const r = spawnSync(process.execPath, [path.join(ROOT, rel), ...argsOf(rel)], { cwd: ROOT, encoding: 'utf8', timeout: TIMEOUT_MS, maxBuffer: 32 * 1024 * 1024 });
   const secs = ((Date.now() - started) / 1000).toFixed(1);
   const timedOut = r.error && r.error.code === 'ETIMEDOUT';
   const pass = !r.error && r.status === 0;

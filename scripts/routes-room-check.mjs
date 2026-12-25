@@ -40,7 +40,9 @@ const files = [];
 })(DASH, '');
 const oldRouted = (p) => matches(OLD, p);
 // on purpose since 15.11.: /pop and /connect go through the worker for the EN|ع switch (scripts/ar-assets-regressions.mjs)
-const MEANT = new Set(['/pop.html', '/connect.html']);
+// and since 27.11. the three files of /agent-id: the rule /agent* (the agents' own pages) takes them along; seen on live
+// 25.12.: the page answers 200, the video and the script answer a range request with 206 through the worker
+const MEANT = new Set(['/pop.html', '/connect.html', '/agent-id.html', '/agent-id-demo.mp4', '/agent-id-badge.js']);
 const grabbed = files.filter((p) => routed(p) && !oldRouted(p) && !MEANT.has(p));
 say(grabbed.length === 0, `no grab: no static file newly runs through the worker${grabbed.length ? ' — ' + grabbed.slice(0, 10).join(' ') : ''}`);
 

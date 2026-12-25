@@ -1066,6 +1066,10 @@ export function pickAddress(v) {
   if (typeof v !== 'string') return v;
   const t = v.trim();
   if (/^0x[0-9a-fA-F]{40}$/.test(t)) return t;
+  // the 40 characters alone, or behind "0X" (2026-12-25: both were refused; 12 refusals of the day had the shape "other",
+  // which these two fell under). Forty hex characters and nothing else are an address written without its "0x"; they
+  // go on in lower case, because a mixed-case address is held against its checksum and an all-capitals one fails it.
+  if (/^(?:0X)?[0-9a-fA-F]{40}$/.test(t)) return '0x' + t.slice(-40).toLowerCase();
   const found = [...new Set((t.match(/0x[0-9a-fA-F]{40}(?![0-9a-fA-F])/g) || []).map((x) => x.toLowerCase()))];
   return found.length === 1 ? found[0] : v;
 }
@@ -1081,6 +1085,12 @@ export function addressShape(v) {
   if (/^\d+$/.test(t)) return 'number';
   if (/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(t)) return 'base58';
   if (/^(ens:|[a-z0-9-]+\.(eth|bnb))$/i.test(t)) return 'name';
+  // what "other" hid (2026-12-25): a placeholder copied from an example (<token>, {address}, 0x…), a sentence, a link
+  // with no address in it, hex of another length written without 0x
+  if (/^[<{[].*[>}\]]$|^0x(\.\.\.|…)|^your[_ -]|token[_ -]?address/i.test(t)) return 'placeholder';
+  if (/^https?:\/\//i.test(t)) return 'link_without_address';
+  if (/^[0-9a-fA-F]+$/.test(t)) return 'hex_no_0x';
+  if (/\s/.test(t)) return 'sentence';
   return 'other';
 }
 const ADDRESS_ALIASES = ['token', 'token_address', 'tokenAddress', 'contract', 'contract_address', 'contractAddress', 'pool', 'pair', 'ca'];

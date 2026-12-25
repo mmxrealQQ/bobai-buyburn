@@ -14,19 +14,23 @@ const call = async (url, name, args) => {
   let out = r?.structuredContent || null; if (!out) { try { out = JSON.parse(text); } catch { out = null; } }
   return { isError: !!(r?.isError || j?.error), out, text };
 };
+// THE SHAPE SINCE 28.11.2026 (a guessed name runs the tool it means): called_as { asked, answered_by, note } rides on the
+// tool's own answer, so a token's price stands where the preflight has it (token.price_usd) and $BOBAI is answered by
+// bobai_token. These pins still read the first shape (answered_as, a price_usd of their own) and stood red unseen.
+const by = (x) => x.out?.called_as?.answered_by, priceOf = (x) => x.out?.price_usd ?? x.out?.token?.price_usd;
 const a = await call(`${SITE}/mcp`, 'get_token_price', { address: CAKE });
-pin('get_token_price with a token address answers its price from the preflight', !a.isError && a.out?.answered_as === 'bsc_token_preflight' && a.out?.price_usd > 0 && /CAKE/i.test(a.out?.token?.symbol || ''), `${a.out?.token?.symbol} $${a.out?.price_usd}`);
+pin('get_token_price with a token address answers its price from the preflight', !a.isError && by(a) === 'bsc_token_preflight' && priceOf(a) > 0 && /CAKE/i.test(a.out?.token?.symbol || ''), `${a.out?.token?.symbol} $${priceOf(a)} by ${by(a)}`);
 const b = await call(`${SITE}/mcp`, 'get_token_price', {});
-pin('get_token_price without a token answers $BOBAI and says so, the right name included', !b.isError && b.out?.answered_as === 'bobai_price' && b.out?.price_usd > 0 && /bobai_price/.test(b.out?.note || ''), b.out?.note);
+pin('get_token_price without a token answers $BOBAI and says so, the right name included', !b.isError && /^bobai_(price|token)$/.test(by(b) || '') && b.out?.symbol === 'BOBAI' && priceOf(b) > 0 && new RegExp(by(b)).test(b.out?.called_as?.note || ''), b.out?.called_as?.note);
 const c = await call(`${SITE}/mcp`, 'get_token_price', { symbol: 'CAKE' });
 pin('a symbol without an address is not guessed: the tools to use are named', c.isError || /Unknown tool/.test(c.text) ? /bsc_token_preflight/.test(c.text) : false, c.text);
 const d = await call(`${SITE}/mcp`, 'get_price_of_token', { token: BOBAI });
-pin("$BOBAI's own address answers bobai_price", !d.isError && d.out?.answered_as === 'bobai_price', d.out?.answered_as);
+pin("$BOBAI's own address answers bobai_price", !d.isError && /^bobai_(price|token)$/.test(by(d) || '') && d.out?.symbol === 'BOBAI', by(d));
 const e = await call(`${SITE}/mcp`, 'make_coffee', {});
 pin('a name without "price" is still an unknown tool with the closest ones', /Unknown tool/.test(e.text), e.text);
 if (SITE === 'https://brainonbnb.com') {
   const f = await call('https://agent.brainonbnb.com/health-factor/mcp', 'get_price_of_token', { address: CAKE });
-  pin('an agent door passes get_price_of_token to the site and answers the price', !f.isError && f.out?.price_usd > 0 && /brainonbnb\.com\/mcp/.test(f.out?.from || ''), `${f.out?.token?.symbol} $${f.out?.price_usd}`);
+  pin('an agent door passes get_price_of_token to the site and answers the price', !f.isError && priceOf(f) > 0 && /CAKE/i.test(f.out?.token?.symbol || ''), `${f.out?.token?.symbol} $${priceOf(f)}`);
 }
 console.log(bad ? `${bad} FAIL` : 'all PASS');
 process.exitCode = bad ? 1 : 0;

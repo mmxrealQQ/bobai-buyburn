@@ -50,4 +50,4 @@ ok('the daily run reads through the keyed node when the public nodes rate-limit'
 ok('the keyed node is asked before any public node', askedK[0] === keyedUrl, String(askedK[0]));
 
 console.log(`\n${pass} PASS, ${fail} FAIL`);
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;   // not process.exit: on Windows Node can abort (exit 127) after the verdict while a fetch is still closing

@@ -23,4 +23,4 @@ is('XO2 the $BOBAI amount is the whole quote to send, min_arrival the least acce
 is('XO3 the 402 says what happens if the answer fails, and the Permit2 approval', /built before the payment is settled/.test(body.if_the_answer_fails || '') && /422 and nothing is charged/.test(body.if_the_answer_fails || '') && /0x000000000022D473030F116dDEE9F6B43aC78BA3/.test(body.usdc_via_permit2 || ''));
 is('XO4 $U stays named at the top of the header (Marque), accepts[0] stays USD1', String(hdr.asset).toLowerCase() === '0xce24439f2d9c6a2289f741120fe202248b666666' && hdr.symbol === 'U' && String(acc[0]?.asset).toLowerCase() === '0x8d0d000ee44948fc98c9b98a4fa4921476f08b0d', JSON.stringify({ asset: hdr.asset, symbol: hdr.symbol, first: acc[0]?.asset }));
 console.log(`\n${pass} PASS, ${fail} FAIL`);
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;   // not process.exit: on Windows Node can abort (exit 127) after the verdict while a fetch is still closing

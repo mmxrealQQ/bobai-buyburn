@@ -19,4 +19,4 @@ ok('an unknown name says nothing was charged', d.s === 400 && d.j?.charged === f
 const real = await get('service=' + ((await get('')).j?.services?.[0]?.id || 'none'));
 ok('a real paid service still answers 402 with the terms', real.s === 402, `${real.s}`);
 console.log(`\n${pass} pass, ${fail} fail`);
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;   // not process.exit: on Windows Node can abort (exit 127) after the verdict while a fetch is still closing

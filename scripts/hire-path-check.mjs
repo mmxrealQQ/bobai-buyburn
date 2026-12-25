@@ -41,4 +41,4 @@ for (const c of CASES) {
   try { desc = decodeFunctionData({ abi: CREATE, data: step1.data }).args[3]; } catch {}
   if (r.quote?.dialect === 'envelope') ok(`#${c.id} signed quote anchored as the signed record`, /"negotiation_hash":"0x[0-9a-f]{64}"/.test(desc) && /"provider_sig":"0x/.test(desc) && !/"via":"brainonbnb/.test(desc), desc.slice(0, 120));
 }
-process.exit(bad ? 1 : 0);
+process.exitCode = bad ? 1 : 0;   // not process.exit: on Windows Node can abort (exit 127) after the verdict while a fetch is still closing

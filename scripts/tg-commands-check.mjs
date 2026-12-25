@@ -35,4 +35,4 @@ ok('/buy: 6% at any size, not "a big buy needs more"', /Set slippage to 6%, at a
 ok('/bot: the tax collects in the token, which sends it to the bot wallet', /3% tax collects in the token, which swaps it to BNB and sends it to that wallet/.test(got['/bot']) && !/collects in that wallet/.test(got['/bot']), got['/bot'].slice(0, 260));
 ok('a sentence in the group is not a command ("buy the dip" gets no answer)', (await say('buy the dip')) === '' && sent.length === 0);
 console.log(`\n${n - failed}/${n} checks passed`);
-process.exit(failed ? 1 : 0);
+process.exitCode = failed ? 1 : 0;   // not process.exit: on Windows Node can abort (exit 127) after the verdict while a fetch is still closing

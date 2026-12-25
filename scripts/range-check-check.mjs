@@ -72,4 +72,4 @@ const catSrc = fs.readFileSync(path.join(ROOT, 'worker-agent', 'catalog.js'), 'u
 is('6  the ids agree with catalog.js SOLD_BY', Object.entries(sell.OWN_AGENT_BY_ID || {}).length === 6 && Object.entries(sell.OWN_AGENT_BY_ID || {}).every(([id, slug]) => new RegExp(`slug: '${slug}', agent: ${id}`).test(catSrc)));
 
 console.log(`\n${pass} PASS, ${fail} FAIL`);
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;   // not process.exit: on Windows Node can abort (exit 127) after the verdict while a fetch is still closing

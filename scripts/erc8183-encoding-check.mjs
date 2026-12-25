@@ -129,4 +129,4 @@ for (const id of SAMPLE) {
 }
 
 console.log(fails ? `\n${fails} MISMATCH(ES)` : '\nall encoders and the decoder agree with viem');
-process.exit(fails ? 1 : 0);
+process.exitCode = fails ? 1 : 0;   // not process.exit: on Windows Node can abort (exit 127) after the verdict while a fetch is still closing

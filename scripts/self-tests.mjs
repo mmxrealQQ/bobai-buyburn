@@ -46,9 +46,13 @@ const IS_A_TEST = /-regressions\.[cm]js$/;
 // thought of them, and two had gone red unseen (pool-scan-shape since 5 Nov, routes-room since 27 Nov). Each was read
 // and run by hand before it was listed: no network, no write outside a scratch folder, no --confirm, a verdict in
 // seconds. Listed by name with the arguments it runs with; a check that asks the network stays a check by hand.
+// TWO OF THE FOURTEEN DID ASK THE NETWORK (2026-12-26): curve-check reads the chain from its first line and picks
+// the token that traded last on four.meme (red once that day: that token raised against another token), and the
+// second half of sell-sim-check simulates trades on BNB Chain. curve-check left the list (a check by hand again,
+// thirteen here now); sell-sim-check runs with --offline, which stops before its first read of the chain.
 const OFFLINE_CHECKS = new Map([['payment-ledger-check.mjs', []], ['tax-phase-check.mjs', []], ['tg-alert-gate-check.mjs', []], ['giggle-pot-check.mjs', []],
   ['buy-fold-check.mjs', []], ['pool-scan-shape-check.mjs', []], ['health-dispatch-check.mjs', []], ['routes-room-check.mjs', []], ['find-check.mjs', []],
-  ['sell-sim-check.mjs', []], ['curve-check.mjs', []], ['escrow-sale-check.mjs', []], ['address-pick-check.mjs', []], ['grid-numbers-check.mjs', ['--offline']]]);
+  ['sell-sim-check.mjs', ['--offline']], ['escrow-sale-check.mjs', []], ['address-pick-check.mjs', []], ['grid-numbers-check.mjs', ['--offline']]]);
 const argsOf = (rel) => (IS_A_TEST.test(rel) ? [] : OFFLINE_CHECKS.get(path.basename(rel)) || ['--self-test']);
 
 const dirs = ['scripts', ...(BROWSER ? ['scripts/dashboard-check'] : [])];

@@ -48,6 +48,11 @@ ok('keccak256 of the empty string matches the known vector',
   ok('a received amount the pool could not pay is not a tax', C.sellTaxFromReceived(rTok, rQ, amount, rQ) == null);
 }
 
+// FROM HERE ON THE CHAIN IS ASKED (2026-12-26). The self-tests promise to need no network and listed this file on
+// 25.12. as if it needed none: everything below reads BNB Chain. `--offline` (what the self-tests pass) ends here,
+// with the classifier and the arithmetic pinned; the whole check, by hand, runs on.
+const OFFLINE = process.argv.includes('--offline');
+if (!OFFLINE) {
 const PAIRS = [
   ['BOBAI', '0x245c386dcfed896f5c346107596141e5edcbffff', '0x6eadd4cb786898b34929444988380ed0cc6fd9a6'],
   ['CAKE', '0x0e09fabb73bd3ade0a17ecc321fd13a19e81ce82', '0x0ed7e52944161450477ee417de9cd3a859b14fd0'],
@@ -117,6 +122,8 @@ for (const [name, token, pair] of PAIRS) {
   ok('and the refusal carries a reason a reader can see', !!j.error && /TRANSFER_FROM_FAILED|revert|execution/i.test(JSON.stringify(j.error)), JSON.stringify(j.error || {}).slice(0, 100));
 }
 
+}
+
 fs.rmSync(stage, { recursive: true, force: true });
-console.log(`\n${failed ? failed + ' check(s) FAILED' : 'the sell simulation behaves in both directions'}`);
+console.log(`\n${failed ? failed + ' check(s) FAILED' : OFFLINE ? 'the classifier and the tax arithmetic hold (offline: the chain was not asked; run without --offline for the live half)' : 'the sell simulation behaves in both directions'}`);
 process.exitCode = failed ? 1 : 0;

@@ -62,8 +62,8 @@ this folder is a cron; the crons are the `worker-*` folders.
 | `band-depth-check.mjs` | working capital against the pool's own quoter |
 | `range-replay-check.mjs` | the range replay's identities — the halving is measured across the widths as they were replayed (snapped onto the pool's tick grid), and the bounds a row prints have to be those |
 | `route-check.mjs` | best route, round trip, transfer tax (a quiet hour is skipped, not red) |
-| `sell-sim-check.mjs` | the sell simulation: sellable tokens sell, a withheld allowance is refused, keccak vector |
-| `curve-check.mjs` | the four.meme launch curve: read only for a curve, graduated tokens fall through, a size the curve cannot fill is flagged |
+| `sell-sim-check.mjs` | the sell simulation: sellable tokens sell, a withheld allowance is refused, keccak vector; `--offline` (the self-tests) holds the classifier and the tax arithmetic without asking the chain |
+| `curve-check.mjs` | live (asks BNB Chain, by hand): the four.meme launch curve: read only for a curve, graduated tokens fall through, a size the curve cannot fill is flagged; exit 2 = not checked (no log node answered, or no token raising) |
 | `binance-route-crosscheck.mjs` · `binance-web3-check.mjs` | a second opinion from Binance's API; the signing, proven |
 | `goplus-check.mjs` | the GoPlus key and signature |
 | `probe/build-probe.mjs` | the sell-probe bytecode the scanner places by state override — reproducible from the Solidity, `--check` against what the page carries |

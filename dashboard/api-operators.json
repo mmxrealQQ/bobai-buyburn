@@ -1,9 +1,9 @@
 {
   "what_this_is": "The same census grouped by operator instead of by registry id. One entry per independent provider, with the number of registry ids it runs. This is the market view; api-agents.json is the complete one.",
-  "measured_at": "2026-12-25T07:58:10.413Z",
-  "registered_ids": 425654,
-  "reachable_ids": 1007,
-  "independent_operators": 131,
+  "measured_at": "2026-12-26T09:52:27.127Z",
+  "registered_ids": 426157,
+  "reachable_ids": 1008,
+  "independent_operators": 132,
   "operators_speaking_a_protocol": 50,
   "note": "Grouped on the registrable domain of the first endpoint. Entries pointing at code or social hosts (github.com, x.com, t.me) are excluded — reachable, but not an agent endpoint. Ordering is by demonstrated capability, never by how many ids an operator registered.",
   "operators": [
@@ -42,7 +42,7 @@
       "tools": [
         {
           "name": "bsc_token_preflight",
-          "description": "START HERE for any BSC token. Honeypot and rug-pull pre-trade check, measured not labelled: can I get in, can I get out again, and what does the trip cost at YO"
+          "description": "START HERE for any BSC token. Honeypot and rug-pull pre-trade check, measured not labelled: can I get in, can I get out, and what does the trip cost at YOUR siz"
         },
         {
           "name": "bsc_rug_watch",
@@ -898,15 +898,11 @@
         118501,
         119713,
         119976,
-        120028,
-        120090,
-        120154,
-        120184,
-        120189,
-        120305,
-        121885,
-        123764,
+        123759,
+        123765,
+        123767,
         123941,
+        124183,
         124208,
         124242,
         124482,
@@ -922,9 +918,13 @@
         126392,
         126473,
         126708,
-        126745,
-        126886,
-        127144
+        127863,
+        128233,
+        128725,
+        128781,
+        129486,
+        133278,
+        133395
       ],
       "best_id": 116171,
       "name": "Moments",
@@ -3611,6 +3611,22 @@
       "speaks": [],
       "endpoints": [
         "https://trenches.bid"
+      ]
+    },
+    {
+      "operator": "ts.net",
+      "instances": 1,
+      "distinct_capabilities": 0,
+      "ids": [
+        334760
+      ],
+      "best_id": 334760,
+      "name": "BNB Agent Studio Mainnet Seller",
+      "description": "BSC Mainnet ERC-8183 service seller — real negotiated quote service, mainnet",
+      "image": null,
+      "speaks": [],
+      "endpoints": [
+        "https://inbook-y1-plus.tail3e3640.ts.net:8443"
       ]
     },
     {

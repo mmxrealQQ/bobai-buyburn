@@ -334,10 +334,10 @@
    "title": "Pool Scanner",
    "tagline": "Reads any BNB Chain pool, the measurement in your browser.",
    "files": 7,
-   "lines": 8731,
-   "zipBytes": 207054,
-   "txtBytes": 612301,
-   "sha256": "e3a21937e6c22257",
+   "lines": 8743,
+   "zipBytes": 207558,
+   "txtBytes": 613340,
+   "sha256": "9a48b2b71914a322",
    "reqs": [
     {
      "what": "A static host",
@@ -695,11 +695,11 @@
    "group": "apps",
    "title": "Agent Tools — MCP & llms.txt",
    "tagline": "What an AI agent sees when it asks this project a question.",
-   "files": 21,
-   "lines": 11714,
-   "zipBytes": 377301,
-   "txtBytes": 1069105,
-   "sha256": "512eb3f6799e61af",
+   "files": 22,
+   "lines": 11973,
+   "zipBytes": 385200,
+   "txtBytes": 1091290,
+   "sha256": "4474e35f3853a854",
    "reqs": [
     {
      "what": "A machine that can run Node 18+",
@@ -737,6 +737,7 @@
     "shared/plaza-board.js",
     "shared/scan-pass.js",
     "shared/thanks.js",
+    "shared/token-index.js",
     "shared/visit-origin.js",
     "worker-agent/own-wallets.js"
    ]
@@ -746,11 +747,11 @@
    "group": "apps",
    "title": "The Agent Service — x402, Broker & Census",
    "tagline": "An agent that sells something, and gets paid without a human in the loop.",
-   "files": 96,
-   "lines": 29771,
-   "zipBytes": 794413,
-   "txtBytes": 2233734,
-   "sha256": "06c389b5ebb61d96",
+   "files": 97,
+   "lines": 29961,
+   "zipBytes": 800687,
+   "txtBytes": 2249064,
+   "sha256": "b49a0cb1c8d869a0",
    "reqs": [
     {
      "what": "A wallet to be paid into",
@@ -806,6 +807,7 @@
     "shared/scan-pass.js",
     "shared/tax-owed.js",
     "shared/thanks.js",
+    "shared/token-index.js",
     "shared/visit-origin.js",
     "shared/x402-permit2.js",
     "worker-agent/agent-hires.js",

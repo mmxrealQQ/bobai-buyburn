@@ -2,7 +2,7 @@
 # Reads any BNB Chain pool, the measurement in your browser.
 #
 # This is the complete pool-scanner bundle as a single file, so it can be read in
-# one fetch. 7 files, 8731 lines.
+# one fetch. 7 files, 8743 lines.
 # Download as a zip: https://brainonbnb.com/code/pool-scanner.zip
 # Everything else:   https://brainonbnb.com/code/index.txt
 #
@@ -4770,7 +4770,7 @@ export async function scan(input, env, timing = null) {
 </div>
 <!-- Bump both ?v= when editing: the files are cached for a week. -->
 <script src="scanner-private.js?v=15" type="module"></script>
-<script src="scanner.js?v=101" type="module"></script>
+<script src="scanner.js?v=102" type="module"></script>
 </body>
 </html>
 
@@ -4798,6 +4798,17 @@ import {RPC,GOPLUS,V2FACTORY,WBNB,BNB_PAIR,DEAD,NULLA,QUOTES,V2_FEE,STEPS,SEL as
   readHolders,lpCustody,contractAges,readActivity,readFlow,knownHolder,witnessCalls,secondRead} from './scanner-chain.js?v=45';
 
 const $=id=>document.getElementById(id);
+// THE DOOR (2026-12-26): /scanner/<address> is this page for one token, with what we measured for it written into the
+// HTML by the page worker (#sc-door). The address comes from the path there; the live scan runs as on any arrival.
+// Scanning ANOTHER token on such a page leaves it for /scanner?token=…: the headline and the figures above the result
+// belong to the token of the path, and a result of a second token under them would read as that token's.
+const DOOR=((location.pathname.match(/^(?:\/ar)?\/scanner\/(0x[0-9a-fA-F]{40})\/?$/)||[])[1]||'').toLowerCase()||null;
+const DOOR_HOME=(location.pathname.startsWith('/ar/')?'/ar':'')+'/scanner';   // the scanner without a token, in the language of this page
+// a scan has drawn: the address bar names it, and on the door the stored figures give way to the ones just read
+function landed(token){
+  if(DOOR){const f=$('sc-door-facts');if(f&&String(token).toLowerCase()===DOOR)f.style.display='none';return}
+  try{history.replaceState(null,'','?token='+token)}catch(e){}
+}
 const NF={};const nf=(n,d=0)=>(NF[d]||(NF[d]=new Intl.NumberFormat('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}))).format(Number(n)); // one formatter per decimal count, kept: toLocaleString built a new one on every call (35x slower, 2026-10-06), same output
 // toPrecision() switches to exponential notation below 1e-7, which printed a real
 // price as "$1.79e-8". Nobody quotes a token price that way. Write it out with
@@ -5880,7 +5891,7 @@ function render(d){
       ' pool against '+deeper.sym+' holds '+usd(deeper.hard)+' on its '+deeper.sym+
       ' side against this one’s '+usd(d.q*quoteUsd)+'. ');
     const a=el('a','lk','Scan that one instead →');
-    a.href='?token='+deeper.pair;a.target='_self';
+    a.href=(DOOR?DOOR_HOME:'')+'?token='+deeper.pair;a.target='_self';
     s.appendChild(a);
     w.appendChild(s);
     o.appendChild(w);
@@ -6370,6 +6381,7 @@ async function scan(input){
   if(scanning)return;
   // every way in, not only the box (A-Z 1 Dec: ?token=0x000…000, a chip or a feed row scanned it as native BNB)
   {const a=String(input||'').toLowerCase();if(a==='0x0000000000000000000000000000000000000000'||a==='0x000000000000000000000000000000000000dead')return fail('That is the '+(a.endsWith('dead')?'burn':'zero')+' address, not a token.','Paste the address of a BSC token or pool.')}
+  if(DOOR&&String(input||'').toLowerCase()!==DOOR){location.href=DOOR_HOME+'?token='+encodeURIComponent(input);return}
   scanning=true;
   try{return await scanOnce(input)}finally{scanning=false}
 }
@@ -6572,7 +6584,7 @@ async function scanOnce(input){
         const rows=await curveLadder(token,cv,quoteUsd,STEPS);
         renderCurve(gp,token,name,symb,cv,rows,quoteUsd);
         // a token on its curve is the one people share most (2026-11-20, A-Z: no link, no ?token=, a reload lost it)
-        try{history.replaceState(null,'','?token='+token)}catch(e){}
+        landed(token);
         shareBar(token,symb);
         remember(token,symb);
         return;
@@ -6589,7 +6601,7 @@ async function scanOnce(input){
         const cvF={...fl,quoteSym:fl.quoteSym||(hopQ&&hopQ.sym)||null,feePct:fl.feeBuyPct,sellFeePct:fl.feeSellPct,indexUsd:otherLiq};
         const rows=await flapLadder(token,fl,quoteUsd,STEPS);
         renderCurve(gp,token,name,symb,cvF,rows,quoteUsd);
-        try{history.replaceState(null,'','?token='+token)}catch(e){}
+        landed(token);
         shareBar(token,symb);
         remember(token,symb);
         return;
@@ -6702,7 +6714,7 @@ async function scanOnce(input){
       supply,burned,lpTot,lpDead,lpNull,lpFee,feeTo,others,hop,deeper,taxB,taxS,simB,simS,partial,mineUsd,otherLiq,holders,
       custody,activity,age,flow});
     secondWitness(token,pool);
-    try{history.replaceState(null,'','?token='+token)}catch(e){}
+    landed(token);
     shareBar(token,symb);
     remember(token,symb);
   }catch(e){
@@ -6875,7 +6887,7 @@ function drawExits(){
   });
 }
 drawExits();
-(function(){const raw=new URLSearchParams(location.search).get('token'),t=parseInput(raw);
+(function(){const raw=new URLSearchParams(location.search).get('token')||DOOR,t=parseInput(raw);
   // A link that carries something that is not an address gets the same answer
   // a typed one does, instead of a page that silently shows nothing.
   if(raw&&!t){$('sc-in').value=raw;showClear();fail('That is not a contract address.','Paste a BSC token address, a pool address, or a BscScan / DexScreener link that contains one.');return}

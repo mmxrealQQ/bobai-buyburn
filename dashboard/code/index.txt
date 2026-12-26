@@ -183,7 +183,7 @@ txt: https://brainonbnb.com/code/prize-pool-bot.txt
 Pool Scanner
 ------------
 Reads any BNB Chain pool, the measurement in your browser.
-7 files, 8731 lines
+7 files, 8743 lines
 needs:
   - A static host
       ours: Cloudflare Pages
@@ -299,7 +299,7 @@ txt: https://brainonbnb.com/code/brainscreener.txt
 Agent Tools — MCP & llms.txt
 ----------------------------
 What an AI agent sees when it asks this project a question.
-21 files, 11714 lines
+22 files, 11973 lines
 needs:
   - A machine that can run Node 18+
       ours: the MCP server over stdio, locally
@@ -316,7 +316,7 @@ txt: https://brainonbnb.com/code/agent-tools.txt
 The Agent Service — x402, Broker & Census
 -----------------------------------------
 An agent that sells something, and gets paid without a human in the loop.
-96 files, 29771 lines
+97 files, 29961 lines
 needs:
   - A wallet to be paid into
       ours: one BSC wallet, separate from the bots

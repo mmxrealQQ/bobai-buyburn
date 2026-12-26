@@ -46,6 +46,10 @@ const STEPS = [
   ['source mirror', 'node', ['scripts/build-mirror.mjs'], { optional: true, tell: true }],
   ['source publish', 'node', ['scripts/publish-source.mjs'], { optional: true }],
   ['deploy site', 'node', ['scripts/deploy-dashboard.mjs']],
+  // the day's token pages said to IndexNow (2026-12-26): Bing, Yandex and the others knew them from the sitemap alone.
+  // After the deploy that ships the list; it reads the list from the LIVE site. Optional: an engine that does not
+  // answer changes nothing on the site
+  ['token pages announced', 'node', ['scripts/indexnow-ping.mjs', '--tokens', '--confirm'], { optional: true }],
   ['deploy worker', 'npx', ['wrangler', 'deploy', '--config', 'worker-agent/wrangler.toml']],
   ['hire-confirm', 'node', ['scripts/erc8004-hire-confirm.mjs', '--dir', 'erc8004-v2']],
   ['publish again', 'node', ['scripts/erc8004-publish.mjs', '--dir', 'erc8004-v2']],

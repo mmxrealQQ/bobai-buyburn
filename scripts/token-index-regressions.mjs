@@ -123,5 +123,22 @@ if (fs.existsSync(pub)) {
   ok('… no address twice', new Set(j.tokens.map((t) => t.a)).size === j.tokens.length);
 }
 
+// ---- the morning check on the list (scripts/lib/health-checks.mjs tokenPagesVerdict), both ways ----
+{
+  const { tokenPagesVerdict } = await import(pathToFileURL(path.join(ROOT, 'scripts/lib/health-checks.mjs')).href);
+  const day = 86400e3, at = '2026-12-26T10:00:00.000Z', t0 = Date.parse(at);
+  const X = '0x' + '5'.repeat(40), Y = '0x' + '6'.repeat(40);
+  const list = { measured_at: at, tokens: [{ a: X, at }, { a: Y, at }] };
+  const map = (...a) => a.map((x) => `<url><loc>https://brainonbnb.com/scanner/${x}</loc></url>`).join('');
+  ok('health: a list of this morning with its pages in the sitemap is green', tokenPagesVerdict(list, map(X, Y), t0 + 3600e3).ok === true, JSON.stringify(tokenPagesVerdict(list, map(X, Y), t0 + 3600e3)));
+  ok('health: one missed morning (49 h) is not an alarm', tokenPagesVerdict(list, map(X, Y), t0 + 49 * 3600e3).ok === true);
+  ok('health: a list 51 hours old is red, a day before the pages leave the index', tokenPagesVerdict(list, map(X, Y), t0 + 51 * 3600e3).ok === false);
+  ok('health: a sitemap that names fewer pages than the list is red', tokenPagesVerdict(list, map(X), t0 + 3600e3).ok === false);
+  ok('health: a list without a page is red', tokenPagesVerdict({ measured_at: at, tokens: [] }, '', t0 + 3600e3).ok === false);
+  ok('health: no list at all is red and says so', tokenPagesVerdict(null, '', t0).ok === false && tokenPagesVerdict(null, '', t0).detail === 'no list');
+  ok('health: the detail says how many and how old', /^2 pages, measured 1 h ago, 2 in the sitemap$/.test(tokenPagesVerdict(list, map(X, Y), t0 + 3600e3).detail), tokenPagesVerdict(list, map(X, Y), t0 + 3600e3).detail);
+  ok('health: a record older than three days no longer counts as a page', tokenPagesVerdict({ measured_at: new Date(t0 + 4 * day).toISOString(), tokens: [{ a: X, at }] }, '', t0 + 4 * day).ok === false);
+}
+
 console.log(`\ntoken-index regressions: ${pass} pass, ${fail} FAIL`);
 process.exitCode = fail ? 1 : 0;

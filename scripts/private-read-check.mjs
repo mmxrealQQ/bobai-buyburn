@@ -130,7 +130,22 @@ ok('one read is left out, the quick first card: not sent through the tunnel, not
 // THE AGE OF THE CONTRACTS IS READ AGAIN (17.12.): two words a block from the archive node, through the tunnel
 const arch = fl['bsc-mainnet.public.blastapi.io'];
 ok('the age of the contracts is read through the tunnel, from the archive node, and never directly', !!arch && arch.n - arch.fail >= 1 && !reqs.some((u) => u.includes('blastapi.io')), arch ? `${arch.n - arch.fail} reads, median ${med(arch.ms)} ms${arch.fail ? ', ' + arch.fail + ' failed' : ''}` : 'the archive node was not read');
-ok('the result carries the ages: no "left out", no "the archive node did not answer"', !/left out while Private read is on/.test(out) && !/the archive node did not answer/.test(out) && !(AR && out.includes('تُرك أثناء تشغيل القراءة الخاصة')));
+const agesThere = !/left out while Private read is on/.test(out) && !/the archive node did not answer/.test(out) && !(AR && out.includes('تُرك أثناء تشغيل القراءة الخاصة'));
+ok('the result carries the ages: no "left out", no "the archive node did not answer"', agesThere, arch ? `the archive node was asked ${arch.n} time(s) through the tunnel (three rounds is a whole search; two is one round refused and asked again)` : '');
+// WHAT THE ARCHIVE NODE SAID TO THE MIXNET'S EXIT (2026-12-26). On that day the ages were missing with two archive
+// reads "ok": the page counts a read as carried when ANY answer came back, and the scanner then refused the answer
+// (not a list, or an item with an error). What it was, nobody kept. Directly the same node answered six of six
+// searches that day, so the refusal belongs to the exit's address, and the exit is another one on every connection.
+// Only when the ages are missing: the same question once more through the tunnel, small (2 blocks) and at the size
+// of a first round (46 blocks), and the status and the first words of each answer go into the output (which
+// private-read-daily keeps in data/private-read-red.log). Two reads, on a red day only. The question is a balance at
+// an old block: it needs the archive like the search does, and its answer is a few bytes (the code of CAKE at 46
+// blocks is 672 KB, far too much to pull through the mixnet for a note). PRIVATE_READ_PROBE=1 asks on a green run
+// too, to see what a good answer looks like through the tunnel.
+if (!agesThere || process.env.PRIVATE_READ_PROBE === '1') {
+  const probe = (n) => ev(`(async()=>{const t=performance.now();try{const r=await fetch('https://bsc-mainnet.public.blastapi.io',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Array.from({length:${n}},(_,k)=>({jsonrpc:'2.0',id:k,method:'eth_getBalance',params:['${CAKE}','0x'+(30000000+k*1000000).toString(16)]}))),signal:AbortSignal.timeout(60000)});const x=await r.text();let items=null,errs=null,first=null;try{const j=JSON.parse(x);if(Array.isArray(j)){items=j.length;const e=j.filter(i=>i.error);errs=e.length;first=e[0]?JSON.stringify(e[0].error).slice(0,200):null}}catch(e){}return {status:r.status,ms:Math.round(performance.now()-t),bytes:x.length,items,errs,first,head:items===null?x.slice(0,240):null}}catch(e){return {thrown:String(e&&e.message||e).slice(0,200),ms:Math.round(performance.now()-t)}}})()`);
+  for (const n of [2, 46]) console.log(`        archive node asked again through the tunnel, ${n} blocks: ${JSON.stringify(await probe(n))}`);
+}
 // the second witness through the tunnel: its reads are among the routed ones, and nothing of it left directly
 const w1 = await second(), ownFl = Object.entries(fl).filter(([h]) => /bnbchain\.org$/.test(h));
 ok('the second witness is asked through the mixnet too: BNB Chain\'s own node is among the routed hosts, never reached directly', !!w1 && w1.state !== 'differ' && ownFl.some(([, f]) => f.n - f.fail >= 1) && !reqs.some((u) => /bnbchain\.org/.test(u)), w1 ? `${w1.state}${w1.block ? ', block ' + w1.block + ', ' + w1.reads + ' reads' : ''} · ${w1.hosts}` : 'no line under the result');

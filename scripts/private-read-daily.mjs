@@ -59,8 +59,19 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     // 24., 25.12.), a run alone half an hour later passed each time, and only the last two lines of the red run were
     // kept, so which read stood still could not be read afterwards. The whole output of the newest red run stays in
     // data/private-read-red.log (a .log file: not in git, not in the public copy); a run that passes leaves it alone.
+    // EVERY RED RUN STAYS, NOT THE NEWEST ALONE (2026-12-26): the file was written anew each time, so the red run of
+    // that day (the ages missing, the scan whole) took the place of whatever a run with a standing scan would have
+    // left, and the two kinds of red could not be laid side by side. Appended now, each run under its own line; the
+    // file is cut from the front at a run's first line once it passes 400,000 characters.
     if (!/all PASS\s*$/.test(`${r.stdout || ''}`.trim())) {
-      try { fs.writeFileSync(path.join(ROOT, 'data', 'private-read-red.log'), `${new Date().toISOString()}${r.error ? ' · ' + r.error.message : ''}\n${r.stdout || ''}${r.stderr ? '\n--- stderr\n' + r.stderr : ''}`); } catch { /* the report matters more than its log */ }
+      try {
+        const file = path.join(ROOT, 'data', 'private-read-red.log'), MARK = '\n=== red run ';
+        let all = ''; try { all = fs.readFileSync(file, 'utf8'); } catch { all = ''; }
+        if (all && !all.includes(MARK.trim())) all = `${MARK.trim()} (kept from before 26 Dec 2026)\n${all}`;   // the one run the file held until then
+        all += `${MARK}${new Date().toISOString()}${r.error ? ' · ' + r.error.message : ''}\n${r.stdout || ''}${r.stderr ? '\n--- stderr\n' + r.stderr : ''}\n`;
+        while (all.length > 400000 && all.indexOf(MARK, 1) > 0) all = all.slice(all.indexOf(MARK, 1));
+        fs.writeFileSync(file, all);
+      } catch { /* the report matters more than its log */ }
     }
   }
   let j = null; try { j = JSON.parse(fs.readFileSync(tmp, 'utf8')); } catch { j = null; }

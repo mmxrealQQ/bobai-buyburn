@@ -81,6 +81,21 @@ export function libraryRecheckVerdict(rc, now = new Date()) {
   return { ok: byWorker && dailyOnTime(rc.day, 9, now) && c.changed === 0 && (c.failed || 0) <= 10,
     detail: `${rc.day} by ${byWorker ? 'the worker' : 'hand'}: ${c.same} hold, ${c.changed} changed, ${c.failed} failed, ${c.look} look, ${c.manual} manual` };
 }
+// THE SCANNER'S TOKEN PAGES, JUDGED (2026-12-26). The list behind /scanner/<address> is measured once a day by the
+// Plaza chain (step "token pages"), and a record older than three days leaves the index by itself: a run that fails
+// three mornings empties the pages without a word. Red a day before that: the list is older than 50 hours (one missed
+// morning is not an alarm, the PC sleeps some days), it holds no page that still counts, or the sitemap names another
+// number of pages than the list (the two read one file, so a difference is a broken deploy). Pure, so it is pinned
+// (scripts/token-index-regressions.mjs).
+export function tokenPagesVerdict(list, sitemap, now = Date.now()) {
+  if (!list || !Array.isArray(list.tokens)) return { ok: false, detail: 'no list' };
+  const at = Date.parse(list.measured_at || ''), age = (now - at) / 3600e3;
+  if (!Number.isFinite(age)) return { ok: false, detail: 'the list carries no measuring time' };
+  const fresh = list.tokens.filter((t) => now - Date.parse(t?.at || '') <= 3 * 86400e3).length;
+  const named = new Set([...String(sitemap || '').matchAll(/<loc>https:\/\/brainonbnb\.com\/scanner\/(0x[0-9a-f]{40})<\/loc>/g)].map((m) => m[1])).size;
+  const detail = `${fresh} page${fresh === 1 ? '' : 's'}, measured ${age.toFixed(0)} h ago, ${named} in the sitemap`;
+  return { ok: age <= 50 && fresh >= 1 && named === fresh, detail };
+}
 // THE DeFi AGENT, WATCHED (2026-09-18). Until now the only things known about
 // it each morning were that its card went out and its page loads. On 09-16/17
 // it stood still for a day — every step answering, politely and with ok:true,
@@ -803,6 +818,12 @@ ok('Health', 'the 808.41 rule passes its own pins (dust is fine, a cent off is n
   {
     const v = libraryRecheckVerdict((await getJson(`${AGENT}/board/library-recheck`))?.json);
     ok('Ecosystem', 'the Brain Board library\'s daily re-check on the chain is on time (08:0x UTC), every lesson still holds', v.ok, v.detail);
+  }
+  // THE SCANNER'S TOKEN PAGES (2026-12-26): the list is renewed, holds pages, and the sitemap names the same ones
+  {
+    const l = await getJson(`${SITE}/api-token-index.json`), sm = await fetch(`${SITE}/sitemap.xml`, { signal: AbortSignal.timeout(30000) }).then((r) => r.text()).catch(() => '');
+    const v = tokenPagesVerdict(l?.json, sm);
+    ok('Ecosystem', 'the scanner\'s token pages are measured daily and the sitemap names them', v.ok, v.detail);
   }
   // THE ONE-SIGNATURE JOIN (24.11., operator: "measure it"): it answers, and the morning report says how many agents from
   // OUTSIDE joined this way — our own agents counted apart, so a test of ours never reads as a stranger

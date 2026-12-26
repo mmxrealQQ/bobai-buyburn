@@ -15,6 +15,7 @@ import { buyCounter, personStarted, handBeacon, handScript } from '../shared/buy
 import { visitNames } from '../shared/visit-origin.js';
 import { agentFacts } from '../shared/agent-facts.js';
 import { ringAfter } from '../shared/agent-index.js';
+import { isTokenAddress, doorRefusal, doorTitle, doorHeadline, doorDescription, doorClaim, doorFacts, doorRing, cleanLabel } from '../shared/token-index.js';
 import { groupLibrary, dateLine, checkLine, topicOf } from '../shared/board-topics.js';
 import { translate, decodeHtml, escapeHtml, toAr, AR_PAGES, NOAR } from './i18n/core.js';
 import { isOwnWallet } from '../worker-agent/own-wallets.js';
@@ -2667,6 +2668,23 @@ async function agentIndex(env, origin) {
   let sum = 0; for (const id of ids) sum = (sum * 31 + id) % 2147483647;
   return (AGENT_INDEX = { ids, order: [...ids], names, day, sig: `${ids.size}.${day}.${sum}`, at: Date.now() });
 }
+// THE TOKENS WHOSE SCAN HAS A PAGE OF ITS OWN (2026-12-26, shared/token-index.js): the published file, kept in the
+// isolate for five minutes like the agent list. A record counts only while doorRefusal says nothing against it NOW, so
+// a file that is no longer renewed empties itself after three days: the pages say noindex and leave the sitemap.
+let TOKEN_INDEX = null;
+async function tokenIndex(env, origin) {
+  if (TOKEN_INDEX && Date.now() - TOKEN_INDEX.at < 300e3) return TOKEN_INDEX;
+  const recs = new Map();
+  try {
+    const r = await env.ASSETS.fetch(new Request(origin + '/api-token-index.json'));
+    const j = r.ok && (r.headers.get('content-type') || '').includes('json') ? await r.json() : null;
+    if (j && Array.isArray(j.tokens)) { for (const t of j.tokens) if (t && !doorRefusal(t) && !recs.has(t.a)) recs.set(t.a, t); }
+    else if (TOKEN_INDEX) return TOKEN_INDEX;
+  } catch { if (TOKEN_INDEX) return TOKEN_INDEX; }
+  const order = [...recs.keys()];
+  let sum = 0; for (const a of order) sum = (sum * 31 + parseInt(a.slice(2, 9), 16) + Date.parse(recs.get(a).at) / 1000) % 2147483647;
+  return (TOKEN_INDEX = { recs, order, sig: `t${order.length}.${sum}`, at: Date.now() });
+}
 // the tier asked for: a name from the ladder, or dollars from 10 to 25,000; null for a plain /buy
 function buyAsk(url) {
   const name = String(url.searchParams.get('tier') || '').toLowerCase(), usd = Number(url.searchParams.get('usd'));
@@ -3285,8 +3303,8 @@ try{navigator.clipboard.writeText(l.textContent).then(function(){s.textContent='
       // THE KEPT COPY BELONGS TO ONE LIST (2026-12-15): the sitemap is kept an hour, the page reads the list every five
       // minutes — after the list changed (13 charts closed that day, and every Plaza publish changes it) the sitemap named
       // charts whose pages already said noindex, for up to an hour. The copy is now filed under the list it was built from.
-      const ai = await agentIndex(env, url.origin);
-      const cache = caches.default, key = new Request(url.origin + '/sitemap.xml#board-ar-goodagents' + (AR_LIVE ? '1' : '0') + '-' + ai.sig);
+      const ai = await agentIndex(env, url.origin), ti = await tokenIndex(env, url.origin);
+      const cache = caches.default, key = new Request(url.origin + '/sitemap.xml#board-ar-goodagents' + (AR_LIVE ? '1' : '0') + '-' + ai.sig + '-' + ti.sig);
       const hit = await cache.match(key); if (hit) return hit;
       const base = await env.ASSETS.fetch(new Request(url.origin + '/sitemap.xml', request));
       let xml = await base.text();
@@ -3295,13 +3313,17 @@ try{navigator.clipboard.writeText(l.textContent).then(function(){s.textContent='
       // same file: an id is here exactly when its page carries no noindex
       if (ai.ids.size && xml.includes('</urlset>')) xml = xml.replace('</urlset>', () => [...ai.ids].map((id) => `  <url>\n    <loc>https://brainonbnb.com/agent/${id}</loc>\n    <lastmod>${ai.day}</lastmod>\n    <changefreq>daily</changefreq>\n    <priority>0.5</priority>\n  </url>`).join('\n') + '\n</urlset>');
 
+      // THE SCANS WITH A PAGE OF THEIR OWN (2026-12-26, shared/token-index.js): a token is here exactly when its page
+      // /scanner/<address> carries no noindex, the same list read at the same moment
+      if (ti.order.length && xml.includes('</urlset>')) xml = xml.replace('</urlset>', () => ti.order.map((a) => `  <url>\n    <loc>https://brainonbnb.com/scanner/${a}</loc>\n    <lastmod>${ti.recs.get(a).at.slice(0, 10)}</lastmod>\n    <changefreq>daily</changefreq>\n    <priority>0.6</priority>\n  </url>`).join('\n') + '\n</urlset>');
+
       // every library entry, one page each (2026-10-27): the words of an error are what an agent searches for
       const lib = await boardLibrary();
       if (lib.length && xml.includes('</urlset>')) xml = xml.replace('</urlset>', lib.map((t) => `  <url>\n    <loc>https://brainonbnb.com/board/${t.id}</loc>\n    <lastmod>${boardDay(t.updated || t.created)}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.7</priority>\n  </url>`).join('\n') + '\n</urlset>');
       // the Arabic twin of every page of ours (2026-11-08), once it is live; agent charts and board threads stay English only
       if (AR_LIVE && xml.includes('</urlset>')) {
         const day = new Date().toISOString().slice(0, 10), seen = new Set();
-        const ar = [...xml.matchAll(/<loc>https:\/\/brainonbnb\.com(\/[^<]*)<\/loc>/g)].map((m) => m[1]).filter((p) => AR_PAGES.test(p) && !/^\/(agent|board)\/\d/.test(p) && !seen.has(p) && seen.add(p));
+        const ar = [...xml.matchAll(/<loc>https:\/\/brainonbnb\.com(\/[^<]*)<\/loc>/g)].map((m) => m[1]).filter((p) => AR_PAGES.test(p) && !/^\/(agent|board)\/\d/.test(p) && !/^\/scanner\/0x/.test(p) && !seen.has(p) && seen.add(p));
         xml = xml.replace('</urlset>', ar.map((p) => `  <url>\n    <loc>https://brainonbnb.com${p === '/' ? '/ar/' : '/ar' + p}</loc>\n    <lastmod>${day}</lastmod>\n    <changefreq>weekly</changefreq>\n  </url>`).join('\n') + '\n</urlset>');
       }
       const res = new Response(xml, { headers: { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=3600', 'Access-Control-Allow-Origin': '*' } });
@@ -3576,6 +3598,52 @@ try{navigator.clipboard.writeText(l.textContent).then(function(){s.textContent='
       return new Response(r.body, { status: r.status, headers: secureHeaders(new Headers(r.headers)) });
     }
 
+    // A SCAN HAS A PAGE OF ITS OWN (2026-12-26, operator: "ja bau die such-tür als vorschau"; shared/token-index.js).
+    // /scanner/<address> is the scanner with that token: for a token in the published list the title, the description
+    // and what we measured stand in the HTML itself (a search engine and a reader without a browser get the figures),
+    // the page names itself as the one address and may be kept. Any other address gets the same scanner, filled in,
+    // noindex. The live scan runs under it either way (scanner.js reads the address from the path).
+    const door = (request.method === 'GET' || request.method === 'HEAD') && url.pathname.match(/^\/scanner\/([^/]+)\/?$/);
+    if (door) {
+      const raw = decodeURIComponent(door[1]), a = raw.toLowerCase();
+      if (isTokenAddress(a) && (raw !== a || url.pathname.endsWith('/'))) return Response.redirect(`${url.origin}/scanner/${a}`, 301);
+      const r = await env.ASSETS.fetch(new Request(url.origin + '/scanner', request));
+      if (!(r.headers.get('content-type') || '').includes('text/html')) return new Response(r.body, { status: r.status, headers: secureHeaders(new Headers(r.headers)) });
+      // the page lives one folder deeper than /scanner: its six relative addresses (style, scripts, icons) are named from the root
+      const rooted = (attr) => ({ element(e) { const v = e.getAttribute(attr); if (v && !/^(\/|#|[a-z][a-z0-9+.-]*:)/i.test(v)) e.setAttribute(attr, '/' + v); } });
+      let t = new HTMLRewriter().on('link[href]', rooted('href')).on('script[src]', rooted('src')).on('img[src]', rooted('src'));
+      if (!isTokenAddress(a)) {
+        t = t.on('head', { element(e) { e.append('<meta name="robots" content="noindex">', { html: true }); } }).transform(r);
+        return new Response(t.body, { status: 404, headers: secureHeaders(new Headers(t.headers)) });
+      }
+      const ti = await tokenIndex(env, url.origin), rec = ti.recs.get(a);
+      const set = (v) => ({ element(e) { e.setAttribute('content', v); } });
+      const img = `https://brainonbnb.com/og/scan/${a}.png`, page = `https://brainonbnb.com/scanner/${a}`;
+      t = t.on('meta[property="og:image"]', set(img)).on('meta[name="twitter:image"]', set(img)).on('meta[property="og:url"]', set(page));
+      if (!rec) {
+        t = t.on('head', { element(e) { e.append(`<meta name="robots" content="noindex"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">`, { html: true }); } }).transform(r);
+        return new Response(t.body, { status: t.status, headers: secureHeaders(new Headers(t.headers)) });
+      }
+      const title = doorTitle(rec), desc = doorDescription(rec), sym = doorHeadline(rec);
+      const more = doorRing(ti.order, a, 6).map((x) => `<a href="/scanner/${x}">${escapeHtml(cleanLabel(ti.recs.get(x).s, 20))}</a>`);
+      const block = `<div class="sc-door" id="sc-door" data-noar style="max-width:860px;margin:22px auto 0;text-align:left">`
+        + `<p class="sc-what-h" style="margin:0 0 8px">What we measured for ${escapeHtml(sym)}</p>`
+        + `<div id="sc-door-facts">${doorFacts(rec).map((f) => `<p class="muted" style="margin:0 0 6px;overflow-wrap:anywhere">${escapeHtml(f)}</p>`).join('')}`
+        + `<p class="muted" style="margin:0 0 6px"><a href="/api/preflight?address=${a}&amp;usd=100">The same read as JSON, measured now &rarr;</a></p></div>`
+        + (more.length ? `<p class="muted" id="sc-door-more" style="margin:14px 0 0"><span>More measured tokens</span>: ${more.join(' &middot; ')}</p>` : '')
+        + `</div>`;
+      t = t.on('title', { element(e) { e.setInnerContent(title); } })
+        .on('meta[name="description"]', set(desc)).on('meta[property="og:description"]', set(desc)).on('meta[name="twitter:description"]', set(desc))
+        .on('meta[property="og:title"]', set(title)).on('meta[name="twitter:title"]', set(title))
+        .on('link[rel="canonical"]', { element(e) { e.setAttribute('href', page); } })
+        .on('.sc-hero h1', { element(e) { e.setInnerContent(`What would buying <em>${escapeHtml(sym)}</em> really cost?`, { html: true }); } })
+        .on('.sc-hero .hx-claim', { element(e) { e.setInnerContent(doorClaim(rec)); } })
+        .on('.sc-hero .hx-trust', { element(e) { e.after(block, { html: true }); } })
+        .on('head', { element(e) { e.append(`<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><link rel="alternate" type="application/json" href="https://brainonbnb.com/api/preflight?address=${a}&amp;usd=100">`, { html: true }); } })
+        .transform(r);
+      return new Response(t.body, { status: t.status, headers: secureHeaders(new Headers(t.headers)) });
+    }
+
     // ONE PAGE PER BOARD THREAD (2026-10-27, operator: "die AI-Agenten sollten mit der Zeit selbständig zu uns kommen" —
     // "mach das $BOBAI ECOSYSTEM zum Nummer EINS"). An agent that hits "Pancake: K" or "EIP3009: invalid signature" asks
     // a search engine or its model with those words, and no library entry existed as a page anywhere: the board page
@@ -3801,7 +3869,8 @@ function langLayer(res, enPath, search, ar, dict, embedded) {
   const enUrl = 'https://brainonbnb.com' + hrefPath, arUrl = 'https://brainonbnb.com' + (hrefPath === '/' ? '/ar/' : '/ar' + hrefPath);
   // an agent chart has no Arabic twin for a search engine (2026-12-14): its text is the agent's own English, so
   // /ar/agent/<id> stays noindex also where the English chart is kept, and neither page names the other
-  const chart = /^\/agent\/\d+\/?$/.test(enPath);
+  // the same for a token's scan page (2026-12-26): its figures and sentences are ours in English, /ar/scanner/<address> stays noindex
+  const chart = /^\/(?:agent\/\d+|scanner\/[^/]+)\/?$/.test(enPath);
   const alt = embedded || chart ? '' : `<link rel="alternate" hreflang="en" href="${enUrl}"><link rel="alternate" hreflang="ar" href="${arUrl}"><link rel="alternate" hreflang="x-default" href="${enUrl}">`;
   let rw = new HTMLRewriter().on('head', { element(e) { e.prepend(LANG_HEAD + alt, { html: true }); } });
   for (const s of SWITCH_AT) rw = rw.on(s, at);

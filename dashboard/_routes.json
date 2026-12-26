@@ -34,6 +34,7 @@
     "/brain/index.html",
     "/scanner",
     "/scanner.html",
+    "/scanner/*",
     "/registry*",
     "/list*",
     "/services*",

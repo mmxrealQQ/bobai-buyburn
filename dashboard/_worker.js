@@ -3580,6 +3580,24 @@ try{navigator.clipboard.writeText(l.textContent).then(function(){s.textContent='
     }
 
 
+    // THE TOKEN PAGES ARE NAMED WHERE THE SCANNER IS (2026-12-26, operator: "ja bau die zeile Measured tokens"): the
+    // pages /scanner/<address> named each other and stood in the sitemap, and no page of the site linked to one, the
+    // state the agent charts were in on 15.12. One line under the note of /scanner names the newest thirty of the
+    // list (the rest is reached round the ring on each page). No list, no line: the page is as it was.
+    const measuredLine = async () => {
+      const ti = await tokenIndex(env, url.origin);
+      if (!ti.order.length) return '';
+      const links = ti.order.slice(0, 30).map((x) => `<a href="/scanner/${x}">${escapeHtml(cleanLabel(ti.recs.get(x).s, 20))}</a>`).join(' &middot; ');
+      return `<p class="muted" id="sc-measured" style="max-width:620px;margin:22px auto 0;font-size:.76rem;line-height:1.9;text-align:center"><span>Measured tokens, each with a page of its own</span><br><span data-noar>${links}</span></p>`;
+    };
+    if (request.method === 'GET' && (url.pathname === '/scanner' || url.pathname === '/scanner.html') && !url.searchParams.has('token')) {
+      const r = await env.ASSETS.fetch(request);
+      const line = (r.headers.get('content-type') || '').includes('text/html') ? await measuredLine() : '';
+      if (!line) return new Response(r.body, { status: r.status, headers: secureHeaders(new Headers(r.headers)) });
+      const t = new HTMLRewriter().on('#sc-note', { element(e) { e.after(line, { html: true }); } }).transform(r);
+      return new Response(t.body, { status: t.status, headers: secureHeaders(new Headers(t.headers)) });
+    }
+
     // A SCAN LINK NAMES ITS OWN CARD (2026-10-13): /scanner?token=<address> tells X, Telegram and every link preview
     // to show /og/scan/<address>.png (that token's check) instead of the site banner. The page itself is unchanged.
     if (request.method === 'GET' && (url.pathname === '/scanner' || url.pathname === '/scanner.html') && /^0x[0-9a-fA-F]{40}$/.test(url.searchParams.get('token') || '')) {

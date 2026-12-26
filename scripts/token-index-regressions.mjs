@@ -105,11 +105,15 @@ ok('the ring names the next ones round', JSON.stringify(T.doorRing(['a', 'b', 'c
 
 // ---- the page worker, the scanner and the routes read this rule (source pins) ----
 const W = fs.readFileSync(path.join(ROOT, 'dashboard/_worker.js'), 'utf8');
-ok('the page and the sitemap read ONE list', W.split('await tokenIndex(env, url.origin)').length === 3, String(W.split('await tokenIndex(env, url.origin)').length - 1));
+ok('the page, the sitemap and the line on /scanner read ONE list', W.split('await tokenIndex(env, url.origin)').length === 4 && W.split('/api-token-index.json').length === 2, String(W.split('await tokenIndex(env, url.origin)').length - 1));
 ok('a record counts in the worker only while the rule holds now', /if \(t && !doorRefusal\(t\) && !recs\.has\(t\.a\)\) recs\.set\(t\.a, t\)/.test(W));
 ok('an address outside the list says noindex', /if \(!rec\) \{\s*t = t\.on\('head', \{ element\(e\) \{ e\.append\(`<meta name="robots" content="noindex">/.test(W));
 ok('every fact and every name is escaped into the page', /doorFacts\(rec\)\.map\(\(f\) => `<p[^`]*>\$\{escapeHtml\(f\)\}<\/p>`\)/.test(W) && /escapeHtml\(cleanLabel\(ti\.recs\.get\(x\)\.s, 20\)\)/.test(W) && /<em>\$\{escapeHtml\(sym\)\}<\/em>/.test(W));
 ok('an address in capitals is sent to the one address', /return Response\.redirect\(`\$\{url\.origin\}\/scanner\/\$\{a\}`, 301\)/.test(W));
+// the line on /scanner that names the token pages (2026-12-26)
+ok('/scanner names the token pages from the SAME list, thirty at most, every name escaped', /const measuredLine = async \(\) => \{\s+const ti = await tokenIndex\(env, url\.origin\);\s+if \(!ti\.order\.length\) return '';/.test(W) && /ti\.order\.slice\(0, 30\)\.map\(\(x\) => `<a href="\/scanner\/\$\{x\}">\$\{escapeHtml\(cleanLabel\(ti\.recs\.get\(x\)\.s, 20\)\)\}<\/a>`\)/.test(W));
+ok('… under the note, and only where no token is asked for', /\(url\.pathname === '\/scanner' \|\| url\.pathname === '\/scanner\.html'\) && !url\.searchParams\.has\('token'\)\) \{[\s\S]{0,500}\.on\('#sc-note', \{ element\(e\) \{ e\.after\(line, \{ html: true \}\); \} \}\)/.test(W));
+ok('… its sentence has its Arabic', typeof JSON.parse(fs.readFileSync(path.join(ROOT, 'dashboard/i18n/ar.json'), 'utf8')).t['Measured tokens, each with a page of its own'] === 'string' && W.includes('<span>Measured tokens, each with a page of its own</span>'));
 const routes = JSON.parse(fs.readFileSync(path.join(ROOT, 'dashboard/_routes.json'), 'utf8')).include;
 ok('/scanner/* goes through the worker', routes.includes('/scanner/*'));
 const SJ = fs.readFileSync(path.join(ROOT, 'dashboard/scanner.js'), 'utf8');

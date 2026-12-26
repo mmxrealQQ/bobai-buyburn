@@ -52,6 +52,15 @@ const bad = await get('/scanner/not-an-address');
 ok('/scanner/<not an address> is a 404, noindex', bad.status === 404 && /name="robots" content="noindex"/.test(bad.text), bad.status);
 const plain = await get('/scanner');
 ok('/scanner itself is as it was: its own title, canonical /scanner, no door block', plain.status === 200 && /<title>Pool Scanner/.test(plain.text) && plain.text.includes('<link rel="canonical" href="https://brainonbnb.com/scanner">') && !plain.text.includes('sc-door'), plain.status);
+// the line that names the token pages (2026-12-26): the newest thirty of the fresh list, each a link, after the note
+{
+  const line = tag(plain.text, /(<p class="muted" id="sc-measured"[\s\S]*?<\/p>)/), linked = [...line.matchAll(/href="\/scanner\/(0x[0-9a-f]{40})"/g)].map((m) => m[1]);
+  const want = fresh.slice(0, 30).map((t) => t.a);
+  ok('/scanner names the token pages: the newest thirty of the list, each once', linked.length === want.length && want.length > 0 && want.every((a, i) => linked[i] === a), `${linked.length} linked, ${want.length} expected`);
+  ok('… the line stands after the note, not above the tool', line !== '' && plain.text.indexOf('id="sc-measured"') > plain.text.indexOf('id="sc-note"') && plain.text.indexOf('id="sc-note"') > plain.text.indexOf('id="sc-in"'));
+  const withTok = await get('/scanner?token=0x0e09fabb73bd3ade0a17ecc321fd13a19e81ce82');
+  ok('… and /scanner?token= is as it was, without the line', withTok.status === 200 && !withTok.text.includes('sc-measured'), withTok.status);
+}
 
 console.log(`\nscanner door on ${BASE}: ${pass} pass, ${fail} FAIL`);
 process.exitCode = fail ? 1 : 0;

@@ -28,6 +28,12 @@ const STEPS = [
   // the ReputationRegistry too (2026-11-19: /api-reputation.json was 25 days old — it only ever ran by hand). Optional: a
   // failed read keeps the last full file (the scan refuses a narrow run itself) and the chain goes on
   ['reputation', 'node', ['scripts/erc8004-reputation-scan.mjs', '--all'], { optional: true }],
+  // The scanner's token pages too (2026-12-26, operator: "ja bau den täglichen lauf ein"): the list behind
+  // /scanner/<address> (dashboard/api-token-index.json) is measured once a day from the newest pairs of the factory
+  // (30,000, about two days; what was found before is kept in data/token-index/state.json and measured again).
+  // Optional: a run that fails, or keeps nothing, leaves the file as it was, and a record older than three days leaves
+  // the index by itself (shared/token-index.js), so a list nobody renews empties instead of going stale.
+  ['token pages', 'node', ['scripts/token-index.mjs', '--write', '--pairs=30000'], { optional: true }],
   // Private read's routing report too (2026-12-17): one real run of the scanner through the Nym mixnet a day, written
   // to dashboard/api-private-read.json, which the scanner shows under its switch. Optional: a day the mixnet does not
   // route is written as that (the script itself never fails); a check that could not run leaves the file as it was

@@ -1,0 +1,511 @@
+{
+ "tokens": {
+  "0xa35d2c0730a52116f3e4a1a761193fe409d615e7": {
+   "first_seen": "2026-12-26T09:34:48.339Z",
+   "pair": "0xee6f8388e59c0f1a4c071485b00faa705d9d8a6b",
+   "quote": "USDT",
+   "last_good": "2026-12-26T09:34:48.339Z",
+   "last": "under 10,000 dollars on the hard side"
+  },
+  "0x53ba45da57068386f276aa54b421782d6ff4c166": {
+   "first_seen": "2026-12-26T09:34:48.339Z",
+   "pair": "0x4b49344fc6999aec1e251c5619e9870ab96210e8",
+   "quote": "BNB",
+   "last_good": "2026-12-26T09:34:48.339Z",
+   "last": "under 10,000 dollars on the hard side"
+  },
+  "0x33492bee4b7f9f17021128a4e129528c4e09e911": {
+   "first_seen": "2026-12-26T09:34:48.339Z",
+   "pair": "0xcf3d8160cd0149909b2b857fbc2b12a662cc1f50",
+   "quote": "BNB",
+   "last_good": "2026-12-26T09:34:48.339Z",
+   "last": "the pool is younger than a day"
+  },
+  "0x752da55361bea354f7caaec69ac1405a1e329835": {
+   "first_seen": "2026-12-26T09:34:48.339Z",
+   "pair": "0x1256b7d7a3e1770bb39accc66a36d57361b10fce",
+   "quote": "BNB",
+   "last_good": "2026-12-26T09:34:48.339Z",
+   "last": "the pool is younger than a day"
+  },
+  "0x23ea37330b83477e3a265cd51fd7fbabc509c6f1": {
+   "first_seen": "2026-12-26T09:34:48.339Z",
+   "pair": "0x509b87d75c6d8620f4864ff9d1ebe676731744f3",
+   "quote": "USDT",
+   "last": "under 10,000 dollars on the hard side"
+  },
+  "0xbc2ba386d00271bb73c2002315726ff53e6f3658": {
+   "first_seen": "2026-12-26T09:34:48.339Z",
+   "pair": "0x13663e73bfb6be34df7ef47ef255d3b5d0ca2e31",
+   "quote": "USDT",
+   "last": "no pool answer"
+  },
+  "0xefeb99386a77d41752882a37b6646f2c84af71c4": {
+   "first_seen": "2026-12-26T09:34:48.339Z",
+   "pair": "0x2ffebb261df87f4ba9ec4f6e8946c53dcc92c42f",
+   "quote": "BNB",
+   "last": "under 10,000 dollars on the hard side"
+  },
+  "0xe24c075f9c53026aa0a30cee4c7d2997e0dd8e43": {
+   "first_seen": "2026-12-26T09:34:48.339Z",
+   "pair": "0x1c3feae591129ee37b8674af933403cdb722006b",
+   "quote": "BNB",
+   "last_good": "2026-12-26T09:34:48.339Z",
+   "last": "under 10,000 dollars on the hard side"
+  },
+  "0xd3127c514b8c32ebbef048a27ca5cb9e6a3c61e9": {
+   "first_seen": "2026-12-26T09:34:48.339Z",
+   "pair": "0x7f81bdf36c0bb8c6cba6a7663503382e3251414b",
+   "quote": "BNB",
+   "last_good": "2026-12-26T09:34:48.339Z",
+   "last": "under 10,000 dollars on the hard side"
+  },
+  "0x8fc5e3ec91ebb635e93435eee0d02173120edb75": {
+   "first_seen": "2026-12-26T09:34:48.339Z",
+   "pair": "0xf5a686dcfe7b4d117fa4f1a5df4ab57ffe4bf960",
+   "quote": "BNB",
+   "last": "under 10,000 dollars on the hard side"
+  },
+  "0xc885efcd6dab6bbbf5fe26a0012c563745d9baf1": {
+   "first_seen": "2026-12-26T09:34:48.339Z",
+   "pair": "0xb0f8b59e9d0ab3720f8b2cffa943d16766cfd09d",
+   "quote": "BNB",
+   "last_good": "2026-12-26T09:34:48.339Z",
+   "last": "under 10,000 dollars on the hard side"
+  },
+  "0x245c386dcfed896f5c346107596141e5edcbffff": {
+   "first_seen": "2026-12-26T09:34:48.339Z",
+   "pair": null,
+   "quote": null,
+   "always": true,
+   "last_good": "2026-12-26T10:06:59.698Z",
+   "last": "kept"
+  },
+  "0x0e09fabb73bd3ade0a17ecc321fd13a19e81ce82": {
+   "first_seen": "2026-12-26T09:34:48.339Z",
+   "pair": null,
+   "quote": null,
+   "always": true,
+   "last_good": "2026-12-26T10:06:59.698Z",
+   "last": "kept"
+  },
+  "0x334568c43a2855bfbeee22f133b10301cd934b60": {
+   "first_seen": "2026-12-26T09:41:50.294Z",
+   "pair": "0x2116e136354a2ce94c192cc9628524b1605da0a2",
+   "quote": "BNB",
+   "last": "under 10,000 dollars on the hard side"
+  },
+  "0xe7cb773d15431c982395d2ba638b39f29fe1702b": {
+   "first_seen": "2026-12-26T09:41:50.294Z",
+   "pair": "0x1b8edcdf3bec5c94f9c6b18fc569b9aa3b41341b",
+   "quote": "USDT",
+   "last": "under 10,000 dollars on the hard side"
+  },
+  "0x5e98274b042673d24e4203efc55d794d468d4ecc": {
+   "first_seen": "2026-12-26T09:41:50.294Z",
+   "pair": "0xe7a35045058fc173efafd582f46d97c343e3129d",
+   "quote": "USDT",
+   "last": "under 10,000 dollars on the hard side"
+  },
+  "0x6edc05b3d3447de86a783b911e18968ed18c7777": {
+   "first_seen": "2026-12-26T09:41:50.294Z",
+   "pair": "0x669e0c55aea2321e003451a8a9487db046ec6793",
+   "quote": "BNB",
+   "last": "under 10,000 dollars on the hard side"
+  },
+  "0x02ba6989ca0b01404073edfc51ef0c71ebc97d83": {
+   "first_seen": "2026-12-26T09:41:50.294Z",
+   "pair": "0x9aa77413b0d8542a8942b744e7d52e5a5b9e364f",
+   "quote": "USDT",
+   "last": "the pool is younger than a day"
+  },
+  "0x606fc99310eb2e97917fa64f7c3c176d7bb49027": {
+   "first_seen": "2026-12-26T09:41:50.294Z",
+   "pair": "0x058cb4fdaf7565c90dd9763e567340ea64b2fe6f",
+   "quote": "USDT",
+   "last": "under 10,000 dollars on the hard side"
+  },
+  "0xb797663b5ca413666d782ff3cd30895150b62e46": {
+   "first_seen": "2026-12-26T09:41:50.294Z",
+   "pair": "0x714a299ff922de6e69c1a74d2c26293b52359786",
+   "quote": "BNB",
+   "last": "the pool is younger than a day"
+  },
+  "0x43a3c9af312207c7b03a6eb5d5d39db0e5fcc7a0": {
+   "first_seen": "2026-12-26T09:41:50.294Z",
+   "pair": "0x6c5b72db554dd3d23cdebe7a17c7792d17537631",
+   "quote": "USDT",
+   "last": "the pool is younger than a day"
+  },
+  "0xc9d747627d20bb2b0f0e294ff9f5d8f9747d455b": {
+   "first_seen": "2026-12-26T09:41:50.294Z",
+   "pair": "0x74d3f5f6e36502519faaeb422cffdfae3895ffbd",
+   "quote": "BNB",
+   "last": "the pool is younger than a day"
+  },
+  "0x99b3e3eaa705fcd53bd4d0d9a797f14339a9afe2": {
+   "first_seen": "2026-12-26T09:41:50.294Z",
+   "pair": "0x8137a143794e5fb881fecaee87e45eb7ef125941",
+   "quote": "BNB",
+   "last": "the pool is younger than a day"
+  },
+  "0x84bb9d1d7f19999bae1bd35248bd2e654196fb8e": {
+   "first_seen": "2026-12-26T09:41:50.294Z",
+   "pair": "0xaed60ff96a5531ee859d0a3949b8802499ba1385",
+   "quote": "USDT",
+   "last": "the pool is younger than a day"
+  },
+  "0xb8a97a7bc9a0511b1609e83829453e6f88233bdf": {
+   "first_seen": "2026-12-26T09:41:50.294Z",
+   "pair": "0xa0dcc12ee7925e3ffe29f8ac8cdfa4120f83e6e6",
+   "quote": "BNB",
+   "last": "the pool is younger than a day"
+  },
+  "0xc4f3e0cb6cb32ac7fd873106506dbf43295c7777": {
+   "first_seen": "2026-12-26T09:41:50.294Z",
+   "pair": "0xef822c6fdd4b7ce94105c632101994801919e884",
+   "quote": "USDT",
+   "last": "the pool is younger than a day"
+  },
+  "0xd99b79a3c0d8778afe72e973b1ac5ab6812e7777": {
+   "first_seen": "2026-12-26T09:41:50.294Z",
+   "pair": "0x73cfecbf1b9eaa128c1009572cda88df48324345",
+   "quote": "USDT",
+   "last": "borrows a company’s name"
+  },
+  "0x3471355164a5d0a1fdb62095575ded8ab5faa04e": {
+   "first_seen": "2026-12-26T09:41:50.294Z",
+   "pair": "0x4c14701a26cac1cddc618f4fb390f6f2501b5cbf",
+   "quote": "BNB",
+   "last": "the pool is younger than a day"
+  },
+  "0x978f0468fec73e6935c68a785b9370bff8921315": {
+   "first_seen": "2026-12-26T09:41:50.294Z",
+   "pair": "0xa7acf67f22bec2e98bd81dfc16bf45abcaa0a5a7",
+   "quote": "USDT",
+   "last": "the pool is younger than a day"
+  },
+  "0xbcd42b7ef4acf48701d96eaa5675f3c015ff7777": {
+   "first_seen": "2026-12-26T09:41:50.294Z",
+   "pair": "0x508b6a4bfe0f8a465147dbb9610e679c31cdb35e",
+   "quote": "BNB",
+   "last": "the pool is younger than a day"
+  },
+  "0x1a2ec8a391b3cd851cb80627913c49f806c92bd9": {
+   "first_seen": "2026-12-26T09:41:50.294Z",
+   "pair": "0x4e6b49d1ab898a6386654537e5b1314fce273946",
+   "quote": "USDT",
+   "last": "the pool is younger than a day"
+  },
+  "0x93045c99218fbb242584c75d07e369f047709064": {
+   "first_seen": "2026-12-26T09:41:50.294Z",
+   "pair": "0x63cad74f8549ec9968a4fbf7047ebcb426700d5c",
+   "quote": "BNB",
+   "last": "the pool is younger than a day"
+  },
+  "0x53d71926acba66d4f27d2ffa806b88217906d3ad": {
+   "first_seen": "2026-12-26T09:41:50.294Z",
+   "pair": "0x650953549d97d49ea1ef6a75122528355419cbbc",
+   "quote": "BNB",
+   "last": "the pool is younger than a day"
+  },
+  "0xe9b44e393ba67362fd490d73a25c77d1e5a17777": {
+   "first_seen": "2026-12-26T09:41:50.294Z",
+   "pair": "0x0028a7d680c275395ac1aedfef9188e147bee0f9",
+   "quote": "BNB",
+   "last": "the pool is younger than a day"
+  },
+  "0x1a378870055b10103664a64eae58c73ae3432027": {
+   "first_seen": "2026-12-26T09:41:50.294Z",
+   "pair": "0xc7e1865ee4cb97f009248e373cf903b5dcaceb44",
+   "quote": "BNB",
+   "last": "borrows a company’s name"
+  },
+  "0x6ca333894b94ad8935a5f935ae2a735139688dc0": {
+   "first_seen": "2026-12-26T09:41:50.294Z",
+   "pair": "0x5f1a05986c1a0c9309967a6977c827637ed5382c",
+   "quote": "BNB",
+   "last": "the pool is younger than a day"
+  },
+  "0xf9eb0f8165e890330e658df49125579ef0237777": {
+   "first_seen": "2026-12-26T09:41:50.294Z",
+   "pair": "0xedb478bc9c08e60e205649b94d485c32f9c38b26",
+   "quote": "BNB",
+   "last": "the pool is younger than a day"
+  },
+  "0x2bab005b79d0c8d1fdd0c0e0dd7149a08ac314e6": {
+   "first_seen": "2026-12-26T09:41:50.294Z",
+   "pair": "0xfffccdfd56af005de36432af138a9674ab5f108d",
+   "quote": "BNB",
+   "last_good": "2026-12-26T09:41:50.294Z",
+   "last": "borrows a company’s name"
+  },
+  "0x47a8902f77659fee49758f8ae0fd49ba6066a560": {
+   "first_seen": "2026-12-26T09:41:50.294Z",
+   "pair": "0x32cc6bc8a6c339273b1a60edb169634dbb332237",
+   "quote": "BNB",
+   "last_good": "2026-12-26T10:06:59.698Z",
+   "last": "kept"
+  },
+  "0xdb6b9957fff72f6d0602fb93d162fa02014e3333": {
+   "first_seen": "2026-12-26T09:41:50.294Z",
+   "pair": "0xc9fa8a424a545a6a416168b1e16b32d846ea10d8",
+   "quote": "BNB",
+   "last_good": "2026-12-26T10:06:59.698Z",
+   "last": "kept"
+  },
+  "0x796a421a1ba983cb75a915e783f04cf1534b095d": {
+   "first_seen": "2026-12-26T09:41:50.294Z",
+   "pair": "0x4f01c024be25da79733e8e7e7ff176f6112add3f",
+   "quote": "BNB",
+   "last_good": "2026-12-26T09:41:50.294Z",
+   "last": "borrows a company’s name"
+  },
+  "0xf6e1452d1b37329af486754091c28c1a42d97777": {
+   "first_seen": "2026-12-26T09:41:50.294Z",
+   "pair": "0x34b2b89363a61fcecf41e65c553693737ce97386",
+   "quote": "USDT",
+   "last_good": "2026-12-26T10:06:59.698Z",
+   "last": "kept"
+  },
+  "0x2184c48956cb2cb568d8ffc2329c4718faeab1ed": {
+   "first_seen": "2026-12-26T09:41:50.294Z",
+   "pair": "0xcd3ffbb8fa639334b9108af7b6ae0768b9dd146f",
+   "quote": "BNB",
+   "last_good": "2026-12-26T10:06:59.698Z",
+   "last": "kept"
+  },
+  "0xfa135311b7124c58e443bad86f4453de0acf12d3": {
+   "first_seen": "2026-12-26T09:41:50.294Z",
+   "pair": "0x3a7fd6dfb868893c9ae57f413b3d240deac9ca46",
+   "quote": "BNB",
+   "last_good": "2026-12-26T10:06:59.698Z",
+   "last": "kept"
+  },
+  "0x94d0d8c7cdc5ba89c0e843f883c3c4a579543264": {
+   "first_seen": "2026-12-26T09:41:50.294Z",
+   "pair": "0x4e374207a495bc263dfdaec0c1cc4fa3cd71c7b4",
+   "quote": "BNB",
+   "last_good": "2026-12-26T09:53:48.852Z",
+   "last": "carries a stop (said to whoever asks, not published)"
+  },
+  "0x70e07d1f3b4b88c991d8a5825e99a9d17cac7777": {
+   "first_seen": "2026-12-26T09:41:50.294Z",
+   "pair": "0x5506f5fe5343b3a131f00e1afe36f47c23e4b86e",
+   "quote": "BNB",
+   "last_good": "2026-12-26T09:53:48.852Z",
+   "last": "the test sell did not run or did not go through"
+  },
+  "0xb444da0bf0576550504f723741e89b6593517777": {
+   "first_seen": "2026-12-26T09:41:50.294Z",
+   "pair": "0x9ef2af9bf7ee2694447f6324767c5f7c34e8f5b9",
+   "quote": "BNB",
+   "last_good": "2026-12-26T09:53:48.852Z",
+   "last": "the test sell did not run or did not go through"
+  },
+  "0x2ec371e139a6a11e80ea118be42d7db067117777": {
+   "first_seen": "2026-12-26T09:41:50.294Z",
+   "pair": "0xd6f09dc7042a54a24796112f9d5e1d6f7e1bddc6",
+   "quote": "BNB",
+   "last_good": "2026-12-26T09:41:50.294Z",
+   "last": "the name carries a number to call"
+  },
+  "0x7ce1c7ca39d9e71a3986a7074890f826e1e67777": {
+   "first_seen": "2026-12-26T09:41:50.294Z",
+   "pair": "0x924923c2d90bad2db17cbc64f4d2f541a69bf805",
+   "quote": "BNB",
+   "last_good": "2026-12-26T09:53:48.852Z",
+   "last": "the test sell did not run or did not go through"
+  },
+  "0xbf7a0d631a2b525dc696e29c5eab48db490d1c5a": {
+   "first_seen": "2026-12-26T09:41:50.294Z",
+   "pair": "0x561e4217b3ca6cf63ba6a1cd5e0d4a7b3f1443d0",
+   "quote": "USDT",
+   "last_good": "2026-12-26T09:53:48.852Z",
+   "last": "carries a stop (said to whoever asks, not published)"
+  },
+  "0xc3fe544ffeab552d926e13c34a5083e5964d7777": {
+   "first_seen": "2026-12-26T09:41:50.294Z",
+   "pair": "0xe00912cddc49c4ede1336770553b3894357ef600",
+   "quote": "BNB",
+   "last_good": "2026-12-26T09:53:48.852Z",
+   "last": "the test sell did not run or did not go through"
+  },
+  "0x25e70e398589ef6d0199bce16bd9be0477777777": {
+   "first_seen": "2026-12-26T09:41:50.294Z",
+   "pair": "0x49a556674bf36062318bc2c2872b89627c230237",
+   "quote": "BNB",
+   "last_good": "2026-12-26T09:53:48.852Z",
+   "last": "the test sell did not run or did not go through"
+  },
+  "0x55026dfd5dff3c786493b4adb24fff0c3a677777": {
+   "first_seen": "2026-12-26T09:41:50.294Z",
+   "pair": "0x4442884522fa3abcc12387dd1ebcab0ed7d49c04",
+   "quote": "BNB",
+   "last_good": "2026-12-26T09:53:48.852Z",
+   "last": "the test sell did not run or did not go through"
+  },
+  "0x9217b151d0ceafccbebd63c3ce9b8432464c7bd6": {
+   "first_seen": "2026-12-26T09:41:50.294Z",
+   "pair": "0x318354da334ffa30a6f94879202c5411818113c6",
+   "quote": "USDT",
+   "last_good": "2026-12-26T09:53:48.852Z",
+   "last": "carries a stop (said to whoever asks, not published)"
+  },
+  "0x830a901810c27767474a03a3aea4a885ac170e5c": {
+   "first_seen": "2026-12-26T09:41:50.294Z",
+   "pair": "0xf809b646b0c4a7bdb5773a8838de2bb2aeefc5a5",
+   "quote": "BNB",
+   "last_good": "2026-12-26T09:53:48.852Z",
+   "last": "carries a stop (said to whoever asks, not published)"
+  },
+  "0xd17878f6e9b74444104c96cd6e46f3b761870b82": {
+   "first_seen": "2026-12-26T09:41:50.294Z",
+   "pair": "0x9a7622b7b77381bd9ce2ca00443ba74219c52032",
+   "quote": "BNB",
+   "last_good": "2026-12-26T09:53:48.852Z",
+   "last": "carries a stop (said to whoever asks, not published)"
+  },
+  "0xa5d048335b40143a7754caf4545d8bf6baca3333": {
+   "first_seen": "2026-12-26T09:41:50.294Z",
+   "pair": "0xc05b1f4f4e836351c22b8f7401f66cb33b058922",
+   "quote": "BNB",
+   "last_good": "2026-12-26T10:06:59.698Z",
+   "last": "kept"
+  },
+  "0xbdff6f86d1387ea8db243107fc16a67fce5c62ee": {
+   "first_seen": "2026-12-26T09:41:50.294Z",
+   "pair": "0x74e2a48743f2e91b06a0e5f620e00c2260b5969d",
+   "quote": "USDT",
+   "last_good": "2026-12-26T09:53:48.852Z",
+   "last": "the test sell did not run or did not go through"
+  },
+  "0xada56693c333c9bde411c48fc796ccd7a9b96cf2": {
+   "first_seen": "2026-12-26T09:41:50.294Z",
+   "pair": "0x5f11c02b74d080d1f7756edb0f76f995b47e1572",
+   "quote": "USDT",
+   "last_good": "2026-12-26T10:06:59.698Z",
+   "last": "kept"
+  },
+  "0x1768db944470db30874bfdded8feb6ead2f5bf93": {
+   "first_seen": "2026-12-26T09:41:50.294Z",
+   "pair": "0x995ceec660cd35a343228127c35edff5307aaa0e",
+   "quote": "BNB",
+   "last_good": "2026-12-26T09:53:48.852Z",
+   "last": "carries a stop (said to whoever asks, not published)"
+  },
+  "0xe02e2610de178f482ed3feaacdbf6d193f787777": {
+   "first_seen": "2026-12-26T09:41:50.294Z",
+   "pair": "0x07cb7b5aaa196a28855ab6808090a7d6ac5b863c",
+   "quote": "BNB",
+   "last_good": "2026-12-26T09:53:48.852Z",
+   "last": "the test sell did not run or did not go through"
+  },
+  "0x55da5d3f6a7694198ee09ac12411437ceb9d7777": {
+   "first_seen": "2026-12-26T09:41:50.294Z",
+   "pair": "0x7b360825cd92f68d6f87315dd9c6fd3c391d1ba4",
+   "quote": "BNB",
+   "last_good": "2026-12-26T09:53:48.852Z",
+   "last": "the test sell did not run or did not go through"
+  },
+  "0x21e1fb869c4d3020aafc35deee36cad789607777": {
+   "first_seen": "2026-12-26T09:41:50.294Z",
+   "pair": "0x5a9eb023f0fd029f11c90693e769c68170b54686",
+   "quote": "BNB",
+   "last_good": "2026-12-26T09:41:50.294Z",
+   "last": "borrows a company’s name"
+  },
+  "0xca2cc21c402e0f3733290dfa00e34991c01cfc76": {
+   "first_seen": "2026-12-26T09:41:50.294Z",
+   "pair": "0xb6b9e77ff820830eac7a2ef92bd6cb97678ea3cb",
+   "quote": "USDT",
+   "last_good": "2026-12-26T10:06:59.698Z",
+   "last": "kept"
+  },
+  "0x613333b1b414a0419bdd35b0fe7e24e354467777": {
+   "first_seen": "2026-12-26T09:41:50.294Z",
+   "pair": "0x013e9e9250058f69d15a546f3284def884275cdd",
+   "quote": "BNB",
+   "last_good": "2026-12-26T09:53:48.852Z",
+   "last": "the test sell did not run or did not go through"
+  },
+  "0xe62275ad47988e20c6c0f4edc7cbfbbbc58e7777": {
+   "first_seen": "2026-12-26T09:41:50.294Z",
+   "pair": "0x95c074a9ae0cb1778f34b70ee965d09a0323175b",
+   "quote": "BNB",
+   "last_good": "2026-12-26T09:53:48.852Z",
+   "last": "the test sell did not run or did not go through"
+  },
+  "0x91be8fdc96adf3611387d7b19cd781a36f756468": {
+   "first_seen": "2026-12-26T09:41:50.294Z",
+   "pair": "0x28c7a2a9bea7646d77dfbb7b8f49989446409f4d",
+   "quote": "BNB",
+   "last_good": "2026-12-26T09:41:50.294Z",
+   "last": "borrows a company’s name"
+  },
+  "0xaf1689acfa0de86f54cac87121b857280f1608aa": {
+   "first_seen": "2026-12-26T09:41:50.294Z",
+   "pair": "0x704a17d91988c5a19c770320105dd8c963b02895",
+   "quote": "BNB",
+   "last_good": "2026-12-26T09:41:50.294Z",
+   "last": "borrows a company’s name"
+  },
+  "0xa9e2cce103b171a9fe0f10f7c5ca307368071301": {
+   "first_seen": "2026-12-26T09:41:50.294Z",
+   "pair": "0x8980f14d61a5bc765406fae0c5f6000a561df15a",
+   "quote": "USDC",
+   "last_good": "2026-12-26T10:06:59.698Z",
+   "last": "kept"
+  },
+  "0xd301f8b37c044626b0f645b59ed6d403ff6cadff": {
+   "first_seen": "2026-12-26T09:41:50.294Z",
+   "pair": "0xd14addb2a874ca828e1ae3edf43ac39b4d124f92",
+   "quote": "USDT",
+   "last_good": "2026-12-26T10:06:59.698Z",
+   "last": "kept"
+  },
+  "0xe7b69ff0ff7a06ddd3463dcede851244f5491e01": {
+   "first_seen": "2026-12-26T09:41:50.294Z",
+   "pair": "0x5ef74571686efb62495e63907717b7ac2bdd6e83",
+   "quote": "BNB",
+   "last_good": "2026-12-26T10:06:59.698Z",
+   "last": "kept"
+  },
+  "0x5175eda29877384ac7bedd93f86154c4d59e7777": {
+   "first_seen": "2026-12-26T09:41:50.294Z",
+   "pair": "0x54bc681c773e6392136081a572043fa3405add6a",
+   "quote": "USDT",
+   "last_good": "2026-12-26T09:53:48.852Z",
+   "last": "the test sell did not run or did not go through"
+  },
+  "0x5abd22d85f0e6b08b25a3687b481b1458e2b06ff": {
+   "first_seen": "2026-12-26T09:41:50.294Z",
+   "pair": "0xbf740d6eb8a392c63843bc5cc33e5808e0f015e7",
+   "quote": "USDT",
+   "last_good": "2026-12-26T09:53:48.852Z",
+   "last": "carries a stop (said to whoever asks, not published)"
+  },
+  "0x73f7311dd7dac98e5804e691a84fa76082247777": {
+   "first_seen": "2026-12-26T09:41:50.294Z",
+   "pair": "0x0deb9bf6d03944a1f97f736f190f9e8e2bf5e370",
+   "quote": "BNB",
+   "last_good": "2026-12-26T09:53:48.852Z",
+   "last": "the test sell did not run or did not go through"
+  },
+  "0xad4ec4dbc8d6cfcf90cdaaaf2d370cc087e5c429": {
+   "first_seen": "2026-12-26T09:41:50.294Z",
+   "pair": "0xa641f47fb9846453974c377f5424467a210bd44d",
+   "quote": "BNB",
+   "last_good": "2026-12-26T09:53:48.852Z",
+   "last": "the test sell did not run or did not go through"
+  },
+  "0x45cc71d315cab78d57110c7587533c5791399999": {
+   "first_seen": "2026-12-26T09:41:50.294Z",
+   "pair": "0x78d5d81f4c0e4c7dd1cabef33fcbbf2eef6279a4",
+   "quote": "USDT",
+   "last_good": "2026-12-26T09:53:48.852Z",
+   "last": "the test sell did not run or did not go through"
+  }
+ },
+ "updated": "2026-12-26T10:06:59.698Z"
+}

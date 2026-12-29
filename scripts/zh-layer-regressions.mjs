@@ -49,6 +49,7 @@ ok('the alert tiers keep their names', ['NICE BUY', 'WHALE BUY', 'KRAKEN BUY'].e
 const W = read('dashboard/_worker.js'), J = read('dashboard/i18n/ar.js');
 ok('the worker answers /zh/ with the same layer and its own dictionary', W.includes("const lm = url.pathname.match(/^\\/(ar|zh)(?:\\/|$)/)") && W.includes("origin + '/i18n/' + lang + '.json'") && W.includes("const HTML_LANG = { ar: 'ar', zh: 'zh-Hans' };"));
 ok('the switch names three languages, each a link to this page in that language', W.includes("a(enPath + search, 'en', 'EN', 9) + a(tw('ar'), 'ar', 'ع'") && W.includes("a(tw('zh'), 'zh', '中', 8, ' lang=\"zh-Hans\"')"));
+ok('on a phone the three links take the room of two (29.12.: the wider switch pushed Buy over the right edge at 360 and 390 px)', W.includes('@media(max-width:480px){.ar-sw a{padding:7px 5px!important;font-size:11px!important}}') && W.includes('return tight + `<span class="ar-sw"'));
 ok('every page names its Chinese twin for a search engine, and the sitemap lists it', W.includes('hreflang="zh-Hans" href="${zhUrl}"') && W.includes("for (const lg of ['ar', ...(ZH_LIVE ? ['zh'] : [])])"));
 ok('a remembered choice sends a reader to that language', /want==='ar'\$\{zhOn \? "\|\|want==='zh'" : ''\}/.test(W));
 ok('the browser side follows the page’s language', J.includes("const LANG = /^zh/i.test(document.documentElement.lang) ? 'zh' : 'ar', PRE = '/' + LANG;") && J.includes("fetch('/i18n/' + LANG + '.json?v=' +") && J.includes("LANG === 'ar' && /[$%≈+\\-−]/"));

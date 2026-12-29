@@ -3919,7 +3919,11 @@ const AR_V = '25', AR_LIVE = true; // AR_V: bump with every change of ar.js / ar
 function langSwitch(enPath, search, lang, zhOn) {
   const tw = (lg) => (enPath === '/' ? `/${lg}/` : `/${lg}` + enPath) + search;
   const a = (href, code, label, pad, attr = '') => `<a href="${href}" data-lang="${code}"${attr} style="padding:7px ${pad}px;text-decoration:none;color:${lang === code ? '#f3efe6' : '#a0a2c0'};background:${lang === code ? 'rgba(240,185,11,.16)' : 'transparent'}">${label}</a>`;
-  return `<span class="ar-sw" translate="no" style="display:inline-flex;align-items:center;border:1px solid rgba(255,255,255,.16);border-radius:999px;overflow:hidden;font:600 12px/1 Inter,system-ui,sans-serif;vertical-align:middle;flex:none">`
+  // THREE LINKS IN THE ROOM OF TWO ON A PHONE (2026-12-29, the hour 中 went live): the third link made the switch 23 px wider and
+  // pushed 'Buy $BOBAI' over the right edge on the English home page at 360 px and on Classic at 390 px. Under 480 px the
+  // links stand closer (5 px a side, 11 px letters): 67 px wide, where the two-link switch was 63.
+  const tight = '<style>@media(max-width:480px){.ar-sw a{padding:7px 5px!important;font-size:11px!important}}</style>';
+  return tight + `<span class="ar-sw" translate="no" style="display:inline-flex;align-items:center;border:1px solid rgba(255,255,255,.16);border-radius:999px;overflow:hidden;font:600 12px/1 Inter,system-ui,sans-serif;vertical-align:middle;flex:none">`
     + a(enPath + search, 'en', 'EN', 9) + a(tw('ar'), 'ar', 'ع', zhOn ? 8 : 10, ' lang="ar"') + (zhOn ? a(tw('zh'), 'zh', '中', 8, ' lang="zh-Hans"') : '') + '</span>';
 }
 // the choice is remembered (bt-lang); a reader who chose a language is sent to that twin before the page paints

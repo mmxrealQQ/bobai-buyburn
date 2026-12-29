@@ -2,7 +2,7 @@
 # An agent that sells something, and gets paid without a human in the loop.
 #
 # This is the complete agent-service bundle as a single file, so it can be read in
-# one fetch. 97 files, 29961 lines.
+# one fetch. 97 files, 30009 lines.
 # Download as a zip: https://brainonbnb.com/code/agent-service.zip
 # Everything else:   https://brainonbnb.com/code/index.txt
 #
@@ -4824,7 +4824,7 @@ export const DOOR_MIN_HARD_USD = 10000;
 export const DOOR_MAX_AGE_DAYS = 3;
 export const DOOR_MIN_POOL_HOURS = 24;
 export const DOOR_SIZE_USD = 100;
-export const DOOR_RULE = 'the preflight answered for a pool; a symbol and a name without a link, a handle or an invisible character; not the symbol of an established token on another address; not a name that borrows a company’s (Binance, PancakeSwap, Trust Wallet); 10,000 dollars or more on the pool’s hard side when measured; a pool that is a day old or more; the test sell went through and nothing stops the trade; measured three days ago at most';
+export const DOOR_RULE = 'the preflight answered for a pool; a symbol and a name without a link, a handle or an invisible character; not the symbol of an established token on another address; not a name that borrows a company’s, a broadcaster’s or a well-known person’s (Binance, PancakeSwap, Trust Wallet); 10,000 dollars or more on the pool’s hard side when measured; a pool that is a day old or more; the test sell went through and nothing stops the trade; measured three days ago at most';
 
 export const isTokenAddress = (a) => /^0x[0-9a-f]{40}$/.test(String(a || ''));
 
@@ -4838,7 +4838,9 @@ export const OWN_SYMBOLS = new Map([
   ['BOBAI', '0x245c386dcfed896f5c346107596141e5edcbffff'],
 ]);
 
-export const BORROWED = /binance|币安|幣安|pancake\s?swap|trust\s?wallet|bitcoin|比特币|比特幣|ethereum|以太坊|tether|泰达币|银行|銀行|\bbank of\b/i;
+// 29.12.: the list kept "ElonMusk" and a token named after the state broadcaster's gala mascot. A living person's name and a
+// broadcaster's are borrowed the same way a company's is.
+export const BORROWED = /binance|币安|幣安|pancake\s?swap|trust\s?wallet|bitcoin|比特币|比特幣|ethereum|以太坊|tether|泰达币|银行|銀行|\bbank of\b|elon|musk|马斯克|馬斯克|trump|特朗普|川普|赵长鹏|趙長鵬|changpeng|央视|央視|cctv|春晚/i;
 const LINKISH =/https?:|www\.|t\.me|@|\.(com|io|xyz|org|net|app|fun|vip|top|cc|me|gg|ai|co|finance|exchange|live|site|online|club|pro|link)(\b|$)/i;
 
 // A label a deployer wrote, as a word of ours may carry it: trimmed, inner spaces single; null when it is no word.
@@ -4871,6 +4873,7 @@ export function tokenRecord(p) {
     route: String(p.entry?.route || ''), venue: String(p.entry?.venue || ''), pool: String(p.depth?.pool || p.entry?.pool || ''),
     hard: num(p.depth?.pool_hard_side_usd), one_buy: num(p.depth?.one_percent_buy_usd), mcap: num(p.depth?.market_cap_usd),
     lp_read: String(lp.read || ''), lp_burned: num(lp.burned_pct ?? p.lp_burned_pct), lp_locked: num(lp.locked_pct), lp_wallet: num(lp.wallet_pct),
+    lp_farm: num(lp.farm_pct), lp_contract: num(lp.contract_pct), lp_unread: num(lp.unread_pct),
     control: c.read === true, owner: String(c.owner?.kind || ''), owner_note: String(c.owner_note || '').slice(0, 240),
     proxy: !!c.proxy, mint: c.mint_selector === true,
     levers: { pause: names(lv.pause), blacklist: names(lv.blacklist), seize: names(lv.seize), fee: names(lv.fee) },
@@ -4887,7 +4890,7 @@ export function doorRefusal(rec, now = Date.now()) {
   if (!n) return 'the name is no word';
   const own = OWN_SYMBOLS.get(s.toUpperCase().replace(/^\$/, ''));
   if (own && own !== rec.a) return 'carries the symbol of an established token';
-  if (own !== rec.a && (BORROWED.test(s) || BORROWED.test(n))) return 'borrows a company’s name';   // CAKE is "PancakeSwap Token" on its own address
+  if (own !== rec.a && (BORROWED.test(s) || BORROWED.test(n))) return 'borrows a company’s or a person’s name';   // CAKE is "PancakeSwap Token" on its own address
   if (/\d{6,}/.test(n) || /\d{6,}/.test(s)) return 'the name carries a number to call';              // "群号1121553246": a chat group's number as the token's name
   if (!(rec.hard >= DOOR_MIN_HARD_USD)) return 'under 10,000 dollars on the hard side';
   if (!(rec.age_h >= DOOR_MIN_POOL_HOURS)) return rec.age_h == null ? 'the pool’s age was not read' : 'the pool is younger than a day';
@@ -4911,15 +4914,31 @@ const age = (h) => { const n = Math.max(1, Math.round(h)); return h < 48 ? `${n}
 const sellWords = (rec) => (rec.sellable === true ? 'a sell went through in our simulation' : rec.sellable === false ? 'the sell did NOT go through in our simulation' : 'the sell could not be read');
 const taxWords = (rec) => (rec.buy_tax == null && rec.sell_tax == null ? 'tax not read' : `buy tax ${rec.buy_tax == null ? 'not read' : pct(rec.buy_tax)}, sell tax ${rec.sell_tax == null ? 'not read' : pct(rec.sell_tax)}`);
 
+// WHO CAN TAKE THE LIQUIDITY STANDS FIRST (2026-12-29). The first list of the chain had 22 pages; on ten of them 99 to
+// 100% of the LP tokens sat in wallets that can withdraw them, and the description a search engine shows said
+// "a sell went through in our simulation, buy tax 0%, sell tax 0%, LP 0% burned": the heaviest fact of the read came
+// as the tenth line of the page. A sell that goes through today says nothing about a pool one wallet can empty, so
+// from half the LP upward that sentence comes before the sell and the tax, in the description and in the claim.
+export const DOOR_LP_WARN_PCT = 50;
+export function lpWarning(rec) { return rec.lp_wallet >= DOOR_LP_WARN_PCT ? `${pct(rec.lp_wallet)} of the liquidity can be withdrawn by the wallets holding the LP` : ''; }
+// the short LP word of the description when there is no warning: the largest part that was attributed, nothing when
+// nothing was (CAKE read "LP 0% burned" with its LP in farms and thousands of wallets the read does not follow)
+function lpShort(rec) {
+  const parts = [[rec.lp_burned, 'burned'], [rec.lp_locked, 'locked']].filter(([v]) => v >= 1).sort((x, y) => y[0] - x[0]);
+  return parts.length ? 'LP ' + parts.map(([v, w]) => `${pct(v)} ${w}`).join(', ') : '';
+}
+// a part of the LP as a figure a reader can add up: two decimals, four under a hundredth of a percent
+const part = (v) => pct(v, (v > 0 && v < 0.01) || (v > 99.99 && v < 100) ? 4 : 2);
+
 // All of these return plain text: whoever writes them into HTML escapes them.
 export function doorTitle(rec) { return `${cleanLabel(rec.s, 20)} token (${shortAddr(rec.a)}) on BNB Chain: tax, sell check, liquidity`; }
 export function doorHeadline(rec) { return cleanLabel(rec.s, 20); }
 export function doorDescription(rec) {
-  const lp = rec.lp_burned != null ? `, LP ${pct(rec.lp_burned)} burned` : '';
-  return `${cleanLabel(rec.n, 40)} (${cleanLabel(rec.s, 20)}), ${rec.a}: ${sellWords(rec)}, ${taxWords(rec)}, ${usd(rec.hard)} on the pool’s hard side${lp}. Measured ${doorDay(rec.at)} at block ${rec.block} by the BOBAI Pool Scanner, read from the chain. Not advice.`;
+  const w = lpWarning(rec), lp = w ? '' : lpShort(rec);
+  return `${cleanLabel(rec.n, 40)} (${cleanLabel(rec.s, 20)}), ${rec.a}: ${w ? w + ', ' : ''}${sellWords(rec)}, ${taxWords(rec)}, ${usd(rec.hard)} on the pool’s hard side${lp ? ', ' + lp : ''}. Measured ${doorDay(rec.at)} at block ${rec.block} by the BOBAI Pool Scanner, read from the chain. Not advice.`;
 }
 export function doorClaim(rec) {
-  return `${cleanLabel(rec.n, 40)} (${cleanLabel(rec.s, 20)}) on BNB Chain, measured ${doorTime(rec.at)}: ${sellWords(rec)}, ${taxWords(rec)}${rec.keep != null ? `, a ${usd(rec.size || DOOR_SIZE_USD)} round trip keeps ${pct(rec.keep)}` : ''}.`;
+  return `${cleanLabel(rec.n, 40)} (${cleanLabel(rec.s, 20)}) on BNB Chain, measured ${doorTime(rec.at)}: ${lpWarning(rec) ? lpWarning(rec) + ', ' : ''}${sellWords(rec)}, ${taxWords(rec)}${rec.keep != null ? `, a ${usd(rec.size || DOOR_SIZE_USD)} round trip keeps ${pct(rec.keep)}` : ''}.`;
 }
 
 // What we measured, one sentence a line. The stop and caution lines are the scanner's own short sentences, unchanged.
@@ -4931,14 +4950,18 @@ export function doorFacts(rec) {
     : rec.sellable === false ? 'Selling: the sell did NOT go through in our simulation from a fresh address at this block.'
       : 'Selling: the sell could not be read at this block.');
   if (rec.buy_tax != null || rec.sell_tax != null) {
-    const src = [rec.buy_src && `buy: ${rec.buy_src}`, rec.sell_src && `sell: ${rec.sell_src}`].filter(Boolean).join('; ');
+    const src = rec.buy_src && rec.buy_src === rec.sell_src ? rec.buy_src : [rec.buy_src && `buy: ${rec.buy_src}`, rec.sell_src && `sell: ${rec.sell_src}`].filter(Boolean).join('; ');
     f.push(`Transfer tax: ${rec.buy_tax == null ? 'not read' : pct(rec.buy_tax)} on a buy, ${rec.sell_tax == null ? 'not read' : pct(rec.sell_tax)} on a sell${src ? ` (${src})` : ''}.`);
   } else f.push('Transfer tax: not read.');
   if (rec.keep != null) f.push(`Round trip: buying ${usd(rec.size || DOOR_SIZE_USD)} and selling it again keeps ${pct(rec.keep)}${rec.cost != null ? `, so the trip costs ${pct(rec.cost)}` : ''}${rec.route ? ` (${[rec.venue, rec.route].filter(Boolean).join(' ')})` : ''}.`);
   if (rec.hard != null) f.push(`Liquidity: ${usd(rec.hard)} on the pool’s hard side${rec.one_buy != null ? `; a buy of ${usd(rec.one_buy)} moves the price by 1%` : ''}${rec.mcap != null ? `; market cap ${usd(rec.mcap)}` : ''}.`);
   if (rec.lp_burned != null || rec.lp_locked != null || rec.lp_wallet != null) {
-    const parts = [rec.lp_burned != null && `${pct(rec.lp_burned, 4)} burned`, rec.lp_locked != null && `${pct(rec.lp_locked)} locked`, rec.lp_wallet != null && `${pct(rec.lp_wallet)} in wallets that can withdraw it`].filter(Boolean);
-    f.push(`Who holds the liquidity: of the pool’s LP tokens ${parts.join(', ')}.`);
+    const parts = [rec.lp_burned != null && `${part(rec.lp_burned)} burned`, rec.lp_locked != null && `${part(rec.lp_locked)} locked`, rec.lp_wallet != null && `${part(rec.lp_wallet)} in wallets that can withdraw it`,
+      rec.lp_farm > 0 && `${part(rec.lp_farm)} in a farm`, rec.lp_contract > 0 && `${part(rec.lp_contract)} in other contracts`, rec.lp_unread > 0 && `${part(rec.lp_unread)} not read`].filter(Boolean);
+    // the parts a record carries may not add up (a record of before 29.12. kept three of six): say what is missing
+    const sum = [rec.lp_burned, rec.lp_locked, rec.lp_wallet, rec.lp_farm, rec.lp_contract, rec.lp_unread].reduce((s, v) => s + (v > 0 ? v : 0), 0);
+    const rest = 100 - sum;
+    f.push(`Who holds the liquidity: of the pool’s LP tokens ${parts.join(', ')}${rest > 1 ? `; the other ${part(rest)} was not attributed by this read` : ''}.`);
   }
   if (rec.control) {
     if (rec.owner_note) f.push(`Owner: ${rec.owner_note}`);
@@ -4962,7 +4985,30 @@ export function doorRing(order, a, n = 6) {
   return out;
 }
 
-// The published file (dashboard/api-token-index.json): every record that is a good page at `now`, newest pool first.
+// In which order a run measures, cut at `max`: the tokens always measured, the pages that stand, this run's finds,
+// then whatever else is known.
+export function measureOrder(always, kept, found, known, max) {
+  return [...new Set([...always, ...kept, ...found, ...known])].filter(isTokenAddress).slice(0, max);
+}
+
+// This run's records plus the records of the last file this run has no answer for. "No answer" is: not measured at
+// all, or measured with the test sell not run (sellable null and no stop). A record carried keeps its own measuring
+// time, so the three-day rule ends it.
+export function carryOver(records, last, now = Date.now()) {
+  const mine = new Map((Array.isArray(records) ? records : []).filter(Boolean).map((r) => [r.a, r]));
+  const out = [...mine.values()], carried = [];
+  for (const old of Array.isArray(last) ? last : []) {
+    if (!old || doorRefusal(old, now)) continue;
+    const r = mine.get(old.a);
+    const unanswered = !r || (r.sellable == null && r.gate !== 'stop' && !(r.stop || []).length);
+    if (!unanswered) continue;
+    if (r) out.splice(out.indexOf(r), 1);
+    out.push(old); carried.push(old.a);
+  }
+  return { records: out, carried };
+}
+
+// The published file (dashboard/api-token-index.json): every record that is a good page at `now`, our own token first, then newest pool first.
 export function tokenIndexFile(records, measuredAt, now = Date.parse(measuredAt) || Date.now()) {
   const seen = new Set(), kept = [], left = {};
   for (const r of Array.isArray(records) ? records : []) {
@@ -4971,7 +5017,9 @@ export function tokenIndexFile(records, measuredAt, now = Date.parse(measuredAt)
     const why = doorRefusal(r, now);
     if (why) left[why] = (left[why] || 0) + 1; else kept.push(r);
   }
-  kept.sort((x, y) => (x.age_h ?? 1e12) - (y.age_h ?? 1e12) || (x.a < y.a ? -1 : 1));
+  // our own token first (29.12.: newest pool first put it second to last, and the line on /scanner names thirty)
+  const own = OWN_SYMBOLS.get('BOBAI');
+  kept.sort((x, y) => (y.a === own) - (x.a === own) || (x.age_h ?? 1e12) - (y.age_h ?? 1e12) || (x.a < y.a ? -1 : 1));
   return {
     what_this_is: 'The tokens whose scan has a page of its own a search engine may keep (brainonbnb.com/scanner/<address>): what bsc_token_preflight measured at the block named, at a 100 dollar size. Presence here is about the page having figures worth reading, not a rating of the token. A stop is a fact that ends an automated trade, not a verdict on the people behind it.',
     rule: DOOR_RULE,

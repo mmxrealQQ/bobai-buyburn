@@ -1,5 +1,5 @@
 {
-  "measured_at": "2026-12-26T09:52:27.127Z",
+  "measured_at": "2026-12-29T05:58:54.619Z",
   "agents": [
     {
       "id": 374113,
@@ -36,12 +36,6 @@
     {
       "id": 363619,
       "label": "Plinth keeper",
-      "category": "rebalancing",
-      "ours": false
-    },
-    {
-      "id": 340471,
-      "label": "Hevo Rebalance",
       "category": "rebalancing",
       "ours": false
     },
@@ -84,6 +78,12 @@
     {
       "id": 336622,
       "label": "RangeKeeper",
+      "category": "rebalancing",
+      "ours": false
+    },
+    {
+      "id": 338475,
+      "label": "PancakeSwap v3 Range Keeper",
       "category": "rebalancing",
       "ours": false
     },
@@ -131,18 +131,6 @@
       "ours": false
     },
     {
-      "id": 340527,
-      "label": "Hevo Grid",
-      "category": "grid-trading",
-      "ours": false
-    },
-    {
-      "id": 331131,
-      "label": "LatticeLatch",
-      "category": "grid-trading",
-      "ours": false
-    },
-    {
       "id": 345085,
       "label": "GuardRail GridBot",
       "category": "grid-trading",
@@ -151,6 +139,12 @@
     {
       "id": 303779,
       "label": "marketplace-operated-grid-planner",
+      "category": "grid-trading",
+      "ours": false
+    },
+    {
+      "id": 338477,
+      "label": "PancakeSwap Grid Trader",
       "category": "grid-trading",
       "ours": false
     },
@@ -211,14 +205,14 @@
       "ours": false
     },
     {
-      "id": 340532,
-      "label": "Hevo Yield",
+      "id": 345086,
+      "label": "GuardRail Yield Router",
       "category": "yield-optimization",
       "ours": false
     },
     {
-      "id": 345086,
-      "label": "GuardRail Yield Router",
+      "id": 338478,
+      "label": "BNB Chain Yield Router",
       "category": "yield-optimization",
       "ours": false
     },
@@ -247,6 +241,12 @@
       "ours": false
     },
     {
+      "id": 425233,
+      "label": "Analyzer Finance Agent API",
+      "category": "yield-optimization",
+      "ours": false
+    },
+    {
       "id": 372214,
       "label": "Phoveus",
       "category": "yield-optimization",
@@ -271,6 +271,12 @@
       "ours": false
     },
     {
+      "id": 269224,
+      "label": "Grid Trader",
+      "category": "health-factor",
+      "ours": false
+    },
+    {
       "id": 269228,
       "label": "Health Factor Monitor",
       "category": "health-factor",
@@ -282,6 +288,12 @@
       "category": "health-factor",
       "ours": true,
       "seed": "health factor and liquidation distance for the Venus position at <ADDR>"
+    },
+    {
+      "id": 269223,
+      "label": "Portfolio Rebalancer",
+      "category": "health-factor",
+      "ours": false
     },
     {
       "id": 340458,
@@ -296,6 +308,12 @@
       "ours": false
     },
     {
+      "id": 269226,
+      "label": "Yield Allocator",
+      "category": "health-factor",
+      "ours": false
+    },
+    {
       "id": 345087,
       "label": "GuardRail Health Guard",
       "category": "health-factor",
@@ -304,6 +322,12 @@
     {
       "id": 341565,
       "label": "marketplace-operated-loan-health-check",
+      "category": "health-factor",
+      "ours": false
+    },
+    {
+      "id": 338480,
+      "label": "Venus Liquidation Guard",
       "category": "health-factor",
       "ours": false
     },

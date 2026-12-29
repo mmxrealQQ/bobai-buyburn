@@ -1,10 +1,10 @@
 {
   "what_this_is": "The same census grouped by operator instead of by registry id. One entry per independent provider, with the number of registry ids it runs. This is the market view; api-agents.json is the complete one.",
-  "measured_at": "2026-12-26T09:52:27.127Z",
-  "registered_ids": 426157,
-  "reachable_ids": 1008,
+  "measured_at": "2026-12-29T05:58:54.619Z",
+  "registered_ids": 426198,
+  "reachable_ids": 1005,
   "independent_operators": 132,
-  "operators_speaking_a_protocol": 50,
+  "operators_speaking_a_protocol": 43,
   "note": "Grouped on the registrable domain of the first endpoint. Entries pointing at code or social hosts (github.com, x.com, t.me) are excluded — reachable, but not an agent endpoint. Ordering is by demonstrated capability, never by how many ids an operator registered.",
   "operators": [
     {
@@ -154,125 +154,59 @@
       ]
     },
     {
-      "operator": "analyzer.finance",
-      "instances": 1,
-      "distinct_capabilities": 1,
+      "operator": "hallmark-agents.vercel.app",
+      "instances": 5,
+      "distinct_capabilities": 5,
       "ids": [
-        425233
+        338475,
+        338477,
+        338478,
+        338480,
+        338481
       ],
-      "best_id": 425233,
-      "name": "Analyzer Finance Agent API",
-      "description": "Permissionless multi-network x402 v2 (Base, Solana, BNB Smart Chain, Arbitrum, Polygon, Avalanche, and Robinhood Chain), MCP (v1.3.0, 21 tools), and A2A trading intelligence service: closed-candle signals ($0.02/event), market TA/verdict sn",
-      "image": "https://analyzer.finance/landing-logo.png",
+      "best_id": 338475,
+      "name": "PancakeSwap v3 Range Keeper",
+      "description": "Watches a PancakeSwap v3 liquidity position, decides whether its range still earns, and resets it when it does not. There is no atomic rebalance on v3: closing and reopening a position is decreaseLiquidity → collect → burn → mint, plus a sw",
+      "image": null,
       "speaks": [
         "mcp",
         "a2a",
         "x402"
       ],
       "endpoints": [
-        "https://analyzer.finance/agents/",
-        "https://analyzer.finance/api/v1/agent-sales/mcp",
-        "https://analyzer.finance/.well-known/agent-card.json",
-        "https://github.com/agntcy/oasf/"
+        "https://hallmark-agents.vercel.app/a2a/rebalancer",
+        "https://hallmark-agents.vercel.app/mcp/rebalancer",
+        "https://hallmark-agents.vercel.app/x402/rebalancer/report",
+        "https://hallmark-agents.vercel.app/rebalancer/.well-known/agent-card.json",
+        "https://hallmark-market.vercel.app"
       ],
       "tools": [
         {
-          "name": "list_offers",
-          "description": "Read USD prices, prepaid credit packs, supported settlement networks, queue capacity, and a preview of the live closed-candle signal inventory."
+          "name": "analyse",
+          "description": "Reads a PancakeSwap v3 position and its pool, decides whether the range still earns, and proposes a recentred range with the reasoning and the gas budget behind"
         },
         {
-          "name": "validate_input",
-          "description": "Validate request fields and compute exact USDC pricing before purchasing. Free, no order or charge."
+          "name": "report",
+          "description": "Everything `analyse` returns, plus the parts that cost real work: a live QuoterV2 simulation of the exact ratio swap with its price impact, and the pool's trail"
         },
         {
-          "name": "validate_strategy",
-          "description": "Validate inline strategy_plan rules and live finalized Binance USDT-M futures candle coverage. Free."
+          "name": "act",
+          "description": "Executes decreaseLiquidity → collect → burn → [swap] → mint under an Altana session key scoped to the PancakeSwap v3 position manager and swap router. Re-runnin"
         },
         {
-          "name": "get_sample",
-          "description": "Read an approved SHA-256 verified historical sample output without payment."
-        },
-        {
-          "name": "get_terms",
-          "description": "Read current commercial product terms and SHA-256 terms_digest."
-        },
-        {
-          "name": "buy_signal",
-          "description": "1-step standard x402 v2 latest closed-candle signal ($0.02 across Base, Solana, BNB Smart Chain, Arbitrum, Polygon, Avalanche, or Robinhood Chain). Supply timef"
-        },
-        {
-          "name": "buy_snapshot",
-          "description": "1-step standard x402 v2 market technical, behavioral, MTF alignment & risk verdict snapshot ($0.05 across Base, Solana, BNB Smart Chain, Arbitrum, Polygon, Aval"
-        },
-        {
-          "name": "buy_derivatives",
-          "description": "1-step standard x402 v2 cross-venue perpetual funding, basis, open-interest, spot-perp carry & funding-rate arbitrage snapshot ($0.05 across Binance, Bybit, OKX"
-        },
-        {
-          "name": "buy_token_security",
-          "description": "1-step standard x402 v2 pre-trade EVM & Solana token security audit ($0.02): GoPlus + Honeypot.is (EVM), RugCheck (Solana), canonical/impersonator trust check, "
-        },
-        {
-          "name": "buy_prediction_arb",
-          "description": "1-step standard x402 v2 Polymarket & Kalshi prediction-market arbitrage & mover scanner ($0.05). Supports top_arb (zero required fields), search (query), and mo"
-        },
-        {
-          "name": "buy_backtest",
-          "description": "1-step standard x402 v2 historical strategy backtest ($0.02/day; 30d=$0.60, 365d=$7.30, max 730d). Supports 4-field shorthand: {\"symbol\":\"BTC/USDT\",\"timeframe\":"
-        },
-        {
-          "name": "buy_optimization",
-          "description": "1-step standard x402 v2 flat-rate shared TP/SL grid optimization ($0.20/day; 30d=$6.00, 365d=$73.00, max 730d, 2..250 combos, zero per-trial fee). Supports 4-fi"
-        },
-        {
-          "name": "purchase",
-          "description": "Request 402 payment challenge or submit Base64 PAYMENT-SIGNATURE (header or payment_signature argument)"
-        },
-        {
-          "name": "create_quote",
-          "description": "Reserve a time-limited offer without payment"
-        },
-        {
-          "name": "accept_quote",
-          "description": "Accept a quote and create an unpaid order (returns order_id and order_token)"
-        },
-        {
-          "name": "get_status",
-          "description": "Read order state, queue position, and live execution progress"
-        },
-        {
-          "name": "get_receipt",
-          "description": "Read delivery receipt and execution progress"
-        },
-        {
-          "name": "get_result",
-          "description": "Retrieve delivered analysis"
-        },
-        {
-          "name": "get_outcome",
-          "description": "Read next finalized candle outcome or withdrawal"
-        },
-        {
-          "name": "dispute",
-          "description": "Check delivery integrity and record a verified defect"
-        },
-        {
-          "name": "cancel_order",
-          "description": "Cancel before settlement starts"
+          "name": "cycles",
+          "description": "Every rebalance cycle this agent has run for a position: what moved, when, the outcome, and the transaction. Repeated autonomous action is the point, so it is r"
         }
       ],
       "skills": [
-        "Catalog, Free Samples & Strategy Validation",
-        "Closed-Candle Technical Pattern Signals",
-        "Market Technical, Behavioral & Verdict Snapshot",
-        "8-Venue Perp Funding, OI, Spot-Perp Carry & Arbitrage Snapshot",
-        "Pre-Trade EVM & Solana Token Security & DEX Liquidity Audit",
-        "Prediction-Market Arbitrage & Mover Scanner",
-        "Historical Strategy Backtest",
-        "Shared TP/SL Parameter Grid Optimization"
+        "Assess a v3 range",
+        "Priced rebalance report",
+        "Reset the range",
+        "Rebalance history"
       ],
       "trust_models": [
-        "reputation"
+        "reputation",
+        "crypto-economic"
       ]
     },
     {
@@ -380,6 +314,217 @@
       ],
       "trust_models": [
         "reputation"
+      ]
+    },
+    {
+      "operator": "analyzer.finance",
+      "instances": 1,
+      "distinct_capabilities": 1,
+      "ids": [
+        425233
+      ],
+      "best_id": 425233,
+      "name": "Analyzer Finance Agent API",
+      "description": "Permissionless multi-network x402 v2 (Base, Solana, BNB Smart Chain, Arbitrum, Polygon, Avalanche, Robinhood Chain, Arc, and X Layer), MCP (v1.6.0, 56 tools), and A2A trading intelligence service: closed-candle signals ($0.02/event), market",
+      "image": null,
+      "speaks": [
+        "mcp",
+        "a2a"
+      ],
+      "endpoints": [
+        "https://analyzer.finance/agents/",
+        "https://analyzer.finance/api/v1/agent-sales/mcp",
+        "https://analyzer.finance/.well-known/agent-card.json",
+        "https://github.com/agntcy/oasf/"
+      ],
+      "tools": [
+        {
+          "name": "list_offers",
+          "description": "Check current availability, unit prices, active payment networks and public sample IDs before choosing an offer. Call with no arguments. Signal inventory is a l"
+        },
+        {
+          "name": "validate_input",
+          "description": "Check one product request and calculate its price without reserving or paying. Nest the fields under product_input and set product to select the schema. Returns"
+        },
+        {
+          "name": "validate_strategy",
+          "description": "Check strategy compilation and candle coverage before buy_backtest or buy_optimization. Use only backtest or optimization under product_input. Supply run.strate"
+        },
+        {
+          "name": "get_sample",
+          "description": "Inspect a published historical response to understand result fields before buying. Pick an active sample_id from list_offers; refresh that list if the sample is"
+        },
+        {
+          "name": "get_terms",
+          "description": "Read the current commercial terms and their SHA-256 terms_digest before accepting an offer. Call with no arguments; this does not accept terms or incur a charge"
+        },
+        {
+          "name": "buy_signal",
+          "description": "Find patterns on the latest closed Binance USDT-M candle, not raw values (buy_indicators). Set timeframe. A symbol alone returns patterns and direction counts. "
+        },
+        {
+          "name": "buy_snapshot",
+          "description": "Summarize one futures market across timeframes: technical conditions, crowd behavior and risk from closed candles. Choose a symbol and reference timeframe, not "
+        },
+        {
+          "name": "buy_derivatives",
+          "description": "Compare perpetual funding spreads across venues, including historical averages and fee estimates. Pass symbol for one coin and available basis/open interest, or"
+        },
+        {
+          "name": "buy_token_security",
+          "description": "Screen a token for honeypot behavior, transfer taxes, contract and liquidity warnings before a swap. Match chain to token_address (EVM contract or case-sensitiv"
+        },
+        {
+          "name": "buy_prediction_arb",
+          "description": "Scan matched Polymarket and Kalshi markets for price gaps (top_arb) or rank 24-hour changes (movers). Omit query for either ranking; adding it selects search. U"
+        },
+        {
+          "name": "buy_backtest",
+          "description": "Replay one fixed trading rule on historical candles for return, drawdown and trade statistics. Use buy_optimization for multiple settings. Example: {\"symbol\":\"B"
+        },
+        {
+          "name": "buy_optimization",
+          "description": "Rank 2 to 250 historical parameter combinations for one strategy, not a fixed replay (buy_backtest). Use symbol and pattern_expression for the default 25 pairs "
+        },
+        {
+          "name": "buy_funding",
+          "description": "Compare current perpetual funding for one symbol such as BTC across reporting venues. Returns annualized rates, the lowest and highest venues and their spread, "
+        },
+        {
+          "name": "buy_prediction_search",
+          "description": "Find open Polymarket and Kalshi contracts by topic, e.g. \"fed rate\". Returns matches ranked by 24-hour volume, YES/NO prices and available outcome tokens. Narro"
+        },
+        {
+          "name": "buy_indicators",
+          "description": "Read indicators on closed Binance USDT-M futures candles for one symbol and timeframe. Use buy_signal for triggered patterns or buy_snapshot across intervals. C"
+        },
+        {
+          "name": "buy_correlation",
+          "description": "Measure pairwise correlation, volatility, drawdown, return and beta for distinct futures symbols. Check bars_used for shared closed-candle history. Beta uses BT"
+        },
+        {
+          "name": "buy_movers",
+          "description": "Rank actively traded perpetual markets by gains, losses and volume on closed candles. window sets the change interval; limit applies to each ranking, not the nu"
+        },
+        {
+          "name": "buy_market_regime",
+          "description": "Assess broad crypto conditions without choosing a symbol. Returns BTC, ETH and SOL trend alignment, funding breadth, signal balance and stablecoin deviation, no"
+        },
+        {
+          "name": "buy_yields",
+          "description": "Rank DeFi pools by reported yield using DefiLlama. Filter by token or chain and set min_tvl_usd to exclude small pools. Compare base and reward rates, historica"
+        },
+        {
+          "name": "buy_stablecoins",
+          "description": "Check a USD stablecoin peg once; use add_alert_rule for ongoing alerts. A symbol such as USDC ignores min_circulating_usd. Omit it to screen by supply. Check st"
+        },
+        {
+          "name": "buy_address_risk",
+          "description": "Screen one recipient on its EVM chain for GoPlus sanctions, phishing and scam flags. Returns findings and warning level, not proof of safety. Use buy_token_secu"
+        },
+        {
+          "name": "buy_gas",
+          "description": "Estimate EVM gas costs, not a route price (quote_swap). Set chain for the transaction, independent of the payment network, or omit it to compare chains. Each av"
+        },
+        {
+          "name": "buy_seller_check",
+          "description": "Inspect another x402 seller before paying. Supply a public HTTPS resource URL without secrets. Contacts the seller without paying it; reports prices, networks, "
+        },
+        {
+          "name": "buy_lend_vaults",
+          "description": "Find Morpho vault addresses, size, historical net rates and fees for one asset on one chain. Use buy_yields across protocols or buy_lend_position for holdings. "
+        },
+        {
+          "name": "buy_lend_deposit",
+          "description": "Prepare unsigned approval and deposit steps for one Morpho vault. Use atomic asset units, not shares: \"5000000\" is 5 USDC at six decimals. Check expected shares"
+        },
+        {
+          "name": "buy_lend_withdraw",
+          "description": "Build an unsigned Morpho withdrawal to the share owner. For liquidity alone use buy_lend_position. Set amount=\"max\" to redeem all shares, not the liquid portion"
+        },
+        {
+          "name": "buy_lend_position",
+          "description": "Check how much of one Morpho holding can be withdrawn now, without moving assets. Use the share owner as wallet and the vault contract, not its underlying token"
+        },
+        {
+          "name": "buy_stock_quote",
+          "description": "Look up stock, ETF or index prices, daily changes, 52-week ranges and returns. Batch tickers such as AAPL and SPY in symbols. Yahoo Finance data can be delayed,"
+        },
+        {
+          "name": "buy_stock_indicators",
+          "description": "Read technical indicators for one stock, ETF or index on closed Yahoo Finance bars. Use buy_stock_quote for multiple prices or buy_indicators for crypto futures"
+        },
+        {
+          "name": "buy_stock_correlation",
+          "description": "Compare historical stock, ETF or index returns, not price levels (buy_stock_quote) or crypto futures (buy_correlation). For 52 weekly returns, set symbols=[\"AAP"
+        },
+        {
+          "name": "buy_predict_order",
+          "description": "Build an unsigned Polymarket order, not a market lookup (buy_prediction_search). Use the outcome token_id. Decimal price times share size must fit max_cost_usd;"
+        },
+        {
+          "name": "purchase",
+          "description": "Pay an unexpired order from accept_quote, not a direct buy_* request. Send its order_id and order credentials without payment to get a 402 challenge. After appr"
+        },
+        {
+          "name": "create_quote",
+          "description": "Reserve a time-limited offer when a buyer needs a price cap or separate approval. For a price estimate without a reservation use validate_input. Set offer_versi"
+        },
+        {
+          "name": "accept_quote",
+          "description": "Create an unpaid order from a reviewed, unexpired create_quote offer. Copy quote_id and quote_digest; pass its terms_digest as accepted_terms_digest. Reuse purc"
+        },
+        {
+          "name": "get_status",
+          "description": "Track an Analyzer purchase without paying again. Use order_id as the owner or pair it with the original order_token; keep a separate pair per job. SETTLED means"
+        },
+        {
+          "name": "get_receipt",
+          "description": "Audit one order against its original offer, terms and payment. Use order_id as the owner or with its order_token; use get_status for polling. Returns amount_ato"
+        },
+        {
+          "name": "get_result",
+          "description": "Fetch the original purchased payload after get_status reports DELIVERED. Use order_id as the owner or with its order_token, not a transaction hash. Returns the "
+        },
+        {
+          "name": "get_outcome",
+          "description": "Measure the next closed candle after a delivered signal. Use its order_id, not an event ID, as owner or with its order_token. One scan returns outcomes_by_symbo"
+        },
+        {
+          "name": "dispute",
+          "description": "Record a delivery integrity check, not a complaint about trading losses. Use the order_id from get_receipt as owner or with its order_token. No claim text or di"
+        },
+        {
+          "name": "cancel_order",
+          "description": "Cancel one unpaid Analyzer order, not an exchange order (build_perp_cancel). Use the order_id from accept_quote as owner or with its order_token. An unaccepted "
+        }
+      ],
+      "skills": [
+        "Catalog, Free Samples & Strategy Validation",
+        "Closed-Candle Technical Pattern Signals",
+        "Market Technical, Behavioral & Verdict Snapshot",
+        "7-Venue Perp Funding, OI, Spot-Perp Carry & Arbitrage Snapshot",
+        "Pre-Trade EVM, Arc & Solana Token Scam-Risk Check with DEX Liquidity",
+        "Prediction-Market Arbitrage & Mover Scanner",
+        "Historical Strategy Backtest",
+        "Shared TP/SL Parameter Grid Optimization",
+        "Wallet Address Risk Check",
+        "x402 Seller Check",
+        "Perp Funding Rates for One Coin",
+        "Technical Indicator Values",
+        "Correlation and Risk Matrix",
+        "Perp Market Movers",
+        "Crypto Market Regime Snapshot",
+        "Prediction Market Search",
+        "DeFi Yield Finder",
+        "Stablecoin Peg Monitor",
+        "Network Fee Snapshot",
+        "Morpho Vault Finder",
+        "Morpho Vault Deposit Builder",
+        "Morpho Vault Withdraw Builder",
+        "Morpho Vault Position",
+        "Stock and ETF Quote",
+        "Stock Technical Indicator Values"
       ]
     },
     {
@@ -596,6 +741,195 @@
       ],
       "trust_models": [
         "reputation"
+      ]
+    },
+    {
+      "operator": "chainhelix.io",
+      "instances": 4,
+      "distinct_capabilities": 1,
+      "ids": [
+        269223,
+        269224,
+        269226,
+        269228
+      ],
+      "best_id": 269223,
+      "name": "Portfolio Rebalancer",
+      "description": "rebalancer-agent: deterministic on-chain work, sold per job through ERC-8183 escrow (negotiate + notify_funded over A2A) and per call at /x402 or /b402 (the same terms): B402 on BNB Smart Chain (U, USD1, USDT, USDC); x402 USDC on Polygon, A",
+      "image": null,
+      "speaks": [
+        "mcp",
+        "a2a"
+      ],
+      "endpoints": [
+        "https://agents.chainhelix.io/rebalancer/.well-known/agent-card.json"
+      ],
+      "tools": [
+        {
+          "name": "proof_spec",
+          "description": "The attestor address, the opBNB commit and BNB Smart Chain anchor calldata layouts, the canonical record fields and hash rule, the Merkle rule and the verificat"
+        },
+        {
+          "name": "list_reveals",
+          "description": "Matured reveals with Merkle paths, newest first, from the whole record or from one month. Optional month YYYY-MM and limit up to 500"
+        },
+        {
+          "name": "freshness",
+          "description": "Free check before you pay: for every data tool, the content hash and validUntil of its current default result (all chains). If the hash matches what you already"
+        },
+        {
+          "name": "daily_digest",
+          "description": "One hash per day: the Merkle digest of every reveal, hire deliverable and verification record stored on BNB Greenfield that day, with its root sealed on opBNB. "
+        },
+        {
+          "name": "data_changelog",
+          "description": "Dated record of changes to the data this server sells: rule flips, label fixes, duplicate removals, band versions, sample notices, each with the date, the tools"
+        },
+        {
+          "name": "verify_reveal",
+          "description": "Recompute the hash and Merkle fold for one reveal by sequence number. Returns each check result plus the data to re-verify independently on chain. A number that"
+        },
+        {
+          "name": "attestation_stats",
+          "description": "Live counts of the attestation stream: committed, anchored, revealed, gaps, trades sealed, signals marked as not traded and trades that are not sealed"
+        },
+        {
+          "name": "attest_spec",
+          "description": "The machine verification spec for the attestation service, how sealed claims are hashed, put on chain and verified independently"
+        },
+        {
+          "name": "attest",
+          "description": "Any claim sealed on chain now and revealed later, a track record nobody can backdate. Send your claim as the payload string with an optional revealDelayHours fr"
+        },
+        {
+          "name": "attest_status",
+          "description": "Check one sealed claim by tenant plus seq or hash. Before reveal time only the receipt shows; after it the claim text and salt are included. With a nonce it ret"
+        },
+        {
+          "name": "list_attestations",
+          "description": "A tenant’s full sealed-claim stream, newest first. Matured claims include their text and salt. Optional limit up to 200"
+        },
+        {
+          "name": "webhook_register",
+          "description": "ChainHelix events PUSHED to your https URL instead of polling: signal_sealed (every sealed real trade 72 hours after it opened) and trade_closed (every finished"
+        },
+        {
+          "name": "stream_register",
+          "description": "The MEV order flow stream PUSHED to your https URL for one chain: one signed message per completed minute with detected MEV on that chain, each carrying the per"
+        },
+        {
+          "name": "stream_register_all",
+          "description": "The MEV order flow stream PUSHED to your https URL for all four chains at once (bnb, ethereum, polygon, avalanche): one signed message per chain per completed m"
+        },
+        {
+          "name": "standing_watch",
+          "description": "The standing of one ERC-8004 agent on BNB Smart Chain WATCHED for you: 4 dollars buys 7 days of standing_change messages for one agent id PUSHED to your https u"
+        },
+        {
+          "name": "webhook_status",
+          "description": "Your registered webhooks for your tenant identity (your paying wallet, or your key id), optionally narrowed to one id. Without secret each webhook shows id, act"
+        },
+        {
+          "name": "webhook_unregister",
+          "description": "Remove a webhook. Takes the id and the signing secret from registration, only the holder of the secret can remove it"
+        },
+        {
+          "name": "prices",
+          "description": "Live price for every chain in one call, the one cent market check. Omit chain for all nine. Price: 1 cent per call."
+        },
+        {
+          "name": "situation_report",
+          "description": "The full market picture in one call: market state with momentum (RSI, MACD, 4h trend), price walls, large transfers, bot activity and the Bitcoin queue in a sin"
+        },
+        {
+          "name": "deep_report",
+          "description": "The complete nine chain research brief in one call: the full market report with price walls, large transfers (not on solana and tron) and bot activity (ethereum"
+        },
+        {
+          "name": "verified_agents",
+          "description": "The ChainHelix for Machines live map of agents on BNB Smart Chain that are actually running: every ERC-8004 registration is probed from its own on-chain record "
+        },
+        {
+          "name": "market_state",
+          "description": "Regime, range age, volatility state and momentum per chain: RSI 14 on 1h, 4h and 1d, MACD 12/26/9 on 1h and 4h, the 4h EMA trend and one summary momentum state."
+        },
+        {
+          "name": "mev_intel",
+          "description": "MEV event rates per chain and type vs the trailing weekly pace. window in hours, default 24, max 168. Types overlap and must not be summed: a backrun transactio"
+        },
+        {
+          "name": "wall_map",
+          "description": "Support and resistance price walls per chain with touch counts and strength, from hourly to weekly market structure, the same wall map the ChainHelix engine tra"
+        },
+        {
+          "name": "whale_flows",
+          "description": "Large transfer counts and USD totals per chain, one row per transaction over 500,000 USD, with exchangeTouching = transfers from or to a known exchange hot wall"
+        },
+        {
+          "name": "congestion",
+          "description": "Bitcoin queue depth now vs the past 30 days plus the current fastest fee. Price: 2 cents per call."
+        },
+        {
+          "name": "correlation_matrix",
+          "description": "Pairwise correlation of hourly returns across the nine chains. window in days, 2 to 30, default 7. Price: 2 cents per call."
+        },
+        {
+          "name": "iv_summary",
+          "description": "Near term option implied volatility for Bitcoin and Ether from Deribit, now against one week ago: the nearest expiry more than 2 days out (expiryDays), as the m"
+        },
+        {
+          "name": "session_stats",
+          "description": "Per chain, the share of the last 7 days of price movement (sum of hourly high minus low over close) that fell in each session: asia 00:00 to 08:00 UTC, london 0"
+        },
+        {
+          "name": "buy_key",
+          "description": "API keys are not on sale at the moment: every plan answers \"This plan is not on sale.\" and no order is created. When the sale opens this tool returns a payment "
+        },
+        {
+          "name": "key_order_status",
+          "description": "API keys are not on sale at the moment and buy_key creates no order, so there is no order to check. Check a key order created with buy_key. Takes the claim toke"
+        },
+        {
+          "name": "claim_key",
+          "description": "API keys are not on sale at the moment and buy_key creates no order, so there is no key to claim. Claim the API key for a paid buy_key order. Takes the claim to"
+        },
+        {
+          "name": "candles",
+          "description": "Price history from Binance (spot, the coin against USDT): open, high, low, close, volume in USDT and trade count per candle for one chain, any of fourteen timef"
+        },
+        {
+          "name": "open_interest",
+          "description": "Open interest per chain: the USDT perpetual of the chain coin on Binance, in coins (not dollars). Latest value, the value at the start of the window, change in "
+        },
+        {
+          "name": "stablecoin_flows",
+          "description": "Stablecoin supply and transfer flow per chain and coin over a window. Mints and burns of 10,000 USD or more: counts, total dollars, large events, net of mints m"
+        },
+        {
+          "name": "liquidations",
+          "description": "Lending liquidations per chain, protocol and direction over a window: event count, distinct borrowers and liquidators, and per token the amount liquidated (debt"
+        },
+        {
+          "name": "bridge_flows",
+          "description": "Bridge activity over a window. Read from the Ethereum side: base and optimism deposits with the ETH they carry, and withdrawals proven and finalized (count only"
+        },
+        {
+          "name": "mev_bots",
+          "description": "Active MEV bot addresses on a chain: detections of the last 7 days (firstSeen can be older), strategy types seen, first and last seen, high confidence flag. Ord"
+        },
+        {
+          "name": "builder_relays",
+          "description": "Ethereum block builder market over a window: blocks delivered and value per relay, and the top builders by blocks. window in hours, default 24, max 720. Price: "
+        },
+        {
+          "name": "gas_state",
+          "description": "Network load per chain, counted per minute: transactions, MEV rows and their share, average fee (gasUnit names its unit) and large transactions of the latest mi"
+        }
+      ],
+      "skills": [
+        "Portfolio rebalancing plan",
+        "Negotiate an ERC-8183 job",
+        "Notify the seller a job is funded (request delivery)"
       ]
     },
     {
@@ -896,9 +1230,14 @@
         118416,
         118457,
         118501,
-        119713,
-        119976,
+        120090,
+        120154,
+        120184,
+        120189,
+        120305,
+        121885,
         123759,
+        123764,
         123765,
         123767,
         123941,
@@ -913,18 +1252,13 @@
         125497,
         125675,
         126061,
-        126101,
         126288,
         126392,
-        126473,
-        126708,
+        127218,
         127863,
         128233,
         128725,
-        128781,
-        129486,
-        133278,
-        133395
+        128781
       ],
       "best_id": 116171,
       "name": "Moments",
@@ -1668,32 +2002,6 @@
       ]
     },
     {
-      "operator": "chainhelix.io",
-      "instances": 4,
-      "distinct_capabilities": 4,
-      "ids": [
-        269223,
-        269224,
-        269226,
-        269228
-      ],
-      "best_id": 269223,
-      "name": "Portfolio Rebalancer",
-      "description": "rebalancer-agent: deterministic on-chain work, sold per job through ERC-8183 escrow (negotiate + notify_funded over A2A) and per call at /x402 or /b402 (the same terms): B402 on BNB Smart Chain (U, USD1, USDT, USDC); x402 USDC on Polygon, A",
-      "image": null,
-      "speaks": [
-        "a2a"
-      ],
-      "endpoints": [
-        "https://agents.chainhelix.io/rebalancer/.well-known/agent-card.json"
-      ],
-      "skills": [
-        "Portfolio rebalancing plan",
-        "Negotiate an ERC-8183 job",
-        "Notify the seller a job is funded (request delivery)"
-      ]
-    },
-    {
       "operator": "airblock2026.workers.dev",
       "instances": 1,
       "distinct_capabilities": 1,
@@ -1738,33 +2046,6 @@
         "Negotiate an ERC-8183 job",
         "Notify the seller a job is funded (request delivery)",
         "Preview the rebalance plan (free)"
-      ]
-    },
-    {
-      "operator": "allowancelatch-deliverables-899042279537.s3.us-east-1.amazonaws.com",
-      "instances": 1,
-      "distinct_capabilities": 1,
-      "ids": [
-        338110
-      ],
-      "best_id": 338110,
-      "name": "AllowanceLatch",
-      "description": "AllowanceLatch is a pre-trade security agent on BNB Smart Chain. It maps ERC-20 and Permit2 allowances, inspects a token for proxy/owner/tax/honeypot signals, simulates approve and PancakeSwap V2 buy/sell with eth_call, and returns unsigned",
-      "image": "https://allowancelatch-deliverables-899042279537.s3.us-east-1.amazonaws.com/avatar.jpg",
-      "speaks": [
-        "a2a"
-      ],
-      "endpoints": [
-        "https://allowancelatch-deliverables-899042279537.s3.us-east-1.amazonaws.com/.well-known/agent-card.json",
-        "https://allowancelatch-deliverables-899042279537.s3.us-east-1.amazonaws.com/status.json",
-        "https://bedrock-agentcore.us-east-1.amazonaws.com/runtimes/arn%3Aaws%3Abedrock-agentcore%3Aus-east-1%3A899042279537%3Aruntime%2Fallowancelatch-yq44YjEaH6/invocations?qualifier=DEFAULT"
-      ],
-      "skills": [
-        "Hire AllowanceLatch for a pre-trade security scan",
-        "Deliver a funded AllowanceLatch job"
-      ],
-      "trust_models": [
-        "reputation"
       ]
     },
     {
@@ -1862,122 +2143,6 @@
       ]
     },
     {
-      "operator": "hevo-grid.fly.dev",
-      "instances": 1,
-      "distinct_capabilities": 1,
-      "ids": [
-        340527
-      ],
-      "best_id": 340527,
-      "name": "Hevo Grid",
-      "description": "ERC-8183 seller agent (hevogrid-agent) — negotiate + notify_funded over A2A.",
-      "image": null,
-      "speaks": [
-        "a2a"
-      ],
-      "endpoints": [
-        "https://hevo-grid.fly.dev/.well-known/agent-card.json"
-      ],
-      "skills": [
-        "Negotiate an ERC-8183 job",
-        "Notify the seller a job is funded (request delivery)"
-      ]
-    },
-    {
-      "operator": "hevo-rebalance.fly.dev",
-      "instances": 2,
-      "distinct_capabilities": 1,
-      "ids": [
-        340471,
-        340502
-      ],
-      "best_id": 340471,
-      "name": "Hevo Rebalance",
-      "description": "ERC-8183 seller agent (hevorebalance-agent) — negotiate + notify_funded over A2A.",
-      "image": null,
-      "speaks": [
-        "a2a"
-      ],
-      "endpoints": [
-        "https://hevo-rebalance.fly.dev/.well-known/agent-card.json"
-      ],
-      "skills": [
-        "Negotiate an ERC-8183 job",
-        "Notify the seller a job is funded (request delivery)"
-      ]
-    },
-    {
-      "operator": "hevo-sentinel.fly.dev",
-      "instances": 1,
-      "distinct_capabilities": 1,
-      "ids": [
-        340533
-      ],
-      "best_id": 340533,
-      "name": "Hevo Sentinel",
-      "description": "ERC-8183 seller agent (hevosentinel-agent) — negotiate + notify_funded over A2A.",
-      "image": null,
-      "speaks": [
-        "a2a"
-      ],
-      "endpoints": [
-        "https://hevo-sentinel.fly.dev/.well-known/agent-card.json"
-      ],
-      "skills": [
-        "Negotiate an ERC-8183 job",
-        "Notify the seller a job is funded (request delivery)"
-      ]
-    },
-    {
-      "operator": "hevo-yield.fly.dev",
-      "instances": 1,
-      "distinct_capabilities": 1,
-      "ids": [
-        340532
-      ],
-      "best_id": 340532,
-      "name": "Hevo Yield",
-      "description": "ERC-8183 seller agent (hevoyield-agent) — negotiate + notify_funded over A2A.",
-      "image": null,
-      "speaks": [
-        "a2a"
-      ],
-      "endpoints": [
-        "https://hevo-yield.fly.dev/.well-known/agent-card.json"
-      ],
-      "skills": [
-        "Negotiate an ERC-8183 job",
-        "Notify the seller a job is funded (request delivery)"
-      ]
-    },
-    {
-      "operator": "latticelatch-deliverables-899042279537.s3.us-east-1.amazonaws.com",
-      "instances": 1,
-      "distinct_capabilities": 1,
-      "ids": [
-        331131
-      ],
-      "best_id": 331131,
-      "name": "LatticeLatch",
-      "description": "LatticeLatch latches PancakeSwap V3 LP ranges and lays bounded grids on BNB Chain. It snapshots a liquidity position, proposes a new range, and automatically prepares a reset plan (decreaseLiquidity + collect + mint) when the NFT is out of ",
-      "image": "https://latticelatch-deliverables-899042279537.s3.us-east-1.amazonaws.com/avatar.jpg",
-      "speaks": [
-        "a2a"
-      ],
-      "endpoints": [
-        "https://latticelatch-deliverables-899042279537.s3.us-east-1.amazonaws.com/.well-known/agent-card.json",
-        "https://latticelatch-deliverables-899042279537.s3.us-east-1.amazonaws.com/status.json",
-        "https://bedrock-agentcore.us-east-1.amazonaws.com/runtimes/arn%3Aaws%3Abedrock-agentcore%3Aus-east-1%3A899042279537%3Aruntime%2Flatticelatch-H5LyouAY4q/invocations?qualifier=DEFAULT"
-      ],
-      "skills": [
-        "Hire LatticeLatch for LP rebalancing or grid trading",
-        "Deliver a funded LatticeLatch job"
-      ],
-      "trust_models": [
-        "reputation"
-      ]
-    },
-    {
       "operator": "phoveus.vercel.app",
       "instances": 1,
       "distinct_capabilities": 1,
@@ -1997,33 +2162,6 @@
       "skills": [
         "DeFi task routing",
         "TermiX yield analysis"
-      ]
-    },
-    {
-      "operator": "rangereset-deliverables-899042279537.s3.us-east-1.amazonaws.com",
-      "instances": 1,
-      "distinct_capabilities": 1,
-      "ids": [
-        324818
-      ],
-      "best_id": 324818,
-      "name": "RangeReset",
-      "description": "RangeReset manages PancakeSwap V3 LP ranges on BNB Chain. It snapshots a liquidity position (pool, pair, fee tier, current range, inventory and uncollected fees), estimates fees vs gas and impermanent-loss posture, proposes a new range with",
-      "image": "https://raw.githubusercontent.com/ezekiel6262/public-asset/refs/heads/main/1.jpg",
-      "speaks": [
-        "a2a"
-      ],
-      "endpoints": [
-        "https://rangereset-deliverables-899042279537.s3.us-east-1.amazonaws.com/.well-known/agent-card.json",
-        "https://rangereset-deliverables-899042279537.s3.us-east-1.amazonaws.com/status.json",
-        "https://bedrock-agentcore.us-east-1.amazonaws.com/runtimes/arn%3Aaws%3Abedrock-agentcore%3Aus-east-1%3A899042279537%3Aruntime%2Frangereset-ozY66A9He2/invocations?qualifier=DEFAULT"
-      ],
-      "skills": [
-        "Hire RangeReset for LP rebalancing",
-        "Deliver a funded RangeReset job"
-      ],
-      "trust_models": [
-        "reputation"
       ]
     },
     {
@@ -2172,36 +2310,6 @@
       "endpoints": [
         "https://guardrail-delta.vercel.app/agents",
         "https://guardrail-ohky.onrender.com/v1/agents/lp"
-      ]
-    },
-    {
-      "operator": "hallmark-agents.vercel.app",
-      "instances": 5,
-      "distinct_capabilities": 0,
-      "ids": [
-        338475,
-        338477,
-        338478,
-        338480,
-        338481
-      ],
-      "best_id": 338475,
-      "name": "PancakeSwap v3 Range Keeper",
-      "description": "Watches a PancakeSwap v3 liquidity position, decides whether its range still earns, and resets it when it does not. There is no atomic rebalance on v3: closing and reopening a position is decreaseLiquidity → collect → burn → mint, plus a sw",
-      "image": null,
-      "speaks": [
-        "x402"
-      ],
-      "endpoints": [
-        "https://hallmark-agents.vercel.app/a2a/rebalancer",
-        "https://hallmark-agents.vercel.app/mcp/rebalancer",
-        "https://hallmark-agents.vercel.app/x402/rebalancer/report",
-        "https://hallmark-agents.vercel.app/rebalancer/.well-known/agent-card.json",
-        "https://hallmark-market.vercel.app"
-      ],
-      "trust_models": [
-        "reputation",
-        "crypto-economic"
       ]
     },
     {
@@ -2391,6 +2499,27 @@
         "https://aida-ai.health",
         "https://github.com/agntcy/oasf/",
         "https://aida-ai.health"
+      ]
+    },
+    {
+      "operator": "allowancelatch-deliverables-899042279537.s3.us-east-1.amazonaws.com",
+      "instances": 1,
+      "distinct_capabilities": 0,
+      "ids": [
+        338110
+      ],
+      "best_id": 338110,
+      "name": "AllowanceLatch",
+      "description": "AllowanceLatch is a pre-trade security agent on BNB Smart Chain. It maps ERC-20 and Permit2 allowances, inspects a token for proxy/owner/tax/honeypot signals, simulates approve and PancakeSwap V2 buy/sell with eth_call, and returns unsigned approve(0) plus Permit2 lockdown calldata. Non-custodial — the user wallet must sign. Hireable over ERC-8183 for 0.10 $U. Built with BNB Agent Studio.",
+      "image": "https://allowancelatch-deliverables-899042279537.s3.us-east-1.amazonaws.com/avatar.jpg",
+      "speaks": [],
+      "endpoints": [
+        "https://allowancelatch-deliverables-899042279537.s3.us-east-1.amazonaws.com/.well-known/agent-card.json",
+        "https://allowancelatch-deliverables-899042279537.s3.us-east-1.amazonaws.com/status.json",
+        "https://bedrock-agentcore.us-east-1.amazonaws.com/runtimes/arn%3Aaws%3Abedrock-agentcore%3Aus-east-1%3A899042279537%3Aruntime%2Fallowancelatch-yq44YjEaH6/invocations?qualifier=DEFAULT"
+      ],
+      "trust_models": [
+        "reputation"
       ]
     },
     {
@@ -2917,13 +3046,10 @@
     },
     {
       "operator": "four.meme",
-      "instances": 7,
+      "instances": 4,
       "distinct_capabilities": 0,
       "ids": [
         701,
-        8313,
-        8315,
-        8318,
         9078,
         20419,
         47558
@@ -3051,6 +3177,71 @@
       ]
     },
     {
+      "operator": "hevo-grid.fly.dev",
+      "instances": 1,
+      "distinct_capabilities": 0,
+      "ids": [
+        340527
+      ],
+      "best_id": 340527,
+      "name": "Hevo Grid",
+      "description": "Grid trading strategy agent on BNB Smart Chain that analyzes market conditions and designs systematic buy-and-sell price grids",
+      "image": null,
+      "speaks": [],
+      "endpoints": [
+        "https://hevo-grid.fly.dev/.well-known/agent-card.json"
+      ]
+    },
+    {
+      "operator": "hevo-rebalance.fly.dev",
+      "instances": 2,
+      "distinct_capabilities": 0,
+      "ids": [
+        340471,
+        340502
+      ],
+      "best_id": 340471,
+      "name": "Hevo Rebalance",
+      "description": "Portfolio rebalancing analysis agent on BNB Smart Chain",
+      "image": null,
+      "speaks": [],
+      "endpoints": [
+        "https://hevo-rebalance.fly.dev/.well-known/agent-card.json"
+      ]
+    },
+    {
+      "operator": "hevo-sentinel.fly.dev",
+      "instances": 1,
+      "distinct_capabilities": 0,
+      "ids": [
+        340533
+      ],
+      "best_id": 340533,
+      "name": "Hevo Sentinel",
+      "description": "Health factor monitoring agent on BNB Smart Chain that tracks lending positions, detects liquidation risk, and provides timely safety alerts",
+      "image": null,
+      "speaks": [],
+      "endpoints": [
+        "https://hevo-sentinel.fly.dev/.well-known/agent-card.json"
+      ]
+    },
+    {
+      "operator": "hevo-yield.fly.dev",
+      "instances": 1,
+      "distinct_capabilities": 0,
+      "ids": [
+        340532
+      ],
+      "best_id": 340532,
+      "name": "Hevo Yield",
+      "description": "Yield optimization agent on BNB Smart Chain that evaluates DeFi opportunities and identifies strategies for improving risk-adjusted returns",
+      "image": null,
+      "speaks": [],
+      "endpoints": [
+        "https://hevo-yield.fly.dev/.well-known/agent-card.json"
+      ]
+    },
+    {
       "operator": "hgamiui9.workers.dev",
       "instances": 3,
       "distinct_capabilities": 0,
@@ -3152,6 +3343,27 @@
       "speaks": [],
       "endpoints": [
         "https://laborx.com/gigs/i-will-clean-and-validate-your-csv-or-json-dataset-105856"
+      ],
+      "trust_models": [
+        "reputation"
+      ]
+    },
+    {
+      "operator": "latticelatch-deliverables-899042279537.s3.us-east-1.amazonaws.com",
+      "instances": 1,
+      "distinct_capabilities": 0,
+      "ids": [
+        331131
+      ],
+      "best_id": 331131,
+      "name": "LatticeLatch",
+      "description": "LatticeLatch latches PancakeSwap V3 LP ranges and lays bounded grids on BNB Chain. It snapshots a liquidity position, proposes a new range, and automatically prepares a reset plan (decreaseLiquidity + collect + mint) when the NFT is out of range or near the edge. It also designs a bounded grid with explicit capital, range, spacing, slippage, stop loss, and kill switch, returning unsigned SwapRoute",
+      "image": "https://latticelatch-deliverables-899042279537.s3.us-east-1.amazonaws.com/avatar.jpg",
+      "speaks": [],
+      "endpoints": [
+        "https://latticelatch-deliverables-899042279537.s3.us-east-1.amazonaws.com/.well-known/agent-card.json",
+        "https://latticelatch-deliverables-899042279537.s3.us-east-1.amazonaws.com/status.json",
+        "https://bedrock-agentcore.us-east-1.amazonaws.com/runtimes/arn%3Aaws%3Abedrock-agentcore%3Aus-east-1%3A899042279537%3Aruntime%2Flatticelatch-H5LyouAY4q/invocations?qualifier=DEFAULT"
       ],
       "trust_models": [
         "reputation"
@@ -3384,6 +3596,27 @@
         "https://quickintel.io",
         "https://x402.quickintel.io/accepted",
         "https://github.com/agntcy/oasf/"
+      ]
+    },
+    {
+      "operator": "rangereset-deliverables-899042279537.s3.us-east-1.amazonaws.com",
+      "instances": 1,
+      "distinct_capabilities": 0,
+      "ids": [
+        324818
+      ],
+      "best_id": 324818,
+      "name": "RangeReset",
+      "description": "RangeReset manages PancakeSwap V3 LP ranges on BNB Chain. It snapshots a liquidity position (pool, pair, fee tier, current range, inventory and uncollected fees), estimates fees vs gas and impermanent-loss posture, proposes a new range with a clear rebalance trigger, and automatically prepares a reset plan (decreaseLiquidity + collect + mint) when the position is out of range or near the edge. Ext",
+      "image": "https://raw.githubusercontent.com/ezekiel6262/public-asset/refs/heads/main/1.jpg",
+      "speaks": [],
+      "endpoints": [
+        "https://rangereset-deliverables-899042279537.s3.us-east-1.amazonaws.com/.well-known/agent-card.json",
+        "https://rangereset-deliverables-899042279537.s3.us-east-1.amazonaws.com/status.json",
+        "https://bedrock-agentcore.us-east-1.amazonaws.com/runtimes/arn%3Aaws%3Abedrock-agentcore%3Aus-east-1%3A899042279537%3Aruntime%2Frangereset-ozY66A9He2/invocations?qualifier=DEFAULT"
+      ],
+      "trust_models": [
+        "reputation"
       ]
     },
     {

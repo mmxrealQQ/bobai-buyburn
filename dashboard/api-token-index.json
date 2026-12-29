@@ -1,47 +1,47 @@
 {
  "what_this_is": "The tokens whose scan has a page of its own a search engine may keep (brainonbnb.com/scanner/<address>): what bsc_token_preflight measured at the block named, at a 100 dollar size. Presence here is about the page having figures worth reading, not a rating of the token. A stop is a fact that ends an automated trade, not a verdict on the people behind it.",
  "rule": "the preflight answered for a pool; a symbol and a name without a link, a handle or an invisible character; not the symbol of an established token on another address; not a name that borrows a company’s (Binance, PancakeSwap, Trust Wallet); 10,000 dollars or more on the pool’s hard side when measured; a pool that is a day old or more; the test sell went through and nothing stops the trade; measured three days ago at most",
- "measured_at": "2026-12-26T10:06:59.698Z",
- "read": 75,
- "count": 13,
+ "measured_at": "2026-12-29T06:06:30.535Z",
+ "read": 133,
+ "count": 22,
  "left_out": {
-  "under 10,000 dollars on the hard side": 13,
-  "the pool is younger than a day": 19,
-  "borrows a company’s name": 7,
-  "carries a stop (said to whoever asks, not published)": 7,
-  "the test sell did not run or did not go through": 15,
-  "the name carries a number to call": 1
+  "the pool is younger than a day": 27,
+  "under 10,000 dollars on the hard side": 38,
+  "the name carries a number to call": 2,
+  "borrows a company’s name": 12,
+  "the test sell did not run or did not go through": 24,
+  "carries a stop (said to whoever asks, not published)": 8
  },
  "tokens": [
   {
-   "a": "0x47a8902f77659fee49758f8ae0fd49ba6066a560",
-   "s": "富贵羊",
-   "n": "富贵羊",
-   "at": "2026-12-26T10:13:37.290Z",
-   "block": 141582366,
+   "a": "0x2e57bb92d3b6689a754dc7e60d422e0904058755",
+   "s": "SLIK",
+   "n": "slikai",
+   "at": "2026-12-29T06:14:02.830Z",
+   "block": 142125882,
    "size": 100,
    "gate": "weigh",
-   "price": 8.25193e-7,
+   "price": 0.00308354,
    "sellable": true,
-   "keep": 98.48,
-   "cost": 1.52,
+   "keep": 99.41,
+   "cost": 0.59,
    "buy_tax": 0,
    "sell_tax": 0,
    "buy_src": "measured from executed trades on-chain",
    "sell_src": "measured from executed trades on-chain",
    "route": "V2 0.25%",
    "venue": "PancakeSwap",
-   "pool": "0x32cc6bc8a6c339273b1a60edb169634dbb332237",
-   "hard": 19147,
-   "one_buy": 96,
-   "mcap": 742673,
+   "pool": "0xfa308a72b12817cf5bc709ff1d804e937a90c97a",
+   "hard": 219274,
+   "one_buy": 1095,
+   "mcap": 3083537,
    "lp_read": "partial",
    "lp_burned": 0,
    "lp_locked": 0,
-   "lp_wallet": 99.315,
+   "lp_wallet": 100,
    "control": true,
-   "owner": "eoa",
-   "owner_note": "The owner is a plain wallet: one private key.",
+   "owner": "",
+   "owner_note": "Neither owner() nor getOwner() answers: no owner function of the usual name (powers held another way are not seen here).",
    "proxy": false,
    "mint": false,
    "levers": {
@@ -50,120 +50,52 @@
     "seize": [],
     "fee": []
    },
-   "age_h": 31.37,
+   "age_h": 24.8,
    "stop": [],
    "caution": [
-    {
-     "code": "size_moves_price",
-     "short": "$100 is more than the $96 that moves this pool’s price by 1%: you are the market at this size."
-    },
     {
      "code": "lp_pullable",
-     "short": "The token’s creator holds 99.32% of the LP and can withdraw that share of the liquidity"
+     "short": "The token’s creator holds 100% of the LP and can withdraw all of the liquidity"
     },
     {
-     "code": "holders_concentrated",
-     "short": "Selling the largest wallet's holding at once would take about 71.7% of the hard side of every pool found for it."
+     "code": "holders_unknown",
+     "short": "Who holds this token could not be read: GoPlus lists no holders for this token yet"
     },
     {
-     "code": "contract_flags",
-     "short": "GoPlus reads these as true: is_mintable, is_blacklisted, trading_cooldown."
+     "code": "source_not_verified",
+     "short": "The contract source is not verified, so nobody has read what it can do."
     }
    ]
   },
   {
-   "a": "0xdb6b9957fff72f6d0602fb93d162fa02014e3333",
-   "s": "慈善羊",
-   "n": "慈善羊",
-   "at": "2026-12-26T10:13:44.328Z",
-   "block": 141582383,
+   "a": "0x88f7f13da4e87b238d87386891bfcf246ca9d465",
+   "s": "529摇",
+   "n": "羊羊女团",
+   "at": "2026-12-29T06:14:10.045Z",
+   "block": 142125898,
    "size": 100,
    "gate": "weigh",
-   "price": 0.586477,
+   "price": 0.00000517848,
    "sellable": true,
-   "keep": 91.12,
-   "cost": 8.88,
-   "buy_tax": 3.5,
-   "sell_tax": 3.5,
-   "buy_src": "measured from executed trades on-chain",
-   "sell_src": "measured from executed trades on-chain",
-   "route": "V2 0.25%",
-   "venue": "PancakeSwap",
-   "pool": "0xc9fa8a424a545a6a416168b1e16b32d846ea10d8",
-   "hard": 11401,
-   "one_buy": 57,
-   "mcap": 770935,
-   "lp_read": "partial",
-   "lp_burned": 0,
-   "lp_locked": 99.4183,
-   "lp_wallet": 0.3199,
-   "control": true,
-   "owner": "renounced",
-   "owner_note": "The owner is the zero or dead address: ownership was given up.",
-   "proxy": false,
-   "mint": false,
-   "levers": {
-    "pause": [
-     "openTrading()"
-    ],
-    "blacklist": [],
-    "seize": [],
-    "fee": []
-   },
-   "age_h": 31.61,
-   "stop": [],
-   "caution": [
-    {
-     "code": "tax_can_change",
-     "short": "The contract lets its owner change the transfer tax: the figure measured now is not a promise."
-    },
-    {
-     "code": "size_moves_price",
-     "short": "$100 is more than the $57 that moves this pool’s price by 1%: you are the market at this size."
-    },
-    {
-     "code": "top_holder_selling",
-     "short": "A top holder sold into this pool in the last 59 minutes: 0x69978258abe455208f7adbd94a59019fe2b95d93 sold 35.4% of…"
-    },
-    {
-     "code": "holders_concentrated",
-     "short": "Selling the largest wallet's holding at once would take about 98.1% of the hard side of every pool found for it."
-    },
-    {
-     "code": "contract_flags",
-     "short": "GoPlus reads these as true: transfer_pausable, slippage_modifiable."
-    }
-   ]
-  },
-  {
-   "a": "0xf6e1452d1b37329af486754091c28c1a42d97777",
-   "s": "女兒",
-   "n": "Daughter",
-   "at": "2026-12-26T10:13:57.929Z",
-   "block": 141582414,
-   "size": 100,
-   "gate": "no_known_stop",
-   "price": 0.000240399,
-   "sellable": true,
-   "keep": 99.19,
-   "cost": 0.81,
+   "keep": 99.43,
+   "cost": 0.57,
    "buy_tax": 0,
    "sell_tax": 0,
    "buy_src": "measured from executed trades on-chain",
    "sell_src": "measured from executed trades on-chain",
    "route": "V2 0.25%",
    "venue": "PancakeSwap",
-   "pool": "0x34b2b89363a61fcecf41e65c553693737ce97386",
-   "hard": 65505,
-   "one_buy": 327,
-   "mcap": 240399,
+   "pool": "0xd0b3125cbfd879cfecc4ad6de089f068e428eb4d",
+   "hard": 292225,
+   "one_buy": 1459,
+   "mcap": 5178472,
    "lp_read": "partial",
    "lp_burned": 0,
-   "lp_locked": 100,
-   "lp_wallet": 0,
+   "lp_locked": 0,
+   "lp_wallet": 100,
    "control": true,
-   "owner": "renounced",
-   "owner_note": "The owner is the zero or dead address: ownership was given up.",
+   "owner": "",
+   "owner_note": "Neither owner() nor getOwner() answers: no owner function of the usual name (powers held another way are not seen here).",
    "proxy": false,
    "mint": false,
    "levers": {
@@ -172,32 +104,45 @@
     "seize": [],
     "fee": []
    },
-   "age_h": 38.26,
+   "age_h": 24.99,
    "stop": [],
-   "caution": []
+   "caution": [
+    {
+     "code": "lp_pullable",
+     "short": "The token’s creator holds 100% of the LP and can withdraw all of the liquidity"
+    },
+    {
+     "code": "holders_unknown",
+     "short": "Who holds this token could not be read: GoPlus lists no holders for this token yet"
+    },
+    {
+     "code": "source_not_verified",
+     "short": "The contract source is not verified, so nobody has read what it can do."
+    }
+   ]
   },
   {
-   "a": "0x2184c48956cb2cb568d8ffc2329c4718faeab1ed",
-   "s": "DONOR",
-   "n": "Donor",
-   "at": "2026-12-26T10:14:02.643Z",
-   "block": 141582425,
+   "a": "0xd92bb4f23b25924c5d2ec74afeaed90e370b0091",
+   "s": "羊羊得亿",
+   "n": "羊羊得亿",
+   "at": "2026-12-29T06:14:18.061Z",
+   "block": 142125914,
    "size": 100,
    "gate": "weigh",
-   "price": 0.00000320862,
+   "price": 8.84594e-7,
    "sellable": true,
-   "keep": 99.06,
-   "cost": 0.94,
+   "keep": 98.7,
+   "cost": 1.3,
    "buy_tax": 0,
    "sell_tax": 0,
    "buy_src": "measured from executed trades on-chain",
-   "sell_src": "measured from executed trades on-chain",
+   "sell_src": "simulated on-chain at this block from a fresh address",
    "route": "V2 0.25%",
    "venue": "PancakeSwap",
-   "pool": "0xcd3ffbb8fa639334b9108af7b6ae0768b9dd146f",
-   "hard": 45248,
-   "one_buy": 226,
-   "mcap": 3208622,
+   "pool": "0xe13a1bbc8b7fa5e32ad0fcedb9c43d62dfe74f36",
+   "hard": 24547,
+   "one_buy": 123,
+   "mcap": 884594,
    "lp_read": "partial",
    "lp_burned": 0,
    "lp_locked": 0,
@@ -213,7 +158,7 @@
     "seize": [],
     "fee": []
    },
-   "age_h": 41.09,
+   "age_h": 28.78,
    "stop": [],
    "caution": [
     {
@@ -222,7 +167,7 @@
     },
     {
      "code": "holders_concentrated",
-     "short": "Selling the largest wallet's holding at once would take about 98.3% of the hard side of every pool found for it."
+     "short": "Selling the largest wallet's holding at once would take about 96.5% of the hard side of every pool found for it."
     },
     {
      "code": "contract_flags",
@@ -231,31 +176,31 @@
    ]
   },
   {
-   "a": "0xfa135311b7124c58e443bad86f4453de0acf12d3",
-   "s": "善绵绵",
-   "n": "善绵绵",
-   "at": "2026-12-26T10:14:08.695Z",
-   "block": 141582436,
+   "a": "0x0fa1f0e2a505dd0860f86ea12e96e4f08c7032f1",
+   "s": "龙头",
+   "n": "龙头",
+   "at": "2026-12-29T06:14:25.369Z",
+   "block": 142125931,
    "size": 100,
    "gate": "weigh",
-   "price": 0.00000210469,
+   "price": 0.00000224356,
    "sellable": true,
-   "keep": 98.86,
-   "cost": 1.14,
+   "keep": 98.95,
+   "cost": 1.05,
    "buy_tax": 0,
    "sell_tax": 0,
    "buy_src": "measured from executed trades on-chain",
    "sell_src": "measured from executed trades on-chain",
    "route": "V2 0.25%",
    "venue": "PancakeSwap",
-   "pool": "0x3a7fd6dfb868893c9ae57f413b3d240deac9ca46",
-   "hard": 30598,
-   "one_buy": 153,
-   "mcap": 1894217,
+   "pool": "0x61819a5346c7d640aea7f665067809e36b8bb720",
+   "hard": 35985,
+   "one_buy": 180,
+   "mcap": 2243558,
    "lp_read": "partial",
    "lp_burned": 0,
    "lp_locked": 0,
-   "lp_wallet": 99.1553,
+   "lp_wallet": 100,
    "control": true,
    "owner": "eoa",
    "owner_note": "The owner is a plain wallet: one private key.",
@@ -267,16 +212,116 @@
     "seize": [],
     "fee": []
    },
-   "age_h": 41.81,
+   "age_h": 29.83,
    "stop": [],
    "caution": [
     {
      "code": "lp_pullable",
-     "short": "The token’s creator holds 99.16% of the LP and can withdraw that share of the liquidity"
+     "short": "The token’s creator holds 100% of the LP and can withdraw all of the liquidity"
     },
     {
      "code": "holders_concentrated",
-     "short": "Selling the largest wallet's holding at once would take about 79.3% of the hard side of every pool found for it."
+     "short": "Selling the largest wallet's holding at once would take about 98.1% of the hard side of every pool found for it."
+    },
+    {
+     "code": "contract_flags",
+     "short": "GoPlus reads these as true: is_blacklisted."
+    }
+   ]
+  },
+  {
+   "a": "0xb90a13d1c564e27e692f7688096f017a0d817777",
+   "s": "POPCZ",
+   "n": "POPCZ",
+   "at": "2026-12-29T06:14:32.739Z",
+   "block": 142125948,
+   "size": 100,
+   "gate": "weigh",
+   "price": 0.000797863,
+   "sellable": true,
+   "keep": 99.33,
+   "cost": 0.67,
+   "buy_tax": 0,
+   "sell_tax": 0,
+   "buy_src": "measured from executed trades on-chain",
+   "sell_src": "measured from executed trades on-chain",
+   "route": "V2 0.25%",
+   "venue": "PancakeSwap",
+   "pool": "0x15e4d626aeac695c853174ae71113dc6a3e1d682",
+   "hard": 113982,
+   "one_buy": 569,
+   "mcap": 797863,
+   "lp_read": "partial",
+   "lp_burned": 0,
+   "lp_locked": 100,
+   "lp_wallet": 0,
+   "control": true,
+   "owner": "renounced",
+   "owner_note": "The owner is the zero or dead address: ownership was given up.",
+   "proxy": false,
+   "mint": false,
+   "levers": {
+    "pause": [],
+    "blacklist": [],
+    "seize": [],
+    "fee": []
+   },
+   "age_h": 33.76,
+   "stop": [],
+   "caution": [
+    {
+     "code": "holders_concentrated",
+     "short": "Selling the largest wallet's holding at once would take about 25.5% of the hard side of every pool found for it."
+    }
+   ]
+  },
+  {
+   "a": "0x2ab2a7cf5841c1666acd5a2bd8cfb39598cad7d2",
+   "s": "星舰",
+   "n": "星舰",
+   "at": "2026-12-29T06:14:40.048Z",
+   "block": 142125963,
+   "size": 100,
+   "gate": "weigh",
+   "price": 0.00000202235,
+   "sellable": true,
+   "keep": 98.84,
+   "cost": 1.16,
+   "buy_tax": 0,
+   "sell_tax": 0,
+   "buy_src": "measured from executed trades on-chain",
+   "sell_src": "measured from executed trades on-chain",
+   "route": "V2 0.25%",
+   "venue": "PancakeSwap",
+   "pool": "0xce84a4a7567337959de224de56d563868d61d3a2",
+   "hard": 29946,
+   "one_buy": 150,
+   "mcap": 1820113,
+   "lp_read": "partial",
+   "lp_burned": 0,
+   "lp_locked": 0,
+   "lp_wallet": 100,
+   "control": true,
+   "owner": "eoa",
+   "owner_note": "The owner is a plain wallet: one private key.",
+   "proxy": false,
+   "mint": false,
+   "levers": {
+    "pause": [],
+    "blacklist": [],
+    "seize": [],
+    "fee": []
+   },
+   "age_h": 37.75,
+   "stop": [],
+   "caution": [
+    {
+     "code": "lp_pullable",
+     "short": "The token’s creator holds 100% of the LP and can withdraw all of the liquidity"
+    },
+    {
+     "code": "holders_concentrated",
+     "short": "Selling the largest wallet's holding at once would take about 86.6% of the hard side of every pool found for it."
     },
     {
      "code": "contract_flags",
@@ -285,27 +330,447 @@
    ]
   },
   {
-   "a": "0xa5d048335b40143a7754caf4545d8bf6baca3333",
-   "s": "比特人生",
-   "n": "比特人生",
-   "at": "2026-12-26T10:18:08.393Z",
-   "block": 141582966,
+   "a": "0x8123a66c7b87a7822f2c28cd2c4dacf196407e06",
+   "s": "BPQ",
+   "n": "BPQ",
+   "at": "2026-12-29T06:14:46.786Z",
+   "block": 142125981,
    "size": 100,
    "gate": "weigh",
-   "price": 0.478616,
+   "price": 0.00102081,
    "sellable": true,
-   "keep": 94.47,
-   "cost": 5.53,
-   "buy_tax": 1.5,
-   "sell_tax": 3,
-   "buy_src": "measured from executed trades on-chain",
+   "keep": 97.58,
+   "cost": 2.42,
+   "buy_tax": 0,
+   "sell_tax": 0,
+   "buy_src": "simulated on-chain at this block from a fresh address",
    "sell_src": "simulated on-chain at this block from a fresh address",
    "route": "V2 0.25%",
    "venue": "PancakeSwap",
+   "pool": "0x63b78bc7f4b73a117f1cdf40e5aa8c70354c3eeb",
+   "hard": 10118,
+   "one_buy": 51,
+   "mcap": 214370,
+   "lp_read": "partial",
+   "lp_burned": 0,
+   "lp_locked": 0,
+   "lp_wallet": 0,
+   "control": true,
+   "owner": "",
+   "owner_note": "Neither owner() nor getOwner() answers: no owner function of the usual name (powers held another way are not seen here).",
+   "proxy": false,
+   "mint": false,
+   "levers": {
+    "pause": [],
+    "blacklist": [],
+    "seize": [],
+    "fee": []
+   },
+   "age_h": 40.03,
+   "stop": [],
+   "caution": [
+    {
+     "code": "size_moves_price",
+     "short": "$100 is more than the $51 that moves this pool’s price by 1%: you are the market at this size."
+    },
+    {
+     "code": "lp_withdrawable",
+     "short": "Only 0% of the LP is burned and the pool holds 10118 on its hard side: whoever holds the rest of the LP can take the…"
+    },
+    {
+     "code": "holders_concentrated",
+     "short": "Selling the largest wallet's holding at once would take about 95.3% of the hard side of every pool found for it."
+    }
+   ]
+  },
+  {
+   "a": "0x24370adf0326a4261c92a3d2c173fa9062d8ffff",
+   "s": "善美祥",
+   "n": "央视春晚吉祥物三羊开泰",
+   "at": "2026-12-29T06:14:53.946Z",
+   "block": 142125995,
+   "size": 100,
+   "gate": "weigh",
+   "price": 0.000329902,
+   "sellable": true,
+   "keep": 92.84,
+   "cost": 7.16,
+   "buy_tax": 3,
+   "sell_tax": 3,
+   "buy_src": "measured from executed trades on-chain",
+   "sell_src": "measured from executed trades on-chain",
+   "route": "V2 0.25%",
+   "venue": "PancakeSwap",
+   "pool": "0xeaff30f854562624efadfb5340858e66aa914c9f",
+   "hard": 23159,
+   "one_buy": 116,
+   "mcap": 223552,
+   "lp_read": "partial",
+   "lp_burned": 100,
+   "lp_locked": 0,
+   "lp_wallet": 0,
+   "control": true,
+   "owner": "renounced",
+   "owner_note": "The owner is the zero or dead address: ownership was given up.",
+   "proxy": false,
+   "mint": false,
+   "levers": {
+    "pause": [],
+    "blacklist": [],
+    "seize": [],
+    "fee": []
+   },
+   "age_h": 41.53,
+   "stop": [],
+   "caution": [
+    {
+     "code": "holders_concentrated",
+     "short": "Selling the largest wallet's holding at once would take about 83.5% of the hard side of every pool found for it."
+    }
+   ]
+  },
+  {
+   "a": "0x128c4773a082f850b6dc6fe966ecac54ec9b87f1",
+   "s": "ElonMusk",
+   "n": "Digital Super",
+   "at": "2026-12-29T06:15:38.599Z",
+   "block": 142126094,
+   "size": 100,
+   "gate": "weigh",
+   "price": 5.52774e-7,
+   "sellable": true,
+   "keep": 99.32,
+   "cost": 0.68,
+   "buy_tax": 0,
+   "sell_tax": 0,
+   "buy_src": "measured from executed trades on-chain",
+   "sell_src": "measured from executed trades on-chain",
+   "route": "V2 0.25%",
+   "venue": "PancakeSwap",
+   "pool": "0xe2706b779806ad25bae84b228f9d440a9ddcb3f1",
+   "hard": 107362,
+   "one_buy": 536,
+   "mcap": 552774,
+   "lp_read": "partial",
+   "lp_burned": 0,
+   "lp_locked": 0,
+   "lp_wallet": 99.4232,
+   "control": true,
+   "owner": "renounced",
+   "owner_note": "The owner is the zero or dead address: ownership was given up.",
+   "proxy": false,
+   "mint": false,
+   "levers": {
+    "pause": [],
+    "blacklist": [],
+    "seize": [],
+    "fee": []
+   },
+   "age_h": 42.32,
+   "stop": [],
+   "caution": [
+    {
+     "code": "lp_pullable",
+     "short": "The token’s creator holds 99.42% of the LP and can withdraw that share of the liquidity"
+    },
+    {
+     "code": "holders_concentrated",
+     "short": "Selling the largest wallet's holding at once would take about 28.3% of the hard side of every pool found for it."
+    },
+    {
+     "code": "source_not_verified",
+     "short": "The contract source is not verified, so nobody has read what it can do."
+    }
+   ]
+  },
+  {
+   "a": "0xf7da7660a986dbf3d002fadd1e5a6250c7337777",
+   "s": "羊羊羊",
+   "n": "羊羊羊",
+   "at": "2026-12-29T06:17:59.643Z",
+   "block": 142126407,
+   "size": 100,
+   "gate": "weigh",
+   "price": 0.0011216,
+   "sellable": true,
+   "keep": 92.68,
+   "cost": 7.32,
+   "buy_tax": 3.14,
+   "sell_tax": 3.16,
+   "buy_src": "simulated on-chain at this block from a fresh address",
+   "sell_src": "simulated on-chain at this block from a fresh address",
+   "route": "V2 0.25%",
+   "venue": "PancakeSwap",
+   "pool": "0x919999d37b29daab412541a92dba537c42d36011",
+   "hard": 27603,
+   "one_buy": 138,
+   "mcap": 1121604,
+   "lp_read": "partial",
+   "lp_burned": 0,
+   "lp_locked": 82.7632,
+   "lp_wallet": 0,
+   "control": true,
+   "owner": "renounced",
+   "owner_note": "The owner is the zero or dead address: ownership was given up.",
+   "proxy": false,
+   "mint": false,
+   "levers": {
+    "pause": [],
+    "blacklist": [],
+    "seize": [],
+    "fee": []
+   },
+   "age_h": 49.34,
+   "stop": [],
+   "caution": [
+    {
+     "code": "tax_can_change",
+     "short": "The contract lets its owner change the transfer tax: the figure measured now is not a promise."
+    },
+    {
+     "code": "holders_concentrated",
+     "short": "Selling the largest wallet's holding at once would take about 97.5% of the hard side of every pool found for it."
+    },
+    {
+     "code": "contract_flags",
+     "short": "GoPlus reads these as true: transfer_pausable, is_blacklisted, slippage_modifiable, is_anti_whale,…"
+    }
+   ]
+  },
+  {
+   "a": "0x9698fdddfca55d33fd93a20110b2b063f8565062",
+   "s": "安娜",
+   "n": "安娜",
+   "at": "2026-12-29T06:18:51.938Z",
+   "block": 142126525,
+   "size": 100,
+   "gate": "weigh",
+   "price": 0.0000053332,
+   "sellable": true,
+   "keep": 99.1,
+   "cost": 0.9,
+   "buy_tax": 0,
+   "sell_tax": 0,
+   "buy_src": "measured from executed trades on-chain",
+   "sell_src": "measured from executed trades on-chain",
+   "route": "V2 0.25%",
+   "venue": "PancakeSwap",
+   "pool": "0x576a44538753dddcd74ff2f67e5a7ff93f14b2ca",
+   "hard": 48750,
+   "one_buy": 243,
+   "mcap": 4799879,
+   "lp_read": "partial",
+   "lp_burned": 0,
+   "lp_locked": 0,
+   "lp_wallet": 100,
+   "control": true,
+   "owner": "eoa",
+   "owner_note": "The owner is a plain wallet: one private key.",
+   "proxy": false,
+   "mint": false,
+   "levers": {
+    "pause": [],
+    "blacklist": [],
+    "seize": [],
+    "fee": []
+   },
+   "age_h": 60.6,
+   "stop": [],
+   "caution": [
+    {
+     "code": "lp_pullable",
+     "short": "The token’s creator holds 100% of the LP and can withdraw all of the liquidity"
+    },
+    {
+     "code": "holders_concentrated",
+     "short": "Selling the largest wallet's holding at once would take about 87.5% of the hard side of every pool found for it."
+    },
+    {
+     "code": "contract_flags",
+     "short": "GoPlus reads these as true: is_mintable, is_blacklisted, trading_cooldown."
+    }
+   ]
+  },
+  {
+   "a": "0x93045c99218fbb242584c75d07e369f047709064",
+   "s": "LWT",
+   "n": "LF Wallet",
+   "at": "2026-12-29T06:24:46.589Z",
+   "block": 142127278,
+   "size": 100,
+   "gate": "weigh",
+   "price": 0.0000144126,
+   "sellable": true,
+   "keep": 99.33,
+   "cost": 0.67,
+   "buy_tax": 0,
+   "sell_tax": 0,
+   "buy_src": "measured from executed trades on-chain",
+   "sell_src": "measured from executed trades on-chain",
+   "route": "V2 0.25%",
+   "venue": "PancakeSwap",
+   "pool": "0x63cad74f8549ec9968a4fbf7047ebcb426700d5c",
+   "hard": 117992,
+   "one_buy": 589,
+   "mcap": 1441226,
+   "lp_read": "partial",
+   "lp_burned": 0,
+   "lp_locked": 0,
+   "lp_wallet": 100,
+   "control": true,
+   "owner": "",
+   "owner_note": "Neither owner() nor getOwner() answers: no owner function of the usual name (powers held another way are not seen here).",
+   "proxy": false,
+   "mint": false,
+   "levers": {
+    "pause": [],
+    "blacklist": [],
+    "seize": [],
+    "fee": []
+   },
+   "age_h": 89.64,
+   "stop": [],
+   "caution": [
+    {
+     "code": "lp_pullable",
+     "short": "The token’s creator holds 100% of the LP and can withdraw all of the liquidity"
+    },
+    {
+     "code": "holders_concentrated",
+     "short": "Selling the largest wallet's holding at once would take about 37.5% of the hard side of every pool found for it."
+    },
+    {
+     "code": "source_not_verified",
+     "short": "The contract source is not verified, so nobody has read what it can do."
+    }
+   ]
+  },
+  {
+   "a": "0x47a8902f77659fee49758f8ae0fd49ba6066a560",
+   "s": "富贵羊",
+   "n": "富贵羊",
+   "at": "2026-12-29T06:26:38.196Z",
+   "block": 142127525,
+   "size": 100,
+   "gate": "weigh",
+   "price": 0.00000836904,
+   "sellable": true,
+   "keep": 99.18,
+   "cost": 0.82,
+   "buy_tax": 0,
+   "sell_tax": 0,
+   "buy_src": "measured from executed trades on-chain",
+   "sell_src": "measured from executed trades on-chain",
+   "route": "V2 0.25%",
+   "venue": "PancakeSwap",
+   "pool": "0x32cc6bc8a6c339273b1a60edb169634dbb332237",
+   "hard": 61912,
+   "one_buy": 309,
+   "mcap": 7532138,
+   "lp_read": "partial",
+   "lp_burned": 0,
+   "lp_locked": 0,
+   "lp_wallet": 99.315,
+   "control": true,
+   "owner": "eoa",
+   "owner_note": "The owner is a plain wallet: one private key.",
+   "proxy": false,
+   "mint": false,
+   "levers": {
+    "pause": [],
+    "blacklist": [],
+    "seize": [],
+    "fee": []
+   },
+   "age_h": 99.54,
+   "stop": [],
+   "caution": [
+    {
+     "code": "lp_pullable",
+     "short": "The token’s creator holds 99.32% of the LP and can withdraw that share of the liquidity"
+    },
+    {
+     "code": "holders_concentrated",
+     "short": "Selling the largest wallet's holding at once would take about 88.8% of the hard side of every pool found for it."
+    },
+    {
+     "code": "contract_flags",
+     "short": "GoPlus reads these as true: is_mintable, is_blacklisted, trading_cooldown."
+    }
+   ]
+  },
+  {
+   "a": "0x9217b151d0ceafccbebd63c3ce9b8432464c7bd6",
+   "s": "AID",
+   "n": "AIDAO",
+   "at": "2026-12-29T06:30:56.816Z",
+   "block": 142128098,
+   "size": 100,
+   "gate": "weigh",
+   "price": 0.00385462,
+   "sellable": true,
+   "keep": 98.8,
+   "cost": 1.2,
+   "buy_tax": 0,
+   "sell_tax": 0,
+   "buy_src": "measured from executed trades on-chain",
+   "sell_src": "measured from executed trades on-chain",
+   "route": "V2 0.25%",
+   "venue": "PancakeSwap",
+   "pool": "0x318354da334ffa30a6f94879202c5411818113c6",
+   "hard": 28041,
+   "one_buy": 140,
+   "mcap": 17337510,
+   "lp_read": "partial",
+   "lp_burned": 0,
+   "lp_locked": 0,
+   "lp_wallet": 0,
+   "control": true,
+   "owner": "contract",
+   "owner_note": "The owner is a contract (a multisig, a timelock or anything else — not read further).",
+   "proxy": false,
+   "mint": false,
+   "levers": {
+    "pause": [],
+    "blacklist": [],
+    "seize": [],
+    "fee": []
+   },
+   "age_h": 120.96,
+   "stop": [],
+   "caution": [
+    {
+     "code": "holders_concentrated",
+     "short": "Selling the largest wallet's holding at once would take about 99.8% of the hard side of every pool found for it."
+    },
+    {
+     "code": "source_not_verified",
+     "short": "The contract source is not verified, so nobody has read what it can do."
+    }
+   ]
+  },
+  {
+   "a": "0xa5d048335b40143a7754caf4545d8bf6baca3333",
+   "s": "比特人生",
+   "n": "比特人生",
+   "at": "2026-12-29T06:31:24.723Z",
+   "block": 142128161,
+   "size": 100,
+   "gate": "weigh",
+   "price": 0.447485,
+   "sellable": true,
+   "keep": 98.84,
+   "cost": 1.16,
+   "buy_tax": 0,
+   "sell_tax": 0,
+   "buy_src": "measured from executed trades on-chain",
+   "sell_src": "measured from executed trades on-chain",
+   "route": "V2 0.25%",
+   "venue": "PancakeSwap",
    "pool": "0xc05b1f4f4e836351c22b8f7401f66cb33b058922",
-   "hard": 30842,
-   "one_buy": 154,
-   "mcap": 406589,
+   "hard": 29899,
+   "one_buy": 149,
+   "mcap": 380022,
    "lp_read": "partial",
    "lp_burned": 0,
    "lp_locked": 100,
@@ -323,16 +788,12 @@
     "seize": [],
     "fee": []
    },
-   "age_h": 75.41,
+   "age_h": 143.61,
    "stop": [],
    "caution": [
     {
-     "code": "tax_can_change",
-     "short": "The contract lets its owner change the transfer tax: the figure measured now is not a promise."
-    },
-    {
      "code": "holders_concentrated",
-     "short": "Selling the largest wallet's holding at once would take about 75.6% of the hard side of every pool found for it."
+     "short": "Selling the largest wallet's holding at once would take about 73.8% of the hard side of every pool found for it."
     },
     {
      "code": "contract_flags",
@@ -344,14 +805,14 @@
    "a": "0xada56693c333c9bde411c48fc796ccd7a9b96cf2",
    "s": "TMS",
    "n": "TMS",
-   "at": "2026-12-26T10:18:45.563Z",
-   "block": 141583053,
+   "at": "2026-12-29T06:32:07.703Z",
+   "block": 142128258,
    "size": 100,
    "gate": "weigh",
-   "price": 0.277028,
+   "price": 0.226245,
    "sellable": true,
-   "keep": 94.38,
-   "cost": 5.62,
+   "keep": 94.37,
+   "cost": 5.63,
    "buy_tax": 0,
    "sell_tax": 5,
    "buy_src": "simulated on-chain at this block from a fresh address",
@@ -359,9 +820,9 @@
    "route": "V2 0.25%",
    "venue": "PancakeSwap",
    "pool": "0x5f11c02b74d080d1f7756edb0f76f995b47e1572",
-   "hard": 129235,
-   "one_buy": 645,
-   "mcap": 2770284,
+   "hard": 116810,
+   "one_buy": 583,
+   "mcap": 2262449,
    "lp_read": "partial",
    "lp_burned": 0,
    "lp_locked": 0,
@@ -379,7 +840,7 @@
     "seize": [],
     "fee": []
    },
-   "age_h": 91.37,
+   "age_h": 159.57,
    "stop": [],
    "caution": [
     {
@@ -404,24 +865,24 @@
    "a": "0xca2cc21c402e0f3733290dfa00e34991c01cfc76",
    "s": "AQP",
    "n": "AQP",
-   "at": "2026-12-26T10:20:24.062Z",
-   "block": 141583271,
+   "at": "2026-12-29T06:33:52.786Z",
+   "block": 142128491,
    "size": 100,
    "gate": "weigh",
-   "price": 4.11872e-10,
+   "price": 3.10117e-10,
    "sellable": true,
-   "keep": 94.14,
-   "cost": 5.86,
+   "keep": 95.83,
+   "cost": 4.17,
    "buy_tax": 2,
-   "sell_tax": 2,
-   "buy_src": "measured from executed trades on-chain",
+   "sell_tax": 0,
+   "buy_src": "simulated on-chain at this block from a fresh address",
    "sell_src": "measured from executed trades on-chain",
    "route": "V2 0.25%",
    "venue": "PancakeSwap",
    "pool": "0xb6b9e77ff820830eac7a2ef92bd6cb97678ea3cb",
-   "hard": 12913,
-   "one_buy": 64,
-   "mcap": 41187,
+   "hard": 11223,
+   "one_buy": 56,
+   "mcap": 31012,
    "lp_read": "partial",
    "lp_burned": 100,
    "lp_locked": 0,
@@ -439,16 +900,16 @@
     "seize": [],
     "fee": []
    },
-   "age_h": 97.24,
+   "age_h": 165.44,
    "stop": [],
    "caution": [
     {
      "code": "size_moves_price",
-     "short": "$100 is more than the $64 that moves this pool’s price by 1%: you are the market at this size."
+     "short": "$100 is more than the $56 that moves this pool’s price by 1%: you are the market at this size."
     },
     {
      "code": "holders_concentrated",
-     "short": "Selling the largest wallet's holding at once would take about 62.4% of the hard side of every pool found for it."
+     "short": "Selling the largest wallet's holding at once would take about 60.7% of the hard side of every pool found for it."
     },
     {
      "code": "contract_flags",
@@ -460,11 +921,11 @@
    "a": "0xa9e2cce103b171a9fe0f10f7c5ca307368071301",
    "s": "TCGV",
    "n": "TCG-VAULT Token",
-   "at": "2026-12-26T10:22:18.387Z",
-   "block": 141583526,
+   "at": "2026-12-29T06:35:14.539Z",
+   "block": 142128670,
    "size": 100,
    "gate": "weigh",
-   "price": 0.0375666,
+   "price": 0.0376121,
    "sellable": true,
    "keep": 87.8,
    "cost": 12.2,
@@ -475,9 +936,9 @@
    "route": "V2 0.25%",
    "venue": "PancakeSwap",
    "pool": "0x8980f14d61a5bc765406fae0c5f6000a561df15a",
-   "hard": 15542,
+   "hard": 15551,
    "one_buy": 78,
-   "mcap": 273607,
+   "mcap": 266643,
    "lp_read": "partial",
    "lp_burned": 0,
    "lp_locked": 100,
@@ -495,7 +956,7 @@
     "seize": [],
     "fee": []
    },
-   "age_h": 108.29,
+   "age_h": 176.49,
    "stop": [],
    "caution": [
     {
@@ -508,7 +969,7 @@
     },
     {
      "code": "holders_concentrated",
-     "short": "Selling the largest wallet's holding at once would take about 90.6% of the hard side of every pool found for it."
+     "short": "Selling the largest wallet's holding at once would take about 90.5% of the hard side of every pool found for it."
     },
     {
      "code": "contract_flags",
@@ -520,24 +981,24 @@
    "a": "0xd301f8b37c044626b0f645b59ed6d403ff6cadff",
    "s": "EPI",
    "n": "EPI",
-   "at": "2026-12-26T10:22:22.266Z",
-   "block": 141583535,
+   "at": "2026-12-29T06:35:21.555Z",
+   "block": 142128689,
    "size": 100,
    "gate": "weigh",
-   "price": 2.02991,
+   "price": 1.91397,
    "sellable": true,
-   "keep": 93.38,
-   "cost": 6.62,
+   "keep": 93.37,
+   "cost": 6.63,
    "buy_tax": 3,
    "sell_tax": 3,
-   "buy_src": "simulated on-chain at this block from a fresh address",
-   "sell_src": "simulated on-chain at this block from a fresh address",
+   "buy_src": "measured from executed trades on-chain",
+   "sell_src": "measured from executed trades on-chain",
    "route": "V2 0.25%",
    "venue": "PancakeSwap",
    "pool": "0xd14addb2a874ca828e1ae3edf43ac39b4d124f92",
-   "hard": 74601,
-   "one_buy": 373,
-   "mcap": 42627879,
+   "hard": 72442,
+   "one_buy": 362,
+   "mcap": 39866149,
    "lp_read": "partial",
    "lp_burned": 0,
    "lp_locked": 0,
@@ -557,7 +1018,7 @@
     "seize": [],
     "fee": []
    },
-   "age_h": 115.87,
+   "age_h": 184,
    "stop": [],
    "caution": [
     {
@@ -578,14 +1039,14 @@
    "a": "0xe7b69ff0ff7a06ddd3463dcede851244f5491e01",
    "s": "AIPro",
    "n": "AI Pro",
-   "at": "2026-12-26T10:22:26.333Z",
-   "block": 141583544,
+   "at": "2026-12-29T06:35:29.682Z",
+   "block": 142128704,
    "size": 100,
    "gate": "weigh",
-   "price": 1.5746e-9,
+   "price": 1.09352e-9,
    "sellable": true,
-   "keep": 93.45,
-   "cost": 6.55,
+   "keep": 93.38,
+   "cost": 6.62,
    "buy_tax": 3,
    "sell_tax": 3,
    "buy_src": "measured from executed trades on-chain",
@@ -593,9 +1054,9 @@
    "route": "V2 0.25%",
    "venue": "PancakeSwap",
    "pool": "0x5ef74571686efb62495e63907717b7ac2bdd6e83",
-   "hard": 104297,
-   "one_buy": 521,
-   "mcap": 543014,
+   "hard": 74239,
+   "one_buy": 371,
+   "mcap": 351897,
    "lp_read": "partial",
    "lp_burned": 100,
    "lp_locked": 0,
@@ -613,7 +1074,7 @@
     "seize": [],
     "fee": []
    },
-   "age_h": 116.48,
+   "age_h": 184.68,
    "stop": [],
    "caution": [
     {
@@ -626,11 +1087,11 @@
    "a": "0x245c386dcfed896f5c346107596141e5edcbffff",
    "s": "BOBAI",
    "n": "BOB",
-   "at": "2026-12-26T10:07:11.204Z",
-   "block": 141581510,
+   "at": "2026-12-29T06:21:01.589Z",
+   "block": 142126812,
    "size": 100,
    "gate": "weigh",
-   "price": 0.0000842723,
+   "price": 0.0000848112,
    "sellable": true,
    "keep": 92.62,
    "cost": 7.38,
@@ -641,11 +1102,11 @@
    "route": "V2 0.25%",
    "venue": "PancakeSwap",
    "pool": "0x6eadd4cb786898b34929444988380ed0cc6fd9a6",
-   "hard": 17826,
+   "hard": 17894,
    "one_buy": 89,
-   "mcap": 73148,
+   "mcap": 73595,
    "lp_read": "partial",
-   "lp_burned": 99.9997,
+   "lp_burned": 99.9995,
    "lp_locked": 0,
    "lp_wallet": 0,
    "control": true,
@@ -659,7 +1120,7 @@
     "seize": [],
     "fee": []
    },
-   "age_h": 6578.27,
+   "age_h": 6643.8,
    "stop": [],
    "caution": [
     {
@@ -676,11 +1137,11 @@
    "a": "0x0e09fabb73bd3ade0a17ecc321fd13a19e81ce82",
    "s": "Cake",
    "n": "PancakeSwap Token",
-   "at": "2026-12-26T10:07:04.113Z",
-   "block": 141581494,
+   "at": "2026-12-29T06:21:11.693Z",
+   "block": 142126832,
    "size": 100,
    "gate": "no_known_stop",
-   "price": 1.51082,
+   "price": 1.51798,
    "sellable": true,
    "keep": 99.89,
    "cost": 0.11,
@@ -691,9 +1152,9 @@
    "route": "V3 0.05%",
    "venue": "PancakeSwap",
    "pool": "0x0ed7e52944161450477ee417de9cd3a859b14fd0",
-   "hard": 7246303,
-   "one_buy": 36187,
-   "mcap": 552169124,
+   "hard": 7264511,
+   "one_buy": 36278,
+   "mcap": 506290264,
    "lp_read": "partial",
    "lp_burned": 0.0002,
    "lp_locked": 0.0012,
@@ -709,7 +1170,7 @@
     "seize": [],
     "fee": []
    },
-   "age_h": 49752.26,
+   "age_h": 49818.46,
    "stop": [],
    "caution": []
   }

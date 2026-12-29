@@ -2,7 +2,7 @@
 # What an AI agent sees when it asks this project a question.
 #
 # This is the complete agent-tools bundle as a single file, so it can be read in
-# one fetch. 22 files, 12104 lines.
+# one fetch. 22 files, 12115 lines.
 # Download as a zip: https://brainonbnb.com/code/agent-tools.zip
 # Everything else:   https://brainonbnb.com/code/index.txt
 #
@@ -3946,6 +3946,17 @@ function langSwitch(enPath, search, lang, zhOn) {
 const langHead = (zhOn) => `<script>(function(){try{var m=location.pathname.match(/^\\/(ar|zh)(?:\\/|$)/),want=localStorage.getItem('bt-lang');`
   + `document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('.ar-sw a');if(a)localStorage.setItem('bt-lang',a.getAttribute('data-lang'))},true);`
   + `if(!m&&window.top===window&&(want==='ar'${zhOn ? "||want==='zh'" : ''}))location.replace((location.pathname==='/'?'/'+want+'/':'/'+want+location.pathname)+location.search+location.hash)}catch(e){}})()</script>`;
+// NO ZOOM BY ACCIDENT ON A PHONE (2026-12-29, operator, after his iPhone showed the home page zoomed in and he took it
+// for a broken layout: "ich habe einfach voll gezoomt. das sollte nicht machbar sein").
+// (1) EVERY page: an iPhone zooms in by itself when a field with letters under 16 px is tapped (the scanner's field is
+//     13.9 px, the board's 14, Agent ID's 15.2, the terminal's prompt 11.5) and stays zoomed. On iOS a field's letters
+//     are 16 px; the field keeps its box. Told by the user agent, because nothing in CSS names iOS in every engine build.
+// (2) THE HOME PAGE and a page shown in one of its windows: the terminal is an app, not a text. Pinch and double-tap
+//     zoom are off there (touch-action; "gesturestart" for an older Safari), scrolling and tapping stay. The pages to
+//     READ (FAQ, whitepaper, token, every subpage opened on its own) keep their zoom: somebody with weak eyes needs it.
+const IOS_FIELDS = `<script>try{if(/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))document.documentElement.classList.add('ios')}catch(e){}</script>`
+  + `<style>html.ios input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]),html.ios textarea,html.ios select{font-size:16px!important}</style>`;
+const NO_ZOOM = `<style>html{touch-action:pan-x pan-y}</style><script>document.addEventListener('gesturestart',function(e){e.preventDefault()},{passive:false})</script>`;
 // where the switch stands in each kind of header (before the header's last button); the first that exists wins
 const SWITCH_AT = ['.nav .nb', 'a.bp-sw']; // the subpages' and Classic's bar (before "Buy $BOBAI"); the Brain page's header (before "Classic")
 function langLayer(res, enPath, search, lang, dict, embedded, zhOn) {
@@ -3961,7 +3972,7 @@ function langLayer(res, enPath, search, lang, dict, embedded, zhOn) {
   // the same for a token's scan page (2026-12-26): its figures and sentences are ours in English, /ar/scanner/<address> stays noindex
   const chart = /^\/(?:agent\/\d+|scanner\/[^/]+)\/?$/.test(enPath);
   const alt = embedded || chart ? '' : `<link rel="alternate" hreflang="en" href="${enUrl}"><link rel="alternate" hreflang="ar" href="${arUrl}">${zhOn ? `<link rel="alternate" hreflang="zh-Hans" href="${zhUrl}">` : ''}<link rel="alternate" hreflang="x-default" href="${enUrl}">`;
-  let rw = new HTMLRewriter().on('head', { element(e) { e.prepend(langHead(zhOn) + alt + (lang === 'zh' ? `<link rel="stylesheet" href="/i18n/zh-base.css?v=${AR_V}">` : ''), { html: true }); } });
+  let rw = new HTMLRewriter().on('head', { element(e) { e.prepend(langHead(zhOn) + IOS_FIELDS + (enPath === '/' || embedded ? NO_ZOOM : '') + alt + (lang === 'zh' ? `<link rel="stylesheet" href="/i18n/zh-base.css?v=${AR_V}">` : ''), { html: true }); } });
   for (const s of SWITCH_AT) rw = rw.on(s, at);
   // a header with no button to stand before (the whitepaper's: back, title, an empty right slot) takes it INSIDE that slot,
   // so the title keeps its place (15.11.: the whitepaper had no switch at all)

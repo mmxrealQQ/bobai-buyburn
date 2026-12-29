@@ -11,7 +11,7 @@
 const BASE = (process.argv[2] || 'https://brainonbnb.com').replace(/\/$/, '');
 if (!/^https:\/\/[a-z0-9.-]+$/.test(BASE)) { console.error('give the site as https://host, nothing else'); process.exit(2); }
 const UA = { 'user-agent': 'brainonbnb-test scanner-door-check' };
-const get = async (p, o = {}) => { const r = await fetch(BASE + p, { headers: UA, redirect: 'manual', signal: AbortSignal.timeout(20000), ...o }); return { status: r.status, loc: r.headers.get('location'), text: r.status < 300 || r.status >= 400 ? await r.text() : '' }; };
+const get = async (p, o = {}) => { const r = await fetch(BASE + p, { headers: UA, redirect: 'manual', signal: AbortSignal.timeout(20000), ...o }); return { status: r.status, loc: r.headers.get('location'), link: r.headers.get('link') || '', text: r.status < 300 || r.status >= 400 ? await r.text() : '' }; };
 let pass = 0, fail = 0;
 const ok = (name, cond, got = '') => { if (cond) { pass++; console.log(`PASS  ${name}`); } else { fail++; console.log(`FAIL  ${name}${got !== '' ? `  → ${String(got).slice(0, 220)}` : ''}`); } };
 const tag = (html, re) => (html.match(re) || [])[1] || '';
@@ -38,6 +38,24 @@ for (const t of fresh.slice(0, 3)) {
   ok(`${name}: style and scripts are named from the root`, /href="\/styles\.css\?v=\d+"/.test(h) && /src="\/scanner\.js\?v=\d+"/.test(h) && !/(href|src)="(styles\.css|scanner\.js|scanner-private\.js|favicon\.png|logo)/.test(h));
   ok(`${name}: the card of this token for a link preview`, h.includes(`content="https://brainonbnb.com/og/scan/${t.a}.png"`));
   if (fresh.length > 1) ok(`${name}: names other measured tokens`, /id="sc-door-more"/.test(h) && [...h.matchAll(/href="\/scanner\/(0x[0-9a-f]{40})"/g)].some((m) => m[1] !== t.a && fresh.some((x) => x.a === m[1])));
+}
+// 29.12.: who can take the liquidity stands first; no preload of a file that is not there; our own page has a way to buy
+{
+  const pulled = fresh.find((t) => t.lp_wallet >= 50);
+  if (pulled) {
+    const h = (await get('/scanner/' + pulled.a)).text, desc = decode(tag(h, /<meta name="description" content="([^"]*)"/)), claim = decode(tag(h, /class="hx-claim"[^>]*>([^<]*)</));
+    ok(`${pulled.s}: the description says first that the liquidity can be withdrawn`, /: [\d.]+% of the liquidity can be withdrawn by the wallets holding the LP, /.test(desc) && !/LP 0% burned/.test(desc), desc);
+    ok(`${pulled.s}: … and so does the claim under the headline`, /of the liquidity can be withdrawn by the wallets holding the LP/.test(claim), claim);
+  } else console.log('note  no page of the list has half its LP in wallets today: the warning is not checked on this site');
+  const own = '0x245c386dcfed896f5c346107596141e5edcbffff';
+  if (fresh.some((t) => t.a === own)) {
+    const p = await get('/scanner/' + own);
+    ok('a token page sends no preload header for a file one folder too deep', !/<(?!\/|https?:)[^>]*>;\s*rel="?preload/.test(p.link), p.link);
+    ok('our own token’s page has a way to buy', /id="sc-door-buy"[^>]*><a href="\/buy\?from=scanner-token">/.test(p.text));
+    ok('… and it is the first the line on /scanner names', fresh[0].a === own, fresh[0].s);
+    const who = [...p.text.matchAll(/<p class="muted"[^>]*>([^<]*)<\/p>/g)].map((m) => decode(m[1])).find((f) => f.startsWith('Who holds'));
+    ok('… its liquidity sentence does not read 0% everywhere', !!who && !/ 0% burned, 0% locked, 0% in wallets that can withdraw it\.$/.test(who), who);
+  }
 }
 if (fresh[0]) {
   const up = await get('/scanner/0x' + fresh[0].a.slice(2).toUpperCase());

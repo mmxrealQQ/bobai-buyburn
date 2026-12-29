@@ -127,6 +127,49 @@ if (fs.existsSync(pub)) {
   ok('… no address twice', new Set(j.tokens.map((t) => t.a)).size === j.tokens.length);
 }
 
+// ---- 29.12.: who can take the liquidity stands first; the custody sentence adds up; the list keeps its pages ----
+{
+  const lp = (o) => rec({ lp_custody: { read: 'partial', burned_pct: 0, locked_pct: 0, wallet_pct: 0, ...o } });
+  const pulled = lp({ wallet_pct: 99.42 }), cake = lp({ burned_pct: 0.0002, locked_pct: 0.0012, farm_pct: 31.5, contract_pct: 8, unread_pct: 60.4986 }), old = lp({});
+  ok('a pool one wallet can empty says so before the sell and the tax, in the description', /: 99\.42% of the liquidity can be withdrawn by the wallets holding the LP, a sell went through/.test(T.doorDescription(pulled)), T.doorDescription(pulled));
+  ok('… and in the claim', /: 99\.42% of the liquidity can be withdrawn by the wallets holding the LP, a sell went through/.test(T.doorClaim(pulled)), T.doorClaim(pulled));
+  ok('… and it does not say "LP 0% burned" beside it', !/LP 0% burned/.test(T.doorDescription(pulled)));
+  ok('just under half the LP in wallets is no warning, half is', T.lpWarning(lp({ wallet_pct: 49.9 })) === '' && T.lpWarning(lp({ wallet_pct: 50 })) !== '');
+  ok('a burned LP carries no warning and keeps its short word', T.lpWarning(r) === '' && /hard side, LP 100% burned\./.test(T.doorDescription(r)), T.doorDescription(r));
+  ok('an LP nobody attributed is not called "0% burned" in the description', !/LP /.test(T.doorDescription(cake)), T.doorDescription(cake));
+  const cf = T.doorFacts(cake).find((f) => f.startsWith('Who holds')), of = T.doorFacts(old).find((f) => f.startsWith('Who holds'));
+  ok('the custody sentence names the farm, the contracts and what was not read', /0\.0002% burned, 0\.0012% locked, 0% in wallets that can withdraw it, 31\.5% in a farm, 8% in other contracts, 60\.5% not read\.$/.test(cf), cf);
+  ok('a record of before 29.12. says what its three figures leave open', /0% burned, 0% locked, 0% in wallets that can withdraw it; the other 100% was not attributed by this read\.$/.test(of), of);
+  ok('a record keeps the three parts', cake.lp_farm === 31.5 && cake.lp_contract === 8 && cake.lp_unread === 60.4986);
+  const one = T.doorFacts(rec({ tax: { buy_pct: 0, sell_pct: 0, buy_source: 'simulated on-chain at this block from a fresh address', sell_source: 'simulated on-chain at this block from a fresh address' } })).find((f) => f.startsWith('Transfer tax'));
+  ok('one tax source is named once', one.split('simulated on-chain').length === 2, one);
+  ok('a person’s name is borrowed like a company’s', /person/.test(T.doorRefusal(rec({ token: { address: A, symbol: 'ElonMusk', name: 'Digital Super' } }), NOW) || '') && /person/.test(T.doorRefusal(rec({ token: { address: A, symbol: '善美祥', name: '央视春晚吉祥物三羊开泰' } }), NOW) || ''));
+  ok('… a word that only contains such letters elsewhere is not (POPCZ, Muskrat is: the rule errs to leaving out)', T.doorRefusal(rec({ token: { address: A, symbol: 'POPCZ', name: 'Pop CZ' } }), NOW) === null);
+  const B = '0x245c386dcfed896f5c346107596141e5edcbffff', mk = (a, h) => ({ ...rec(), a, age_h: h, s: a === B ? 'BOBAI' : 'MOON' });
+  const f = T.tokenIndexFile([mk(A, 30), mk('0x' + '3'.repeat(40), 26), mk(B, 6000)], '2026-12-26T10:00:00.000Z', NOW);
+  ok('our own token stands first in the file, the rest newest pool first', f.tokens[0].a === B && f.tokens[1].age_h === 26 && f.tokens[2].age_h === 30, f.tokens.map((t) => t.age_h).join(','));
+  ok('the worker puts it first too, whatever the file says', W.includes('.sort((x, y) => (y === TOKEN) - (x === TOKEN))'));
+  // the measuring order
+  const X = '0x' + '5'.repeat(40), Y = '0x' + '6'.repeat(40), Z = '0x' + '7'.repeat(40);
+  ok('a run measures ours, then the standing pages, then the finds, then the rest', JSON.stringify(T.measureOrder([B], [X], [Y], [Z, X, B], 10)) === JSON.stringify([B, X, Y, Z]));
+  ok('… and what is cut is the tail, never a standing page', JSON.stringify(T.measureOrder([B], [X], [Y, Z], [], 3)) === JSON.stringify([B, X, Y]));
+  // the carry-over
+  const oldRec = { ...rec(), a: X }, fresh = { ...rec(), a: Y };
+  const c1 = T.carryOver([fresh], [oldRec], NOW);
+  ok('a page this run did not reach is carried from the last file', c1.records.length === 2 && c1.carried[0] === X);
+  const c2 = T.carryOver([{ ...oldRec, sellable: null, at: '2026-12-26T11:00:00.000Z' }], [oldRec], NOW);
+  ok('… and one whose test sell did not run this time keeps its last answer', c2.records.length === 1 && c2.records[0].sellable === true && c2.carried.length === 1);
+  const c3 = T.carryOver([{ ...oldRec, sellable: false }], [oldRec], NOW);
+  ok('a sell that RAN and failed is an answer: nothing is carried over it', c3.records.length === 1 && c3.records[0].sellable === false && c3.carried.length === 0);
+  const c4 = T.carryOver([{ ...oldRec, sellable: null, gate: 'stop', stop: [{ code: 'x', short: 'stop' }] }], [oldRec], NOW);
+  ok('… and so is a stop', c4.records[0].gate === 'stop' && c4.carried.length === 0);
+  ok('a record older than three days is not carried', T.carryOver([], [oldRec], NOW + 4 * 86400e3).records.length === 0);
+  const M = fs.readFileSync(path.join(ROOT, 'scripts/token-index.mjs'), 'utf8');
+  ok('the run uses both', M.includes('measureOrder(ALWAYS, keptBefore,') && M.includes('carryOver(records, before?.tokens, now)'));
+  ok('the token page takes the preload header off (it named /scanner/styles.css)', W.includes("o.delete('link')") && W.split('unlinked(t.headers)').length === 4);
+  ok('our own token’s page has a way to buy, counted by its own name', W.includes('/buy?from=scanner-token') && /'scanner-token'\]\);/.test(W));
+}
+
 // ---- the morning check on the list (scripts/lib/health-checks.mjs tokenPagesVerdict), both ways ----
 {
   const { tokenPagesVerdict } = await import(pathToFileURL(path.join(ROOT, 'scripts/lib/health-checks.mjs')).href);

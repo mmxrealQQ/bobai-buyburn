@@ -72,7 +72,9 @@
     "/pass*",
     "/set-and-earn*",
     "/ar",
-    "/ar/*"
+    "/ar/*",
+    "/zh",
+    "/zh/*"
   ],
   "exclude": []
 }

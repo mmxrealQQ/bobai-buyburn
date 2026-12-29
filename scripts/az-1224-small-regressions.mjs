@@ -61,7 +61,7 @@ const read = (p) => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
 // 5
 {
   const w = read('dashboard/_worker.js');
-  const m = w.match(/export function faqLd\(list\) \{[\s\S]*?\n\}\n/);
+  const m = w.match(/export function faqLd\(list(?:, inLanguage = 'ar')?\) \{[\s\S]*?\n\}\n/);
   ok('faqLd is there', !!m);
   const faqLd = m ? new Function(m[0].replace('export function', 'return function'))() : () => null;
   const ld = faqLd([
@@ -75,7 +75,7 @@ const read = (p) => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
   ok('a question with a piece that has no Arabic entry is left out; none left = no FAQPage', faqLd([{ q: 'q', a: 'a', miss: true }]) === null && faqLd([]) === null);
   ok('a "<" cannot end the script element', /\\u003c/.test(faqLd([{ q: 'a<b', a: 'c', miss: false }])) && !/</.test(faqLd([{ q: 'a<b', a: 'c', miss: false }])));
   ok('the English FAQPage is taken out of the head on an Arabic page (it is written from the page instead)', /if \(o\['@type'\] === 'FAQPage' && Array\.isArray\(o\.mainEntity\)\) return null;/.test(w));
-  ok('questions and answers are collected from the page and written before </body>', /\.on\('details\.faq-item > summary', faqPiece\('q'\)\)/.test(w) && /\.on\('details\.faq-item \.faq-body', faqPiece\('a'\)\)/.test(w) && /const ld = faqLd\(faqQ\); if \(ld\) end\.before\(/.test(w));
+  ok('questions and answers are collected from the page and written before </body>', /\.on\('details\.faq-item > summary', faqPiece\('q'\)\)/.test(w) && /\.on\('details\.faq-item \.faq-body', faqPiece\('a'\)\)/.test(w) && /const ld = faqLd\(faqQ(?:, HTML_LANG\[lang\])?\); if \(ld\) end\.before\(/.test(w));
   ok('a piece with no Arabic entry marks its question', /if \(v === undefined\) fq\.miss = true;/.test(w));
 }
 

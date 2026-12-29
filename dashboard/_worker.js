@@ -17,7 +17,7 @@ import { agentFacts } from '../shared/agent-facts.js';
 import { ringAfter } from '../shared/agent-index.js';
 import { isTokenAddress, doorRefusal, doorTitle, doorHeadline, doorDescription, doorClaim, doorFacts, doorRing, cleanLabel } from '../shared/token-index.js';
 import { groupLibrary, dateLine, checkLine, topicOf } from '../shared/board-topics.js';
-import { translate, decodeHtml, escapeHtml, toAr, AR_PAGES, NOAR } from './i18n/core.js';
+import { translate, decodeHtml, escapeHtml, toAr, toLang, AR_PAGES, NOAR } from './i18n/core.js';
 import { isOwnWallet } from '../worker-agent/own-wallets.js';
 import { SCAN_FREE_PER_DAY, SCAN_PASS_CAP, SCAN_PASS_URL, checkScanPass, scanLimitTerms, scanCallerKey } from '../shared/scan-pass.js';
 
@@ -3335,7 +3335,7 @@ try{navigator.clipboard.writeText(l.textContent).then(function(){s.textContent='
       // minutes — after the list changed (13 charts closed that day, and every Plaza publish changes it) the sitemap named
       // charts whose pages already said noindex, for up to an hour. The copy is now filed under the list it was built from.
       const ai = await agentIndex(env, url.origin), ti = await tokenIndex(env, url.origin);
-      const cache = caches.default, key = new Request(url.origin + '/sitemap.xml#board-ar-goodagents' + (AR_LIVE ? '1' : '0') + '-' + ai.sig + '-' + ti.sig);
+      const cache = caches.default, key = new Request(url.origin + '/sitemap.xml#board-ar-goodagents' + (AR_LIVE ? '1' : '0') + (ZH_LIVE ? 'z' : '') + '-' + ai.sig + '-' + ti.sig);
       const hit = await cache.match(key); if (hit) return hit;
       const base = await env.ASSETS.fetch(new Request(url.origin + '/sitemap.xml', request));
       let xml = await base.text();
@@ -3355,7 +3355,8 @@ try{navigator.clipboard.writeText(l.textContent).then(function(){s.textContent='
       if (AR_LIVE && xml.includes('</urlset>')) {
         const day = new Date().toISOString().slice(0, 10), seen = new Set();
         const ar = [...xml.matchAll(/<loc>https:\/\/brainonbnb\.com(\/[^<]*)<\/loc>/g)].map((m) => m[1]).filter((p) => AR_PAGES.test(p) && !/^\/(agent|board)\/\d/.test(p) && !/^\/scanner\/0x/.test(p) && !seen.has(p) && seen.add(p));
-        xml = xml.replace('</urlset>', ar.map((p) => `  <url>\n    <loc>https://brainonbnb.com${p === '/' ? '/ar/' : '/ar' + p}</loc>\n    <lastmod>${day}</lastmod>\n    <changefreq>weekly</changefreq>\n  </url>`).join('\n') + '\n</urlset>');
+        // … and its Chinese twin (2026-12-29), once that is live
+        for (const lg of ['ar', ...(ZH_LIVE ? ['zh'] : [])]) xml = xml.replace('</urlset>', ar.map((p) => `  <url>\n    <loc>https://brainonbnb.com${p === '/' ? `/${lg}/` : `/${lg}` + p}</loc>\n    <lastmod>${day}</lastmod>\n    <changefreq>weekly</changefreq>\n  </url>`).join('\n') + '\n</urlset>');
       }
       const res = new Response(xml, { headers: { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=3600', 'Access-Control-Allow-Origin': '*' } });
       await cache.put(key, res.clone()).catch(() => {});
@@ -3603,7 +3604,7 @@ try{navigator.clipboard.writeText(l.textContent).then(function(){s.textContent='
         const app = /^\/(brainscreener|game|worldcup)(\/|$)/.test(url.pathname);
         const t = new HTMLRewriter()
           .on('html', { element(e) { e.setAttribute('class', ((e.getAttribute('class') || '') + (app ? ' bp-app' : ' bp-embed')).trim()); } })
-          .on('head', { element(e) { e.append((app ? '' : '<link rel="stylesheet" href="/brain/embed.css?v=1124">') + '<script src="/brain/embed.js?v=1204" defer></script>', { html: true }); } })
+          .on('head', { element(e) { e.append((app ? '' : '<link rel="stylesheet" href="/brain/embed.css?v=1124">') + '<script src="/brain/embed.js?v=1229" defer></script>', { html: true }); } })
           .transform(r);
         return new Response(t.body, { status: t.status, headers: secureHeaders(new Headers(t.headers)) });
       }
@@ -3895,53 +3896,64 @@ async function logoIndex(env, origin) {
 }
 // the page's own script draws some logos later (the listings, the top tables): the same names, one line of JS
 const LOGO_JS = "window.rgL=function(u){try{var s=window.RG_LOGOS,h=0x811c9dc5,i;if(!s||!u)return u;for(i=0;i<u.length;i++){h^=u.charCodeAt(i);h=Math.imul(h,16777619)>>>0}h=('0000000'+h.toString(16)).slice(-8);return s.indexOf(h)>=0?'/logos/x/'+h+'.webp':u}catch(e){return u}};";
-let AR_DICT = { at: 0, t: null, v: 0 };
-async function arDict(env, origin) {
-  if (AR_DICT.t && Date.now() - AR_DICT.at < 300e3) return AR_DICT.t;
-  try { const r = await env.ASSETS.fetch(origin + '/i18n/ar.json'); if (r.ok) { const j = await r.json(); AR_DICT = { at: Date.now(), t: j.t || {}, v: j.v || 0 }; } } catch {}
-  return AR_DICT.t || {};
+// one dictionary per language (i18n/ar.json, i18n/zh.json), each kept five minutes in this isolate
+const DICTS = { ar: { at: 0, t: null, v: 0 }, zh: { at: 0, t: null, v: 0 } };
+async function langDict(env, origin, lang) {
+  const d = DICTS[lang];
+  if (d.t && Date.now() - d.at < 300e3) return d.t;
+  try { const r = await env.ASSETS.fetch(origin + '/i18n/' + lang + '.json'); if (r.ok) { const j = await r.json(); DICTS[lang] = { at: Date.now(), t: j.t || {}, v: j.v || 0 }; } } catch {}
+  return DICTS[lang].t || {};
 }
-const AR_V = '22', AR_LIVE = true; // AR_V: bump with every change of ar.js / ar.css / core.js (the zone keeps browser copies)
+// CHINESE A-Z (operator, 2026-12-29: "the whole page in Chinese, respectively Mandarin: the language crypto China
+// speaks. The same as the Arabic"). Simplified Chinese under /zh/, by the same layer: the same pages, the same English
+// keys, its own dictionary (i18n/zh.json); the switch reads "EN | ع | 中". The layout is not touched and needs no
+// face of its own: every system brings one for Chinese, and the site's Latin faces stay for Latin, figures and $BOBAI.
+// ZH_LIVE false hides /zh/ and the third link on brainonbnb.com (the preview hosts show them), as AR_LIVE did in November.
+const ZH_LIVE = true;
+const HTML_LANG = { ar: 'ar', zh: 'zh-Hans' };
+const AR_V = '25', AR_LIVE = true; // AR_V: bump with every change of ar.js / ar.css / core.js (the zone keeps browser copies)
 // (15.11.) /i18n/* is cached a year (immutable, _headers): a change of core.js also bumps its ?v= in ar.js, a change of
 // ar.json its "v" — scripts/ar-assets-regressions.mjs holds all three against the last commit
 // the switch: two links (each the page's own address in that language), a remembered choice, a returning Arabic reader
 // sent to the Arabic twin before the page paints. Its look sits here, so an English page needs no other file.
-function langSwitch(enPath, search, ar) {
-  const en = enPath + search, arp = (enPath === '/' ? '/ar/' : '/ar' + enPath) + search;
+function langSwitch(enPath, search, lang, zhOn) {
+  const tw = (lg) => (enPath === '/' ? `/${lg}/` : `/${lg}` + enPath) + search;
+  const a = (href, code, label, pad, attr = '') => `<a href="${href}" data-lang="${code}"${attr} style="padding:7px ${pad}px;text-decoration:none;color:${lang === code ? '#f3efe6' : '#a0a2c0'};background:${lang === code ? 'rgba(240,185,11,.16)' : 'transparent'}">${label}</a>`;
   return `<span class="ar-sw" translate="no" style="display:inline-flex;align-items:center;border:1px solid rgba(255,255,255,.16);border-radius:999px;overflow:hidden;font:600 12px/1 Inter,system-ui,sans-serif;vertical-align:middle;flex:none">`
-    + `<a href="${en}" data-lang="en" style="padding:7px 9px;text-decoration:none;color:${ar ? '#a0a2c0' : '#f3efe6'};background:${ar ? 'transparent' : 'rgba(240,185,11,.16)'}">EN</a>`
-    + `<a href="${arp}" data-lang="ar" lang="ar" style="padding:7px 10px;text-decoration:none;color:${ar ? '#f3efe6' : '#a0a2c0'};background:${ar ? 'rgba(240,185,11,.16)' : 'transparent'}">ع</a></span>`;
+    + a(enPath + search, 'en', 'EN', 9) + a(tw('ar'), 'ar', 'ع', zhOn ? 8 : 10, ' lang="ar"') + (zhOn ? a(tw('zh'), 'zh', '中', 8, ' lang="zh-Hans"') : '') + '</span>';
 }
-const LANG_HEAD = `<script>(function(){try{var ar=location.pathname==='/ar'||location.pathname.indexOf('/ar/')===0;`
+// the choice is remembered (bt-lang); a reader who chose a language is sent to that twin before the page paints
+const langHead = (zhOn) => `<script>(function(){try{var m=location.pathname.match(/^\\/(ar|zh)(?:\\/|$)/),want=localStorage.getItem('bt-lang');`
   + `document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('.ar-sw a');if(a)localStorage.setItem('bt-lang',a.getAttribute('data-lang'))},true);`
-  + `if(!ar&&window.top===window&&localStorage.getItem('bt-lang')==='ar')location.replace((location.pathname==='/'?'/ar/':'/ar'+location.pathname)+location.search+location.hash)}catch(e){}})()</script>`;
+  + `if(!m&&window.top===window&&(want==='ar'${zhOn ? "||want==='zh'" : ''}))location.replace((location.pathname==='/'?'/'+want+'/':'/'+want+location.pathname)+location.search+location.hash)}catch(e){}})()</script>`;
 // where the switch stands in each kind of header (before the header's last button); the first that exists wins
 const SWITCH_AT = ['.nav .nb', 'a.bp-sw']; // the subpages' and Classic's bar (before "Buy $BOBAI"); the Brain page's header (before "Classic")
-function langLayer(res, enPath, search, ar, dict, embedded) {
+function langLayer(res, enPath, search, lang, dict, embedded, zhOn) {
+  const ar = lang !== 'en';   // true on a translated page, Arabic or Chinese (the name is from when there was one)
   let placed = false;
-  const at = { element(e) { if (placed || embedded) return; placed = true; e.before(langSwitch(enPath, search, ar), { html: true }); } };
+  const at = { element(e) { if (placed || embedded) return; placed = true; e.before(langSwitch(enPath, search, lang, zhOn), { html: true }); } };
   // each page names its twin for search engines (hreflang), both ways, plus x-default = English
   // /classic names / as its canonical, so its twins are those of / (2026-11-12: hreflang pointed at a non-canonical URL)
   const hrefPath = enPath === '/classic' ? '/' : enPath;
-  const enUrl = 'https://brainonbnb.com' + hrefPath, arUrl = 'https://brainonbnb.com' + (hrefPath === '/' ? '/ar/' : '/ar' + hrefPath);
+  const enUrl = 'https://brainonbnb.com' + hrefPath, arUrl = 'https://brainonbnb.com' + (hrefPath === '/' ? '/ar/' : '/ar' + hrefPath), zhUrl = 'https://brainonbnb.com' + (hrefPath === '/' ? '/zh/' : '/zh' + hrefPath);
   // an agent chart has no Arabic twin for a search engine (2026-12-14): its text is the agent's own English, so
   // /ar/agent/<id> stays noindex also where the English chart is kept, and neither page names the other
   // the same for a token's scan page (2026-12-26): its figures and sentences are ours in English, /ar/scanner/<address> stays noindex
   const chart = /^\/(?:agent\/\d+|scanner\/[^/]+)\/?$/.test(enPath);
-  const alt = embedded || chart ? '' : `<link rel="alternate" hreflang="en" href="${enUrl}"><link rel="alternate" hreflang="ar" href="${arUrl}"><link rel="alternate" hreflang="x-default" href="${enUrl}">`;
-  let rw = new HTMLRewriter().on('head', { element(e) { e.prepend(LANG_HEAD + alt, { html: true }); } });
+  const alt = embedded || chart ? '' : `<link rel="alternate" hreflang="en" href="${enUrl}"><link rel="alternate" hreflang="ar" href="${arUrl}">${zhOn ? `<link rel="alternate" hreflang="zh-Hans" href="${zhUrl}">` : ''}<link rel="alternate" hreflang="x-default" href="${enUrl}">`;
+  let rw = new HTMLRewriter().on('head', { element(e) { e.prepend(langHead(zhOn) + alt + (lang === 'zh' ? `<link rel="stylesheet" href="/i18n/zh-base.css?v=${AR_V}">` : ''), { html: true }); } });
   for (const s of SWITCH_AT) rw = rw.on(s, at);
   // a header with no button to stand before (the whitepaper's: back, title, an empty right slot) takes it INSIDE that slot,
   // so the title keeps its place (15.11.: the whitepaper had no switch at all)
-  rw = rw.on('.nav .ar-in', { element(e) { if (placed || embedded) return; placed = true; e.append(langSwitch(enPath, search, ar), { html: true }); } });
+  rw = rw.on('.nav .ar-in', { element(e) { if (placed || embedded) return; placed = true; e.append(langSwitch(enPath, search, lang, zhOn), { html: true }); } });
   if (!ar) return rw.transform(res);
-  const T = (s) => { const v = translate(dict, s); return typeof v === 'string' ? v : null; };
+  const T = (s) => { const v = translate(dict, s, lang); return typeof v === 'string' ? v : null; };
   let skip = 0, buf = '', ldBuf = '';
   const faqQ = []; let fq = null, fpart = '';
   const faqPiece = (into) => ({ text(t) {
     fpart += t.text; if (!t.lastInTextNode) return;
     const whole = decodeHtml(fpart); fpart = ''; if (!fq) return;
-    const v = /[A-Za-z]{2}/.test(whole) ? translate(dict, whole) : null;
+    const v = /[A-Za-z]{2}/.test(whole) ? translate(dict, whole, lang) : null;
     if (v === undefined) fq.miss = true;
     fq[into] += typeof v === 'string' ? v : whole;
   } });
@@ -3949,14 +3961,14 @@ function langLayer(res, enPath, search, ar, dict, embedded) {
   // throw ended the stream) has no text to skip: only an element that can close is counted
   const deep = { element(e) { if (e.selfClosing || e.canHaveContent === false) return; try { e.onEndTag(() => { skip--; }); skip++; } catch { /* no end tag */ } } };
   const attr = (names) => ({ element(e) { for (const n of names) { const v = e.getAttribute(n); if (!v) continue; const t = T(decodeHtml(v)); if (t) e.setAttribute(n, t); } } });
-  const pagePath = (h) => (h === '/whitepaper.pdf' ? '/whitepaper-ar.pdf' : h && h.startsWith('/') && !h.startsWith('/ar/') ? toAr(h) : h); // the whitepaper's PDF in Arabic (temp/i18n/wp-pdf.mjs prints it from /ar/whitepaper)
-  const abs = (u) => u.replace(/^https:\/\/brainonbnb\.com(\/[^?#]*)/, (m, p) => { const t = toAr(p); return t === p ? m : 'https://brainonbnb.com' + t; });
+  const pagePath = (h) => (h === '/whitepaper.pdf' ? `/whitepaper-${lang}.pdf` : h && h.startsWith('/') && !h.startsWith(`/${lang}/`) ? toLang(h, lang) : h); // the whitepaper's PDF in Arabic (temp/i18n/wp-pdf.mjs prints it from /ar/whitepaper)
+  const abs = (u) => u.replace(/^https:\/\/brainonbnb\.com(\/[^?#]*)/, (m, p) => { const t = toLang(p, lang); return t === p ? m : 'https://brainonbnb.com' + t; });
   let sawRobots = false;
   if (chart) rw = rw.on('meta[name="robots"]', { element() { sawRobots = true; } })
     .on('head', { element(e) { e.onEndTag((end) => { if (!sawRobots) end.before('<meta name="robots" content="noindex">', { html: true }); }); } });
   rw = rw
-    .on('html', { element(e) { e.setAttribute('lang', 'ar'); e.setAttribute('data-arv', String(AR_DICT.v)); } })
-    .on('head', { element(e) { e.append(`<link rel="preload" href="/i18n/ar.json?v=${AR_DICT.v}" as="fetch" crossorigin="anonymous"><link rel="stylesheet" href="/i18n/ar.css?v=${AR_V}"><script type="module" src="/i18n/ar.js?v=${AR_V}"></script>`, { html: true }); /* the dictionary fetched with the page, not after the script */ } })
+    .on('html', { element(e) { e.setAttribute('lang', HTML_LANG[lang]); e.setAttribute('data-arv', String(DICTS[lang].v)); } })
+    .on('head', { element(e) { e.append(`<link rel="preload" href="/i18n/${lang}.json?v=${DICTS[lang].v}" as="fetch" crossorigin="anonymous"><link rel="stylesheet" href="/i18n/${lang}.css?v=${AR_V}"><script type="module" src="/i18n/ar.js?v=${AR_V}"></script>`, { html: true }); /* the dictionary fetched with the page, not after the script */ } })
     .on(NOAR, deep)
     .on('[placeholder],[title],[aria-label],img[alt]', attr(['placeholder', 'title', 'aria-label', 'alt']))
     .on('meta[name="description"],meta[property="og:title"],meta[property="og:description"],meta[name="twitter:title"],meta[name="twitter:description"],meta[property="og:image:alt"]', attr(['content']))
@@ -3989,10 +4001,10 @@ function langLayer(res, enPath, search, ar, dict, embedded) {
           // the 21 answers had an entry and /ar/faq, /ar/ and /ar/classic went out with no FAQ data at all
           if (o['@type'] === 'FAQPage' && Array.isArray(o.mainEntity)) return null;
           if (o['@graph']) return { ...o, '@graph': keep(o['@graph']) };
-          return o['@context'] || o['@type'] ? { ...o, inLanguage: 'ar' } : o;
+          return o['@context'] || o['@type'] ? { ...o, inLanguage: HTML_LANG[lang] } : o;
         };
         const kept = keep(JSON.parse(src));
-        out = kept === null ? '{"@context":"https://schema.org","@type":"WebPage","inLanguage":"ar"}' : JSON.stringify(walk(kept, '')).replace(/</g, '\\u003c');
+        out = kept === null ? `{"@context":"https://schema.org","@type":"WebPage","inLanguage":"${HTML_LANG[lang]}"}` : JSON.stringify(walk(kept, '')).replace(/</g, '\\u003c');
       } catch { out = src; }
       t.replace(out, { html: true });
     } })
@@ -4003,7 +4015,7 @@ function langLayer(res, enPath, search, ar, dict, embedded) {
     .on('details.faq-item', { element() { fq = { q: '', a: '', miss: false }; faqQ.push(fq); } })
     .on('details.faq-item > summary', faqPiece('q'))
     .on('details.faq-item .faq-body', faqPiece('a'))
-    .on('body', { element(e) { e.onEndTag((end) => { const ld = faqLd(faqQ); if (ld) end.before(`<script type="application/ld+json">${ld}</script>`, { html: true }); }); } })
+    .on('body', { element(e) { e.onEndTag((end) => { const ld = faqLd(faqQ, HTML_LANG[lang]); if (ld) end.before(`<script type="application/ld+json">${ld}</script>`, { html: true }); }); } })
     .onDocument({ text(t) {
       if (skip > 0) { buf = ''; return; }
       buf += t.text;
@@ -4015,11 +4027,11 @@ function langLayer(res, enPath, search, ar, dict, embedded) {
   return rw.transform(res);
 }
 // the FAQPage of an Arabic page, from the questions collected while it streamed; null when none is whole
-export function faqLd(list) {
+export function faqLd(list, inLanguage = 'ar') {
   const clean = (x) => String(x || '').replace(/[\u2066-\u2069\u25BE]/g, '').replace(/\s+/g, ' ').trim();
   const me = (list || []).filter((q) => q && !q.miss).map((q) => ({ q: clean(q.q), a: clean(q.a) })).filter((q) => q.q && q.a)
     .map((q) => ({ '@type': 'Question', name: q.q, acceptedAnswer: { '@type': 'Answer', text: q.a } }));
-  return me.length ? JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage', inLanguage: 'ar', mainEntity: me }).replace(/</g, '\\u003c') : null;
+  return me.length ? JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage', inLanguage, mainEntity: me }).replace(/</g, '\\u003c') : null;
 }
 // the builder sheet's folder in the build (see the /builder route); the deploy writes the real name here, never the repo
 const BUILDER_DIR = '__BUILDER_DIR__';
@@ -4030,20 +4042,21 @@ export default {
     // NOT LIVE YET (2026-11-08, "slow, quiet, perfect"): on brainonbnb.com the Arabic twin and the switch stay hidden
     // until every page passes its check; the preview hosts show them
     if (!AR_LIVE && url.hostname === 'brainonbnb.com') return SITE.fetch(request, env, ctx);
-    const ar = url.pathname === '/ar' || url.pathname.startsWith('/ar/');
-    if (url.pathname === '/ar') return Response.redirect(url.origin + '/ar/' + url.search, 301);
+    const zhOn = ZH_LIVE || url.hostname !== 'brainonbnb.com';
+    const lm = url.pathname.match(/^\/(ar|zh)(?:\/|$)/), lang = lm && (lm[1] === 'ar' || zhOn) ? lm[1] : 'en', ar = lang !== 'en';
+    if (ar && url.pathname === '/' + lang) return Response.redirect(url.origin + '/' + lang + '/' + url.search, 301);
     const enPath = ar ? url.pathname.slice(3) || '/' : url.pathname;
     const res = await SITE.fetch(ar ? new Request(url.origin + enPath + url.search, request) : request, env, ctx);
     countVisit(request, env, ctx, enPath, res);
     // a redirect inside the site stays in the language it was asked in
     if (ar && res.status >= 300 && res.status < 400 && res.headers.get('location')) {
       const loc = res.headers.get('location'), h = new Headers(res.headers);
-      const p = loc.replace(/^https?:\/\/[^/]+/, ''); if (p.startsWith('/') && toAr(p) !== p) h.set('location', toAr(p));
+      const p = loc.replace(/^https?:\/\/[^/]+/, ''); if (p.startsWith('/') && toLang(p, lang) !== p) h.set('location', toLang(p, lang));
       return new Response(res.body, { status: res.status, headers: h });
     }
     if (!(res.headers.get('content-type') || '').includes('text/html') || !AR_PAGES.test(enPath) || request.method !== 'GET') return res;
     const embedded = url.searchParams.get('embed') === '1' || request.headers.get('sec-fetch-dest') === 'iframe';
-    const t = langLayer(res, enPath, url.search.replace(/[?&]embed=1/, '').replace(/^&/, '?'), ar, ar ? await arDict(env, url.origin) : null, embedded);
+    const t = langLayer(res, enPath, url.search.replace(/[?&]embed=1/, '').replace(/^&/, '?'), lang, ar ? await langDict(env, url.origin, lang) : null, embedded, zhOn);
     return new Response(t.body, { status: t.status, headers: new Headers(res.headers) });
   },
 };

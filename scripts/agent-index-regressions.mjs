@@ -69,7 +69,7 @@ if (!process.argv.includes('--live')) {
   c(/keep \? `<link rel="canonical" href="https:\/\/brainonbnb\.com\/agent\/\$\{id\}">` : ''/.test(w), '… and names itself as the one address');
   c(/const ai = await agentIndex\(env, url\.origin\), ti = await tokenIndex\(env, url\.origin\);[\s\S]{0,900}<loc>https:\/\/brainonbnb\.com\/agent\/\$\{id\}<\/loc>/.test(w), 'the sitemap takes its agent charts from the same list');
   // (2026-12-26) the same copy is also filed under the list of token pages (shared/token-index.js): both lists name it
-  c(/const ai = await agentIndex\(env, url\.origin\), ti = await tokenIndex\(env, url\.origin\);\s+const cache = caches\.default, key = new Request\(url\.origin \+ '\/sitemap\.xml#[^']+' \+ \(AR_LIVE \? '1' : '0'\) \+ '-' \+ ai\.sig \+ '-' \+ ti\.sig\);/.test(w) && /sig: `\$\{ids\.size\}\.\$\{day\}\.\$\{sum\}`/.test(w), 'the kept copy of the sitemap is filed under the list it was built from (a changed list is a new sitemap at once, not an hour later)');
+  c(/const ai = await agentIndex\(env, url\.origin\), ti = await tokenIndex\(env, url\.origin\);\s+const cache = caches\.default, key = new Request\(url\.origin \+ '\/sitemap\.xml#[^']+' \+ \(AR_LIVE \? '1' : '0'\) \+ (?:\(ZH_LIVE \? 'z' : ''\) \+ )?'-' \+ ai\.sig \+ '-' \+ ti\.sig\);/.test(w) && /sig: `\$\{ids\.size\}\.\$\{day\}\.\$\{sum\}`/.test(w), 'the kept copy of the sitemap is filed under the list it was built from (a changed list is a new sitemap at once, not an hour later)');
   c(!/<loc>https:\/\/brainonbnb\.com\/agent\//.test(read('dashboard/sitemap.xml')), 'the sitemap FILE carries no agent chart (a second, stale list)');
   c(/status: missing \? 404 : t\.status/.test(w), '/agent/<unknown id> is a 404, not a kept page');
 

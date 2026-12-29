@@ -42,7 +42,7 @@ say(!Object.keys(miss).length, `every named entity in the pages is decoded${Obje
 const H = read('_headers');
 say(/^\/i18n\/\*\s*\n\s*Cache-Control: public, max-age=31536000, immutable/m.test(H), '/i18n/* is cached immutable');
 const arJs = read('i18n/ar.js'), coreV = (s) => (s.match(/\/i18n\/core\.js\?v=(\d+)/) || [])[1], arV = (s) => (s.match(/const AR_V = '(\d+)'/) || [])[1];
-say(!!coreV(arJs) && W.includes('/i18n/ar.js?v=${AR_V}') && W.includes('/i18n/ar.css?v=${AR_V}') && W.includes('/i18n/ar.json?v=${AR_DICT.v}') && /ar\.json\?v=' \+/.test(arJs), 'every /i18n/ file is asked with a ?v=');
+say(!!coreV(arJs) && W.includes('/i18n/ar.js?v=${AR_V}') && W.includes('/i18n/${lang}.css?v=${AR_V}') && W.includes('/i18n/${lang}.json?v=${DICTS[lang].v}') && /LANG \+ '\.json\?v=' \+/.test(arJs) && fs.existsSync(path.join(ROOT, 'dashboard/i18n/zh.css')) && fs.existsSync(path.join(ROOT, 'dashboard/i18n/zh.json')), 'every /i18n/ file is asked with a ?v=');
 const hCore = head('i18n/core.js'), hAr = head('i18n/ar.js'), hCss = head('i18n/ar.css'), hJson = head('i18n/ar.json'), hW = head('_worker.js');
 if (hCore && hAr && hJson && hW) {
   say(hCore === core || coreV(hAr) !== coreV(arJs), `core.js changed -> its ?v= in ar.js is new (${coreV(hAr)} -> ${coreV(arJs)})`);

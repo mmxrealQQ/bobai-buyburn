@@ -15,7 +15,7 @@
     const u = new URL(a.getAttribute('href'), location.href);
     // inside an Arabic window the links are /ar/<page>: tested as the page they are, sent on with their prefix (13.12.:
     // a link to /ar/board matched no page and closed the window)
-    const en = (p) => p.replace(/^\/ar(?=\/|$)/, '') || '/', up = en(u.pathname);
+    const en = (p) => p.replace(/^\/(?:ar|zh)(?=\/|$)/, '') || '/', up = en(u.pathname);
     if (u.origin !== location.origin) { if (!a.target) a.target = '_blank'; return; } // another site: never inside the window
     if (u.pathname === location.pathname && (u.hash || a.getAttribute('href').startsWith('#'))) return; // an anchor on this page
     if (APPS.test(en(location.pathname)) && up.split('/')[1] === en(location.pathname).split('/')[1]) return; // an app's own page

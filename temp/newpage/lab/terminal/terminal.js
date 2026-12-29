@@ -1337,7 +1337,7 @@ const bubble = document.createElement('div'); bubble.className = 'say'; bubble.s
 /* ARABIC A-Z (2026-11-08): on /ar/ the page's i18n/ar.js offers window.__arT; his lines and the log go through it as they are shown (English elsewhere) */
 const arT = (s) => (typeof s === 'string' && window.__arT ? window.__arT(s) : s);
 /* a line he began before the dictionary had loaded (English) comes again in Arabic once it is there; never cut, it waits its turn */
-window.addEventListener('ar-ready', () => { try { if (LASTSAY && bubble.classList.contains('on') && !/[؀-ۿ]/.test(bubble.textContent)) speak(LASTSAY.text, LASTSAY.ms); } catch {} });
+window.addEventListener('ar-ready', () => { try { if (LASTSAY && bubble.classList.contains('on') && !/[؀-ۿ\u3400-\u9fff]/.test(bubble.textContent)) speak(LASTSAY.text, LASTSAY.ms); } catch {} });
 win.appendChild(bubble);
 let typing = 0;
 // ---------- his body lives: each move has its own rhythm ----------
@@ -3393,6 +3393,8 @@ const TYPO_TO = { whales: 'holders', burn: 'burns', liquidity: 'liq', buyback: '
 function intentOf(q) {
   // an Arabic greeting on /ar/ (A-Z 24.11.: 'مرحبا' got 'I do not know') — read before the line below keeps only a-z
   if (/^\s*(مرحبا|مرحباً|سلام|السلام عليكم|أهلا|اهلا|أهلاً|صباح الخير|مساء الخير)/.test(q) && CMDS.hi) return 'hi';
+  // … and a Chinese one on /zh/ (2026-12-29)
+  if (/^\s*(你好|您好|嗨|哈喽|哈啰|早上好|早安|晚上好|大家好)/.test(q) && CMDS.hi) return 'hi';
   const t = q.toLowerCase().replace(/[’‘`´]/g, "'").replace(/[^a-z0-9%' ]/g, ' ').replace(/\s+/g, ' ').trim(); // a phone types ’
   if (!t) return null;
   if (/^(another( one)?|again|more|one more|encore)$/.test(t) && ASK.last && CMDS[ASK.last]) return ASK.last; // "another one" after a joke

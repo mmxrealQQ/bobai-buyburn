@@ -696,10 +696,10 @@
    "title": "Agent Tools — MCP & llms.txt",
    "tagline": "What an AI agent sees when it asks this project a question.",
    "files": 22,
-   "lines": 12048,
-   "zipBytes": 387667,
-   "txtBytes": 1098294,
-   "sha256": "50ed34353f50046b",
+   "lines": 12078,
+   "zipBytes": 389280,
+   "txtBytes": 1103136,
+   "sha256": "9680b2226ea28c87",
    "reqs": [
     {
      "what": "A machine that can run Node 18+",
@@ -749,9 +749,9 @@
    "tagline": "An agent that sells something, and gets paid without a human in the loop.",
    "files": 97,
    "lines": 30009,
-   "zipBytes": 802233,
-   "txtBytes": 2253038,
-   "sha256": "ff7050482b83fc14",
+   "zipBytes": 802343,
+   "txtBytes": 2253189,
+   "sha256": "6b9a1420fd360536",
    "reqs": [
     {
      "what": "A wallet to be paid into",
@@ -891,9 +891,9 @@
    "tagline": "Every agent id on BNB Chain, and every job they were ever paid for.",
    "files": 54,
    "lines": 20524,
-   "zipBytes": 526370,
-   "txtBytes": 1504763,
-   "sha256": "5f745d6d2ed23c92",
+   "zipBytes": 526384,
+   "txtBytes": 1504731,
+   "sha256": "908e7d527c40f9e3",
    "reqs": [
     {
      "what": "Node 18+ and time",

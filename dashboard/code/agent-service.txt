@@ -8925,7 +8925,7 @@ export const CAPABILITIES = {
     // The check an agent runs before a trade, in one call. Live since
     // 2026-09-20 over MCP and REST but missing here, so /services, /stats and
     // the x402 page never named the one thing a trading agent comes for.
-    { name: 'before a trade: can I get in, can I get out', where: 'https://brainonbnb.com/api/preflight?address=0x...&usd=250 · MCP tool bsc_token_preflight', example: 'https://brainonbnb.com/api/preflight?address=0x0E09FaBB73Bd3Ade0a17ECC321fD13a19e81cE82&usd=250', what: 'for any BSC token, at your size: what stops the trade (the sell does not go through from a fresh address, nothing quotes, the round trip loses half), what to weigh — each with its figure and the line it was measured against — then the best route, the slippage it needs and the round trip with the transfer tax measured from executed trades. A short answer. No "safe" and no score.' },
+    { name: 'before a trade: can I get in, can I get out', where: 'GET /api/preflight?address=<token address>&usd=250 · MCP tool bsc_token_preflight', example: 'https://brainonbnb.com/api/preflight?address=0x0E09FaBB73Bd3Ade0a17ECC321fD13a19e81cE82&usd=250', what: 'for any BSC token, at your size: what stops the trade (the sell does not go through from a fresh address, nothing quotes, the round trip loses half), what to weigh — each with its figure and the line it was measured against — then the best route, the slippage it needs and the round trip with the transfer tax measured from executed trades. A short answer. No "safe" and no score.' },
     // The preflight kept running for a token an agent holds (2026-10-09, rug-watch.js).
     { name: 'rug watch: an alarm for a token you hold', where: 'POST https://agent.brainonbnb.com/rug-watch {"token":"0x..."} · MCP tool bsc_rug_watch', example: 'https://agent.brainonbnb.com/rug-watch', what: 'the preflight read again every 15 minutes; an alert is raised as soon as something dangerous changes — the sell stops going through, the liquidity is pulled, a tax rises, LP is withdrawn, the owner or the proxy changes — and today\'s rugs from its own 24 h history: fake volume from a handful of wallets, a pump and the dump after it, a slow rug while insiders sell, liquidity draining. Alerts are POSTed, signed, to your https callback if you give one, or read back at GET /rug-watch/<id>?since=<time>. One active watch free per caller; 25 per wallet holding 1,000,000 $BOBAI (proved by a signature, no transaction). 30 days, renewable.' },
     { name: 'pool scan (browser)', where: 'https://brainonbnb.com/scanner', what: 'measure any BSC pool: real trade cost, depth, tax from executed trades, a simulated sell — and a token still on its four.meme launch curve, read from four.meme\'s own contract' },
@@ -8937,13 +8937,13 @@ export const CAPABILITIES = {
     // The three PancakeSwap answers, named rather than left inside "read-only
     // tools over MCP". Somebody arriving with a decision to make is looking for
     // the decision, not for the protocol it is delivered over.
-    { name: 'which fee tier pays', where: 'https://brainonbnb.com/api/fee-tiers?address=0x...', example: 'https://brainonbnb.com/api/fee-tiers?address=0x0E09FaBB73Bd3Ade0a17ECC321fD13a19e81cE82', what: 'a pair lives in up to five PancakeSwap pools at once. This measures what each actually paid its liquidity providers over a live window — per dollar in the pool, and per dollar standing within 2% of the price, which is the only part earning. The two rankings disagree often.' },
-    { name: 'which price range', where: 'https://brainonbnb.com/api/range-plan?address=0x...&capitalUsd=1000', example: 'https://brainonbnb.com/api/range-plan?address=0x0E09FaBB73Bd3Ade0a17ECC321fD13a19e81cE82&capitalUsd=1000', what: 'a V3 position is not in a pool, it is between two prices. A position of the size you name is replayed through the swaps that really happened: what each width would have collected, how much of the window it stayed in range, and what putting it back would cost.' },
+    { name: 'which fee tier pays', where: 'GET /api/fee-tiers?address=<token address>', example: 'https://brainonbnb.com/api/fee-tiers?address=0x0E09FaBB73Bd3Ade0a17ECC321fD13a19e81cE82', what: 'a pair lives in up to five PancakeSwap pools at once. This measures what each actually paid its liquidity providers over a live window — per dollar in the pool, and per dollar standing within 2% of the price, which is the only part earning. The two rankings disagree often.' },
+    { name: 'which price range', where: 'GET /api/range-plan?address=<token address>&capitalUsd=1000', example: 'https://brainonbnb.com/api/range-plan?address=0x0E09FaBB73Bd3Ade0a17ECC321fD13a19e81cE82&capitalUsd=1000', what: 'a V3 position is not in a pool, it is between two prices. A position of the size you name is replayed through the swaps that really happened: what each width would have collected, how much of the window it stayed in range, and what putting it back would cost.' },
     // The free half of the DeFi agent: anybody's PancakeSwap V3 position,
     // read live. /defi sells it as "the look is free"; it was not listed
     // here. The wallet form does not go stale when the position is re-set.
     { name: 'look at a V3 position', where: 'https://agent.brainonbnb.com/lp/look?position=<id> or ?address=<wallet>', example: 'https://agent.brainonbnb.com/lp/look?address=0xbFAA69233741924eD5b9d5DAA9B4Bf7B84567F0A', what: 'any PancakeSwap V3 position, read from the chain: in range or not, room to the edges, value, fees owed and whether collecting pays for its gas. The plan — re-set, width, what spare BNB adds — is the paid lp_position_plan' },
-    { name: 'which route, and can you get out', where: 'https://brainonbnb.com/api/best-route?address=0x...&usd=250', example: 'https://brainonbnb.com/api/best-route?address=0x0E09FaBB73Bd3Ade0a17ECC321fD13a19e81cE82&usd=250', what: 'which of the five pools actually returns the most at your size, quoted by the venue rather than ranked by depth — and what comes back if you sell straight into the same route, with the transfer tax measured from executed trades folded in.' },
+    { name: 'which route, and can you get out', where: 'GET /api/best-route?address=<token address>&usd=250', example: 'https://brainonbnb.com/api/best-route?address=0x0E09FaBB73Bd3Ade0a17ECC321fD13a19e81cE82&usd=250', what: 'which of the five pools actually returns the most at your size, quoted by the venue rather than ranked by depth — and what comes back if you sell straight into the same route, with the transfer tax measured from executed trades folded in.' },
   ],
   record: [
     {
@@ -15272,7 +15272,7 @@ async function purchaseScanPass(env, ctx, payTo, proof) {
     ok: true,
     pass: issued.pass,
     expires: issued.expires,
-    use: `Send header X-Scan-Pass: ${issued.pass} on every pool scan until ${issued.expires} (up to ${SCAN_PASS_CAP.toLocaleString('en-US')} scans): https://brainonbnb.com/api/pool-scan?address=0x… or bsc_pool_scan at https://brainonbnb.com/mcp.`,
+    use: `Send header X-Scan-Pass: ${issued.pass} on every pool scan until ${issued.expires} (up to ${SCAN_PASS_CAP.toLocaleString('en-US')} scans): https://brainonbnb.com/api/pool-scan?address=0x0E09FaBB73Bd3Ade0a17ECC321fD13a19e81cE82 or bsc_pool_scan at https://brainonbnb.com/mcp.`,
     paid: pay.holder ? `nothing — ${pay.holder.tier === 'agent_id' ? 'Agent ID pass (Agent ID + a place in the Agent ID Book)' : '$BOBAI holder pass'} of ${pay.from}, day pass ${pay.holder.used} of ${pay.holder.of} today` : `${fmtUsd1(pay.paid)} ${pay.asset || 'USD1'}`,
     ...paymentFate(pay),
     tx: pay.holder ? undefined : pay.tx,
@@ -15342,7 +15342,7 @@ async function purchaseWatch(env, ctx, payTo, spec, proof) {
         example: { token: '0x…', depthBelowUsd: 1000, callback: 'https://…' },
         read_back: 'GET /watch/<id> — returned to you when the purchase settles',
         holder_pass: holderPassTerms(),   // hold the $BOBAI line, watch without paying (holder-pass.js, 2026-10-16)
-        free_alternative: 'https://brainonbnb.com/api/pool-scan?address=0x… — one reading, no payment (1,000 scans per caller a day), no watching',
+        free_alternative: 'https://brainonbnb.com/api/pool-scan?address=0x0E09FaBB73Bd3Ade0a17ECC321fD13a19e81cE82 — one reading, no payment (1,000 scans per caller a day), no watching',
         accepts: v2Shape(requirements, { url: resource }).accepts,
       },
     };
@@ -17249,7 +17249,7 @@ ${pageTail}`;
         what: `An alert the moment a token leaves its four.meme or flap.sh launch curve and its PancakeSwap pool exists, so nobody has to scan it every few minutes. It is not built. Every ask is counted${token ? (counted ? ' — yours is, thank you' : ' — yours was counted already today') : ''}; we build it if agents ask for it.`,
         ask: 'GET https://agent.brainonbnb.com/watch/graduation?token=<the curve token> — once a day per token is counted',
         asked: { total: doc.total, since: doc.since, by_day: doc.by_day, tokens: Object.keys(doc.tokens).length },
-        meanwhile: 'The pool scan reads a curve token now: https://brainonbnb.com/api/pool-scan?address=<token> (its progress to graduation is curve.progressPct)',
+        meanwhile: 'The pool scan reads a curve token now: https://brainonbnb.com/api/pool-scan?address=0x0E09FaBB73Bd3Ade0a17ECC321fD13a19e81cE82 (its progress to graduation is curve.progressPct)',
       }, 200, { 'Cache-Control': 'no-store' });
     }
     if (path.startsWith('/watch/') && request.method === 'GET') {
@@ -17566,7 +17566,7 @@ ${pageTail}`;
         accepts: terms.body.accepts,
         read_back: 'GET /watch/<id> — returned to you when the purchase settles',
         holder_pass: holderPassTerms(),   // hold the $BOBAI line, watch without paying (holder-pass.js, 2026-10-16)
-        free_alternative: 'https://brainonbnb.com/api/pool-scan?address=0x… — one reading, no payment (1,000 scans per caller a day), no watching',
+        free_alternative: 'https://brainonbnb.com/api/pool-scan?address=0x0E09FaBB73Bd3Ade0a17ECC321fD13a19e81cE82 — one reading, no payment (1,000 scans per caller a day), no watching',
         catalogue: 'https://agent.brainonbnb.com/.well-known/x402',
       });
     }
@@ -29452,7 +29452,7 @@ token per caller (25 for holders of 1,000,000 $BOBAI) and costs nothing.
 
 | Where | What |
 |-------|------|
-| \`GET https://brainonbnb.com/api/preflight?address=0x…&usd=250\` | Before a trade of any BSC token, at your size: what stops it, what to weigh, the route, the slippage it needs and the round trip with the measured tax — one short answer. MCP tool \`bsc_token_preflight\` |
+| \`GET https://brainonbnb.com/api/preflight?address=0x0E09FaBB73Bd3Ade0a17ECC321fD13a19e81cE82&usd=250\` | Before a trade of any BSC token, at your size: what stops it, what to weigh, the route, the slippage it needs and the round trip with the measured tax — one short answer. MCP tool \`bsc_token_preflight\` |
 | \`POST https://agent.brainonbnb.com/rug-watch\` | A rug-pull and honeypot alarm for a token you hold: the preflight read again every 15 minutes, your own https callback POSTed (signed) when the sell stops going through, the liquidity is pulled, a tax rises or the owner or proxy changes. Without a callback the alerts wait at \`GET /rug-watch/<id>?since=<your last look>\`; one watch free per caller, 25 per wallet holding 1,000,000 $BOBAI. Terms at \`GET /rug-watch\`, MCP tool \`bsc_rug_watch\` |
 | \`https://brainonbnb.com/mcp\` | MCP server, read-only except bsc_rug_watch, which registers a watch: measure any BSC pool before trading it, search the ERC-8004 registry, read the census |
 | \`https://brainonbnb.com/api/*\` | The same tools as plain GET, for agents that do not speak MCP |

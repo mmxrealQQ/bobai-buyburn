@@ -23,7 +23,7 @@ const TOKEN = new RegExp([
 // figure needs a left-to-right isolate (Arabic does, Chinese reads left to right like English), its punctuation
 // between clauses, and the handful of sentences put together around names that change every day.
 export const LANG_LIST = ['ar', 'zh'];
-const OWN = { ar: /[؀-ۿ]/, zh: /[\u3400-\u9fff]/ };
+const OWN = { ar: /[؀-ۿ]/, zh: /[\u3400-\u9fff\u3001\u3002\uff01\uff08\uff09\uff0c\uff1a\uff1b\uff1f]/ };
 // the key of a text and the tokens it carries; null when there is nothing to translate (no two Latin letters in a row)
 export function keyOf(text, lang = 'ar') {
   const s = String(text).replace(/[⁦-⁩]/g, '').replace(/\s+/g, ' ').trim(); // our own isolates are not part of the text

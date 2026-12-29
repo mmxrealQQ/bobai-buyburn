@@ -2,12 +2,12 @@
 // figures, the windows, the game, a title, a placeholder — is put through the one dictionary (core.js, the same the
 // site worker uses for the HTML). The layout is not touched: no mirroring, no new boxes; only words change. Links to
 // this site's pages stay inside /ar/. A text with no entry stays English and lands in window.__arMiss for the checker.
-import { translate as tr, toLang, ltr, NOAR } from '/i18n/core.js?v=20';
+import { translate as tr, toLang, ltr, NOAR } from '/i18n/core.js?v=21';
 // THE SAME FILE SERVES CHINESE (2026-12-29): the page says which language it is (<html lang>), and the path, the
 // dictionary and the translator follow it. The names the terminal and the game call (__arT, __arReady, the event
 // "ar-ready", the class .ar-p) stay as they are for both, so nothing that speaks to this layer had to learn a second name.
 const LANG = /^zh/i.test(document.documentElement.lang) ? 'zh' : 'ar', PRE = '/' + LANG;
-const OWN = LANG === 'zh' ? /[\u3400-\u9fff]/ : /[؀-ۿ]/;
+const OWN = LANG === 'zh' ? /[\u3400-\u9fff\u3001\u3002\uff01\uff08\uff09\uff0c\uff1a\uff1b\uff1f]/ : /[؀-ۿ]/;
 const translate = (d, t) => tr(d, t, LANG), toAr = (h) => toLang(h, LANG);
 
 const SKIP = NOAR;

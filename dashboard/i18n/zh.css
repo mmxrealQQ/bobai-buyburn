@@ -1,10 +1,13 @@
-/* CHINESE A-Z (2026-12-29): only on /zh/ pages. No face of its own is loaded: the page says lang="zh-Hans", and for a
-   Chinese character every system falls back from Inter / Space Grotesk / JetBrains Mono to its own Simplified Chinese
-   face (PingFang SC, Microsoft YaHei, Noto Sans CJK SC), while Latin, figures, $BOBAI and addresses keep the site's
-   faces exactly as on the English page. The layout is not touched. The order below only makes that fallback explicit
-   where a system has more than one CJK face and would otherwise pick a Japanese or Traditional one. */
-:lang(zh-Hans){font-language-override:"ZHS"}
-/* a line that mixes Chinese with Latin words and figures may break between any two Chinese characters, never inside
-   a Latin word, an address or a figure: the browser's default for Chinese, said here so a page rule for English
-   (word-break, hyphens) does not carry over */
-:lang(zh-Hans) body{line-break:auto;hyphens:manual}
+/* CHINESE A-Z (2026-12-29): only on /zh/ pages. No file is downloaded: the site's own faces (Inter, Space Grotesk,
+   JetBrains Mono) are given the SYSTEM's Simplified Chinese sans for Chinese characters only (unicode-range), the way
+   ar.css gives them an Arabic face. Latin, figures, $BOBAI and addresses keep the site's faces exactly as on the
+   English page; the layout is not touched. Without this a label set in JetBrains Mono fell back to the system's
+   monospace Chinese face, which on Windows is SimSun: thin, bitmap-like strokes beside the page's clean Latin (seen on
+   the first preview). The names cover Windows (Microsoft YaHei), Apple (PingFang SC), Android and Linux (Noto Sans
+   CJK SC / Noto Sans SC, Source Han Sans SC), HarmonyOS and MIUI; a system with none of them keeps its own fallback. */
+@font-face{font-family:'Inter';src:local('PingFang SC'),local('Microsoft YaHei UI'),local('Microsoft YaHei'),local('HarmonyOS Sans SC'),local('MiSans'),local('Noto Sans CJK SC'),local('Noto Sans SC'),local('Source Han Sans SC');font-weight:100 500;unicode-range:U+2E80-2FDF,U+3000-303F,U+3400-4DBF,U+4E00-9FFF,U+FF00-FFEF}
+@font-face{font-family:'Inter';src:local('PingFang SC Semibold'),local('Microsoft YaHei UI Bold'),local('Microsoft YaHei Bold'),local('HarmonyOS Sans SC Bold'),local('MiSans Bold'),local('Noto Sans CJK SC Bold'),local('Noto Sans SC Bold'),local('Source Han Sans SC Bold'),local('PingFang SC'),local('Microsoft YaHei');font-weight:600 900;unicode-range:U+2E80-2FDF,U+3000-303F,U+3400-4DBF,U+4E00-9FFF,U+FF00-FFEF}
+@font-face{font-family:'Space Grotesk';src:local('PingFang SC'),local('Microsoft YaHei UI'),local('Microsoft YaHei'),local('HarmonyOS Sans SC'),local('MiSans'),local('Noto Sans CJK SC'),local('Noto Sans SC'),local('Source Han Sans SC');font-weight:100 500;unicode-range:U+2E80-2FDF,U+3000-303F,U+3400-4DBF,U+4E00-9FFF,U+FF00-FFEF}
+@font-face{font-family:'Space Grotesk';src:local('PingFang SC Semibold'),local('Microsoft YaHei UI Bold'),local('Microsoft YaHei Bold'),local('HarmonyOS Sans SC Bold'),local('MiSans Bold'),local('Noto Sans CJK SC Bold'),local('Noto Sans SC Bold'),local('Source Han Sans SC Bold'),local('PingFang SC'),local('Microsoft YaHei');font-weight:600 900;unicode-range:U+2E80-2FDF,U+3000-303F,U+3400-4DBF,U+4E00-9FFF,U+FF00-FFEF}
+@font-face{font-family:'JetBrains Mono';src:local('PingFang SC'),local('Microsoft YaHei UI'),local('Microsoft YaHei'),local('HarmonyOS Sans SC'),local('MiSans'),local('Noto Sans CJK SC'),local('Noto Sans SC'),local('Source Han Sans SC');font-weight:100 500;unicode-range:U+2E80-2FDF,U+3000-303F,U+3400-4DBF,U+4E00-9FFF,U+FF00-FFEF}
+@font-face{font-family:'JetBrains Mono';src:local('PingFang SC Semibold'),local('Microsoft YaHei UI Bold'),local('Microsoft YaHei Bold'),local('HarmonyOS Sans SC Bold'),local('MiSans Bold'),local('Noto Sans CJK SC Bold'),local('Noto Sans SC Bold'),local('Source Han Sans SC Bold'),local('PingFang SC'),local('Microsoft YaHei');font-weight:600 900;unicode-range:U+2E80-2FDF,U+3000-303F,U+3400-4DBF,U+4E00-9FFF,U+FF00-FFEF}

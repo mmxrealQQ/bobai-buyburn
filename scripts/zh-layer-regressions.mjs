@@ -24,6 +24,7 @@ ok('whole sentences are looked up one by one and joined without a space', transl
 ok('a day before an English comma loses that comma', translate(d, 'until Dec 2, 2026', 'zh') === '直到 2026 年 12 月 2 日');
 ok('records joined by " · " are looked up one by one', translate(d, 'Fees · Gas', 'zh') === '手续费 · Gas 费');
 ok('a text that already carries Chinese is not translated again', translate(d, '已经是中文 with words', 'zh') === null && keyOf('已经是中文 with words', 'zh') === null);
+ok('Chinese punctuation marks a text as Chinese already, an English curly quote does not (29.12.: a sentence with “BOB” in it stayed English)', keyOf('brainrot。', 'zh') === null && keyOf('· gas 0.00001 BNB（$0.005）', 'zh') === null && translate({ ', so a wallet may show “BOB”. Go by the address': '，所以钱包可能显示“BOB”。请认准地址' }, ', so a wallet may show “BOB”. Go by the address', 'zh') === '，所以钱包可能显示“BOB”。请认准地址');
 ok('… and on the Arabic side a Chinese token name is no reason to stop', keyOf('Buy 龙头 now', 'ar') !== null);
 ok('a text without an entry is a miss, never a guess', translate(d, 'no entry here at all', 'zh') === undefined);
 ok('a brainrot creature keeps its name', translate(d, 'TRALALERO TRALALA ESCAPED!', 'zh') === 'TRALALERO TRALALA 逃走了！' && translate(d, 'CERVELLONE MILLEPIEDI!', 'zh') === null);

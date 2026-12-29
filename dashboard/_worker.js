@@ -3911,7 +3911,7 @@ async function langDict(env, origin, lang) {
 // ZH_LIVE false hides /zh/ and the third link on brainonbnb.com (the preview hosts show them), as AR_LIVE did in November.
 const ZH_LIVE = true;
 const HTML_LANG = { ar: 'ar', zh: 'zh-Hans' };
-const AR_V = '23', AR_LIVE = true; // AR_V: bump with every change of ar.js / ar.css / core.js (the zone keeps browser copies)
+const AR_V = '24', AR_LIVE = true; // AR_V: bump with every change of ar.js / ar.css / core.js (the zone keeps browser copies)
 // (15.11.) /i18n/* is cached a year (immutable, _headers): a change of core.js also bumps its ?v= in ar.js, a change of
 // ar.json its "v" — scripts/ar-assets-regressions.mjs holds all three against the last commit
 // the switch: two links (each the page's own address in that language), a remembered choice, a returning Arabic reader

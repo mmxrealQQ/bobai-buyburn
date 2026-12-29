@@ -13,6 +13,8 @@
 //   node scripts/token-index.mjs --write         the same, then write the two files
 //   node scripts/token-index.mjs --pairs=30000   how many of the newest pairs to read (default 60000, about three days)
 //   node scripts/token-index.mjs --only=0x..,0x..  measure these tokens only (with the kept ones), no pair read
+//   node scripts/token-index.mjs --refile        no read at all: the published file run through the rule as it stands
+//                                                now (after the rule changed), written back with --write
 //
 // Any other argument stops the run before a single read (4.11.: an unknown flag once ran the real thing).
 // Kept between runs: data/token-index/state.json (which tokens were found, when, on which pair).
@@ -24,7 +26,7 @@ import { encodeFunctionData, decodeFunctionResult } from 'viem';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const args = process.argv.slice(2);
-const bad = args.filter((a) => !/^(--write|--pairs=\d{1,5}|--only=0x[0-9a-fA-F]{40}(,0x[0-9a-fA-F]{40})*)$/.test(a));
+const bad = args.filter((a) => !/^(--write|--refile|--pairs=\d{1,5}|--only=0x[0-9a-fA-F]{40}(,0x[0-9a-fA-F]{40})*)$/.test(a));
 if (bad.length) { console.error(`token-index: unknown argument ${bad.join(' ')}. Nothing was read. See the head of this file.`); process.exit(2); }
 const WRITE = args.includes('--write');
 const PAIRS = Number((args.find((a) => a.startsWith('--pairs=')) || '--pairs=60000').slice(8));
@@ -33,7 +35,7 @@ const ONLY = (args.find((a) => a.startsWith('--only=')) || '').slice(7).toLowerC
 registerHooks({ load(url, ctx, next) { return /\/(dashboard|shared)\/(?:i18n\/)?[^/]+\.js(\?.*)?$/.test(url) ? next(url, { ...ctx, format: 'module' }) : next(url, ctx); } });
 const mod = (rel) => import(pathToFileURL(path.join(ROOT, rel)).href);
 const { preflight } = await mod('dashboard/preflight.js');
-const { tokenRecord, doorRefusal, tokenIndexFile, DOOR_MIN_HARD_USD, DOOR_SIZE_USD, isTokenAddress } = await mod('shared/token-index.js');
+const { tokenRecord, doorRefusal, tokenIndexFile, DOOR_MIN_HARD_USD, DOOR_SIZE_USD, isTokenAddress, measureOrder, carryOver } = await mod('shared/token-index.js');
 
 const OUT = path.join(ROOT, 'dashboard', 'api-token-index.json');
 const STATE = path.join(ROOT, 'data', 'token-index', 'state.json');
@@ -88,6 +90,20 @@ const pad = (n) => n.toString(16).padStart(64, '0');
 const addr = (h) => '0x' + h.slice(-40).toLowerCase();
 
 const now = Date.now(), nowIso = new Date(now).toISOString();
+
+// ---- the rule changed, the list did not: the file through the rule again, nothing measured ----
+if (args.includes('--refile')) {
+  const old = JSON.parse(fs.readFileSync(OUT, 'utf8'));
+  const file = tokenIndexFile(old.tokens, old.measured_at, now);
+  // what the measuring run left out stays counted; what the rule now refuses is added to it
+  file.read = old.read; file.left_out = { ...old.left_out };
+  for (const t of old.tokens) { const why = doorRefusal(t, now); if (why) file.left_out[why] = (file.left_out[why] || 0) + 1; }
+  console.log(`${old.count} pages in the file, ${file.count} by the rule as it stands. Now left out: ${old.tokens.filter((t) => doorRefusal(t, now)).map((t) => `${JSON.stringify(t.s)} (${doorRefusal(t, now)})`).join(', ') || 'none'}. First: ${file.tokens[0]?.s}`);
+  if (!WRITE) console.log('Nothing written (no --write).');
+  else if (!file.count) { console.error('REFUSED: the rule would leave no page. Nothing written.'); process.exitCode = 1; }
+  else { fs.writeFileSync(OUT, JSON.stringify(file, null, 1) + '\n'); console.log(`written: ${path.relative(ROOT, OUT)}`); }
+  process.exit(process.exitCode || 0);
+}
 const state = (() => { try { return JSON.parse(fs.readFileSync(STATE, 'utf8')); } catch { return { tokens: {} }; } })();
 if (!state.tokens || typeof state.tokens !== 'object') state.tokens = {};
 
@@ -120,8 +136,13 @@ else {
 for (const f of found) if (!state.tokens[f.token]) state.tokens[f.token] = { first_seen: nowIso, pair: f.pair, quote: f.quote };
 for (const a of ALWAYS) if (!state.tokens[a]) state.tokens[a] = { first_seen: nowIso, pair: null, quote: null, always: true };
 
-// ---- 2. measure: the finds of this run first, then what is already known ----
-const order = [...new Set([...found.map((f) => f.token), ...ALWAYS, ...Object.keys(state.tokens)])].filter(isTokenAddress).slice(0, MAX_MEASURED);
+// ---- 2. measure: our own two, the standing pages, the finds of this run, then the rest ----
+// THE STANDING PAGES COME BEFORE THE NEW FINDS (2026-12-29). The order was "this run's finds, the two we always
+// measure, then the state in the order it was filled", cut at MAX_MEASURED: past 150 known tokens the ones cut were
+// the tail, which is where the pages of the day before stand, and a day with 149 finds would have cut $BOBAI's own
+// page. A page that was announced yesterday is measured again before a pool nobody has seen yet.
+const keptBefore = Object.entries(state.tokens).filter(([, st]) => st.last === 'kept').map(([a]) => a);
+const order = measureOrder(ALWAYS, keptBefore, found.map((f) => f.token), Object.keys(state.tokens), MAX_MEASURED);
 const records = [];
 let n = 0;
 for (const a of order) {
@@ -154,13 +175,21 @@ for (const [a, st] of Object.entries(state.tokens)) {
   if (now - since > DROP_AFTER_DAYS * 86400e3) delete state.tokens[a];
 }
 state.updated = nowIso;
-const file = tokenIndexFile(records, nowIso, now);
+// A PAGE THAT WAS NOT MEASURED THIS RUN STAYS UNTIL ITS RECORD IS THREE DAYS OLD (2026-12-29). The file was built from
+// this run's records alone: a token the run did not reach, a node that refused the read, a test sell that did not
+// run, and a page announced the day before was gone without having failed anything (24 of 133 on 29.12. were left out
+// as "the test sell did not run or did not go through"). The record of the last file is carried when this run has no
+// answer for the token; an answer that refuses the page still removes it, and the rule ages the old record out.
+const before = (() => { try { return JSON.parse(fs.readFileSync(OUT, 'utf8')); } catch { return null; } })();
+const merged = carryOver(records, before?.tokens, now);
+if (merged.carried.length) console.log(`carried from the last file, not answered in this run: ${merged.carried.length} (${merged.carried.join(', ')})`);
+const file = tokenIndexFile(merged.records, nowIso, now);
 console.log(`\n${file.count} of ${file.read} measured tokens are a page a search engine may keep. Left out: ${JSON.stringify(file.left_out)}`);
 if (!WRITE) { console.log('Nothing written (no --write).'); process.exitCode = 0; }
 else {
   // a run that measured nothing must not empty a list that had pages (a node outage is not "no tokens")
-  const before = (() => { try { return JSON.parse(fs.readFileSync(OUT, 'utf8')).count || 0; } catch { return 0; } })();
-  if (file.count === 0 && before > 0) { console.error(`REFUSED: this run kept 0 tokens and the published file has ${before}. Nothing written.`); process.exitCode = 1; }
+  const had = before?.count || 0;
+  if (file.count === 0 && had > 0) { console.error(`REFUSED: this run kept 0 tokens and the published file has ${had}. Nothing written.`); process.exitCode = 1; }
   else {
     fs.mkdirSync(path.dirname(STATE), { recursive: true });
     fs.writeFileSync(STATE, JSON.stringify(state, null, 1) + '\n');

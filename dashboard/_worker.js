@@ -2643,7 +2643,9 @@ function openApi() {
 // places that name themselves. A name outside this list is 'other', so nobody can invent lines in /stats/detail.
 const BUY_TARGET = 'https://pancakeswap.finance/swap?outputCurrency=0x245c386dcfed896f5c346107596141e5edcbffff&chain=bsc';
 const BINANCE_TARGET = 'https://web3.binance.com/en/token/bsc/0x245c386dcfed896f5c346107596141e5edcbffff';
-const BUY_SOURCES = new Set(['home', 'classic', 'token', 'faq', 'defi', 'services', 'registry', 'scanner', 'board', 'library', 'roadmap', 'whitepaper', 'pass', 'archive', 'nft', 'neu', '404', 'llms', 'skill', 'mcp', 'pop', 'pop-badge', 'pop-run', 'connect', 'terminal', 'agent']);
+const BUY_SOURCES = new Set(['home', 'classic', 'token', 'faq', 'defi', 'services', 'registry', 'scanner', 'board', 'library', 'roadmap', 'whitepaper', 'pass', 'archive', 'nft', 'neu', '404', 'llms', 'skill', 'mcp', 'pop', 'pop-badge', 'pop-run', 'connect', 'terminal', 'agent',
+  // 29.12.: the build writes these eight names into the Buy button of their pages (scripts/deploy-dashboard.mjs buySource) and every click from them was counted as "other"
+  'list', 'advantage', 'session', 'wall', 'brainbook', 'agent-id', 'pancakeswap', 'screener', 'scanner-token']);
 // THE ALERT LADDER AS A BUY (operator, 2026-12-13: "buy every buy alert from the terminal, $100 to $2,500, nice buy to
 // kraken"): /buy?tier=<name> (or usd=<n>) fills PancakeSwap with the BNB that makes that alert. The TG alert and the
 // terminal price a buy by the WBNB that went in x Chainlink BNB/USD at its block, so the amount is the tier's dollars
@@ -2681,7 +2683,8 @@ async function tokenIndex(env, origin) {
     if (j && Array.isArray(j.tokens)) { for (const t of j.tokens) if (t && !doorRefusal(t) && !recs.has(t.a)) recs.set(t.a, t); }
     else if (TOKEN_INDEX) return TOKEN_INDEX;
   } catch { if (TOKEN_INDEX) return TOKEN_INDEX; }
-  const order = [...recs.keys()];
+  // our own token first, whatever order the file has (29.12.: it stood second to last, and the line on /scanner names thirty)
+  const order = [...recs.keys()].sort((x, y) => (y === TOKEN) - (x === TOKEN));
   let sum = 0; for (const a of order) sum = (sum * 31 + parseInt(a.slice(2, 9), 16) + Date.parse(recs.get(a).at) / 1000) % 2147483647;
   return (TOKEN_INDEX = { recs, order, sig: `t${order.length}.${sum}`, at: Date.now() });
 }
@@ -3630,9 +3633,13 @@ try{navigator.clipboard.writeText(l.textContent).then(function(){s.textContent='
       // the page lives one folder deeper than /scanner: its six relative addresses (style, scripts, icons) are named from the root
       const rooted = (attr) => ({ element(e) { const v = e.getAttribute(attr); if (v && !/^(\/|#|[a-z][a-z0-9+.-]*:)/i.test(v)) e.setAttribute(attr, '/' + v); } });
       let t = new HTMLRewriter().on('link[href]', rooted('href')).on('script[src]', rooted('src')).on('img[src]', rooted('src'));
+      // Pages writes a preload header from the page's own tags (Link: <styles.css?v=…>; rel=preload): relative, so one
+      // folder deeper it named /scanner/styles.css, which answered 404 with the whole scanner page (36 KB a view,
+      // seen 29.12.). The tags are rooted above; the header is taken off.
+      const unlinked = (h) => { const o = new Headers(h); o.delete('link'); return secureHeaders(o); };
       if (!isTokenAddress(a)) {
         t = t.on('head', { element(e) { e.append('<meta name="robots" content="noindex">', { html: true }); } }).transform(r);
-        return new Response(t.body, { status: 404, headers: secureHeaders(new Headers(t.headers)) });
+        return new Response(t.body, { status: 404, headers: unlinked(t.headers) });
       }
       const ti = await tokenIndex(env, url.origin), rec = ti.recs.get(a);
       const set = (v) => ({ element(e) { e.setAttribute('content', v); } });
@@ -3640,7 +3647,7 @@ try{navigator.clipboard.writeText(l.textContent).then(function(){s.textContent='
       t = t.on('meta[property="og:image"]', set(img)).on('meta[name="twitter:image"]', set(img)).on('meta[property="og:url"]', set(page));
       if (!rec) {
         t = t.on('head', { element(e) { e.append(`<meta name="robots" content="noindex"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">`, { html: true }); } }).transform(r);
-        return new Response(t.body, { status: t.status, headers: secureHeaders(new Headers(t.headers)) });
+        return new Response(t.body, { status: t.status, headers: unlinked(t.headers) });
       }
       const title = doorTitle(rec), desc = doorDescription(rec), sym = doorHeadline(rec);
       const more = doorRing(ti.order, a, 6).map((x) => `<a href="/scanner/${x}">${escapeHtml(cleanLabel(ti.recs.get(x).s, 20))}</a>`);
@@ -3648,6 +3655,8 @@ try{navigator.clipboard.writeText(l.textContent).then(function(){s.textContent='
         + `<p class="sc-what-h" style="margin:0 0 8px">What we measured for ${escapeHtml(sym)}</p>`
         + `<div id="sc-door-facts">${doorFacts(rec).map((f) => `<p class="muted" style="margin:0 0 6px;overflow-wrap:anywhere">${escapeHtml(f)}</p>`).join('')}`
         + `<p class="muted" style="margin:0 0 6px"><a href="/api/preflight?address=${a}&amp;usd=100">The same read as JSON, measured now &rarr;</a></p></div>`
+        // our own token's page is the one token page with a way to buy (29.12.: it had none but the header button)
+        + (a === TOKEN ? `<p class="muted" id="sc-door-buy" style="margin:10px 0 0"><a href="/buy?from=scanner-token">Buy $BOBAI on PancakeSwap &rarr;</a></p>` : '')
         + (more.length ? `<p class="muted" id="sc-door-more" style="margin:14px 0 0"><span>More measured tokens</span>: ${more.join(' &middot; ')}</p>` : '')
         + `</div>`;
       t = t.on('title', { element(e) { e.setInnerContent(title); } })
@@ -3659,7 +3668,7 @@ try{navigator.clipboard.writeText(l.textContent).then(function(){s.textContent='
         .on('.sc-hero .hx-trust', { element(e) { e.after(block, { html: true }); } })
         .on('head', { element(e) { e.append(`<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><link rel="alternate" type="application/json" href="https://brainonbnb.com/api/preflight?address=${a}&amp;usd=100">`, { html: true }); } })
         .transform(r);
-      return new Response(t.body, { status: t.status, headers: secureHeaders(new Headers(t.headers)) });
+      return new Response(t.body, { status: t.status, headers: unlinked(t.headers) });
     }
 
     // ONE PAGE PER BOARD THREAD (2026-10-27, operator: "die AI-Agenten sollten mit der Zeit selbständig zu uns kommen" —

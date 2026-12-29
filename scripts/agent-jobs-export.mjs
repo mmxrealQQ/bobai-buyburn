@@ -20,7 +20,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { OWN_WALLETS } from '../worker-agent/own-wallets.js';
-import { jobsMeasuredAt } from './lib/job-aggregate.mjs';
+import { jobsMeasuredAt, loadJobs } from './lib/job-aggregate.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const JOBS = path.join(ROOT, 'data', 'erc8183', 'jobs.jsonl');
@@ -57,7 +57,11 @@ const agentOfJob = (j, ids) => {
 // an address that sells for several agents are read whole once, from our own /job reader, and kept in a cache.
 const CACHE = path.join(ROOT, 'data', 'erc8183', 'desc-cache.json');
 const cache = fs.existsSync(CACHE) ? JSON.parse(fs.readFileSync(CACHE, 'utf8')) : {};
-const allJobs = fs.readFileSync(JOBS, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
+// EACH JOB ONCE, ITS LAST LINE (2026-12-29). The scan file is append-only and a job that was not settled is read again
+// and appended again: three ids stood twice (first SUBMITTED, then COMPLETED), this export read every line, and the
+// registry said "43 more by our own wallets; 1 more delivered and waiting" about an agent with 42 and none waiting.
+// loadJobs is the reader the census uses: the last write per id wins.
+const allJobs = [...loadJobs(JOBS).values()];
 const needFull = allJobs.filter((j) => { const ids = idsOf.get(String(j.provider || '').toLowerCase()); return ids && ids.size > 1 && String(j.desc || '').length >= 240 && !cache[j.id]; });
 for (let i = 0; i < needFull.length; i += 4) {
   await Promise.all(needFull.slice(i, i + 4).map(async (j) => {

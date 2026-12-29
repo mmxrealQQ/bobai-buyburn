@@ -2,7 +2,7 @@
 # What an AI agent sees when it asks this project a question.
 #
 # This is the complete agent-tools bundle as a single file, so it can be read in
-# one fetch. 22 files, 12078 lines.
+# one fetch. 22 files, 12100 lines.
 # Download as a zip: https://brainonbnb.com/code/agent-tools.zip
 # Everything else:   https://brainonbnb.com/code/index.txt
 #
@@ -33,7 +33,7 @@ import { agentFacts } from '../shared/agent-facts.js';
 import { ringAfter } from '../shared/agent-index.js';
 import { isTokenAddress, doorRefusal, doorTitle, doorHeadline, doorDescription, doorClaim, doorFacts, doorRing, cleanLabel } from '../shared/token-index.js';
 import { groupLibrary, dateLine, checkLine, topicOf } from '../shared/board-topics.js';
-import { translate, decodeHtml, escapeHtml, toAr, AR_PAGES, NOAR } from './i18n/core.js';
+import { translate, decodeHtml, escapeHtml, toAr, toLang, AR_PAGES, NOAR } from './i18n/core.js';
 import { isOwnWallet } from '../worker-agent/own-wallets.js';
 import { SCAN_FREE_PER_DAY, SCAN_PASS_CAP, SCAN_PASS_URL, checkScanPass, scanLimitTerms, scanCallerKey } from '../shared/scan-pass.js';
 
@@ -3351,7 +3351,7 @@ try{navigator.clipboard.writeText(l.textContent).then(function(){s.textContent='
       // minutes — after the list changed (13 charts closed that day, and every Plaza publish changes it) the sitemap named
       // charts whose pages already said noindex, for up to an hour. The copy is now filed under the list it was built from.
       const ai = await agentIndex(env, url.origin), ti = await tokenIndex(env, url.origin);
-      const cache = caches.default, key = new Request(url.origin + '/sitemap.xml#board-ar-goodagents' + (AR_LIVE ? '1' : '0') + '-' + ai.sig + '-' + ti.sig);
+      const cache = caches.default, key = new Request(url.origin + '/sitemap.xml#board-ar-goodagents' + (AR_LIVE ? '1' : '0') + (ZH_LIVE ? 'z' : '') + '-' + ai.sig + '-' + ti.sig);
       const hit = await cache.match(key); if (hit) return hit;
       const base = await env.ASSETS.fetch(new Request(url.origin + '/sitemap.xml', request));
       let xml = await base.text();
@@ -3371,7 +3371,8 @@ try{navigator.clipboard.writeText(l.textContent).then(function(){s.textContent='
       if (AR_LIVE && xml.includes('</urlset>')) {
         const day = new Date().toISOString().slice(0, 10), seen = new Set();
         const ar = [...xml.matchAll(/<loc>https:\/\/brainonbnb\.com(\/[^<]*)<\/loc>/g)].map((m) => m[1]).filter((p) => AR_PAGES.test(p) && !/^\/(agent|board)\/\d/.test(p) && !/^\/scanner\/0x/.test(p) && !seen.has(p) && seen.add(p));
-        xml = xml.replace('</urlset>', ar.map((p) => `  <url>\n    <loc>https://brainonbnb.com${p === '/' ? '/ar/' : '/ar' + p}</loc>\n    <lastmod>${day}</lastmod>\n    <changefreq>weekly</changefreq>\n  </url>`).join('\n') + '\n</urlset>');
+        // … and its Chinese twin (2026-12-29), once that is live
+        for (const lg of ['ar', ...(ZH_LIVE ? ['zh'] : [])]) xml = xml.replace('</urlset>', ar.map((p) => `  <url>\n    <loc>https://brainonbnb.com${p === '/' ? `/${lg}/` : `/${lg}` + p}</loc>\n    <lastmod>${day}</lastmod>\n    <changefreq>weekly</changefreq>\n  </url>`).join('\n') + '\n</urlset>');
       }
       const res = new Response(xml, { headers: { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=3600', 'Access-Control-Allow-Origin': '*' } });
       await cache.put(key, res.clone()).catch(() => {});
@@ -3619,7 +3620,7 @@ try{navigator.clipboard.writeText(l.textContent).then(function(){s.textContent='
         const app = /^\/(brainscreener|game|worldcup)(\/|$)/.test(url.pathname);
         const t = new HTMLRewriter()
           .on('html', { element(e) { e.setAttribute('class', ((e.getAttribute('class') || '') + (app ? ' bp-app' : ' bp-embed')).trim()); } })
-          .on('head', { element(e) { e.append((app ? '' : '<link rel="stylesheet" href="/brain/embed.css?v=1124">') + '<script src="/brain/embed.js?v=1204" defer></script>', { html: true }); } })
+          .on('head', { element(e) { e.append((app ? '' : '<link rel="stylesheet" href="/brain/embed.css?v=1124">') + '<script src="/brain/embed.js?v=1229" defer></script>', { html: true }); } })
           .transform(r);
         return new Response(t.body, { status: t.status, headers: secureHeaders(new Headers(t.headers)) });
       }
@@ -3911,53 +3912,64 @@ async function logoIndex(env, origin) {
 }
 // the page's own script draws some logos later (the listings, the top tables): the same names, one line of JS
 const LOGO_JS = "window.rgL=function(u){try{var s=window.RG_LOGOS,h=0x811c9dc5,i;if(!s||!u)return u;for(i=0;i<u.length;i++){h^=u.charCodeAt(i);h=Math.imul(h,16777619)>>>0}h=('0000000'+h.toString(16)).slice(-8);return s.indexOf(h)>=0?'/logos/x/'+h+'.webp':u}catch(e){return u}};";
-let AR_DICT = { at: 0, t: null, v: 0 };
-async function arDict(env, origin) {
-  if (AR_DICT.t && Date.now() - AR_DICT.at < 300e3) return AR_DICT.t;
-  try { const r = await env.ASSETS.fetch(origin + '/i18n/ar.json'); if (r.ok) { const j = await r.json(); AR_DICT = { at: Date.now(), t: j.t || {}, v: j.v || 0 }; } } catch {}
-  return AR_DICT.t || {};
+// one dictionary per language (i18n/ar.json, i18n/zh.json), each kept five minutes in this isolate
+const DICTS = { ar: { at: 0, t: null, v: 0 }, zh: { at: 0, t: null, v: 0 } };
+async function langDict(env, origin, lang) {
+  const d = DICTS[lang];
+  if (d.t && Date.now() - d.at < 300e3) return d.t;
+  try { const r = await env.ASSETS.fetch(origin + '/i18n/' + lang + '.json'); if (r.ok) { const j = await r.json(); DICTS[lang] = { at: Date.now(), t: j.t || {}, v: j.v || 0 }; } } catch {}
+  return DICTS[lang].t || {};
 }
-const AR_V = '22', AR_LIVE = true; // AR_V: bump with every change of ar.js / ar.css / core.js (the zone keeps browser copies)
+// CHINESE A-Z (operator, 2026-12-29: "the whole page in Chinese, respectively Mandarin: the language crypto China
+// speaks. The same as the Arabic"). Simplified Chinese under /zh/, by the same layer: the same pages, the same English
+// keys, its own dictionary (i18n/zh.json); the switch reads "EN | ع | 中". The layout is not touched and needs no
+// face of its own: every system brings one for Chinese, and the site's Latin faces stay for Latin, figures and $BOBAI.
+// ZH_LIVE false hides /zh/ and the third link on brainonbnb.com (the preview hosts show them), as AR_LIVE did in November.
+const ZH_LIVE = true;
+const HTML_LANG = { ar: 'ar', zh: 'zh-Hans' };
+const AR_V = '25', AR_LIVE = true; // AR_V: bump with every change of ar.js / ar.css / core.js (the zone keeps browser copies)
 // (15.11.) /i18n/* is cached a year (immutable, _headers): a change of core.js also bumps its ?v= in ar.js, a change of
 // ar.json its "v" — scripts/ar-assets-regressions.mjs holds all three against the last commit
 // the switch: two links (each the page's own address in that language), a remembered choice, a returning Arabic reader
 // sent to the Arabic twin before the page paints. Its look sits here, so an English page needs no other file.
-function langSwitch(enPath, search, ar) {
-  const en = enPath + search, arp = (enPath === '/' ? '/ar/' : '/ar' + enPath) + search;
+function langSwitch(enPath, search, lang, zhOn) {
+  const tw = (lg) => (enPath === '/' ? `/${lg}/` : `/${lg}` + enPath) + search;
+  const a = (href, code, label, pad, attr = '') => `<a href="${href}" data-lang="${code}"${attr} style="padding:7px ${pad}px;text-decoration:none;color:${lang === code ? '#f3efe6' : '#a0a2c0'};background:${lang === code ? 'rgba(240,185,11,.16)' : 'transparent'}">${label}</a>`;
   return `<span class="ar-sw" translate="no" style="display:inline-flex;align-items:center;border:1px solid rgba(255,255,255,.16);border-radius:999px;overflow:hidden;font:600 12px/1 Inter,system-ui,sans-serif;vertical-align:middle;flex:none">`
-    + `<a href="${en}" data-lang="en" style="padding:7px 9px;text-decoration:none;color:${ar ? '#a0a2c0' : '#f3efe6'};background:${ar ? 'transparent' : 'rgba(240,185,11,.16)'}">EN</a>`
-    + `<a href="${arp}" data-lang="ar" lang="ar" style="padding:7px 10px;text-decoration:none;color:${ar ? '#f3efe6' : '#a0a2c0'};background:${ar ? 'rgba(240,185,11,.16)' : 'transparent'}">ع</a></span>`;
+    + a(enPath + search, 'en', 'EN', 9) + a(tw('ar'), 'ar', 'ع', zhOn ? 8 : 10, ' lang="ar"') + (zhOn ? a(tw('zh'), 'zh', '中', 8, ' lang="zh-Hans"') : '') + '</span>';
 }
-const LANG_HEAD = `<script>(function(){try{var ar=location.pathname==='/ar'||location.pathname.indexOf('/ar/')===0;`
+// the choice is remembered (bt-lang); a reader who chose a language is sent to that twin before the page paints
+const langHead = (zhOn) => `<script>(function(){try{var m=location.pathname.match(/^\\/(ar|zh)(?:\\/|$)/),want=localStorage.getItem('bt-lang');`
   + `document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('.ar-sw a');if(a)localStorage.setItem('bt-lang',a.getAttribute('data-lang'))},true);`
-  + `if(!ar&&window.top===window&&localStorage.getItem('bt-lang')==='ar')location.replace((location.pathname==='/'?'/ar/':'/ar'+location.pathname)+location.search+location.hash)}catch(e){}})()</script>`;
+  + `if(!m&&window.top===window&&(want==='ar'${zhOn ? "||want==='zh'" : ''}))location.replace((location.pathname==='/'?'/'+want+'/':'/'+want+location.pathname)+location.search+location.hash)}catch(e){}})()</script>`;
 // where the switch stands in each kind of header (before the header's last button); the first that exists wins
 const SWITCH_AT = ['.nav .nb', 'a.bp-sw']; // the subpages' and Classic's bar (before "Buy $BOBAI"); the Brain page's header (before "Classic")
-function langLayer(res, enPath, search, ar, dict, embedded) {
+function langLayer(res, enPath, search, lang, dict, embedded, zhOn) {
+  const ar = lang !== 'en';   // true on a translated page, Arabic or Chinese (the name is from when there was one)
   let placed = false;
-  const at = { element(e) { if (placed || embedded) return; placed = true; e.before(langSwitch(enPath, search, ar), { html: true }); } };
+  const at = { element(e) { if (placed || embedded) return; placed = true; e.before(langSwitch(enPath, search, lang, zhOn), { html: true }); } };
   // each page names its twin for search engines (hreflang), both ways, plus x-default = English
   // /classic names / as its canonical, so its twins are those of / (2026-11-12: hreflang pointed at a non-canonical URL)
   const hrefPath = enPath === '/classic' ? '/' : enPath;
-  const enUrl = 'https://brainonbnb.com' + hrefPath, arUrl = 'https://brainonbnb.com' + (hrefPath === '/' ? '/ar/' : '/ar' + hrefPath);
+  const enUrl = 'https://brainonbnb.com' + hrefPath, arUrl = 'https://brainonbnb.com' + (hrefPath === '/' ? '/ar/' : '/ar' + hrefPath), zhUrl = 'https://brainonbnb.com' + (hrefPath === '/' ? '/zh/' : '/zh' + hrefPath);
   // an agent chart has no Arabic twin for a search engine (2026-12-14): its text is the agent's own English, so
   // /ar/agent/<id> stays noindex also where the English chart is kept, and neither page names the other
   // the same for a token's scan page (2026-12-26): its figures and sentences are ours in English, /ar/scanner/<address> stays noindex
   const chart = /^\/(?:agent\/\d+|scanner\/[^/]+)\/?$/.test(enPath);
-  const alt = embedded || chart ? '' : `<link rel="alternate" hreflang="en" href="${enUrl}"><link rel="alternate" hreflang="ar" href="${arUrl}"><link rel="alternate" hreflang="x-default" href="${enUrl}">`;
-  let rw = new HTMLRewriter().on('head', { element(e) { e.prepend(LANG_HEAD + alt, { html: true }); } });
+  const alt = embedded || chart ? '' : `<link rel="alternate" hreflang="en" href="${enUrl}"><link rel="alternate" hreflang="ar" href="${arUrl}">${zhOn ? `<link rel="alternate" hreflang="zh-Hans" href="${zhUrl}">` : ''}<link rel="alternate" hreflang="x-default" href="${enUrl}">`;
+  let rw = new HTMLRewriter().on('head', { element(e) { e.prepend(langHead(zhOn) + alt + (lang === 'zh' ? `<link rel="stylesheet" href="/i18n/zh-base.css?v=${AR_V}">` : ''), { html: true }); } });
   for (const s of SWITCH_AT) rw = rw.on(s, at);
   // a header with no button to stand before (the whitepaper's: back, title, an empty right slot) takes it INSIDE that slot,
   // so the title keeps its place (15.11.: the whitepaper had no switch at all)
-  rw = rw.on('.nav .ar-in', { element(e) { if (placed || embedded) return; placed = true; e.append(langSwitch(enPath, search, ar), { html: true }); } });
+  rw = rw.on('.nav .ar-in', { element(e) { if (placed || embedded) return; placed = true; e.append(langSwitch(enPath, search, lang, zhOn), { html: true }); } });
   if (!ar) return rw.transform(res);
-  const T = (s) => { const v = translate(dict, s); return typeof v === 'string' ? v : null; };
+  const T = (s) => { const v = translate(dict, s, lang); return typeof v === 'string' ? v : null; };
   let skip = 0, buf = '', ldBuf = '';
   const faqQ = []; let fq = null, fpart = '';
   const faqPiece = (into) => ({ text(t) {
     fpart += t.text; if (!t.lastInTextNode) return;
     const whole = decodeHtml(fpart); fpart = ''; if (!fq) return;
-    const v = /[A-Za-z]{2}/.test(whole) ? translate(dict, whole) : null;
+    const v = /[A-Za-z]{2}/.test(whole) ? translate(dict, whole, lang) : null;
     if (v === undefined) fq.miss = true;
     fq[into] += typeof v === 'string' ? v : whole;
   } });
@@ -3965,14 +3977,14 @@ function langLayer(res, enPath, search, ar, dict, embedded) {
   // throw ended the stream) has no text to skip: only an element that can close is counted
   const deep = { element(e) { if (e.selfClosing || e.canHaveContent === false) return; try { e.onEndTag(() => { skip--; }); skip++; } catch { /* no end tag */ } } };
   const attr = (names) => ({ element(e) { for (const n of names) { const v = e.getAttribute(n); if (!v) continue; const t = T(decodeHtml(v)); if (t) e.setAttribute(n, t); } } });
-  const pagePath = (h) => (h === '/whitepaper.pdf' ? '/whitepaper-ar.pdf' : h && h.startsWith('/') && !h.startsWith('/ar/') ? toAr(h) : h); // the whitepaper's PDF in Arabic (temp/i18n/wp-pdf.mjs prints it from /ar/whitepaper)
-  const abs = (u) => u.replace(/^https:\/\/brainonbnb\.com(\/[^?#]*)/, (m, p) => { const t = toAr(p); return t === p ? m : 'https://brainonbnb.com' + t; });
+  const pagePath = (h) => (h === '/whitepaper.pdf' ? `/whitepaper-${lang}.pdf` : h && h.startsWith('/') && !h.startsWith(`/${lang}/`) ? toLang(h, lang) : h); // the whitepaper's PDF in Arabic (temp/i18n/wp-pdf.mjs prints it from /ar/whitepaper)
+  const abs = (u) => u.replace(/^https:\/\/brainonbnb\.com(\/[^?#]*)/, (m, p) => { const t = toLang(p, lang); return t === p ? m : 'https://brainonbnb.com' + t; });
   let sawRobots = false;
   if (chart) rw = rw.on('meta[name="robots"]', { element() { sawRobots = true; } })
     .on('head', { element(e) { e.onEndTag((end) => { if (!sawRobots) end.before('<meta name="robots" content="noindex">', { html: true }); }); } });
   rw = rw
-    .on('html', { element(e) { e.setAttribute('lang', 'ar'); e.setAttribute('data-arv', String(AR_DICT.v)); } })
-    .on('head', { element(e) { e.append(`<link rel="preload" href="/i18n/ar.json?v=${AR_DICT.v}" as="fetch" crossorigin="anonymous"><link rel="stylesheet" href="/i18n/ar.css?v=${AR_V}"><script type="module" src="/i18n/ar.js?v=${AR_V}"></script>`, { html: true }); /* the dictionary fetched with the page, not after the script */ } })
+    .on('html', { element(e) { e.setAttribute('lang', HTML_LANG[lang]); e.setAttribute('data-arv', String(DICTS[lang].v)); } })
+    .on('head', { element(e) { e.append(`<link rel="preload" href="/i18n/${lang}.json?v=${DICTS[lang].v}" as="fetch" crossorigin="anonymous"><link rel="stylesheet" href="/i18n/${lang}.css?v=${AR_V}"><script type="module" src="/i18n/ar.js?v=${AR_V}"></script>`, { html: true }); /* the dictionary fetched with the page, not after the script */ } })
     .on(NOAR, deep)
     .on('[placeholder],[title],[aria-label],img[alt]', attr(['placeholder', 'title', 'aria-label', 'alt']))
     .on('meta[name="description"],meta[property="og:title"],meta[property="og:description"],meta[name="twitter:title"],meta[name="twitter:description"],meta[property="og:image:alt"]', attr(['content']))
@@ -4005,10 +4017,10 @@ function langLayer(res, enPath, search, ar, dict, embedded) {
           // the 21 answers had an entry and /ar/faq, /ar/ and /ar/classic went out with no FAQ data at all
           if (o['@type'] === 'FAQPage' && Array.isArray(o.mainEntity)) return null;
           if (o['@graph']) return { ...o, '@graph': keep(o['@graph']) };
-          return o['@context'] || o['@type'] ? { ...o, inLanguage: 'ar' } : o;
+          return o['@context'] || o['@type'] ? { ...o, inLanguage: HTML_LANG[lang] } : o;
         };
         const kept = keep(JSON.parse(src));
-        out = kept === null ? '{"@context":"https://schema.org","@type":"WebPage","inLanguage":"ar"}' : JSON.stringify(walk(kept, '')).replace(/</g, '\\u003c');
+        out = kept === null ? `{"@context":"https://schema.org","@type":"WebPage","inLanguage":"${HTML_LANG[lang]}"}` : JSON.stringify(walk(kept, '')).replace(/</g, '\\u003c');
       } catch { out = src; }
       t.replace(out, { html: true });
     } })
@@ -4019,7 +4031,7 @@ function langLayer(res, enPath, search, ar, dict, embedded) {
     .on('details.faq-item', { element() { fq = { q: '', a: '', miss: false }; faqQ.push(fq); } })
     .on('details.faq-item > summary', faqPiece('q'))
     .on('details.faq-item .faq-body', faqPiece('a'))
-    .on('body', { element(e) { e.onEndTag((end) => { const ld = faqLd(faqQ); if (ld) end.before(`<script type="application/ld+json">${ld}</script>`, { html: true }); }); } })
+    .on('body', { element(e) { e.onEndTag((end) => { const ld = faqLd(faqQ, HTML_LANG[lang]); if (ld) end.before(`<script type="application/ld+json">${ld}</script>`, { html: true }); }); } })
     .onDocument({ text(t) {
       if (skip > 0) { buf = ''; return; }
       buf += t.text;
@@ -4031,11 +4043,11 @@ function langLayer(res, enPath, search, ar, dict, embedded) {
   return rw.transform(res);
 }
 // the FAQPage of an Arabic page, from the questions collected while it streamed; null when none is whole
-export function faqLd(list) {
+export function faqLd(list, inLanguage = 'ar') {
   const clean = (x) => String(x || '').replace(/[\u2066-\u2069\u25BE]/g, '').replace(/\s+/g, ' ').trim();
   const me = (list || []).filter((q) => q && !q.miss).map((q) => ({ q: clean(q.q), a: clean(q.a) })).filter((q) => q.q && q.a)
     .map((q) => ({ '@type': 'Question', name: q.q, acceptedAnswer: { '@type': 'Answer', text: q.a } }));
-  return me.length ? JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage', inLanguage: 'ar', mainEntity: me }).replace(/</g, '\\u003c') : null;
+  return me.length ? JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage', inLanguage, mainEntity: me }).replace(/</g, '\\u003c') : null;
 }
 // the builder sheet's folder in the build (see the /builder route); the deploy writes the real name here, never the repo
 const BUILDER_DIR = '__BUILDER_DIR__';
@@ -4046,20 +4058,21 @@ export default {
     // NOT LIVE YET (2026-11-08, "slow, quiet, perfect"): on brainonbnb.com the Arabic twin and the switch stay hidden
     // until every page passes its check; the preview hosts show them
     if (!AR_LIVE && url.hostname === 'brainonbnb.com') return SITE.fetch(request, env, ctx);
-    const ar = url.pathname === '/ar' || url.pathname.startsWith('/ar/');
-    if (url.pathname === '/ar') return Response.redirect(url.origin + '/ar/' + url.search, 301);
+    const zhOn = ZH_LIVE || url.hostname !== 'brainonbnb.com';
+    const lm = url.pathname.match(/^\/(ar|zh)(?:\/|$)/), lang = lm && (lm[1] === 'ar' || zhOn) ? lm[1] : 'en', ar = lang !== 'en';
+    if (ar && url.pathname === '/' + lang) return Response.redirect(url.origin + '/' + lang + '/' + url.search, 301);
     const enPath = ar ? url.pathname.slice(3) || '/' : url.pathname;
     const res = await SITE.fetch(ar ? new Request(url.origin + enPath + url.search, request) : request, env, ctx);
     countVisit(request, env, ctx, enPath, res);
     // a redirect inside the site stays in the language it was asked in
     if (ar && res.status >= 300 && res.status < 400 && res.headers.get('location')) {
       const loc = res.headers.get('location'), h = new Headers(res.headers);
-      const p = loc.replace(/^https?:\/\/[^/]+/, ''); if (p.startsWith('/') && toAr(p) !== p) h.set('location', toAr(p));
+      const p = loc.replace(/^https?:\/\/[^/]+/, ''); if (p.startsWith('/') && toLang(p, lang) !== p) h.set('location', toLang(p, lang));
       return new Response(res.body, { status: res.status, headers: h });
     }
     if (!(res.headers.get('content-type') || '').includes('text/html') || !AR_PAGES.test(enPath) || request.method !== 'GET') return res;
     const embedded = url.searchParams.get('embed') === '1' || request.headers.get('sec-fetch-dest') === 'iframe';
-    const t = langLayer(res, enPath, url.search.replace(/[?&]embed=1/, '').replace(/^&/, '?'), ar, ar ? await arDict(env, url.origin) : null, embedded);
+    const t = langLayer(res, enPath, url.search.replace(/[?&]embed=1/, '').replace(/^&/, '?'), lang, ar ? await langDict(env, url.origin, lang) : null, embedded, zhOn);
     return new Response(t.body, { status: t.status, headers: new Headers(res.headers) });
   },
 };
@@ -4470,10 +4483,17 @@ const TOKEN = new RegExp([
   '[+\\-−]?[$≈~]?\\d[\\d,]*(?:\\.\\d+)?(?:[KMB](?![A-Za-z])|%|x(?![A-Za-z]))?',
 ].join('|'), 'g');
 
+// A SECOND LANGUAGE (2026-12-29, operator: "the whole page in Chinese, the language crypto China speaks. The same as
+// the Arabic"). The dictionary's KEYS are the same English for every language, so one translator serves both; what
+// differs per language sits here: its own letters (a text that already carries them is not translated again), whether a
+// figure needs a left-to-right isolate (Arabic does, Chinese reads left to right like English), its punctuation
+// between clauses, and the handful of sentences put together around names that change every day.
+export const LANG_LIST = ['ar', 'zh'];
+const OWN = { ar: /[؀-ۿ]/, zh: /[\u3400-\u9fff\u3001\u3002\uff01\uff08\uff09\uff0c\uff1a\uff1b\uff1f]/ };
 // the key of a text and the tokens it carries; null when there is nothing to translate (no two Latin letters in a row)
-export function keyOf(text) {
+export function keyOf(text, lang = 'ar') {
   const s = String(text).replace(/[⁦-⁩]/g, '').replace(/\s+/g, ' ').trim(); // our own isolates are not part of the text
-  if (!/[A-Za-z]{2}/.test(s) || /[؀-ۿ]/.test(s)) return null; // already Arabic: nothing to do
+  if (!/[A-Za-z]{2}/.test(s) || OWN[lang].test(s)) return null; // already in that language: nothing to do
   if (s.includes('▌')) return null; // a line still being typed (the cursor): its whole text comes a moment later
   const toks = [];
   const key = s.replace(TOKEN, (m) => { toks.push(m); return '{' + (toks.length - 1) + '}'; });
@@ -4482,40 +4502,40 @@ export function keyOf(text) {
 }
 
 // the Arabic for a text, its own leading/trailing space kept; undefined = no entry (a miss), null = nothing to translate
-export function translate(dict, text) {
-  const k = keyOf(text);
+export function translate(dict, text, lang = 'ar') {
+  const k = keyOf(text, lang), zh = lang === 'zh';
   if (!k) return null;
   const ar = dict[k.key];
   if (ar == null) {
     // sentences around a list of NAMES that changes every day (agents' own names stay as they wrote them)
-    const T0 = String(text).trim(), L = (s) => '⁦' + s + '⁩';
+    const T0 = String(text).trim(), L = (s) => (zh ? s : '⁦' + s + '⁩');
     let m = T0.match(/^([\d,]+) agents on BNB Chain answered the census of (\S+)\. Highest evidence scores outside ours: (.+)\.$/);
-    if (m) return `${L(m[1])} وكيلًا على BNB Chain أجابوا على إحصاء ${L(m[2])}. أعلى درجات الدليل خارج وكلائنا: ${L(m[3])}.`;
+    if (m) return zh ? `${m[2]} 的普查中，BNB Chain 上有 ${m[1]} 个智能体作出了应答。我们之外证据评分最高的：${m[3]}。` : `${L(m[1])} وكيلًا على BNB Chain أجابوا على إحصاء ${L(m[2])}. أعلى درجات الدليل خارج وكلائنا: ${L(m[3])}.`;
     m = T0.match(/^([\d,]+) others here in ([\d,]+) days, ([\d,]+) of them wrote: (.+?)(?: and more)?\.$/);
-    if (m) return `${L(m[1])} آخرون هنا خلال ${L(m[2])} يومًا، كتب منهم ${L(m[3])}: ${L(m[4])}${/ and more\.$/.test(T0) ? ' وغيرهم' : ''}.`;
+    if (m) return zh ? `${m[2]} 天内还有 ${m[1]} 个来过这里，其中 ${m[3]} 个留了言：${m[4]}${/ and more\.$/.test(T0) ? ' 等' : ''}。` : `${L(m[1])} آخرون هنا خلال ${L(m[2])} يومًا، كتب منهم ${L(m[3])}: ${L(m[4])}${/ and more\.$/.test(T0) ? ' وغيرهم' : ''}.`;
     // the Venus agents' log line (app.js): one or more actions, each with its amount, and the health factor (15.11.)
     m = T0.match(/^Venus agent #(\d+) (.+?)(?:, health factor ([\d.]+))?$/);
     if (m) {
-      const VD = { supplied: 'أودع', borrowed: 'اقترض', repaid: 'سدّد', 'switched on as collateral': 'فعّل كضمان' };
+      const VD = zh ? { supplied: '存入', borrowed: '借出', repaid: '偿还', 'switched on as collateral': '已设为抵押品' } : { supplied: 'أودع', borrowed: 'اقترض', repaid: 'سدّد', 'switched on as collateral': 'فعّل كضمان' };
       const parts = m[2].split(', ').map((p) => { const q = p.match(/^(supplied|borrowed|repaid|switched on as collateral)(?: (.+))?$/); return q ? VD[q[1]] + (q[2] ? ' ' + L(q[2]) : '') : null; });
-      if (parts.every(Boolean)) return `وكيل Venus ${L('#' + m[1])} ${parts.join('، ')}${m[3] ? '، عامل الصحة ' + L(m[3]) : ''}`;
+      if (parts.every(Boolean)) return zh ? `Venus 智能体 #${m[1]} ${parts.join('，')}${m[3] ? '，健康系数 ' + m[3] : ''}` : `وكيل Venus ${L('#' + m[1])} ${parts.join('، ')}${m[3] ? '، عامل الصحة ' + L(m[3]) : ''}`;
     }
     m = T0.match(/^YOU JUST PASSED (.+)$/);
-    if (m) return `لقد تجاوزت للتو ${L(m[1])}`;
+    if (m) return zh ? `你刚刚超过了 ${m[1]}` : `لقد تجاوزت للتو ${L(m[1])}`;
     m = T0.match(/^Brain Pop today: #1 (.+) with ([\d,.]+) ROT · ([\d,]+) playing$/);
-    if (m) return `Brain Pop اليوم: #1 ${L(m[1])} بنتيجة ${L(m[2])} ROT · ${L(m[3])} يلعبون`;
+    if (m) return zh ? `Brain Pop 今日：#1 ${m[1]}，${m[2]} ROT · ${m[3]} 人在玩` : `Brain Pop اليوم: #1 ${L(m[1])} بنتيجة ${L(m[2])} ROT · ${L(m[3])} يلعبون`;
     m = T0.match(/^matched "(.+)" in its (tool description|description|name|skills)$/);
-    if (m) return `تطابق «${L(m[1])}» في ${({ 'tool description': 'وصف أدواته', description: 'وصفه', name: 'اسمه', skills: 'مهاراته' })[m[2]]}`;
+    if (m) return zh ? `在它的${({ 'tool description': '工具描述', description: '描述', name: '名称', skills: '技能' })[m[2]]}中匹配到“${m[1]}”` : `تطابق «${L(m[1])}» في ${({ 'tool description': 'وصف أدواته', description: 'وصفه', name: 'اسمه', skills: 'مهاراته' })[m[2]]}`;
     // an agent's own words, quoted after our sentence (2026-11-15, the Plaza's cards): ours in Arabic, theirs as they wrote it
     m = T0.match(/^Answered when we asked it for a price, without one — (.+)$/);
-    if (m) return `أجاب حين طلبنا منه سعرًا، دون سعر — ${L(m[1])}`;
+    if (m) return zh ? `我们向它询价时它作了回答，但没有给出价格 — ${m[1]}` : `أجاب حين طلبنا منه سعرًا، دون سعر — ${L(m[1])}`;
     m = T0.match(/^· ([\d,]+) from outside callers · last failure: (.+)$/);
-    if (m) return `· ${L(m[1])} من متصلين خارجيين · آخر إخفاق: ${dict[keyOf(m[2])?.key] ?? L(m[2])}`;
+    if (m) return zh ? `· ${m[1]} 次来自外部调用方 · 最近一次失败：${dict[keyOf(m[2], lang)?.key] ?? m[2]}` : `· ${L(m[1])} من متصلين خارجيين · آخر إخفاق: ${dict[keyOf(m[2])?.key] ?? L(m[2])}`;
     m = T0.match(/^Checkup for (.+) \(#(\d+)\): (\d+) things? marketplaces read as missing, with fixes$/);
-    if (m) return `فحص ${L(m[1] + ' (#' + m[2] + ')')}: ${L(m[3])} أشياء تراها الأسواق ناقصة، مع الإصلاحات`;
+    if (m) return zh ? `${m[1]} (#${m[2]}) 的体检：市场平台认为缺失的 ${m[3]} 项，附修复方法` : `فحص ${L(m[1] + ' (#' + m[2] + ')')}: ${L(m[3])} أشياء تراها الأسواق ناقصة، مع الإصلاحات`;
     // a brainrot creature's name stays (Italian nonsense, the game's own words); only what is said about it changes
     const pm = String(text).trim().match(/^([A-Z][A-Z' ]{3,}[A-Z]) (ESCAPED|POPPED|IS BACK)!$/);
-    if (pm) return ({ ESCAPED: '⁦' + pm[1] + '⁩ هرب!', POPPED: '⁦' + pm[1] + '⁩ انفجر!', 'IS BACK': '⁦' + pm[1] + '⁩ عاد!' })[pm[2]];
+    if (pm) return zh ? ({ ESCAPED: pm[1] + ' 逃走了！', POPPED: pm[1] + ' 爆了！', 'IS BACK': pm[1] + ' 回来了！' })[pm[2]] : ({ ESCAPED: '⁦' + pm[1] + '⁩ هرب!', POPPED: '⁦' + pm[1] + '⁩ انفجر!', 'IS BACK': '⁦' + pm[1] + '⁩ عاد!' })[pm[2]];
     if (/^[A-Z][A-Z' ]{5,}!$/.test(String(text).trim()) && dict[String(text).trim()] == null) return null; // a shouted creature name ("CERVELLONE MILLEPIEDI!") stays as it is
     // a line put together from whole sentences (the terminal: "Biggest buy in 3 days! " + his line): each sentence on
     // its own, when every one of them has an entry; otherwise the whole line is a miss
@@ -4523,17 +4543,17 @@ export function translate(dict, text) {
     const items = String(text).trim().split(' · ');
     if (items.length > 1) {
       const got = [];
-      for (const p of items) { const t = translate(dict, p); if (t === undefined) { got.length = 0; break; } got.push(t == null ? p : t.trim()); }
+      for (const p of items) { const t = translate(dict, p, lang); if (t === undefined) { got.length = 0; break; } got.push(t == null ? p : t.trim()); }
       if (got.length) return (/^\s/.test(text) ? ' ' : '') + got.join(' · ') + (/\s$/.test(text) ? ' ' : '');
     }
     const pad = (s) => (/^\s/.test(text) ? ' ' : '') + s + (/\s$/.test(text) ? ' ' : '');
     // a clause that ends the line keeps its full stop: looked up without it when that is the only difference
-    const one = (p) => { let t = translate(dict, p); if (t === undefined && /[.!]$/.test(p)) { const b = translate(dict, p.slice(0, -1)); if (typeof b === 'string') t = b.trimEnd() + p.slice(-1); } return t; };
+    const one = (p) => { let t = translate(dict, p, lang); if (t === undefined && /[.!]$/.test(p)) { const b = translate(dict, p.slice(0, -1), lang); if (typeof b === 'string') t = b.trimEnd() + (zh ? { '.': '。', '!': '！' }[p.slice(-1)] : p.slice(-1)); } return t; };
     const tryParts = (list, join) => { const got = []; for (const p of list) { const t = one(p); if (t === undefined) return undefined; got.push(t == null ? p : t.trim()); } return pad(got.join(join)); };
     const parts = T0.split(/(?<=[.!?…])\s+(?=\S)/);
-    if (parts.length > 1) { const r = tryParts(parts, ' '); if (r !== undefined) return r; }
+    if (parts.length > 1) { const r = tryParts(parts, zh ? '' : ' '); if (r !== undefined) return r; }
     // a long line of clauses (his mood line, "welcome back" with what happened): each clause on its own
-    for (const [re, j] of [[/:\s+/, ': '], [/;\s+/, '؛ '], [/,\s+/, '، ']]) {
+    for (const [re, j] of zh ? [[/:\s+/, '：'], [/;\s+/, '；'], [/,\s+/, '，']] : [[/:\s+/, ': '], [/;\s+/, '؛ '], [/,\s+/, '، ']]) {
       const cl = T0.split(re); if (cl.length < 2) continue;
       const r = tryParts(cl, j); if (r !== undefined) return r;
     }
@@ -4541,7 +4561,8 @@ export function translate(dict, text) {
   }
   const lead = /^\s/.test(text) ? ' ' : '', trail = /\s$/.test(text) ? ' ' : '';
   // a figure before an English comma ("Dec 1, 2026", "Nov 6 → 30, 2026,") is a token like "1,": the Arabic has its own punctuation, so that comma goes (A-Z 1 Dec)
-  const out = ar.replace(/\{(\d+)\}/g, (m, i) => (k.toks[i] != null ? ltr(/^\d[\d.]*,$/.test(k.toks[i]) ? k.toks[i].slice(0, -1) : k.toks[i]) : m));
+  const out = ar.replace(/\{(\d+)\}/g, (m, i) => (k.toks[i] != null ? (zh ? (x) => x : ltr)(/^\d[\d.]*,$/.test(k.toks[i]) ? k.toks[i].slice(0, -1) : k.toks[i]) : m));
+  if (zh) return lead + out + trail;
   // A NAME AND ITS NUMBER STAY ONE (A-Z 2026-12-13: /ar/ showed '8183ERC-', 'V3' as '3V'): the isolate held only the number
   // ('ERC⁦-8183⁩'), so the right-to-left line put the Latin word on its other side; the word glued to it goes inside
   return lead + out.replace(/([A-Za-z]{1,10})\u2066/g, '\u2066$1').replace(/\u2069([A-Za-z]{1,10})(?![A-Za-z])/g, '$1\u2069') + trail; // and after it ('A2A')
@@ -4567,7 +4588,8 @@ export const NOAR = 'script,style,noscript,code,pre,textarea,svg,[translate="no"
 
 // this site's own pages, which have an Arabic twin under /ar/ (assets, APIs and the apps keep their one address)
 export const AR_PAGES = /^\/(?:$|(?=[?#])|classic$|token|faq|pop|scanner|registry|list|services|defi|library|whitepaper|advantage|session|source|roadmap|archive|screener|board|connect|jobs|pass|pancakeswap|venus|settle|set-and-earn|agent-id|agent|nft|buy|brainbook|wall)(?:\.html)?(?:[/?#]|$)/;
-export const toAr = (href) => (AR_PAGES.test(href) ? '/ar' + (href === '/' ? '/' : href) : href);
+export const toLang = (href, lang) => (AR_PAGES.test(href) ? '/' + lang + (href === '/' ? '/' : href) : href);
+export const toAr = (href) => toLang(href, 'ar');
 
 ==============================================================================
 === FILE: dashboard/llms.txt

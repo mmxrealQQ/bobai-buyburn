@@ -335,9 +335,9 @@
    "tagline": "Reads any BNB Chain pool, the measurement in your browser.",
    "files": 7,
    "lines": 8743,
-   "zipBytes": 207558,
-   "txtBytes": 613340,
-   "sha256": "9a48b2b71914a322",
+   "zipBytes": 207565,
+   "txtBytes": 613363,
+   "sha256": "379cc8ad6b61d391",
    "reqs": [
     {
      "what": "A static host",
@@ -696,10 +696,10 @@
    "title": "Agent Tools — MCP & llms.txt",
    "tagline": "What an AI agent sees when it asks this project a question.",
    "files": 22,
-   "lines": 12078,
-   "zipBytes": 389280,
-   "txtBytes": 1103136,
-   "sha256": "9680b2226ea28c87",
+   "lines": 12100,
+   "zipBytes": 391259,
+   "txtBytes": 1107220,
+   "sha256": "9c5c83622c4844e0",
    "reqs": [
     {
      "what": "A machine that can run Node 18+",

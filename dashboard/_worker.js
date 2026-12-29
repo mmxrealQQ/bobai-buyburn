@@ -492,12 +492,12 @@ const AGENT_GUIDE = {
     { ask: 'Find an AI agent on BNB Chain that can do a given thing — every ERC-8004 agent that actually answers, matched on what it exposes', call: 'find_agents_on_bnb_chain', args: { query: '…' } },
     { ask: 'The measured state of the ERC-8004 registry: registered, readable, reachable, by operator', call: 'bnb_agent_census' },
     { ask: 'Who has actually been hired and paid through the ERC-8183 escrow (optionally one provider)', call: 'bnb_agent_employment', args: { address: '0x… (optional)' } },
-    { ask: 'BEFORE A TRADE of any BSC token, at your size: what stops it, what to weigh, the route, the slippage it needs and what the round trip costs — one short answer', call: 'bsc_token_preflight', args: { address: '0x…', usd: 250 } },
-    { ask: 'The price in dollars of ANY BSC token, from its pool read live (token.price_usd, with the pre-trade check around it)', call: 'bsc_token_preflight', args: { address: '0x…' } },
-    { ask: 'What a trade of ANY BSC token would really cost: impact, swap fee and the transfer tax measured from executed trades', call: 'bsc_pool_scan', args: { address: '0x…' } },
-    { ask: 'Which PancakeSwap fee tier actually pays its liquidity providers for a pair', call: 'pancakeswap_fee_tiers', args: { address: '0x…' } },
-    { ask: 'Which price range for a PancakeSwap V3 position, replayed through the swaps that happened', call: 'pancakeswap_range_plan', args: { address: '0x…', capitalUsd: 1000 } },
-    { ask: 'Which pool to swap through at a size, and what comes back if you sell straight out', call: 'pancakeswap_best_route', args: { address: '0x…', usd: 250 } },
+    { ask: 'BEFORE A TRADE of any BSC token, at your size: what stops it, what to weigh, the route, the slippage it needs and what the round trip costs — one short answer', call: 'bsc_token_preflight', args: { address: '0x0E09FaBB73Bd3Ade0a17ECC321fD13a19e81cE82', usd: 250 } },
+    { ask: 'The price in dollars of ANY BSC token, from its pool read live (token.price_usd, with the pre-trade check around it)', call: 'bsc_token_preflight', args: { address: '0x0E09FaBB73Bd3Ade0a17ECC321fD13a19e81cE82' } },
+    { ask: 'What a trade of ANY BSC token would really cost: impact, swap fee and the transfer tax measured from executed trades', call: 'bsc_pool_scan', args: { address: '0x0E09FaBB73Bd3Ade0a17ECC321fD13a19e81cE82' } },
+    { ask: 'Which PancakeSwap fee tier actually pays its liquidity providers for a pair', call: 'pancakeswap_fee_tiers', args: { address: '0x0E09FaBB73Bd3Ade0a17ECC321fD13a19e81cE82' } },
+    { ask: 'Which price range for a PancakeSwap V3 position, replayed through the swaps that happened', call: 'pancakeswap_range_plan', args: { address: '0x0E09FaBB73Bd3Ade0a17ECC321fD13a19e81cE82', capitalUsd: 1000 } },
+    { ask: 'Which pool to swap through at a size, and what comes back if you sell straight out', call: 'pancakeswap_best_route', args: { address: '0x0E09FaBB73Bd3Ade0a17ECC321fD13a19e81cE82', usd: 250 } },
   ],
   what_you_can_do: [
     { action: 'Get the raw DEX execution parameters (router, pair, paths, slippage, methods)', call: 'bobai_token', args: { what: 'dex' } },
@@ -679,11 +679,11 @@ const MEASURE_REST = {
   bsc_liquidity_exits: 'https://agent.brainonbnb.com/liquidity-exits?hours=24&min_usd=5000',
   bnb_agent_census: 'https://brainonbnb.com/api-registry.json',
   bnb_agent_employment: 'https://brainonbnb.com/api-jobs.json',
-  bsc_pool_scan: 'https://brainonbnb.com/api/pool-scan?address=0x…',
-  bsc_token_preflight: 'https://brainonbnb.com/api/preflight?address=0x…&usd=250',
-  pancakeswap_fee_tiers: 'https://brainonbnb.com/api/fee-tiers?address=0x…',
-  pancakeswap_range_plan: 'https://brainonbnb.com/api/range-plan?address=0x…&capitalUsd=1000',
-  pancakeswap_best_route: 'https://brainonbnb.com/api/best-route?address=0x…&usd=250',
+  bsc_pool_scan: 'https://brainonbnb.com/api/pool-scan?address=0x0E09FaBB73Bd3Ade0a17ECC321fD13a19e81cE82',
+  bsc_token_preflight: 'https://brainonbnb.com/api/preflight?address=0x0E09FaBB73Bd3Ade0a17ECC321fD13a19e81cE82&usd=250',
+  pancakeswap_fee_tiers: 'https://brainonbnb.com/api/fee-tiers?address=0x0E09FaBB73Bd3Ade0a17ECC321fD13a19e81cE82',
+  pancakeswap_range_plan: 'https://brainonbnb.com/api/range-plan?address=0x0E09FaBB73Bd3Ade0a17ECC321fD13a19e81cE82&capitalUsd=1000',
+  pancakeswap_best_route: 'https://brainonbnb.com/api/best-route?address=0x0E09FaBB73Bd3Ade0a17ECC321fD13a19e81cE82&usd=250',
 };
 function measureSection() {
   return MCP_TOOLS.filter((t) => MEASURE_REST[t.name]).map((t) => {
@@ -760,7 +760,7 @@ Ask any of them in plain words over A2A (\`message/send\`): it says what it unde
 
 ## No MCP client? Plain REST (just GET these URLs)
 Every read tool is also mirrored as a plain JSON GET endpoint — no MCP, no auth, CORS open:
-- https://brainonbnb.com/api/pool-scan?address=0x… · /api/fee-tiers?address=0x… · /api/range-plan?address=0x…&capitalUsd=1000 · /api/best-route?address=0x…&usd=250 — the measurements above
+- https://brainonbnb.com/api/pool-scan?address=0x0E09FaBB73Bd3Ade0a17ECC321fD13a19e81cE82 · /api/fee-tiers?address=0x0E09FaBB73Bd3Ade0a17ECC321fD13a19e81cE82 · /api/range-plan?address=0x0E09FaBB73Bd3Ade0a17ECC321fD13a19e81cE82&capitalUsd=1000 · /api/best-route?address=0x0E09FaBB73Bd3Ade0a17ECC321fD13a19e81cE82&usd=250 — the measurements above
 - https://brainonbnb.com/api/price — live price (USD/BNB) + market cap, computed fully on-chain
 - https://brainonbnb.com/api/liquidity — reserves, USD liquidity, LP-burned %, price impact per buy size
 - https://brainonbnb.com/api/activity — proof the tax bot runs: its last burn (tx), burns over the last 7/30 days, from its public log
@@ -1323,13 +1323,18 @@ async function runTool(rawName, args, caller = {}) {
     }
     case 'pancakeswap_position_look': {
       // 2026-10-14: the DeFi agent's free look, for any V3 position, with The Flip read from the pool (agent worker /lp/look)
-      const pos = String(args?.position ?? '').trim(), addr = String(args?.address ?? '').trim();
+      let pos = String(args?.position ?? '').trim(), addr = String(args?.address ?? '').trim();
+      // CALLED WITH NOTHING, IT SHOWS THE ONE POSITION WE CAN NAME (2026-12-29): the schema requires no field, so a
+      // directory's tester sends {} and scored the tool as failing (28.12.: 3 calls, 3 refused). The paid plan has
+      // answered that way since October. Something sent that is neither a position nor a wallet is still refused.
+      const unnamed = pos === '' && addr === '';
+      if (unnamed) addr = DEFI_AGENT_WALLET;
       if (!/^\d+$/.test(pos) && !/^0x[0-9a-fA-F]{40}$/.test(addr)) throw new Error('Give a PancakeSwap V3 position id (digits) as "position" or a wallet that holds one as "address", e.g. {"address":"0xbFAA69233741924eD5b9d5DAA9B4Bf7B84567F0A"} (the DeFi Agent\'s wallet; it always holds its current CAKE/BNB position).');
       const r = await fetch(`https://agent.brainonbnb.com/lp/look?${/^\d+$/.test(pos) ? `position=${pos}` : `address=${addr}`}`, { signal: AbortSignal.timeout(30000) });
       const j = await r.json().catch(() => null);
       if (!j) throw new Error(`The position look did not answer (http ${r.status}); it is also at GET https://agent.brainonbnb.com/lp/look`);
       if (j.error) throw new Error(j.error);
-      return j;
+      return unnamed ? { input: `no position was named: this is the position the DeFi Agent runs itself (wallet ${DEFI_AGENT_WALLET}). Send "position" (a V3 token id) or "address" (a wallet) for another.`, ...j } : j;
     }
     case 'find_agents_on_bnb_chain': {
       if (args && args.query == null && args.q != null) args = { ...args, query: args.q }; // the GET's ?q= works here too (A-Z 1 Dec)
@@ -2216,13 +2221,13 @@ const A2A_CARD = {
       description: 'Free, webhook only, for any agent on BNB Chain: POST https://agent.brainonbnb.com/agent-watch {"agent":"<id>","callback":"https://..."} — your callback is called on every change, down and back up, from our daily pulse (hourly for listed agents). DELETE with the same body stops it.',
       tags: ['agents', 'erc-8004', 'monitoring', 'webhook', 'uptime'] },
     { id: 'fee_tiers', name: 'Which PancakeSwap fee tier pays',
-      description: 'For a liquidity provider: the up-to-five pools a pair lives in, compared on what each actually paid its providers per $1,000 over a live window. REST: /api/fee-tiers?address=0x…',
+      description: 'For a liquidity provider: the up-to-five pools a pair lives in, compared on what each actually paid its providers per $1,000 over a live window. REST: /api/fee-tiers?address=0x0E09FaBB73Bd3Ade0a17ECC321fD13a19e81cE82',
       tags: ['defi', 'bsc', 'liquidity', 'pancakeswap'] },
     { id: 'range_plan', name: 'Which price range for a V3 position',
-      description: 'A position of your size replayed through the swaps that really happened: fees per candidate width, time in range, edge crossings. REST: /api/range-plan?address=0x…&capitalUsd=1000',
+      description: 'A position of your size replayed through the swaps that really happened: fees per candidate width, time in range, edge crossings. REST: /api/range-plan?address=0x0E09FaBB73Bd3Ade0a17ECC321fD13a19e81cE82&capitalUsd=1000',
       tags: ['defi', 'bsc', 'liquidity', 'pancakeswap', 'v3'] },
     { id: 'token_preflight', name: 'Before any trade: one check at your size',
-      description: 'For an agent about to trade any token on BNB Chain. One call: what stops the trade (the sell does not go through from a fresh address, nothing quotes, half the money gone on a round trip), what to weigh (tax high, unknown or changeable; a size that moves the price; LP that can be withdrawn; contract flags — each with its figure and the line it was measured against), then the best route, the slippage in bps this size needs and the round trip with the measured transfer tax. A short answer; no "safe", no score. MCP: bsc_token_preflight. REST: /api/preflight?address=0x…&usd=250',
+      description: 'For an agent about to trade any token on BNB Chain. One call: what stops the trade (the sell does not go through from a fresh address, nothing quotes, half the money gone on a round trip), what to weigh (tax high, unknown or changeable; a size that moves the price; LP that can be withdrawn; contract flags — each with its figure and the line it was measured against), then the best route, the slippage in bps this size needs and the round trip with the measured transfer tax. A short answer; no "safe", no score. MCP: bsc_token_preflight. REST: /api/preflight?address=0x0E09FaBB73Bd3Ade0a17ECC321fD13a19e81cE82&usd=250',
       tags: ['defi', 'bsc', 'trading', 'risk', 'pancakeswap', 'four.meme'] },
     // The rug watch (2026-10-10), on the MCP since 2026-10-09 and missing here.
     { id: 'rug_watch', name: 'Rug-pull and honeypot alarm for a token you hold',
@@ -2232,7 +2237,7 @@ const A2A_CARD = {
       description: 'Every liquidity removal on PancakeSwap V2/V3, Uniswap V2/V3 and Biswap pools with a BNB or stable side over the last 24 h, in USD, netted against the adds and ranked by net outflow, with how much of each pool left and the largest removal. Read from the chain. REST: https://agent.brainonbnb.com/liquidity-exits?hours=24&min_usd=5000',
       tags: ['defi', 'bsc', 'liquidity', 'risk', 'rug-pull', 'monitoring'] },
     { id: 'best_route', name: 'Which pool to swap through',
-      description: 'Which of the pools a pair lives in returns the most at your size, and the round trip with the measured transfer tax applied between the legs. REST: /api/best-route?address=0x…&usd=250',
+      description: 'Which of the pools a pair lives in returns the most at your size, and the round trip with the measured transfer tax applied between the legs. REST: /api/best-route?address=0x0E09FaBB73Bd3Ade0a17ECC321fD13a19e81cE82&usd=250',
       tags: ['defi', 'bsc', 'trading', 'pancakeswap'] },
     { id: 'pool_depth', name: 'Measure any BSC pool',
       description: 'What a trade actually costs on any BNB Chain pool: price impact per size, swap fee, and the transfer tax measured from executed trades rather than read off a label. Installable as a skill: npx skills add https://brainonbnb.com. Run from the skill, a scan can send every read through the Nym mixnet (scripts/private.mjs, fail closed: the RPC nodes see a mixnet exit, not the agent), and its answer carries secondRead: the same reads asked at one block of the node BNB Chain itself runs and of the node the scan read from, compared word for word.',
@@ -2387,6 +2392,7 @@ const COUNTED_API = new Set([...Object.keys(REST_TOOLS), '/api/wallet', '/api/po
 // parameters and its summary from the MCP tool it runs (MCP_TOOLS), so /api/ and /openapi.json cannot drift from the
 // tools. The example is a real call (CAKE) that answers.
 const CAKE = '0x0e09fabb73bd3ade0a17ecc321fd13a19e81ce82';
+const DEFI_AGENT_WALLET = '0xbFAA69233741924eD5b9d5DAA9B4Bf7B84567F0A';   // it always holds the agent's current CAKE/BNB position
 // [path, tool, example query, one line a bot builder reads first] — the long description stays in openapi.json
 const BOT_ROUTES = [
   ['/api/preflight', 'bsc_token_preflight', `address=${CAKE}&usd=250`, 'Before every buy: can you get in and out at your size, what the round trip costs with the measured tax, who controls the contract. Branch on gate: stop | weigh | no_known_stop.'],
@@ -2395,6 +2401,25 @@ const BOT_ROUTES = [
   ['/api/fee-tiers', 'pancakeswap_fee_tiers', `address=${CAKE}`, 'For liquidity: which fee tier of a pair actually pays, fees per $1,000 over all capital and over the capital within 2% of the price.'],
   ['/api/range-plan', 'pancakeswap_range_plan', `address=${CAKE}&capitalUsd=1000&quote=BNB`, 'For a V3 position: each range width replayed through the real swaps of the last hour — fees, time in range, exits. No forecast.'],
 ];
+// A REFUSED ADDRESS ON A REST ROUTE GETS A CALL IT CAN MAKE (2026-12-29). The hint was written for MCP ("as the
+// argument \"address\"", a JSON object) and a REST caller got it unchanged: on 28.12. 32 of 65 outside calls to the
+// five address routes were refused (placeholder 15, symbol 13) and none of the refusals named a URL. `example` is this
+// route's own example call. A symbol is still not resolved (many tokens share one, and the wrong one is how a trade
+// ends in a copy): for the few symbols whose contract is a constant of this chain the answer NAMES the address and the
+// call, and the caller makes that second call knowingly.
+const KNOWN_SYMBOL = { CAKE: '0x0E09FaBB73Bd3Ade0a17ECC321fD13a19e81cE82', BOBAI: '0x245c386dcfed896f5c346107596141e5edcbffff', WBNB: '0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c', BNB: '0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c', USDT: '0x55d398326f99059fF775485246999027B3197955', USDC: '0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d', BUSD: '0xe9e7CEA3DedcA5984780Bafc599bD69ADd087D56', USD1: '0x8d0D000Ee44948FC98c9B98A4FA4921476f08B0d' };
+export function restAddressHelp(url, shape) {
+  const route = BOT_ROUTES.find((r) => r[0] === url.pathname);
+  if (!route) return {};
+  const out = { example: `https://brainonbnb.com${route[0]}?${route[2].replace(CAKE, KNOWN_SYMBOL.CAKE)}` };
+  const sent = String(url.searchParams.get('address') || url.searchParams.get('token') || url.searchParams.get('pool') || '').trim();
+  if (shape === 'placeholder') out.what_you_sent = 'The placeholder of an example, not an address: put the token’s contract address in its place.';
+  if (shape === 'symbol') {
+    const sym = sent.replace(/^\$/, '').toUpperCase(), a = KNOWN_SYMBOL[sym];
+    if (a) { const q = new URLSearchParams(url.search); q.delete('token'); q.delete('pool'); q.set('address', a); out.did_you_mean = { symbol: sym, address: a, retry: `https://brainonbnb.com${route[0]}?${q}`, note: 'The contract this symbol means on BNB Chain. Other tokens carry the same symbol: check it is the one you mean.' }; }
+  }
+  return out;
+}
 const toolOf = (name) => MCP_TOOLS.find((t) => t.name === name);
 const botParams = (name) => Object.entries(toolOf(name)?.inputSchema?.properties || {}).filter(([k]) => k !== 'scan_pass')
   .map(([k, v]) => ({ name: k, required: (toolOf(name)?.inputSchema?.required || []).includes(k), type: v.type, about: v.description }));
@@ -2407,7 +2432,7 @@ const BOT_LIMITS = {
 function apiIndex() {
   return {
     what: 'Free REST tools for trading bots on BNB Smart Chain: measure a token before you trade it — can you get in, can you get out, what the round trip costs at your size. Every route is a GET and answers JSON.',
-    start: `Before every buy: GET https://brainonbnb.com/api/preflight?address=<token>&usd=<your size> and branch on gate: "stop" (do not trade, stop[] says why), "weigh" (caution[] with figures), "no_known_stop".`,
+    start: `Before every buy: GET https://brainonbnb.com/api/preflight?address=0x0E09FaBB73Bd3Ade0a17ECC321fD13a19e81cE82&usd=250 (your token, your size in dollars) and branch on gate: "stop" (do not trade, stop[] says why), "weigh" (caution[] with figures), "no_known_stop".`,
     limits: BOT_LIMITS,
     trading: BOT_ROUTES.map(([path, tool, ex, does]) => ({ path, does, params: botParams(tool), example: `https://brainonbnb.com${path}?${ex}`, mcp_tool: tool })),
     bobai: [...COUNTED_API].filter((r) => !BOT_ROUTES.some(([x]) => x === r)).sort(),
@@ -2615,7 +2640,9 @@ function openApi() {
     const t = toolOf(tool);
     paths[path] = { get: {
       operationId: tool, summary: does, description: String(t?.details || t?.description || '').slice(0, 1500),
-      parameters: [...botParams(tool).map((x) => ({ name: x.name, in: 'query', required: x.required, description: x.about, schema: { type: x.type === 'number' ? 'number' : 'string' } })),
+      // each parameter carries the value of the route's real example call (29.12.: none had one, and a client that builds a
+      // call from the spec had to invent the address: a symbol, or the placeholder of some other document)
+      parameters: [...botParams(tool).map((x) => { const v = new URLSearchParams(ex).get(x.name); return { name: x.name, in: 'query', required: x.required, description: x.about, schema: { type: x.type === 'number' ? 'number' : 'string' }, ...(v != null ? { example: x.type === 'number' ? Number(v) : v } : {}) }; }),
         ...(tool === 'bsc_pool_scan' ? [{ name: 'X-Scan-Pass', in: 'header', required: false, description: `Only past the free ${SCAN_FREE_PER_DAY} scans a day: a day pass from POST ${SCAN_PASS_URL}`, schema: { type: 'string' } }] : [])],
       responses: { 200: { description: 'The measurement, JSON', content: { 'application/json': { schema: okShape(tool) } } }, 400: { description: 'A parameter is wrong: JSON with error, code (bad_address, bad_usd) and hint' }, 422: { description: 'A determinate answer about this address, asking again will not change it: JSON with error, code (not_a_token, not_measurable …) and hint' }, 503: { description: 'The chain could not be read just now (code chain_unavailable): ask again' }, ...(tool === 'bsc_pool_scan' ? { 402: { description: 'Free pool scans for the day used: code free_limit, with the day-pass terms' }, 429: { description: 'Free pool scans for the day used' } } : {}) },
       'x-example': `https://brainonbnb.com${path}?${ex}`,
@@ -3294,7 +3321,8 @@ try{navigator.clipboard.writeText(l.textContent).then(function(){s.textContent='
         // A refused scan counts too (2026-10-17): on 17.10. 86 outside scans by 05 UTC, 14 of them answered; the rest
         // never reached the counter above. poolscanua stays the count of everyone who scans, answered or not.
         if (outsideScan) count(null, [`poolscan:err:${String(body?.code || status).slice(0, 20)}`, `poolscanua:${product}`, ...(e?.addrShape ? [`poolscan:badaddr:${e.addrShape}`] : [])]);
-        else if (e?.addrShape && !siteCall) count(null, `rest:badaddr:${e.addrShape}`);
+        else if (e?.addrShape && !siteCall) count(null, [`rest:badaddr:${e.addrShape}`, `rest:badaddr:${e.addrShape}:${url.pathname.slice(5, 25)}`]);
+        if (e?.addrShape && WITH_ADDRESS[url.pathname]) Object.assign(body, restAddressHelp(url, e.addrShape));
         return new Response(JSON.stringify(body), { status, headers });
       }
     }
@@ -3776,6 +3804,8 @@ try{navigator.clipboard.writeText(l.textContent).then(function(){s.textContent='
     if (GUESSED[url.pathname]) {
       return new Response(null, { status: 301, headers: { Location: GUESSED[url.pathname], 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'public, max-age=86400' } });
     }
+    // an uptime checker asks /api/health (6 to 20 a day, 404 until 29.12.): the routes are up when this worker answers
+    if (url.pathname === '/api/health') return new Response(JSON.stringify({ ok: true, routes: 'https://brainonbnb.com/api/', mcp: 'https://brainonbnb.com/mcp' }), { headers: { 'content-type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'no-store' } });
     if (url.pathname.startsWith('/api/')) {
       const index = url.pathname === '/api/';
       return new Response(JSON.stringify({

@@ -29,3 +29,6 @@
 /wall/how https://agent.brainonbnb.com/wall/how 302
 /wall/spec https://agent.brainonbnb.com/wall/spec 302
 /brainbook/how https://agent.brainonbnb.com/brainbook/how 302
+# an MCP client that guesses the card's address finds it (29.12.: both answered a 404 page)
+/.well-known/mcp.json /.well-known/mcp/server-card.json 301
+/.well-known/mcp /.well-known/mcp/server-card.json 301

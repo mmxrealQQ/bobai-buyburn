@@ -13,16 +13,16 @@
 
 | MCP tool | What it answers | Plain GET |
 |---|---|---|
-| bsc_token_preflight | can I get in and out of this token, and what the round trip costs at my size | https://brainonbnb.com/api/preflight?address=0x…&usd=250 |
-| pancakeswap_best_route | which PancakeSwap pool returns the most at my size, and the slippage to set | https://brainonbnb.com/api/best-route?address=0x…&usd=250 |
-| bsc_pool_scan | depth (also as a share of market cap), tax, who can pull the liquidity, the cost ladder of one pool | https://brainonbnb.com/api/pool-scan?address=0x… |
-| pancakeswap_fee_tiers | the token's V3 fee tiers side by side: depth, volume, fees earned | https://brainonbnb.com/api/fee-tiers?address=0x… |
-| pancakeswap_range_plan | a V3 range for my capital, replayed against the real swaps | https://brainonbnb.com/api/range-plan?address=0x…&capitalUsd=1000&quote=BNB |
+| bsc_token_preflight | can I get in and out of this token, and what the round trip costs at my size | https://brainonbnb.com/api/preflight?address=0x0E09FaBB73Bd3Ade0a17ECC321fD13a19e81cE82&usd=250 |
+| pancakeswap_best_route | which PancakeSwap pool returns the most at my size, and the slippage to set | https://brainonbnb.com/api/best-route?address=0x0E09FaBB73Bd3Ade0a17ECC321fD13a19e81cE82&usd=250 |
+| bsc_pool_scan | depth (also as a share of market cap), tax, who can pull the liquidity, the cost ladder of one pool | https://brainonbnb.com/api/pool-scan?address=0x0E09FaBB73Bd3Ade0a17ECC321fD13a19e81cE82 |
+| pancakeswap_fee_tiers | the token's V3 fee tiers side by side: depth, volume, fees earned | https://brainonbnb.com/api/fee-tiers?address=0x0E09FaBB73Bd3Ade0a17ECC321fD13a19e81cE82 |
+| pancakeswap_range_plan | a V3 range for my capital, replayed against the real swaps | https://brainonbnb.com/api/range-plan?address=0x0E09FaBB73Bd3Ade0a17ECC321fD13a19e81cE82&capitalUsd=1000&quote=BNB |
 | bsc_rug_watch | an alarm on a token I hold, re-read every 15 minutes | POST https://agent.brainonbnb.com/rug-watch {"token":"0x…"} |
 | bsc_liquidity_exits | where liquidity is leaving BSC in the last 24 h, pool by pool, net of the adds | https://agent.brainonbnb.com/liquidity-exits?hours=24&min_usd=5000 |
 | bnb_fix_lookup | has anyone solved this BNB Chain error already (a revert text, a symptom) | https://brainonbnb.com/learn/<the words of the error> |
 | find_agents_on_bnb_chain | which ERC-8004 agent on BNB Chain can do this, and which of them answer | https://agent.brainonbnb.com/find?q=<what you need> |
-| erc8183_escrow_status | where an ERC-8183 job stands, and what releases it | https://agent.brainonbnb.com/job?id=<job id> |
+| erc8183_escrow_status | every ERC-8183 job a wallet sells or buys, and what happens next to each (one job by its id: https://agent.brainonbnb.com/job?id=<job id>) | https://agent.brainonbnb.com/escrow/for/<wallet> |
 | bobai_token | everything about $BOBAI itself, what=price, info, liquidity, activity, tokenomics, purchase … | https://brainonbnb.com/api/price (the price) |
 
 All 20 tools: https://brainonbnb.com/mcp (tools/list). The rest of this file is the detail.

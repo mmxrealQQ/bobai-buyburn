@@ -3911,7 +3911,7 @@ async function langDict(env, origin, lang) {
 // ZH_LIVE false hides /zh/ and the third link on brainonbnb.com (the preview hosts show them), as AR_LIVE did in November.
 const ZH_LIVE = true;
 const HTML_LANG = { ar: 'ar', zh: 'zh-Hans' };
-const AR_V = '24', AR_LIVE = true; // AR_V: bump with every change of ar.js / ar.css / core.js (the zone keeps browser copies)
+const AR_V = '25', AR_LIVE = true; // AR_V: bump with every change of ar.js / ar.css / core.js (the zone keeps browser copies)
 // (15.11.) /i18n/* is cached a year (immutable, _headers): a change of core.js also bumps its ?v= in ar.js, a change of
 // ar.json its "v" — scripts/ar-assets-regressions.mjs holds all three against the last commit
 // the switch: two links (each the page's own address in that language), a remembered choice, a returning Arabic reader
@@ -3941,7 +3941,7 @@ function langLayer(res, enPath, search, lang, dict, embedded, zhOn) {
   // the same for a token's scan page (2026-12-26): its figures and sentences are ours in English, /ar/scanner/<address> stays noindex
   const chart = /^\/(?:agent\/\d+|scanner\/[^/]+)\/?$/.test(enPath);
   const alt = embedded || chart ? '' : `<link rel="alternate" hreflang="en" href="${enUrl}"><link rel="alternate" hreflang="ar" href="${arUrl}">${zhOn ? `<link rel="alternate" hreflang="zh-Hans" href="${zhUrl}">` : ''}<link rel="alternate" hreflang="x-default" href="${enUrl}">`;
-  let rw = new HTMLRewriter().on('head', { element(e) { e.prepend(langHead(zhOn) + alt, { html: true }); } });
+  let rw = new HTMLRewriter().on('head', { element(e) { e.prepend(langHead(zhOn) + alt + (lang === 'zh' ? `<link rel="stylesheet" href="/i18n/zh-base.css?v=${AR_V}">` : ''), { html: true }); } });
   for (const s of SWITCH_AT) rw = rw.on(s, at);
   // a header with no button to stand before (the whitepaper's: back, title, an empty right slot) takes it INSIDE that slot,
   // so the title keeps its place (15.11.: the whitepaper had no switch at all)

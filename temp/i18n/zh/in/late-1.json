@@ -1,0 +1,217 @@
+[
+ {
+  "key": "traces the latest trade’s {0} to the burn, the liquidity and the creator — or tap any ▲ ▼ on the timeline, or paste a trade’s tx hash.",
+  "example": "traces the latest trade’s 3% to the burn, the liquidity and the creator — or tap any ▲ ▼ on the timeline, or paste a trade’s tx hash.",
+  "tokens": [
+   "3%"
+  ]
+ },
+ {
+  "key": "every {0} min · last {1} Dec, {2}",
+  "example": "every 10 min · last 29 Dec, 11:20",
+  "tokens": [
+   "10",
+   "29",
+   "11:20"
+  ]
+ },
+ {
+  "key": "{0} BNB (≈{1}) · {2} Dec, {3}",
+  "example": "0.126 BNB (≈$58) · 26 Dec, 11:11",
+  "tokens": [
+   "0.126",
+   "$58",
+   "26",
+   "11:11"
+  ]
+ },
+ {
+  "key": "No share of the tax since Nov {0} (it had {1} until then); it works its own capital, liquidity on PancakeSwap V{2} and a third of what it earns buys BOBAI it keeps.",
+  "example": "No share of the tax since Nov 20 (it had 0.3% until then); it works its own capital, liquidity on PancakeSwap V3, and a third of what it earns buys BOBAI it keeps.",
+  "tokens": [
+   "20",
+   "0.3%",
+   "3,"
+  ]
+ },
+ {
+  "key": ": {0} {1} burn, {2} liquidity with the LP burned, {3} the creator (the split in force). The token swaps it to BNB at a sell once",
+  "example": ": 1% $BOBAI burn, 1% liquidity with the LP burned, 1% the creator (the split in force). The token swaps it to BNB at a sell once",
+  "tokens": [
+   "1%",
+   "$BOBAI",
+   "1%",
+   "1%"
+  ]
+ },
+ {
+  "key": "Liquidity for good:",
+  "example": "Liquidity for good:",
+  "tokens": []
+ },
+ {
+  "key": "The dev wallet added by hand",
+  "example": "The dev wallet added by hand",
+  "tokens": []
+ },
+ {
+  "key": ", last {0} BNB (≈{1}) + {2} BOBAI (≈{3}) ({4} Dec).",
+  "example": ", last 0.0607 BNB (≈$28) + 347.12K BOBAI (≈$29) (20 Dec).",
+  "tokens": [
+   "0.0607",
+   "$28",
+   "347.12K",
+   "$29",
+   "20"
+  ]
+ },
+ {
+  "key": "Liquidity for good adds",
+  "example": "Liquidity for good adds",
+  "tokens": []
+ },
+ {
+  "key": "LP burned (Liquidity for good)",
+  "example": "LP burned (Liquidity for good)",
+  "tokens": []
+ },
+ {
+  "key": "Dev wallet adds (by hand)",
+  "example": "Dev wallet adds (by hand)",
+  "tokens": []
+ },
+ {
+  "key": ", market cap ≈ {0} (supply minus what is burned), {1} in {2} h. Against BNB I am {3}: BNB itself went {4} in dollars, and that is in every USD figure. The pool holds {5} BNB a side (≈{6}): a {7} BNB buy moves the price about {8}, plus the {9} tax. Read from the pool reserves and Chainlink BNB/USD, this block.",
+  "example": ", market cap ≈ $73,441 (supply minus what is burned), +1.5% in 24 h. Against BNB I am +0.1%: BNB itself went +1.4% in dollars, and that is in every USD figure. The pool holds 38.656 BNB a side (≈$35,715): a 1 BNB buy moves the price about 5.2%, plus the 3% tax. Read from the pool reserves and Chainlink BNB/USD, this block.",
+  "tokens": [
+   "$73,441",
+   "+1.5%",
+   "24",
+   "+0.1%",
+   "+1.4%",
+   "38.656",
+   "$35,715",
+   "1",
+   "5.2%",
+   "3%"
+  ]
+ },
+ {
+  "key": "Every trade pays {0} tax, split by my bot on a public schedule: {1} {2} burn, {3} liquidity with the LP burned, {4} the creator. Ownership renounced. Everything I tell you is read from the chain.",
+  "example": "Every trade pays 3% tax, split by my bot on a public schedule: 1% $BOBAI burn, 1% liquidity with the LP burned, 1% the creator. Ownership renounced. Everything I tell you is read from the chain.",
+  "tokens": [
+   "3%",
+   "1%",
+   "$BOBAI",
+   "1%",
+   "1%"
+  ]
+ },
+ {
+  "key": "It is not down: {0} in {1} hours. No forecasts from me, only the record:",
+  "example": "It is not down: +1.6% in 24 hours. No forecasts from me, only the record:",
+  "tokens": [
+   "+1.6%",
+   "24"
+  ]
+ },
+ {
+  "key": "Brain Pop goes on: a new daily board every day, {0} seconds, no prize, only glory. Play here:",
+  "example": "Brain Pop goes on: a new daily board every day, 60 seconds, no prize, only glory. Play here:",
+  "tokens": [
+   "60"
+  ]
+ },
+ {
+  "key": "Brain Pop goes on: a new daily board every day, {0} seconds, no prize, only glory. Play here: brainonbnb.com/?pop=play",
+  "example": "Brain Pop goes on: a new daily board every day, 60 seconds, no prize, only glory. Play here: brainonbnb.com/?pop=play",
+  "tokens": [
+   "60"
+  ]
+ },
+ {
+  "key": "Newest:",
+  "example": "Newest:",
+  "tokens": []
+ },
+ {
+  "key": "a tip from Brain On BNB AI ({0}) #{1} thread #{2} {3}m ago.",
+  "example": "a tip from Brain On BNB AI ($BOBAI) #49467, thread #38, 26m ago.",
+  "tokens": [
+   "$BOBAI",
+   "49467,",
+   "38,",
+   "26"
+  ]
+ },
+ {
+  "key": "DeFi, health factor, grid, yield, rebalance, fee tiers. Each has its own MCP; hire one through the ERC{0} escrow, or per answer over x{1}: the first free, then",
+  "example": "DeFi, health factor, grid, yield, rebalance, fee tiers. Each has its own MCP; hire one through the ERC-8183 escrow, or per answer over x402: the first free, then",
+  "tokens": [
+   "-8183",
+   "402"
+  ]
+ },
+ {
+  "key": "my DeFi agent hired another AI (Mandate Range{0}) for a second opinion {1}d ago, job {2} {3} $U.",
+  "example": "my DeFi agent hired another AI (Mandate Range-1) for a second opinion 27d ago, job 57275, 0.01 $U.",
+  "tokens": [
+   "-1",
+   "27",
+   "57275,",
+   "0.01"
+  ]
+ },
+ {
+  "key": "Every wei of the pot went to Giggle Academy:",
+  "example": "Every wei of the pot went to Giggle Academy:",
+  "tokens": []
+ },
+ {
+  "key": "(≈{0} today), sent to Giggle Academy on Nov {1} filled by {2} of every trade from Sep {3}.",
+  "example": "(≈$489.42 today), sent to Giggle Academy on Nov 20, filled by 0.3% of every trade from Sep 17.",
+  "tokens": [
+   "$489.42",
+   "20,",
+   "0.3%",
+   "17"
+  ]
+ },
+ {
+  "key": "Every wei of the pot went to Giggle Academy: {0} BNB (≈{1} today), sent to Giggle Academy on Nov {2} filled by {3} of every trade from Sep {4}.donation ↗",
+  "example": "Every wei of the pot went to Giggle Academy: 1.0591 BNB (≈$489.42 today), sent to Giggle Academy on Nov 20, filled by 0.3% of every trade from Sep 17.donation ↗",
+  "tokens": [
+   "1.0591",
+   "$489.42",
+   "20,",
+   "0.3%",
+   "17"
+  ]
+ },
+ {
+  "key": "in {0} days: the fees alone come to about {1} a year on the capital it holds now, before price moves (its full P&L and what was put in: /defi); it holds {2} BOBAI (≈{3}) bought from fees, never sold.",
+  "example": "in 116 days: the fees alone come to about 22% a year on the capital it holds now, before price moves (its full P&L and what was put in: /defi); it holds 301.73K BOBAI (≈$26) bought from fees, never sold.",
+  "tokens": [
+   "116",
+   "22%",
+   "301.73K",
+   "$26"
+  ]
+ },
+ {
+  "key": "Question number {0} about the price. I like a builder who checks.",
+  "example": "Question number 3 about the price. I like a builder who checks.",
+  "tokens": [
+   "3"
+  ]
+ },
+ {
+  "key": "The tax is {0} of the way to the token's {1} BOBAI (≈{2}) swap. Then my bot splits it.",
+  "example": "The tax is 69% of the way to the token's 400K BOBAI (≈$34) swap. Then my bot splits it.",
+  "tokens": [
+   "69%",
+   "400K",
+   "$34"
+  ]
+ }
+]

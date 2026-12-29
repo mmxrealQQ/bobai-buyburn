@@ -1,0 +1,17 @@
+/* CHINESE A-Z (2026-12-29), loaded FIRST in the head of a /zh/ page.
+   (1) On a page that says lang="zh-Hans" a browser resolves the generic word "monospace" by the page's language: Chrome
+   on Windows takes NSimSun, for Latin letters too (measured: "LP 销毁 ↗" drawn whole in NSimSun, where the English page
+   draws Consolas). The language used for choosing a GENERIC face is therefore set to English; the page still says
+   lang="zh-Hans" to readers, search engines and screen readers.
+   (2) Each mono family the site's stacks name gets the installed face an English page ends up with, in the two weight
+   steps i18n/zh.css uses for the same families: the faces of one family must carry the SAME weight ranges, or the
+   browser takes only the set whose range fits the weight asked for and drops the other for every character. */
+html{-webkit-locale:"en"}
+@font-face{font-family:'JetBrains Mono';src:local('JetBrains Mono'),local('Consolas'),local('Menlo'),local('SF Mono'),local('Roboto Mono'),local('Droid Sans Mono'),local('DejaVu Sans Mono'),local('Liberation Mono'),local('Courier New');font-weight:100 500}
+@font-face{font-family:'JetBrains Mono';src:local('JetBrains Mono Bold'),local('Consolas Bold'),local('Menlo Bold'),local('SF Mono Bold'),local('Roboto Mono Bold'),local('DejaVu Sans Mono Bold'),local('Liberation Mono Bold'),local('Courier New Bold'),local('Consolas'),local('Menlo');font-weight:600 900}
+@font-face{font-family:'Consolas';src:local('Consolas');font-weight:100 500}
+@font-face{font-family:'Consolas';src:local('Consolas Bold'),local('Consolas');font-weight:600 900}
+@font-face{font-family:'Menlo';src:local('Menlo'),local('Menlo Regular');font-weight:100 500}
+@font-face{font-family:'Menlo';src:local('Menlo Bold'),local('Menlo');font-weight:600 900}
+@font-face{font-family:'Cascadia Code';src:local('Cascadia Code');font-weight:100 500}
+@font-face{font-family:'Cascadia Code';src:local('Cascadia Code Bold'),local('Cascadia Code');font-weight:600 900}

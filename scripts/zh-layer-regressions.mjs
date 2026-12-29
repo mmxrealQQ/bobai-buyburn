@@ -54,6 +54,17 @@ ok('a remembered choice sends a reader to that language', /want==='ar'\$\{zhOn \
 ok('the browser side follows the page’s language', J.includes("const LANG = /^zh/i.test(document.documentElement.lang) ? 'zh' : 'ar', PRE = '/' + LANG;") && J.includes("fetch('/i18n/' + LANG + '.json?v=' +") && J.includes("LANG === 'ar' && /[$%≈+\\-−]/"));
 const routes = JSON.parse(read('dashboard/_routes.json')).include;
 ok('/zh goes through the worker, and the list still has room', routes.includes('/zh') && routes.includes('/zh/*') && routes.length <= 100, routes.length);
+// the faces of one family carry the SAME weight range, or the browser takes one set by weight and drops the other
+{
+  const F = read('dashboard/fonts.css'), Z = read('dashboard/i18n/zh.css'), ZB = read('dashboard/i18n/zh-base.css'), A = read('dashboard/i18n/ar.css');
+  const range = (css, fam) => [...css.matchAll(new RegExp(`@font-face\\{\\s*font-family:'${fam}';[^}]*?font-weight:(\\d+ \\d+)`, 'g'))].map((m) => m[1]);
+  for (const fam of ['Inter', 'Space Grotesk']) {
+    const own = range(F, fam)[0];
+    ok(`${fam}: the Chinese and the Arabic face take the site's own weight range (${own})`, !!own && range(Z, fam).every((r) => r === own) && range(Z, fam).length === 1 && range(A, fam).every((r) => r === own), `zh ${range(Z, fam)} · ar ${range(A, fam)}`);
+  }
+  for (const fam of ['JetBrains Mono', 'Consolas', 'Menlo', 'Cascadia Code']) ok(`${fam}: its Latin and its Chinese faces have the same two steps`, JSON.stringify(range(ZB, fam)) === JSON.stringify(['100 500', '600 900']) && JSON.stringify(range(Z, fam)) === JSON.stringify(['100 500', '600 900']), `${range(ZB, fam)} · ${range(Z, fam)}`);
+  ok('a /zh/ page loads the base rules first and resolves generic faces as the English page does', /\(lang === 'zh' \? `<link rel="stylesheet" href="\/i18n\/zh-base\.css\?v=\$\{AR_V\}">` : ''\)/.test(W) && ZB.includes('html{-webkit-locale:"en"}'));
+}
 ok('the stylesheet of the language exists', fs.existsSync(path.join(ROOT, 'dashboard/i18n/zh.css')));
 for (const f of ['dashboard/scanner.js', 'dashboard/brain/brain.js', 'dashboard/brain/embed.js']) ok(`${f} knows the /zh prefix`, /\(\?:ar\|zh\)|\(ar\|zh\)/.test(read(f)));
 const C = read('dashboard/brain/check.js');

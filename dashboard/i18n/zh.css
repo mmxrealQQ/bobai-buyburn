@@ -1,0 +1,10 @@
+/* CHINESE A-Z (2026-12-29): only on /zh/ pages. No face of its own is loaded: the page says lang="zh-Hans", and for a
+   Chinese character every system falls back from Inter / Space Grotesk / JetBrains Mono to its own Simplified Chinese
+   face (PingFang SC, Microsoft YaHei, Noto Sans CJK SC), while Latin, figures, $BOBAI and addresses keep the site's
+   faces exactly as on the English page. The layout is not touched. The order below only makes that fallback explicit
+   where a system has more than one CJK face and would otherwise pick a Japanese or Traditional one. */
+:lang(zh-Hans){font-language-override:"ZHS"}
+/* a line that mixes Chinese with Latin words and figures may break between any two Chinese characters, never inside
+   a Latin word, an address or a figure: the browser's default for Chinese, said here so a page rule for English
+   (word-break, hyphens) does not carry over */
+:lang(zh-Hans) body{line-break:auto;hyphens:manual}

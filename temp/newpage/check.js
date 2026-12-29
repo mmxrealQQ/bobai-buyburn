@@ -12,8 +12,10 @@
   const panel = document.getElementById('bk-panel'), form = document.getElementById('bk-form'), input = document.getElementById('bk-in');
   const out = document.getElementById('bk-out'), btn = document.querySelector('.bp-chk-btn');
   if (!panel || !form || !input || !out) return;
-  const AR = /^\/ar(\/|$)/.test(location.pathname);
-  const t = (en, ar) => (AR ? ar : en);
+  // CHINESE (2026-12-29, at the operator's request, same as the Arabic): on /zh/ the card and his lines are Simplified Chinese.
+  const AR = /^\/ar(\/|$)/.test(location.pathname), ZH = /^\/zh(\/|$)/.test(location.pathname);
+  const PRE = AR ? '/ar' : ZH ? '/zh' : '';
+  const t = (en, ar, zh) => (AR ? ar : ZH ? (zh ?? en) : en);
   const SIZES = [50, 100, 500, 1000];
   let size = 100, busy = false, lastKey = '';
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -40,22 +42,22 @@
 
   // what a code means in a few words, for his line and the note's head (the card shows the full reason)
   const SAY = {
-    not_sellable: ['you could not sell it back', 'لن تستطيع بيعه'], not_buyable: ['it cannot be bought right now', 'لا يمكن شراؤه الآن'],
-    not_quotable: ['no pool would quote it', 'لا يوجد مجمع يسعّره'], sell_not_quotable: ['no pool would quote the sell', 'لا يوجد مجمع يسعّر البيع'],
-    no_route_quote: ['no route answered at your size', 'لا مسار أجاب بحجمك'], on_launch_curve: ['it is still on its launch curve', 'ما زال على منحنى الإطلاق'],
-    lp_pullable: ['its liquidity can be pulled', 'يمكن سحب سيولته'], lp_withdrawable: ['its liquidity can be withdrawn', 'يمكن سحب سيولته'],
-    lp_withdrawn: ['liquidity was pulled lately', 'سُحبت سيولة مؤخرًا'], holders_concentrated: ['a few wallets hold a lot', 'محافظ قليلة تملك الكثير'],
-    holders_unknown: ['its holders could not be read', 'تعذّرت قراءة الحاملين'], dev_selling: ['the deployer is selling', 'المطوّر يبيع'],
-    top_holder_selling: ['top holders are selling', 'كبار الحاملين يبيعون'], sniped_launch: ['snipers took the launch', 'القنّاصون أخذوا الإطلاق'],
-    volume_from_few_wallets: ['its volume comes from few wallets', 'حجمه من محافظ قليلة'], tax_can_change: ['the tax can be changed', 'يمكن تغيير الضريبة'],
-    tax_unknown: ['the tax could not be measured', 'تعذّر قياس الضريبة'], round_trip: ['a round trip costs a lot', 'الذهاب والعودة مكلفان'],
-    size_moves_price: ['your size moves the price', 'حجمك يحرّك السعر'], deeper_pool_elsewhere: ['a deeper pool exists elsewhere', 'يوجد مجمع أعمق في مكان آخر'],
-    partial_market: ['only part of its market was read', 'قُرئ جزء من سوقه فقط'], owner_is_eoa: ['a wallet still owns the contract', 'محفظة ما زالت تملك العقد'],
-    source_not_verified: ['its source is not verified', 'مصدره غير موثّق'], contract_flags: ['the contract has risky switches', 'في العقد مفاتيح خطرة'],
-    size_beyond_ladder: ['your size is past what was measured', 'حجمك أكبر مما قيس'], sell_not_simulated: ['the sell was not simulated', 'لم تُحاكَ عملية البيع'],
-    sell_tested_on_another_pair: ['the sell was tested on another pair', 'اختُبر البيع على زوج آخر'], index_liquidity_virtual: ['its listed liquidity is virtual', 'سيولته المدرجة افتراضية'],
+    not_sellable: ['you could not sell it back', 'لن تستطيع بيعه', '买了卖不出去'], not_buyable: ['it cannot be bought right now', 'لا يمكن شراؤه الآن', '现在买不了'],
+    not_quotable: ['no pool would quote it', 'لا يوجد مجمع يسعّره', '没有池子能给它报价'], sell_not_quotable: ['no pool would quote the sell', 'لا يوجد مجمع يسعّر البيع', '没有池子能给卖出报价'],
+    no_route_quote: ['no route answered at your size', 'لا مسار أجاب بحجمك', '你这个规模下没有路径给出报价'], on_launch_curve: ['it is still on its launch curve', 'ما زال على منحنى الإطلاق', '它还在发射曲线上'],
+    lp_pullable: ['its liquidity can be pulled', 'يمكن سحب سيولته', '它的流动性可以被撤走'], lp_withdrawable: ['its liquidity can be withdrawn', 'يمكن سحب سيولته', '它的流动性可以被提走'],
+    lp_withdrawn: ['liquidity was pulled lately', 'سُحبت سيولة مؤخرًا', '最近有流动性被撤走'], holders_concentrated: ['a few wallets hold a lot', 'محافظ قليلة تملك الكثير', '少数钱包持有很多'],
+    holders_unknown: ['its holders could not be read', 'تعذّرت قراءة الحاملين', '持有者读不出来'], dev_selling: ['the deployer is selling', 'المطوّر يبيع', '部署者在卖出'],
+    top_holder_selling: ['top holders are selling', 'كبار الحاملين يبيعون', '大户在卖出'], sniped_launch: ['snipers took the launch', 'القنّاصون أخذوا الإطلاق', '开盘被狙击手抢了'],
+    volume_from_few_wallets: ['its volume comes from few wallets', 'حجمه من محافظ قليلة', '交易量来自少数钱包'], tax_can_change: ['the tax can be changed', 'يمكن تغيير الضريبة', '税可以被修改'],
+    tax_unknown: ['the tax could not be measured', 'تعذّر قياس الضريبة', '税没能测出来'], round_trip: ['a round trip costs a lot', 'الذهاب والعودة مكلفان', '来回一趟成本很高'],
+    size_moves_price: ['your size moves the price', 'حجمك يحرّك السعر', '你的规模会推动价格'], deeper_pool_elsewhere: ['a deeper pool exists elsewhere', 'يوجد مجمع أعمق في مكان آخر', '别处有更深的池子'],
+    partial_market: ['only part of its market was read', 'قُرئ جزء من سوقه فقط', '只读到它的一部分市场'], owner_is_eoa: ['a wallet still owns the contract', 'محفظة ما زالت تملك العقد', '合约的所有者仍是一个钱包'],
+    source_not_verified: ['its source is not verified', 'مصدره غير موثّق', '源码未验证'], contract_flags: ['the contract has risky switches', 'في العقد مفاتيح خطرة', '合约里有危险开关'],
+    size_beyond_ladder: ['your size is past what was measured', 'حجمك أكبر مما قيس', '你的规模超出了已测范围'], sell_not_simulated: ['the sell was not simulated', 'لم تُحاكَ عملية البيع', '卖出没有被模拟'],
+    sell_tested_on_another_pair: ['the sell was tested on another pair', 'اختُبر البيع على زوج آخر', '卖出是在另一个交易对上测的'], index_liquidity_virtual: ['its listed liquidity is virtual', 'سيولته المدرجة افتراضية', '它挂出的流动性是虚拟的'],
   };
-  const said = (x) => { const s = SAY[x.code]; return s ? t(s[0], s[1]) : t(String(x.why || x.code || '').split(/[.;—]/)[0].slice(0, 60).toLowerCase(), 'ملاحظة على هذا التوكن'); };
+  const said = (x) => { const s = SAY[x.code]; return s ? t(s[0], s[1], s[2]) : t(String(x.why || x.code || '').split(/[.;—]/)[0].slice(0, 60).toLowerCase(), 'ملاحظة على هذا التوكن', '这个代币有一条提示'); };
 
   // his verdict, five ways each (the terminal's rule: every kind of line has at least five, so a second check does not repeat him)
   const LINES = AR ? {
@@ -64,6 +66,12 @@
     clear: [(s, n, w, k) => `${s} بمبلغ ${n}: الدخول والخروج يعملان، يبقى ${k}. لا مانع معروف.`, (s, n, w, k) => `فحصت ${s} بمبلغ ${n}. قابل للبيع، يبقى ${k}، لا مانع معروف عند هذه الكتلة.`, (s, n, w, k) => `${s} نظيف عند ${n}: يبقى ${k} في الذهاب والعودة.`, (s, n, w, k) => `لا مانع لـ ${s} عند ${n}. الذهاب والعودة يُبقيان ${k}.`, (s, n, w, k) => `${s}، قيس الآن: دخول، خروج، يبقى ${k} عند ${n}.`],
     untested: [(s, n) => `${s} بمبلغ ${n}: الشراء يعمل، لكن البيع لم يُختبر الآن. أعد الفحص بعد دقيقة.`, (s, n) => `سعّرت ${s} بمبلغ ${n}، ولم أختبر البيع. ليست نعم بعد.`, (s, n) => `${s}: طريق الدخول موجود عند ${n}. طريق الخروج لم يُختبر في هذه الكتلة.`, (s, n) => `نصف قراءة لـ ${s} عند ${n}: جانب الشراء فقط. اسألني بعد قليل.`, (s, n) => `${s} عند ${n} — الدخول نعم، الخروج لم يُختبر بعد. أنتظر القراءة الكاملة.`],
     fail: [() => 'تعذّرت قراءة هذا العنوان.', () => 'لم ينجح الفحص لهذا العنوان.', () => 'لا شيء لقياسه هناك.', () => 'لا قراءة لهذا العنوان.', () => 'هذا العنوان لم يعطني قراءة.'],
+  } : ZH ? {
+    stop: [(s, n, w) => `${s} 在 ${n} 的规模下：别进。${w}。`, (s, n, w) => `我不会进 ${s}，规模 ${n}——${w}。`, (s, n, w) => `${s}，在这个区块读到的：${w}。${n} 的规模就停在这里。`, (s, n, w) => `小心 ${s}。${n} 的规模下，${w}。`, (s, n, w) => `${s} 在 ${n} 的规模下没通过检查：${w}。`],
+    weigh: [(s, n, w, k) => `${s} 在 ${n} 的规模下：能进能出，来回一趟剩 ${k}。有一点要掂量：${w}。`, (s, n, w, k) => `查过 ${s}，规模 ${n}。可卖出，来回一趟剩 ${k}——不过，${w}。`, (s, n, w, k) => `${s} 在 ${n} 的规模下可以交易，来回一趟剩 ${k}。先掂量这一点：${w}。`, (s, n, w, k) => `${s} 在 ${n} 的规模下进出都行（剩 ${k}）。但要注意，${w}。`, (s, n, w, k) => `${s}：${n} 的规模没有拦路项，来回一趟剩 ${k}。值得看一眼：${w}。`],
+    clear: [(s, n, w, k) => `${s} 在 ${n} 的规模下：进出都行，来回一趟剩 ${k}。没有已知的拦路项。`, (s, n, w, k) => `查过 ${s}，规模 ${n}。可卖出，来回一趟剩 ${k}，这个区块没有已知的拦路项。`, (s, n, w, k) => `${s} 在 ${n} 的规模下读数干净：来回一趟剩 ${k}。`, (s, n, w, k) => `${s} 在 ${n} 的规模下没发现拦路项。来回一趟剩 ${k}。`, (s, n, w, k) => `${s}，刚刚测的：能进，能出，${n} 的规模下剩 ${k}。`],
+    untested: [(s, n) => `${s} 在 ${n} 的规模下：买入没问题，但卖出刚才没能测。过一分钟再查一次。`, (s, n) => `${s} 在 ${n} 的规模下我能报价，卖出还没测。这还不算“可以”。`, (s, n) => `${s}：${n} 的规模下进场的路是有的。出场的路这个区块没测。`, (s, n) => `${s} 在 ${n} 的规模下只读到一半：只有买入这一边。稍后再问我。`, (s, n) => `${s}，规模 ${n}——进，可以；出，还没测。我会等完整的读数。`],
+    fail: [(m) => `这个我读不出来：${m}`, (m) => `这个没查成：${m}`, (m) => `那里没东西可测：${m}`, (m) => `这个地址没有读数：${m}`, (m) => `这个没给我读数：${m}`],
   } : {
     stop: [
       (s, n, w) => `${s} at ${n}: stop. ${w}.`,
@@ -100,7 +108,7 @@
     ],
   };
   const sayLine = (s) => { try { if (window.__btSay) window.__btSay(s); } catch (e) {} };
-  const GATE = { stop: t('STOP', 'توقّف'), weigh: t('WEIGH IT', 'فكّر فيه'), clear: t('NO KNOWN STOP', 'لا مانع معروف') };
+  const GATE = { stop: t('STOP', 'توقّف', '停'), weigh: t('WEIGH IT', 'فكّر فيه', '先掂量'), clear: t('NO KNOWN STOP', 'لا مانع معروف', '没有已知的拦路项') };
 
   // the card
   function row(k, v, cls, apiText) {
@@ -119,52 +127,52 @@
     const list = el('div', 'bk-rows');
     const ex = j.exit || {}, en = j.entry || {}, tx = j.tax || {}, dp = j.depth || {}, ct = j.control || {};
     const recv = en.receive_tokens_after_tax ? (+en.receive_tokens_after_tax).toLocaleString('en-US', { maximumFractionDigits: 2 }) : null;
-    if (en.route) list.appendChild(row(t('Get in', 'الدخول'), `${en.pay || ''} · ${en.venue ? en.venue + ' ' : ''}${en.route}${recv ? ` · ${t('you receive', 'تستلم')} ${recv} ${sym}` : ''}`, '', true));
+    if (en.route) list.appendChild(row(t('Get in', 'الدخول', '进场'), `${en.pay || ''} · ${en.venue ? en.venue + ' ' : ''}${en.route}${recv ? ` · ${t('you receive', 'تستلم', '你收到')} ${recv} ${sym}` : ''}`, '', true));
     // "sellable" only when the sell was tested; an estimate without the test says so (2026-11-19: the card said "not
     // measured" while his line said "in and out works")
-    list.appendChild(row(t('Get out', 'الخروج'), ex.sellable === false ? t('Not sellable at this block', 'غير قابل للبيع عند هذه الكتلة')
-      : ex.sellable ? t(`Sellable · a round trip keeps ${pct(ex.round_trip_keep_pct)} (costs ${pct(ex.round_trip_cost_pct)}, the pools alone ${pct(ex.of_which_pools_only_pct)})`, `قابل للبيع · الذهاب والعودة يُبقيان ${pct(ex.round_trip_keep_pct)} (التكلفة ${pct(ex.round_trip_cost_pct)}، منها المجمعات ${pct(ex.of_which_pools_only_pct)})`)
-      : t('The sell was not tested at this block', 'لم يُختبر البيع عند هذه الكتلة'), ex.sellable === false ? 'bad' : ex.sellable ? '' : 'warn'));
-    if (tx.buy_pct != null || tx.sell_pct != null) list.appendChild(row(t('Tax', 'الضريبة'), `${t('buy', 'شراء')} ${tx.buy_pct == null ? t('unknown', 'غير معروفة') : pct(tx.buy_pct)} · ${t('sell', 'بيع')} ${tx.sell_pct == null ? t('unknown', 'غير معروفة') : pct(tx.sell_pct)}${tx.sell_source ? ' — ' + t('measured, not labelled', 'مقيسة، لا مُعلنة') : ''}`));
+    list.appendChild(row(t('Get out', 'الخروج', '出场'), ex.sellable === false ? t('Not sellable at this block', 'غير قابل للبيع عند هذه الكتلة', '在这个区块无法卖出')
+      : ex.sellable ? t(`Sellable · a round trip keeps ${pct(ex.round_trip_keep_pct)} (costs ${pct(ex.round_trip_cost_pct)}, the pools alone ${pct(ex.of_which_pools_only_pct)})`, `قابل للبيع · الذهاب والعودة يُبقيان ${pct(ex.round_trip_keep_pct)} (التكلفة ${pct(ex.round_trip_cost_pct)}، منها المجمعات ${pct(ex.of_which_pools_only_pct)})`, `可卖出 · 来回一趟剩 ${pct(ex.round_trip_keep_pct)}（成本 ${pct(ex.round_trip_cost_pct)}，其中池子本身 ${pct(ex.of_which_pools_only_pct)}）`)
+      : t('The sell was not tested at this block', 'لم يُختبر البيع عند هذه الكتلة', '这个区块没有测试卖出'), ex.sellable === false ? 'bad' : ex.sellable ? '' : 'warn'));
+    if (tx.buy_pct != null || tx.sell_pct != null) list.appendChild(row(t('Tax', 'الضريبة', '税'), `${t('buy', 'شراء', '买入')} ${tx.buy_pct == null ? t('unknown', 'غير معروفة', '未知') : pct(tx.buy_pct)} · ${t('sell', 'بيع', '卖出')} ${tx.sell_pct == null ? t('unknown', 'غير معروفة', '未知') : pct(tx.sell_pct)}${tx.sell_source ? ' — ' + t('measured, not labelled', 'مقيسة، لا مُعلنة', '实测值，不是标称值') : ''}`));
     // a V3 pool has positions, not a burnable LP token: "0% burned" in warning colour misread CAKE's pool (2026-11-19)
     const v3 = /^V3/i.test(en.route || '');
-    if (v3) list.appendChild(row(t('Liquidity', 'السيولة'), `${dp.pool_hard_side_usd ? usd(dp.pool_hard_side_usd) + t(' on the hard side · ', ' في الجانب الصلب · ') : ''}${t('a V3 pool: liquidity sits in positions, there is no LP token to burn', 'مجمع V3: السيولة في مراكز، لا يوجد توكن LP يُحرق')}`));
-    else if (j.lp_burned_pct != null) list.appendChild(row(t('Liquidity', 'السيولة'), `${pct(j.lp_burned_pct)} ${t('of the LP burned', 'من LP محروق')}${dp.pool_hard_side_usd ? ` · ${usd(dp.pool_hard_side_usd)} ${t('on the hard side', 'في الجانب الصلب')}` : ''}`, j.lp_burned_pct < 50 ? 'warn' : ''));
-    if (dp.one_percent_buy_usd != null) list.appendChild(row(t('Depth', 'العمق'), t(`${usd(dp.one_percent_buy_usd)} moves the price 1% (buy) · ${usd(dp.one_percent_sell_usd)} (sell)`, `${usd(dp.one_percent_buy_usd)} يحرّك السعر 1% (شراء) · ${usd(dp.one_percent_sell_usd)} (بيع)`)));
-    if (ct.read) list.appendChild(row(t('Owner', 'المالك'), ct.owner && ct.owner.kind === 'renounced' ? t('Renounced (no owner)', 'متنازل عنه (لا مالك)') : ct.owner ? `${ct.owner.kind === 'contract' ? t('a contract', 'عقد') : ct.owner.kind === 'eoa' || ct.owner.kind === 'wallet' ? t('a wallet', 'محفظة') : t('owner', 'المالك')} ${short(ct.owner.address || '')}` : t('Not read', 'لم يُقرأ'), ct.owner && ct.owner.kind !== 'renounced' ? 'warn' : ''));
-    if (j.age_hours && j.age_hours.pool != null) list.appendChild(row(t('Pool age', 'عمر المجمع'), j.age_hours.pool >= 48 ? `${Math.round(j.age_hours.pool / 24)} ${t('days', 'يومًا')}` : `${Math.round(j.age_hours.pool)} ${t('hours', 'ساعة')}`));
+    if (v3) list.appendChild(row(t('Liquidity', 'السيولة', '流动性'), `${dp.pool_hard_side_usd ? usd(dp.pool_hard_side_usd) + t(' on the hard side · ', ' في الجانب الصلب · ', ' 在硬资产一侧 · ') : ''}${t('a V3 pool: liquidity sits in positions, there is no LP token to burn', 'مجمع V3: السيولة في مراكز، لا يوجد توكن LP يُحرق', 'V3 池：流动性放在各个仓位里，没有可销毁的 LP 代币')}`));
+    else if (j.lp_burned_pct != null) list.appendChild(row(t('Liquidity', 'السيولة', '流动性'), `${pct(j.lp_burned_pct)} ${t('of the LP burned', 'من LP محروق', '的 LP 已销毁')}${dp.pool_hard_side_usd ? ` · ${usd(dp.pool_hard_side_usd)} ${t('on the hard side', 'في الجانب الصلب', '在硬资产一侧')}` : ''}`, j.lp_burned_pct < 50 ? 'warn' : ''));
+    if (dp.one_percent_buy_usd != null) list.appendChild(row(t('Depth', 'العمق', '深度'), t(`${usd(dp.one_percent_buy_usd)} moves the price 1% (buy) · ${usd(dp.one_percent_sell_usd)} (sell)`, `${usd(dp.one_percent_buy_usd)} يحرّك السعر 1% (شراء) · ${usd(dp.one_percent_sell_usd)} (بيع)`, `${usd(dp.one_percent_buy_usd)} 会让价格变动 1%（买入）· ${usd(dp.one_percent_sell_usd)}（卖出）`)));
+    if (ct.read) list.appendChild(row(t('Owner', 'المالك', '所有者'), ct.owner && ct.owner.kind === 'renounced' ? t('Renounced (no owner)', 'متنازل عنه (لا مالك)', '已放弃所有权（无所有者）') : ct.owner ? `${ct.owner.kind === 'contract' ? t('a contract', 'عقد', '合约') : ct.owner.kind === 'eoa' || ct.owner.kind === 'wallet' ? t('a wallet', 'محفظة', '钱包') : t('owner', 'المالك', '所有者')} ${short(ct.owner.address || '')}` : t('Not read', 'لم يُقرأ', '未读到'), ct.owner && ct.owner.kind !== 'renounced' ? 'warn' : ''));
+    if (j.age_hours && j.age_hours.pool != null) list.appendChild(row(t('Pool age', 'عمر المجمع', '池子年龄'), j.age_hours.pool >= 48 ? `${Math.round(j.age_hours.pool / 24)} ${t('days', 'يومًا', '天')}` : `${Math.round(j.age_hours.pool)} ${t('hours', 'ساعة', '小时')}`));
     out.appendChild(list);
     const notes = [...(j.stop || []).map((x) => ['stop', x]), ...(j.caution || []).map((x) => ['weigh', x])];
     if (notes.length) {
       const ul = el('ul', 'bk-notes');
-      for (const [k, x] of notes.slice(0, 5)) { const li = el('li', 'bk-n-' + k); li.append(el('b', '', (k === 'stop' ? t('Stop: ', 'توقّف: ') : t('Weigh: ', 'فكّر: ')) + said(x) + '. '), raw('span', '', String(x.why || '').slice(0, 260))); ul.appendChild(li); }
+      for (const [k, x] of notes.slice(0, 5)) { const li = el('li', 'bk-n-' + k); li.append(el('b', '', (k === 'stop' ? t('Stop: ', 'توقّف: ', '停：') : t('Weigh: ', 'فكّر: ', '掂量：')) + said(x) + t('. ', '. ', '。')), raw('span', '', String(x.why || '').slice(0, 260))); ul.appendChild(li); }
       out.appendChild(ul);
     }
     const foot = el('div', 'bk-foot');
     const addr = (j.token && j.token.address) || asked;
     // the shared link lands on BOBAI, who runs the check again for whoever opens it; its preview is the token's card (_worker.js)
-    const link = 'https://brainonbnb.com/' + (AR ? 'ar/' : '') + '?check=' + encodeURIComponent(String(addr).toLowerCase());
-    const label = t('Share this check', 'شارك هذا الفحص');
+    const link = 'https://brainonbnb.com' + PRE + '/?check=' + encodeURIComponent(String(addr).toLowerCase());
+    const label = t('Share this check', 'شارك هذا الفحص', '分享这次检查');
     const share = el('button', 'bk-share', label); share.type = 'button';
     share.addEventListener('click', async () => {
       const text = `${sym} on BNB Chain, checked on-chain by BOBAI: ${gate === 'stop' ? 'STOP' : gate === 'weigh' ? 'weigh it' : 'no known stop'} at ${n}`;
       try { if (navigator.share) { await navigator.share({ title: 'BOBAI token check', text, url: link }); return; } } catch (e) { return; }
-      try { await navigator.clipboard.writeText(text + ' ' + link); share.textContent = t('Link copied ✓', 'نُسخ الرابط ✓'); setTimeout(() => { share.textContent = label; }, 1800); } catch (e) {}
+      try { await navigator.clipboard.writeText(text + ' ' + link); share.textContent = t('Link copied ✓', 'نُسخ الرابط ✓', '链接已复制 ✓'); setTimeout(() => { share.textContent = label; }, 1800); } catch (e) {}
     });
-    const full = el('a', 'bk-full', t('Full scan →', 'الفحص الكامل ←')); full.href = (AR ? '/ar' : '') + '/scanner?token=' + encodeURIComponent(addr);
-    foot.append(share, full, el('span', 'bk-meta', `${t('Block', 'الكتلة')} ${j.block || '—'} · ${t('measurement, not advice', 'قياس، لا نصيحة')}`));
+    const full = el('a', 'bk-full', t('Full scan →', 'الفحص الكامل ←', '完整扫描 →')); full.href = PRE + '/scanner?token=' + encodeURIComponent(addr);
+    foot.append(share, full, el('span', 'bk-meta', `${t('Block', 'الكتلة', '区块')} ${j.block || '—'} · ${t('measurement, not advice', 'قياس، لا نصيحة', '测量结果，不构成投资建议')}`));
     out.appendChild(foot);
     // his line
-    const w = notes.length ? said(notes[0][1]) : '', k = ex.round_trip_keep_pct != null ? pct(ex.round_trip_keep_pct, 1) : t('most of it', 'معظمه');
+    const w = notes.length ? said(notes[0][1]) : '', k = ex.round_trip_keep_pct != null ? pct(ex.round_trip_keep_pct, 1) : t('most of it', 'معظمه', '大部分');
     sayLine(pick(LINES[gate !== 'stop' && ex.sellable !== true ? 'untested' : gate])(sym, n, w, k));
   }
   function fail(msg, asked) {
     out.textContent = '';
-    const head = el('div', 'bk-head bk-fail'); head.append(el('span', 'bk-gate', t('NO READING', 'لا قراءة')), raw('span', 'bk-sym', short(asked)));
+    const head = el('div', 'bk-head bk-fail'); head.append(el('span', 'bk-gate', t('NO READING', 'لا قراءة', '没有读数')), raw('span', 'bk-sym', short(asked)));
     out.append(head, raw('p', 'bk-msg', msg));
     sayLine(pick(LINES.fail)(String(msg).split(/(?<=\.)\s/)[0].slice(0, 140)));
   }
-  const NOANSWER = () => t('the check did not answer — try again in a few seconds.', 'لم يُجب الفحص — أعد المحاولة بعد ثوانٍ.');
+  const NOANSWER = () => t('the check did not answer — try again in a few seconds.', 'لم يُجب الفحص — أعد المحاولة بعد ثوانٍ.', '检查没有回应——过几秒再试。');
 
   // ---- THE WALLET CHECK (2026-11-19, operator: "build the wallet check"): a wallet pasted into the same field. Which
   // tokens it holds, read on-chain only, in the visitor's browser: (1) every ERC-20 it RECEIVED in the last days, from
@@ -240,6 +248,10 @@
     bad: [(n, b) => `تحمل ${n} توكن. ${b} منها لا يمكنك بيعها.`, (n, b) => `فحصت ${n} توكن في هذه المحفظة: ${b} لا تُباع.`, (n, b) => `${b} من ${n} توكن هنا لن تخرج منها.`, (n, b) => `انتبه: ${b} من توكناتك الـ ${n} غير قابلة للبيع.`, (n, b) => `في المحفظة ${n} توكن، و${b} منها عالقة.`],
     good: [(n) => `تحمل ${n} توكن، وكلها قابلة للبيع عند هذه الكتلة.`, (n) => `فحصت ${n} توكن: لا شيء عالق.`, (n) => `${n} توكن، والخروج يعمل لكل منها.`, (n) => `محفظة نظيفة: ${n} توكن، كلها تُباع.`, (n) => `لا توكن عالق بين الـ ${n} التي وجدتها.`],
     none: [() => 'لم أجد توكنات في هذه المحفظة ضمن ما قرأته.', () => 'المحفظة فارغة فيما قرأته.', () => 'لا توكنات هنا في الأيام المقروءة.', () => 'لم يظهر أي توكن في هذه المحفظة.', () => 'لا شيء لفحصه في هذه المحفظة.'],
+  } : ZH ? {
+    bad: [(n, b) => `你持有 ${n} 种代币。其中 ${b} 种你卖不出去。`, (n, b) => `查了这个钱包里的 ${n} 种代币：${b} 种卖不掉。`, (n, b) => `这里的 ${n} 种代币里有 ${b} 种没有出路。`, (n, b) => `小心：你的 ${n} 种代币里有 ${b} 种无法卖出。`, (n, b) => `钱包里有 ${n} 种代币，其中 ${b} 种被困住了。`],
+    good: [(n) => `你持有 ${n} 种代币，在这个区块每一种都能卖出。`, (n) => `查了 ${n} 种代币：没有被困住的。`, (n) => `${n} 种代币，每一种都出得去。`, (n) => `一个干净的钱包：${n} 种代币，全部可卖出。`, (n) => `我找到的 ${n} 种代币里没有被困住的。`],
+    none: [() => '在我读到的范围内，这个钱包里没有代币。', () => '就我读到的而言，这个钱包是空的。', () => '我读的这几天里，这里没有代币。', () => '这个钱包一个代币也没出现。', () => '这个钱包里没有可检查的。'],
   } : {
     bad: [(n, b) => `You hold ${n} tokens. ${b} of them you could not sell back.`, (n, b) => `Checked ${n} tokens in this wallet: ${b} would not sell.`, (n, b) => `${b} of the ${n} tokens here have no way out.`, (n, b) => `Careful: ${b} of your ${n} tokens cannot be sold.`, (n, b) => `${n} tokens in the wallet, ${b} of them stuck.`],
     good: [(n) => `You hold ${n} tokens, and every one sells back at this block.`, (n) => `Checked ${n} tokens: nothing stuck.`, (n) => `${n} tokens, the way out works for each.`, (n) => `A clean wallet: ${n} tokens, all of them sellable.`, (n) => `No stuck token among the ${n} I found.`],
@@ -248,21 +260,21 @@
   async function walletCheck(wallet, days = 1) {
     busy = true; form.classList.add('busy'); lastKey = wallet.toLowerCase() + '|w' + days;
     out.textContent = '';
-    const head = el('div', 'bk-head bk-weigh'); head.append(el('span', 'bk-gate', t('WALLET CHECK', 'فحص المحفظة')), raw('span', 'bk-sym', short(wallet)));
-    const status = el('p', 'bk-wait', t('Reading which tokens this wallet received…', 'أقرأ التوكنات التي استلمتها هذه المحفظة…'));
+    const head = el('div', 'bk-head bk-weigh'); head.append(el('span', 'bk-gate', t('WALLET CHECK', 'فحص المحفظة', '钱包检查')), raw('span', 'bk-sym', short(wallet)));
+    const status = el('p', 'bk-wait', t('Reading which tokens this wallet received…', 'أقرأ التوكنات التي استلمتها هذه المحفظة…', '正在读取这个钱包收到过哪些代币…'));
     const list = el('div', 'bk-wrows');
     out.append(head, status, list);
     try {
-      const rec = await receivedTokens(wallet, days, (d, n) => { status.textContent = t(`Reading the last ${dw(days)} of transfers… ${Math.round((d / n) * 100)}%`, `أقرأ تحويلات ${dwAr(days)}… ${Math.round((d / n) * 100)}%`); });
+      const rec = await receivedTokens(wallet, days, (d, n) => { status.textContent = t(`Reading the last ${dw(days)} of transfers… ${Math.round((d / n) * 100)}%`, `أقرأ تحويلات ${dwAr(days)}… ${Math.round((d / n) * 100)}%`, `正在读取最近 ${days} 天的转账… ${Math.round((d / n) * 100)}%`); });
       const cand = [...new Set([...rec.tokens, ...MAJORS])];
-      status.textContent = t(`Reading ${cand.length} balances…`, `أقرأ ${cand.length} رصيدًا…`);
+      status.textContent = t(`Reading ${cand.length} balances…`, `أقرأ ${cand.length} رصيدًا…`, `正在读取 ${cand.length} 个余额…`);
       const bal = await callBatch(cand.map((a) => ({ to: a, data: '0x70a08231' + pad(wallet) })));
       let held = cand.map((a, i) => ({ a, raw: bal[i] ? BigInt(bal[i].slice(0, 66)) : 0n })).filter((x) => x.raw > 0n);
       const meta = await callBatch(held.flatMap((x) => [{ to: x.a, data: '0x313ce567' }, { to: x.a, data: '0x95d89b41' }]));
       held = held.map((x, i) => ({ ...x, dec: meta[2 * i] ? Number(BigInt(meta[2 * i].slice(0, 66))) : 18, sym: strOf(meta[2 * i + 1]) || short(x.a) }))
         .map((x) => ({ ...x, amt: Number(x.raw) / 10 ** Math.min(36, x.dec) }));
       const MAX = 15, todo = held.slice(0, MAX);
-      status.textContent = held.length ? t(`${held.length} token${held.length === 1 ? '' : 's'} held — checking whether each sells back…`, `${held.length} توكن — أفحص هل يُباع كل منها…`) : '';
+      status.textContent = held.length ? t(`${held.length} token${held.length === 1 ? '' : 's'} held — checking whether each sells back…`, `${held.length} توكن — أفحص هل يُباع كل منها…`, `持有 ${held.length} 种代币——正在检查每一种能否卖出…`) : '';
       const rows = new Map();
       for (const x of todo) { const r = el('div', 'bk-wr'); r.append(raw('span', 'bk-ws', x.sym), raw('span', 'bk-wa', x.amt.toLocaleString('en-US', { maximumFractionDigits: 4 })), el('span', 'bk-wv bk-wait', '…')); list.appendChild(r); rows.set(x.a, r); }
       let bad = 0, untested = 0, checked = 0;
@@ -274,30 +286,30 @@
           const p = j && j.token && j.token.price_usd, worth = p ? x.amt * p : null;
           if (worth != null && Math.abs(worth - 100) > 25 && worth >= 10) j = await fetch(`/api/preflight?address=${x.a}&usd=${Math.round(Math.min(10000, worth))}`, { cache: 'no-store', signal: AbortSignal.timeout(30000) }).then((q) => q.json());
           checked++;
-          if (!j || j.error) { v.className = 'bk-wv warn'; v.textContent = t('no reading', 'لا قراءة'); untested++; return; }
+          if (!j || j.error) { v.className = 'bk-wv warn'; v.textContent = t('no reading', 'لا قراءة', '没有读数'); untested++; return; }
           const ex = j.exit || {};
           if (worth != null) r.querySelector('.bk-wa').textContent += ` · ${worth < 0.01 ? '<$0.01' : usd(worth)}`; // a dust rest is not "$0"
-          if (ex.sellable === false) { bad++; r.classList.add('bad'); v.className = 'bk-wv bad'; v.textContent = t('cannot sell', 'لا يُباع'); list.prepend(r); }
-          else if (ex.sellable) { v.className = 'bk-wv ok'; v.textContent = t(`sells · keeps ${pct(ex.round_trip_keep_pct, 1)}`, `يُباع · يبقى ${pct(ex.round_trip_keep_pct, 1)}`); }
-          else { untested++; v.className = 'bk-wv warn'; v.textContent = t('sell not tested', 'البيع لم يُختبر'); }
-          const tx = j.tax || {}; if (tx.sell_pct > 0) v.textContent += t(` · sell tax ${pct(tx.sell_pct)}`, ` · ضريبة بيع ${pct(tx.sell_pct)}`);
-          const a = el('a', 'bk-wl', '→'); a.href = (AR ? '/ar' : '') + '/scanner?token=' + x.a; a.title = t('Full scan', 'الفحص الكامل'); r.appendChild(a);
-        } catch (e) { v.className = 'bk-wv warn'; v.textContent = t('no reading', 'لا قراءة'); untested++; }
+          if (ex.sellable === false) { bad++; r.classList.add('bad'); v.className = 'bk-wv bad'; v.textContent = t('cannot sell', 'لا يُباع', '无法卖出'); list.prepend(r); }
+          else if (ex.sellable) { v.className = 'bk-wv ok'; v.textContent = t(`sells · keeps ${pct(ex.round_trip_keep_pct, 1)}`, `يُباع · يبقى ${pct(ex.round_trip_keep_pct, 1)}`, `可卖出 · 剩 ${pct(ex.round_trip_keep_pct, 1)}`); }
+          else { untested++; v.className = 'bk-wv warn'; v.textContent = t('sell not tested', 'البيع لم يُختبر', '卖出未测试'); }
+          const tx = j.tax || {}; if (tx.sell_pct > 0) v.textContent += t(` · sell tax ${pct(tx.sell_pct)}`, ` · ضريبة بيع ${pct(tx.sell_pct)}`, ` · 卖出税 ${pct(tx.sell_pct)}`);
+          const a = el('a', 'bk-wl', '→'); a.href = PRE + '/scanner?token=' + x.a; a.title = t('Full scan', 'الفحص الكامل', '完整扫描'); r.appendChild(a);
+        } catch (e) { v.className = 'bk-wv warn'; v.textContent = t('no reading', 'لا قراءة', '没有读数'); untested++; }
       };
       for (let i = 0; i < todo.length; i += 3) await Promise.all(todo.slice(i, i + 3).map(checkOne));
-      status.textContent = held.length ? t(`${held.length} token${held.length === 1 ? '' : 's'} held${held.length > MAX ? ` (the first ${MAX} checked)` : ''} · ${bad} cannot be sold · ${untested} not tested`, `${held.length} توكن${held.length > MAX ? ` (فُحص أول ${MAX})` : ''} · ${bad} لا تُباع · ${untested} لم تُختبر`) : t('No tokens found.', 'لم يُعثر على توكنات.');
+      status.textContent = held.length ? t(`${held.length} token${held.length === 1 ? '' : 's'} held${held.length > MAX ? ` (the first ${MAX} checked)` : ''} · ${bad} cannot be sold · ${untested} not tested`, `${held.length} توكن${held.length > MAX ? ` (فُحص أول ${MAX})` : ''} · ${bad} لا تُباع · ${untested} لم تُختبر`, `持有 ${held.length} 种代币${held.length > MAX ? `（已检查前 ${MAX} 种）` : ''} · ${bad} 种无法卖出 · ${untested} 种未测试`) : t('No tokens found.', 'لم يُعثر على توكنات.', '没有找到代币。');
       head.className = 'bk-head ' + (bad ? 'bk-stop' : untested ? 'bk-weigh' : 'bk-clear');
-      const note = el('p', 'bk-msg', t(`Read on-chain: tokens this wallet received in the last ${dw(days)}${rec.failed ? ` (${rec.failed} of ${rec.windows} windows did not answer)` : ''}, plus ${MAJORS.length} major BNB Chain tokens. A token received earlier and not on that list is not here — paste it above to check it.`, `قُرئ على السلسلة: التوكنات التي استلمتها المحفظة في ${dwAr(days)}${rec.failed ? ` (${rec.failed} من ${rec.windows} نافذة لم تُجب)` : ''}، و${MAJORS.length} توكنًا رئيسيًا على BNB Chain. توكن استُلم قبل ذلك وليس في القائمة لا يظهر هنا — الصقه أعلاه لفحصه.`));
+      const note = el('p', 'bk-msg', t(`Read on-chain: tokens this wallet received in the last ${dw(days)}${rec.failed ? ` (${rec.failed} of ${rec.windows} windows did not answer)` : ''}, plus ${MAJORS.length} major BNB Chain tokens. A token received earlier and not on that list is not here — paste it above to check it.`, `قُرئ على السلسلة: التوكنات التي استلمتها المحفظة في ${dwAr(days)}${rec.failed ? ` (${rec.failed} من ${rec.windows} نافذة لم تُجب)` : ''}، و${MAJORS.length} توكنًا رئيسيًا على BNB Chain. توكن استُلم قبل ذلك وليس في القائمة لا يظهر هنا — الصقه أعلاه لفحصه.`, `链上读取：这个钱包最近 ${days} 天收到的代币${rec.failed ? `（${rec.windows} 个窗口中有 ${rec.failed} 个没有回应）` : ''}，加上 ${MAJORS.length} 个 BNB Chain 主流代币。更早收到且不在该列表里的代币不会出现在这里——把它粘贴到上面即可检查。`));
       out.appendChild(note);
       if (days < 7) {
-        const more = el('button', 'bk-share', t(days < 3 ? 'Look back 3 days' : 'Look back 7 days', days < 3 ? 'ابحث 3 أيام' : 'ابحث 7 أيام')); more.type = 'button';
+        const more = el('button', 'bk-share', t(days < 3 ? 'Look back 3 days' : 'Look back 7 days', days < 3 ? 'ابحث 3 أيام' : 'ابحث 7 أيام', days < 3 ? '往前看 3 天' : '往前看 7 天')); more.type = 'button';
         more.addEventListener('click', () => { if (!busy) walletCheck(wallet, days < 3 ? 3 : 7); });
-        const foot = el('div', 'bk-foot'); foot.append(more, el('span', 'bk-meta', t('measurement, not advice', 'قياس، لا نصيحة'))); out.appendChild(foot);
+        const foot = el('div', 'bk-foot'); foot.append(more, el('span', 'bk-meta', t('measurement, not advice', 'قياس، لا نصيحة', '测量结果，不构成投资建议'))); out.appendChild(foot);
       }
       const n = held.length;
       sayLine(n ? (bad ? pick(WLINES.bad)(n, bad) : pick(WLINES.good)(checked)) : pick(WLINES.none)());
     } catch (e) {
-      status.className = 'bk-msg'; status.textContent = t('The chain did not answer just now — try again in a moment.', 'لم تُجب السلسلة الآن — أعد المحاولة بعد لحظة.'); lastKey = '';
+      status.className = 'bk-msg'; status.textContent = t('The chain did not answer just now — try again in a moment.', 'لم تُجب السلسلة الآن — أعد المحاولة بعد لحظة.', '链刚才没有回应——稍后再试。'); lastKey = '';
     } finally { busy = false; form.classList.remove('busy'); }
   }
 
@@ -308,7 +320,7 @@
     open(true);
     if (key === lastKey && out.childElementCount) return;
     busy = true; lastKey = key; form.classList.add('busy');
-    out.textContent = ''; out.appendChild(el('p', 'bk-wait', t('BOBAI is reading the chain at this block… (a few seconds)', 'BOBAI يقرأ السلسلة عند هذه الكتلة… (بضع ثوانٍ)')));
+    out.textContent = ''; out.appendChild(el('p', 'bk-wait', t('BOBAI is reading the chain at this block… (a few seconds)', 'BOBAI يقرأ السلسلة عند هذه الكتلة… (بضع ثوانٍ)', 'BOBAI 正在读取这个区块的链上数据…（几秒钟）')));
     try {
       const r = await fetch(`/api/preflight?address=${encodeURIComponent(asked)}&usd=${size}`, { cache: 'no-store' });
       const j = await r.json().catch(() => null);

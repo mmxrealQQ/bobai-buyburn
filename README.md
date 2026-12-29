@@ -171,7 +171,7 @@ No clone at hand? [`mcp-remote`](https://www.npmjs.com/package/mcp-remote) bridg
 |---|---|
 | `bobai_token` | Everything about $BOBAI itself, one tool with `what` = price, liquidity, burned, tokenomics, activity, smart_money, purchase and more. The older single names (`bobai_price`, `bobai_liquidity`, `bobai_burned`, …) still answer when called |
 
-Plus 2 guided prompts and MCP resources (llms.txt, agent card). Every read tool is also mirrored as a **plain REST GET** endpoint for agents that don't speak MCP — see [brainonbnb.com/skill.md](https://brainonbnb.com/skill.md).
+Plus 5 guided prompts on the hosted server (the local stdio server carries the two about $BOBAI) and MCP resources (llms.txt, agent card). Every read tool is also mirrored as a **plain REST GET** endpoint for agents that don't speak MCP — see [brainonbnb.com/skill.md](https://brainonbnb.com/skill.md).
 
 ## What else is in this repo
 

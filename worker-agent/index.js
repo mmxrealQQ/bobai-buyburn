@@ -1841,7 +1841,7 @@ async function purchaseScanPass(env, ctx, payTo, proof) {
     ok: true,
     pass: issued.pass,
     expires: issued.expires,
-    use: `Send header X-Scan-Pass: ${issued.pass} on every pool scan until ${issued.expires} (up to ${SCAN_PASS_CAP.toLocaleString('en-US')} scans): https://brainonbnb.com/api/pool-scan?address=0x… or bsc_pool_scan at https://brainonbnb.com/mcp.`,
+    use: `Send header X-Scan-Pass: ${issued.pass} on every pool scan until ${issued.expires} (up to ${SCAN_PASS_CAP.toLocaleString('en-US')} scans): https://brainonbnb.com/api/pool-scan?address=0x0E09FaBB73Bd3Ade0a17ECC321fD13a19e81cE82 or bsc_pool_scan at https://brainonbnb.com/mcp.`,
     paid: pay.holder ? `nothing — ${pay.holder.tier === 'agent_id' ? 'Agent ID pass (Agent ID + a place in the Agent ID Book)' : '$BOBAI holder pass'} of ${pay.from}, day pass ${pay.holder.used} of ${pay.holder.of} today` : `${fmtUsd1(pay.paid)} ${pay.asset || 'USD1'}`,
     ...paymentFate(pay),
     tx: pay.holder ? undefined : pay.tx,
@@ -1911,7 +1911,7 @@ async function purchaseWatch(env, ctx, payTo, spec, proof) {
         example: { token: '0x…', depthBelowUsd: 1000, callback: 'https://…' },
         read_back: 'GET /watch/<id> — returned to you when the purchase settles',
         holder_pass: holderPassTerms(),   // hold the $BOBAI line, watch without paying (holder-pass.js, 2026-10-16)
-        free_alternative: 'https://brainonbnb.com/api/pool-scan?address=0x… — one reading, no payment (1,000 scans per caller a day), no watching',
+        free_alternative: 'https://brainonbnb.com/api/pool-scan?address=0x0E09FaBB73Bd3Ade0a17ECC321fD13a19e81cE82 — one reading, no payment (1,000 scans per caller a day), no watching',
         accepts: v2Shape(requirements, { url: resource }).accepts,
       },
     };
@@ -3818,7 +3818,7 @@ ${pageTail}`;
         what: `An alert the moment a token leaves its four.meme or flap.sh launch curve and its PancakeSwap pool exists, so nobody has to scan it every few minutes. It is not built. Every ask is counted${token ? (counted ? ' — yours is, thank you' : ' — yours was counted already today') : ''}; we build it if agents ask for it.`,
         ask: 'GET https://agent.brainonbnb.com/watch/graduation?token=<the curve token> — once a day per token is counted',
         asked: { total: doc.total, since: doc.since, by_day: doc.by_day, tokens: Object.keys(doc.tokens).length },
-        meanwhile: 'The pool scan reads a curve token now: https://brainonbnb.com/api/pool-scan?address=<token> (its progress to graduation is curve.progressPct)',
+        meanwhile: 'The pool scan reads a curve token now: https://brainonbnb.com/api/pool-scan?address=0x0E09FaBB73Bd3Ade0a17ECC321fD13a19e81cE82 (its progress to graduation is curve.progressPct)',
       }, 200, { 'Cache-Control': 'no-store' });
     }
     if (path.startsWith('/watch/') && request.method === 'GET') {
@@ -4135,7 +4135,7 @@ ${pageTail}`;
         accepts: terms.body.accepts,
         read_back: 'GET /watch/<id> — returned to you when the purchase settles',
         holder_pass: holderPassTerms(),   // hold the $BOBAI line, watch without paying (holder-pass.js, 2026-10-16)
-        free_alternative: 'https://brainonbnb.com/api/pool-scan?address=0x… — one reading, no payment (1,000 scans per caller a day), no watching',
+        free_alternative: 'https://brainonbnb.com/api/pool-scan?address=0x0E09FaBB73Bd3Ade0a17ECC321fD13a19e81cE82 — one reading, no payment (1,000 scans per caller a day), no watching',
         catalogue: 'https://agent.brainonbnb.com/.well-known/x402',
       });
     }

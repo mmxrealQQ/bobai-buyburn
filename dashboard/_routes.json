@@ -60,6 +60,8 @@
     "/brainscreener/*",
     "/game",
     "/game/*",
+    "/brain-game",
+    "/brain-game/",
     "/worldcup",
     "/worldcup/*",
     "/builder",

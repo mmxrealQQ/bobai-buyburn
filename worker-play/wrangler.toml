@@ -1,0 +1,15 @@
+name = "bobai-play"
+main = "index.js"
+compatibility_date = "2026-01-01"
+workers_dev = true
+
+# Its own storage: nothing of the other workers (payments, sessions, the board) is reachable from here.
+[[kv_namespaces]]
+binding = "PLAY"
+id = "73321cbe2fe64854a75b9d4f4d04e0fc"
+
+# Two hashes per slot: the SHA-256 of the builder's key and of the team's. The keys themselves are nowhere in the repository or the worker.
+# A new key: write its hash here and deploy; the old key stops working with that deploy.
+[vars]
+KEY_SHA256_BRAIN_GAME = "bfc7a1ed53c8d2390e9d4ffc753d9eec5927b4f762feae887c8940b65046ad95"
+KEY_SHA256_BRAIN_GAME_TEAM = "c38aa427afc59e19dba22a9586e1b3b15bbf1cfaf284566c38ce1a7f5f8f56e0"

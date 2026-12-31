@@ -3601,10 +3601,10 @@ try{navigator.clipboard.writeText(l.textContent).then(function(){s.textContent='
       if ((r.headers.get('content-type') || '').includes('text/html')) {
         // embed.js/.css carry a ?v= BUMPED ON EVERY CHANGE (2026-10-12: the zone keeps browser copies 4 h, an old embed.js
         // without /screener made "Open the screener" in the Plaza window do nothing)
-        const app = /^\/(brainscreener|game|worldcup)(\/|$)/.test(url.pathname);
+        const app = /^\/(brainscreener|game|brain-game|worldcup)(\/|$)/.test(url.pathname);
         const t = new HTMLRewriter()
           .on('html', { element(e) { e.setAttribute('class', ((e.getAttribute('class') || '') + (app ? ' bp-app' : ' bp-embed')).trim()); } })
-          .on('head', { element(e) { e.append((app ? '' : '<link rel="stylesheet" href="/brain/embed.css?v=1124">') + '<script src="/brain/embed.js?v=1229" defer></script>', { html: true }); } })
+          .on('head', { element(e) { e.append((app ? '' : '<link rel="stylesheet" href="/brain/embed.css?v=1124">') + '<script src="/brain/embed.js?v=1231" defer></script>', { html: true }); } })
           .transform(r);
         return new Response(t.body, { status: t.status, headers: secureHeaders(new Headers(t.headers)) });
       }

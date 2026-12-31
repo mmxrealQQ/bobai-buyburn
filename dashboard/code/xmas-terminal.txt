@@ -106,7 +106,7 @@ ok('only the stations on screen are named (from 1 Dec: burnA, liq, creator)', /s
 ok('a slow theme is put away (under 20 fps for 8 s)', /slowS = n < 20 \? slowS \+ 1 : 0/.test(T) && /if \(slowS >= 8\)/.test(T));
 ok('the page listens to nothing a theme says', !/addEventListener\('message'/.test(T.slice(T.indexOf('COMMUNITY XMAS TERMINAL'))));
 const H = fs.readFileSync(path.join(ROOT, 'dashboard', '_headers'), 'utf8');
-ok('the page CSP lets in the theme worker and nothing else new', /frame-src 'self' https:\/\/bobai-xmas\.bobbuildonbnb\.workers\.dev;/.test(H) && /connect-src 'self' https:\/\/bobai-xmas\.bobbuildonbnb\.workers\.dev /.test(H));
+ok('the page CSP lets in the theme worker, the play worker (a builder\'s game, 31.12.) and nothing else new', /frame-src 'self' https:\/\/bobai-xmas\.bobbuildonbnb\.workers\.dev https:\/\/bobai-play\.bobbuildonbnb\.workers\.dev;/.test(H) && /connect-src 'self' https:\/\/bobai-xmas\.bobbuildonbnb\.workers\.dev /.test(H));
 
 console.log(fails ? `\n${fails} FAIL` : '\nall pass');
 process.exit(fails ? 1 : 0);

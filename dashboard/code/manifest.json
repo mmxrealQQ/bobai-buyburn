@@ -583,9 +583,9 @@
    "tagline": "One npx command, your own AI agent, a sandboxed theme on the live terminal.",
    "files": 13,
    "lines": 1502,
-   "zipBytes": 48663,
-   "txtBytes": 119898,
-   "sha256": "df47740daae6b1b2",
+   "zipBytes": 48693,
+   "txtBytes": 119993,
+   "sha256": "db4efa888392913d",
    "reqs": [
     {
      "what": "A worker and a key-value store of their own",
@@ -697,9 +697,9 @@
    "tagline": "What an AI agent sees when it asks this project a question.",
    "files": 22,
    "lines": 12115,
-   "zipBytes": 392239,
-   "txtBytes": 1109260,
-   "sha256": "558948ed5aefdff0",
+   "zipBytes": 392243,
+   "txtBytes": 1109271,
+   "sha256": "26080acf9b757b03",
    "reqs": [
     {
      "what": "A machine that can run Node 18+",

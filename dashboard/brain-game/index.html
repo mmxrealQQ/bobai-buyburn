@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BRAIN GAME 6 — a racing and island game built on $BOBAI (test version)</title>
+<meta name="description" content="BRAIN GAME 6: drive the daily race, build your island and climb the leagues. A browser game by a community builder on Brain On BNB AI ($BOBAI). Test version: balances are simulated, no wallet is connected.">
+<link rel="canonical" href="https://brainonbnb.com/brain-game/">
+<link rel="icon" type="image/png" href="/favicon.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://brainonbnb.com/brain-game/">
+<meta property="og:title" content="BRAIN GAME 6 — a racing and island game built on $BOBAI (test version)">
+<meta property="og:description" content="Drive the daily race, build your island and climb the leagues. Test version: balances are simulated, no wallet is connected.">
+<meta property="og:image" content="https://brainonbnb.com/brain-game/icon-256.png">
+<meta property="og:site_name" content="Brain On BNB AI">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#06262a">
+<!-- The game is a builder's own file. It runs in a frame from another address (the bobai-play worker), closed off from
+     this site: it cannot read anything of brainonbnb.com, send requests or move this page. The builder replaces it with
+     a key of their own; nothing on this page changes with an upload. -->
+<style>
+html,body{margin:0;height:100%;background:#06262a;color:#f4fbf9;font:600 14px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+body{display:flex;flex-direction:column}
+.bg-bar{flex:none;display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;justify-content:space-between;padding:8px 14px;background:#041b1e;border-bottom:1px solid #12464c}
+.bg-bar a{color:#ffc23d;text-decoration:none;font-weight:800;white-space:nowrap}
+.bg-bar span{color:#8edcd2;font-size:13px}
+.bg-f{flex:1 1 auto;width:100%;min-height:0;border:0;display:block;background:#06262a}
+html.bp-app .bg-bar a{display:none}
+html.bp-app .bg-bar{justify-content:center;padding:5px 14px}
+</style>
+</head>
+<body>
+<div class="bg-bar"><a href="/">&larr; brainonbnb.com</a><span>Built by a community builder. Test version: balances are simulated, no wallet is connected.</span></div>
+<iframe class="bg-f" src="https://bobai-play.bobbuildonbnb.workers.dev/brain-game" title="BRAIN GAME 6" allow="clipboard-write" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox" referrerpolicy="no-referrer"></iframe>
+</body>
+</html>

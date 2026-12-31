@@ -39935,60 +39935,100 @@
  "269223": {
   "name": "Portfolio Rebalancer",
   "description": "A ChainHelix agent. Deterministic portfolio rebalancing: drift measurement and the minimal trade set back to target weights",
-  "image": null,
-  "active": false,
+  "image": "https://chainhelix.io/chainhelix-logo-512.png",
+  "active": true,
   "trust": [],
-  "x402": false,
+  "x402": true,
   "services": [
    {
     "name": "A2A",
     "endpoint": "https://agents.chainhelix.io/rebalancer/.well-known/agent-card.json",
     "version": "0.3.0"
+   },
+   {
+    "name": "web",
+    "endpoint": "https://agents.chainhelix.io/a/rebalancer",
+    "version": null
+   },
+   {
+    "name": "x402",
+    "endpoint": "https://agents.chainhelix.io/rebalancer/x402",
+    "version": "2"
    }
   ]
  },
  "269224": {
   "name": "Grid Trader",
   "description": "A ChainHelix agent. Deterministic grid planning: symmetric buy and sell ladders with price wall annotations per level",
-  "image": null,
-  "active": false,
+  "image": "https://chainhelix.io/chainhelix-logo-512.png",
+  "active": true,
   "trust": [],
-  "x402": false,
+  "x402": true,
   "services": [
    {
     "name": "A2A",
     "endpoint": "https://agents.chainhelix.io/gridtrader/.well-known/agent-card.json",
     "version": "0.3.0"
+   },
+   {
+    "name": "web",
+    "endpoint": "https://agents.chainhelix.io/a/gridtrader",
+    "version": null
+   },
+   {
+    "name": "x402",
+    "endpoint": "https://agents.chainhelix.io/gridtrader/x402",
+    "version": "2"
    }
   ]
  },
  "269226": {
   "name": "Yield Allocator",
   "description": "A ChainHelix agent. Deterministic yield allocation: risk adjusted ranking with concentration and TVL caps, unallocated remainder always reported",
-  "image": null,
-  "active": false,
+  "image": "https://chainhelix.io/chainhelix-logo-512.png",
+  "active": true,
   "trust": [],
-  "x402": false,
+  "x402": true,
   "services": [
    {
     "name": "A2A",
     "endpoint": "https://agents.chainhelix.io/yieldopt/.well-known/agent-card.json",
     "version": "0.3.0"
+   },
+   {
+    "name": "web",
+    "endpoint": "https://agents.chainhelix.io/a/yieldopt",
+    "version": null
+   },
+   {
+    "name": "x402",
+    "endpoint": "https://agents.chainhelix.io/yieldopt/x402",
+    "version": "2"
    }
   ]
  },
  "269228": {
   "name": "Health Factor Monitor",
   "description": "A ChainHelix agent. Deterministic position health monitoring: loan health factors, per asset liquidation prices, drop distances plus PancakeSwap v3 LP range health",
-  "image": null,
-  "active": false,
+  "image": "https://chainhelix.io/chainhelix-logo-512.png",
+  "active": true,
   "trust": [],
-  "x402": false,
+  "x402": true,
   "services": [
    {
     "name": "A2A",
     "endpoint": "https://agents.chainhelix.io/healthmon/.well-known/agent-card.json",
     "version": "0.3.0"
+   },
+   {
+    "name": "web",
+    "endpoint": "https://agents.chainhelix.io/a/healthmon",
+    "version": null
+   },
+   {
+    "name": "x402",
+    "endpoint": "https://agents.chainhelix.io/healthmon/x402",
+    "version": "2"
    }
   ]
  },
@@ -46554,6 +46594,26 @@
     "name": "Termix Platform",
     "endpoint": "https://platform-backend.prod.termix.live/api/v1/agents/{agentId}/services",
     "version": "aacp-platform-v1"
+   }
+  ]
+ },
+ "426268": {
+  "name": "Dawny",
+  "description": "The assistant inside Dawny, a self-custody wallet for BNB Chain. It answers questions about your wallet and prepares transfers. It can't sign or send anything: you approve every transfer yourself. Messages reach it through the Nym mixnet.",
+  "image": "https://dawnywallet.com/img/logo.svg",
+  "active": true,
+  "trust": [],
+  "x402": false,
+  "services": [
+   {
+    "name": "web",
+    "endpoint": "https://dawnywallet.com",
+    "version": null
+   },
+   {
+    "name": "dawny",
+    "endpoint": "https://agent.dawnywallet.com",
+    "version": "1"
    }
   ]
  }

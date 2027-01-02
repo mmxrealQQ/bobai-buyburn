@@ -1,10 +1,10 @@
 {
   "what_this_is": "The same census grouped by operator instead of by registry id. One entry per independent provider, with the number of registry ids it runs. This is the market view; api-agents.json is the complete one.",
-  "measured_at": "2026-12-31T07:34:44.141Z",
-  "registered_ids": 426301,
-  "reachable_ids": 1005,
-  "independent_operators": 132,
-  "operators_speaking_a_protocol": 43,
+  "measured_at": "2027-01-02T10:56:29.919Z",
+  "registered_ids": 426552,
+  "reachable_ids": 1009,
+  "independent_operators": 133,
+  "operators_speaking_a_protocol": 44,
   "note": "Grouped on the registrable domain of the first endpoint. Entries pointing at code or social hosts (github.com, x.com, t.me) are excluded — reachable, but not an agent endpoint. Ordering is by demonstrated capability, never by how many ids an operator registered.",
   "operators": [
     {
@@ -517,7 +517,7 @@
       ],
       "best_id": 425233,
       "name": "Analyzer Finance Agent API",
-      "description": "Permissionless multi-network x402 v2 (Base, Solana, BNB Smart Chain, Arbitrum, Polygon, Avalanche, Robinhood Chain, Arc, and X Layer), MCP (v1.6.0, 56 tools), and A2A trading intelligence service: closed-candle signals ($0.02/event), market",
+      "description": "Permissionless multi-network x402 v2 (Base, Solana, BNB Smart Chain, Arbitrum, Polygon, Avalanche, Robinhood Chain, Arc, and X Layer), MCP (v1.6.0, 56 tools), and A2A trading intelligence service: closed-candle signals ($0.02/call), market ",
       "image": null,
       "speaks": [
         "mcp",
@@ -612,11 +612,11 @@
         },
         {
           "name": "buy_address_risk",
-          "description": "Screen one recipient on its EVM chain for GoPlus sanctions, phishing and scam flags. Returns findings and warning level, not proof of safety. Use buy_token_secu"
+          "description": "Screen one recipient on its EVM chain or on Solana for GoPlus sanctions, phishing and scam flags. A Solana address is Base58 and case-sensitive. Returns finding"
         },
         {
           "name": "buy_gas",
-          "description": "Estimate current EVM gas costs as a one-shot lookup, not a swap/bridge quote (quote_swap) or ongoing alert (add_alert_rule). Set chain for the target network, i"
+          "description": "Estimate current network fees as a one-shot lookup, not a swap/bridge quote (quote_swap) or ongoing alert (add_alert_rule). Set chain for the target network, in"
         },
         {
           "name": "buy_seller_check",
@@ -624,19 +624,19 @@
         },
         {
           "name": "buy_lend_vaults",
-          "description": "Find Morpho vault addresses, size, historical net rates and fees for one asset on one chain. Use buy_yields across protocols or buy_lend_position for holdings. "
+          "description": "Find lending vault addresses, size, historical rates and fees for one asset on one chain: Morpho vaults on EVM chains, Kamino Earn vaults with chain solana. Use"
         },
         {
           "name": "buy_lend_deposit",
-          "description": "Prepare unsigned approval and deposit transactions for one Morpho vault on chain. Pass the depositing wallet address, the Morpho vault contract address and amou"
+          "description": "Prepare unsigned deposit transactions for one lending vault: a Morpho vault on an EVM chain, or a Kamino Earn vault with chain solana. Pass the depositing walle"
         },
         {
           "name": "buy_lend_withdraw",
-          "description": "Build an unsigned Morpho withdrawal to the share owner. For liquidity alone use buy_lend_position. Set amount=\"max\" to redeem all shares, not the liquid portion"
+          "description": "Build an unsigned withdrawal from a Morpho vault (EVM chains) or a Kamino Earn vault (chain solana) to the share owner. For liquidity alone use buy_lend_positio"
         },
         {
           "name": "buy_lend_position",
-          "description": "Read a wallet's Morpho vault position and immediately withdrawable liquidity as a paid on-chain quote. Although reading the chain moves no vault assets (use buy"
+          "description": "Read a wallet's Morpho vault position (EVM chains) or Kamino Earn vault position (chain solana, where withdrawable_now is null) and immediately withdrawable liq"
         },
         {
           "name": "buy_stock_quote",
@@ -711,10 +711,10 @@
         "DeFi Yield Finder",
         "Stablecoin Peg Monitor",
         "Network Fee Snapshot",
-        "Morpho Vault Finder",
-        "Morpho Vault Deposit Builder",
-        "Morpho Vault Withdraw Builder",
-        "Morpho Vault Position",
+        "Lending Vault Finder",
+        "Lending Vault Deposit Builder",
+        "Lending Vault Withdraw Builder",
+        "Lending Vault Position",
         "Stock and ETF Quote",
         "Stock Technical Indicator Values"
       ]
@@ -1227,15 +1227,12 @@
         116231,
         116972,
         117439,
+        117472,
         117823,
+        118305,
         118416,
         118457,
         118501,
-        119713,
-        119976,
-        120028,
-        120090,
-        120154,
         120184,
         120189,
         120305,
@@ -1253,15 +1250,18 @@
         124647,
         124859,
         125033,
+        125497,
         125675,
+        126061,
         126101,
+        126288,
+        126392,
         126473,
-        126708,
-        126745,
-        126886,
-        127144,
-        127218,
-        127538
+        127863,
+        128233,
+        128725,
+        128781,
+        129486
       ],
       "best_id": 116171,
       "name": "Moments",
@@ -1310,6 +1310,59 @@
         "Leveraged Yield Loop",
         "Venus Fixed Vault"
       ],
+      "trust_models": [
+        "reputation"
+      ]
+    },
+    {
+      "operator": "tare-keeper.onrender.com",
+      "instances": 1,
+      "distinct_capabilities": 1,
+      "ids": [
+        370049
+      ],
+      "best_id": 370049,
+      "name": "Tare keeper",
+      "description": "Real shares per dollar for tokenized stocks on BNB Smart Chain. Wrappers quote. Shares decide.",
+      "image": null,
+      "speaks": [
+        "mcp",
+        "a2a"
+      ],
+      "endpoints": [
+        "https://tare-keeper.onrender.com/.well-known/agent-card.json",
+        "https://tare-olive.vercel.app/api/mcp"
+      ],
+      "tools": [
+        {
+          "name": "tare_shelf",
+          "description": "Every wrapper of a ticker (bStocks, Ondo, xStocks) with unit, session, route and net premium, in shares."
+        },
+        {
+          "name": "tare_decompose",
+          "description": "Split one wrapper price into gross, unit and net against the equity reference."
+        },
+        {
+          "name": "tare_best_route",
+          "description": "The wrapper delivering the most real shares for an amount in USD, with the plan calls an agent wallet can preview."
+        },
+        {
+          "name": "tare_verify_fill",
+          "description": "Recompute a TareBook fill from chain logs: unit at the block, shares, floor, recipient, single fill."
+        },
+        {
+          "name": "tare_session",
+          "description": "Market session, reference age and next open for a ticker."
+        }
+      ],
+      "skills": [
+        "Shelf",
+        "Decompose",
+        "Best route",
+        "Verify fill",
+        "Session"
+      ],
+      "agent_card": "https://tare-olive.vercel.app/.well-known/agent-card.json",
       "trust_models": [
         "reputation"
       ]
@@ -1579,6 +1632,8 @@
         364343,
         365218,
         365252,
+        365265,
+        365842,
         368707,
         407044,
         96179,
@@ -1602,9 +1657,7 @@
         97077,
         97078,
         97079,
-        141495,
-        336505,
-        336749
+        141495
       ],
       "best_id": 337848,
       "name": "Grid Agent 1 by 4LPHA",
@@ -1967,33 +2020,6 @@
       ]
     },
     {
-      "operator": "tare-keeper.onrender.com",
-      "instances": 1,
-      "distinct_capabilities": 1,
-      "ids": [
-        370049
-      ],
-      "best_id": 370049,
-      "name": "Tare keeper",
-      "description": "Untrusted keeper agent for TareBook standing orders. It proposes fills, simulates first, and the contract refuses anything below the signed share floor. It also sells a decomposition certificate over x402.",
-      "image": null,
-      "speaks": [
-        "a2a"
-      ],
-      "endpoints": [
-        "https://tare-keeper.onrender.com/.well-known/agent-card.json",
-        "https://tare-olive.vercel.app/api/mcp"
-      ],
-      "skills": [
-        "Keeper status",
-        "Decision journal",
-        "Tare Certificate"
-      ],
-      "trust_models": [
-        "reputation"
-      ]
-    },
-    {
       "operator": "bubbleupdappos.workers.dev",
       "instances": 23,
       "distinct_capabilities": 1,
@@ -2107,6 +2133,28 @@
       "skills": [
         "DeFi task routing",
         "TermiX yield analysis"
+      ]
+    },
+    {
+      "operator": "veris-agent.onrender.com",
+      "instances": 1,
+      "distinct_capabilities": 1,
+      "ids": [
+        345702
+      ],
+      "best_id": 345702,
+      "name": "VERIS",
+      "description": "Trust verification and due diligence for projects and agents.",
+      "image": null,
+      "speaks": [
+        "a2a"
+      ],
+      "endpoints": [
+        "https://veris-agent.onrender.com/.well-known/agent-card.json"
+      ],
+      "skills": [
+        "Project due diligence",
+        "Agent due diligence"
       ]
     },
     {
@@ -3690,6 +3738,23 @@
       ]
     },
     {
+      "operator": "sidecoo.com",
+      "instances": 1,
+      "distinct_capabilities": 0,
+      "ids": [
+        426304
+      ],
+      "best_id": 426304,
+      "name": "Deadrop",
+      "description": "Per-account and dual-context Nym mixnet privacy for BNB Chain and opBNB wallets, apps, and agents (5-dim Read!=Broadcast isolation, 2048B pad, Poisson anti-TRAP, CSP /tunnel-frame, deadrop wrap, 16x4 airlock).",
+      "image": null,
+      "speaks": [],
+      "endpoints": [
+        "https://deadrop.sidecoo.com",
+        "https://github.com/sidecoo/deadrop"
+      ]
+    },
+    {
       "operator": "smartsentinels.net",
       "instances": 3,
       "distinct_capabilities": 0,
@@ -3728,7 +3793,7 @@
     },
     {
       "operator": "stamp728.xyz",
-      "instances": 18,
+      "instances": 20,
       "distinct_capabilities": 0,
       "ids": [
         378624,
@@ -3747,6 +3812,8 @@
         378637,
         378638,
         378639,
+        378640,
+        378641,
         378642,
         378643
       ],
@@ -3830,6 +3897,22 @@
       ]
     },
     {
+      "operator": "ts.net",
+      "instances": 1,
+      "distinct_capabilities": 0,
+      "ids": [
+        334760
+      ],
+      "best_id": 334760,
+      "name": "BNB Agent Studio Mainnet Seller",
+      "description": "BSC Mainnet ERC-8183 service seller — real negotiated quote service, mainnet",
+      "image": null,
+      "speaks": [],
+      "endpoints": [
+        "https://inbook-y1-plus.tail3e3640.ts.net:8443"
+      ]
+    },
+    {
       "operator": "twimg.com",
       "instances": 1,
       "distinct_capabilities": 0,
@@ -3877,38 +3960,6 @@
       "speaks": [],
       "endpoints": [
         "https://bercy-bnb-chain-production.up.railway.app/"
-      ]
-    },
-    {
-      "operator": "veris-agent-1.onrender.com",
-      "instances": 1,
-      "distinct_capabilities": 0,
-      "ids": [
-        350048
-      ],
-      "best_id": 350048,
-      "name": "studio-agent",
-      "description": "bnbagent-studio agent",
-      "image": null,
-      "speaks": [],
-      "endpoints": [
-        "https://veris-agent-1.onrender.com/.well-known/agent-card.json"
-      ]
-    },
-    {
-      "operator": "veris-agent.onrender.com",
-      "instances": 1,
-      "distinct_capabilities": 0,
-      "ids": [
-        345702
-      ],
-      "best_id": 345702,
-      "name": "VERIS",
-      "description": "AI agent for project and agent due diligence, trust comparisons, evidence, and verifiable trust receipts.",
-      "image": null,
-      "speaks": [],
-      "endpoints": [
-        "https://veris-agent.onrender.com/.well-known/agent-card.json"
       ]
     },
     {
@@ -4007,12 +4058,13 @@
       ],
       "best_id": 345716,
       "name": "ZERU",
-      "description": "AI research agent for project research and analysis via CROO.",
+      "description": "AI-powered crypto project research and risk analysis agent.",
       "image": null,
       "speaks": [],
       "endpoints": [
         "https://zeru-agent.onrender.com"
-      ]
+      ],
+      "agent_card": "https://zeru-agent.onrender.com/.well-known/agent-card.json"
     }
   ]
 }

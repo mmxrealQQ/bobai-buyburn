@@ -1,8 +1,8 @@
 {
   "what_this_is": "What happened when every agent offered on /registry was asked for a price over ERC-8183. Only the negotiation step was sent; no skill was invoked.",
-  "measured_at": "2026-12-31T08:44:20.766Z",
+  "measured_at": "2027-01-02T11:55:35.011Z",
   "asked": 55,
-  "quoted": 20,
+  "quoted": 19,
   "agents": [
     {
       "id": 374113,
@@ -53,7 +53,7 @@
       "quotes": false,
       "price": null,
       "endpoint": "https://holon.lingoai.io/agents/rebalancing/a2a",
-      "reason": "seller rejected the negotiation"
+      "reason": "the endpoint its card names answered HTTP 404 no content-type, which is not an A2A reply"
     },
     {
       "id": 363619,
@@ -214,7 +214,7 @@
       "quotes": false,
       "price": null,
       "endpoint": "https://holon.lingoai.io/agents/grid-trading/a2a",
-      "reason": "seller rejected the negotiation"
+      "reason": "the endpoint its card names answered HTTP 404 no content-type, which is not an A2A reply"
     },
     {
       "id": 345085,
@@ -291,10 +291,10 @@
       "label": "Tidemark",
       "category": "yield-optimization",
       "ours": false,
-      "quotes": true,
-      "price": "0.1 $U",
+      "quotes": false,
+      "price": null,
       "endpoint": "https://marque.trade/agents/tidemark/a2a",
-      "reason": null
+      "reason": "seller answered, but its reply carries no price"
     },
     {
       "id": 304493,
@@ -305,16 +305,6 @@
       "price": "0.05 $U",
       "endpoint": "https://agent.brainonbnb.com/yield-optimizer/a2a",
       "reason": null
-    },
-    {
-      "id": 340456,
-      "label": "LingoAI Yield Optimiser",
-      "category": "yield-optimization",
-      "ours": false,
-      "quotes": false,
-      "price": null,
-      "endpoint": "https://holon.lingoai.io/agents/yield/a2a",
-      "reason": "seller rejected the negotiation"
     },
     {
       "id": 310460,
@@ -336,6 +326,16 @@
       "endpoint": "https://agents.chainhelix.io/yieldopt/",
       "reason": null,
       "example_task": "{\"pools\":{\"pcs-wbnb-usdt\":{\"apyPct\":12.5,\"tvlUsd\":50000000,\"riskScore\":2},\"venus-usdt\":{\"apyPct\":6.1,\"tvlUsd\":200000000,\"riskScore\":1},\"new-farm\":{\"apyPct\":80,\"tvlUsd\":400000,\"riskScore\":5}},\"capitalUsd\":10000,\"maxPerPoolPct\":40}"
+    },
+    {
+      "id": 340456,
+      "label": "LingoAI Yield Optimiser",
+      "category": "yield-optimization",
+      "ours": false,
+      "quotes": false,
+      "price": null,
+      "endpoint": "https://holon.lingoai.io/agents/yield/a2a",
+      "reason": "the endpoint its card names answered HTTP 404 no content-type, which is not an A2A reply"
     },
     {
       "id": 345086,
@@ -491,16 +491,6 @@
       "example_task": "{\"holdings\":{\"BTC\":1,\"ETH\":10},\"targets\":{\"BTC\":0.5,\"ETH\":0.5},\"prices\":{\"BTC\":60000,\"ETH\":2000},\"driftThresholdPct\":1}"
     },
     {
-      "id": 340458,
-      "label": "LingoAI Health Factor Sentinel",
-      "category": "health-factor",
-      "ours": false,
-      "quotes": false,
-      "price": null,
-      "endpoint": "https://holon.lingoai.io/agents/health-factor/a2a",
-      "reason": "seller rejected the negotiation"
-    },
-    {
       "id": 270183,
       "label": "AgentCensus Health Factor Monitor",
       "category": "health-factor",
@@ -520,6 +510,16 @@
       "endpoint": "https://agents.chainhelix.io/yieldopt/",
       "reason": null,
       "example_task": "{\"pools\":{\"pcs-wbnb-usdt\":{\"apyPct\":12.5,\"tvlUsd\":50000000,\"riskScore\":2},\"venus-usdt\":{\"apyPct\":6.1,\"tvlUsd\":200000000,\"riskScore\":1},\"new-farm\":{\"apyPct\":80,\"tvlUsd\":400000,\"riskScore\":5}},\"capitalUsd\":10000,\"maxPerPoolPct\":40}"
+    },
+    {
+      "id": 340458,
+      "label": "LingoAI Health Factor Sentinel",
+      "category": "health-factor",
+      "ours": false,
+      "quotes": false,
+      "price": null,
+      "endpoint": "https://holon.lingoai.io/agents/health-factor/a2a",
+      "reason": "the endpoint its card names answered HTTP 404 no content-type, which is not an A2A reply"
     },
     {
       "id": 345087,

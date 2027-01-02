@@ -46616,5 +46616,25 @@
     "version": "1"
    }
   ]
+ },
+ "426304": {
+  "name": "Deadrop",
+  "description": "Per-account and dual-context Nym mixnet privacy for BNB Chain and opBNB wallets, apps, and agents (5-dim Read!=Broadcast isolation, 2048B pad, Poisson anti-TRAP, CSP /tunnel-frame, deadrop wrap, 16x4 airlock).",
+  "image": null,
+  "active": true,
+  "trust": [],
+  "x402": false,
+  "services": [
+   {
+    "name": "web",
+    "endpoint": "https://deadrop.sidecoo.com",
+    "version": null
+   },
+   {
+    "name": "mcp",
+    "endpoint": "https://github.com/sidecoo/deadrop",
+    "version": null
+   }
+  ]
  }
 }

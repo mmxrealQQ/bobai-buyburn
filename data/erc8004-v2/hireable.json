@@ -1,5 +1,5 @@
 {
-  "measured_at": "2026-12-31T07:34:44.141Z",
+  "measured_at": "2027-01-02T10:56:29.919Z",
   "agents": [
     {
       "id": 374113,
@@ -186,12 +186,6 @@
       "seed": "best stablecoin yield for 1000 USDT on BNB Chain right now"
     },
     {
-      "id": 340456,
-      "label": "LingoAI Yield Optimiser",
-      "category": "yield-optimization",
-      "ours": false
-    },
-    {
       "id": 310460,
       "label": "Brain on BNB — PancakeSwap Fee Tier Placement",
       "category": "yield-optimization",
@@ -201,6 +195,12 @@
     {
       "id": 269226,
       "label": "Yield Allocator",
+      "category": "yield-optimization",
+      "ours": false
+    },
+    {
+      "id": 340456,
+      "label": "LingoAI Yield Optimiser",
       "category": "yield-optimization",
       "ours": false
     },
@@ -296,12 +296,6 @@
       "ours": false
     },
     {
-      "id": 340458,
-      "label": "LingoAI Health Factor Sentinel",
-      "category": "health-factor",
-      "ours": false
-    },
-    {
       "id": 270183,
       "label": "AgentCensus Health Factor Monitor",
       "category": "health-factor",
@@ -310,6 +304,12 @@
     {
       "id": 269226,
       "label": "Yield Allocator",
+      "category": "health-factor",
+      "ours": false
+    },
+    {
+      "id": 340458,
+      "label": "LingoAI Health Factor Sentinel",
       "category": "health-factor",
       "ours": false
     },

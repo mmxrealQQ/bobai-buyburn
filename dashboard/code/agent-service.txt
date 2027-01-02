@@ -2,7 +2,7 @@
 # An agent that sells something, and gets paid without a human in the loop.
 #
 # This is the complete agent-service bundle as a single file, so it can be read in
-# one fetch. 97 files, 30009 lines.
+# one fetch. 97 files, 30029 lines.
 # Download as a zip: https://brainonbnb.com/code/agent-service.zip
 # Everything else:   https://brainonbnb.com/code/index.txt
 #
@@ -15058,7 +15058,7 @@ async function sellAnswer(env, ctx, payTo, serviceId, body, proof, trialKey = nu
         or_escrow: 'The same answer is sold through the ERC-8183 escrow on https://brainonbnb.com/registry, for buyers who want a kernel between them and the seller.',
         // WHAT HAPPENS TO THE MONEY IF THE ANSWER FAILS (2026-10-27, a stranger reading this 402: "nothing says what happens
         // to my money if delivery fails" — the code has always kept it; now the offer says so) and the one step Permit2 needs
-        if_the_answer_fails: 'Send your input with the payment: missing or malformed input is refused once the signature is checked and before anything is settled (422, nothing charged). A request without a payment gets these terms (402) whatever its input. The answer is built before the payment is settled: if it cannot be built (nothing to plan, a read that fails), the answer is 422 and nothing is charged.',
+        if_the_answer_fails: 'Send your input with the payment: missing or malformed input is refused once the signature is checked and before anything is settled (422, nothing charged). A request without a payment gets your free first answer from this agent if you have not had it (first_answer_free above; send it as a POST with your input), and these terms (402) after that. The answer is built before the payment is settled: if it cannot be built (nothing to plan, a read that fails), the answer is 422 and nothing is charged.',
         usdc_via_permit2: 'USDC is paid through Permit2: the paying wallet needs a one-time approve of the Permit2 contract (0x000000000022D473030F116dDEE9F6B43aC78BA3) for USDC before its first signature.',
         accepts: v2Shape(requirements, { url: resource }).accepts,
       },
@@ -28073,7 +28073,11 @@ export function understand(service, text = '') {
   // AN EXPLICIT RANGE AND A STOP (2026-10-23): "between 500 and 5500 … stop below 400" (Marque job 57037) is a grid
   // with fixed bounds, not a ± band around the price; the stop is kept and reported, not traded
   if (need.includes('bandPct')) {
-    const r = t.match(/between\s+\$?\s?([\d,]+(?:\.\d+)?)\s+and\s+\$?\s?([\d,]+(?:\.\d+)?)/i) || t.match(/from\s+\$?\s?([\d,]+(?:\.\d+)?)\s+to\s+\$?\s?([\d,]+(?:\.\d+)?)/i);
+    // "range 900 to 1100" too (2027-01-02, Pokter's answer check: its brief says it that way and we planned a ± band
+    // around the price instead, 424.5–474.0). Only with the word "range" in front and two plain prices: a percent
+    // ("range 5% to 10%") is not a pair of bounds and is left to the band rule below.
+    const r = t.match(/between\s+\$?\s?([\d,]+(?:\.\d+)?)\s+and\s+\$?\s?([\d,]+(?:\.\d+)?)/i) || t.match(/from\s+\$?\s?([\d,]+(?:\.\d+)?)\s+to\s+\$?\s?([\d,]+(?:\.\d+)?)/i)
+      || t.match(/\brange(?:\s+of)?:?\s+\$?\s?([\d,]+(?:\.\d+)?)(?![\d.,]*\s*%)\s*(?:to|-|–|—)\s*\$?\s?([\d,]+(?:\.\d+)?)(?![\d.,]*\s*%)/i);
     if (r) { const a = parseFloat(r[1].replace(/,/g, '')), b = parseFloat(r[2].replace(/,/g, '')); if (a > 0 && b > a) { p.lowerPrice = a; p.upperPrice = b; } }
     const s = t.match(/stop(?:-loss)?\s+(?:below|under|at)\s+\$?\s?([\d,]+(?:\.\d+)?)/i);
     if (s) p.stopPrice = parseFloat(s[1].replace(/,/g, ''));
@@ -28367,7 +28371,12 @@ async function usdtPriceOf(pub) {
   return read(pub, oracle, 'getUnderlyingPrice', [MARKETS.USDT.vToken]);   // USD 1e18 per USDT (18 decimals)
 }
 
-export async function readHealth(pub, me, rpcs = null) {
+// fresh: the read after an action of our own. healthFactor's default is one block behind the head of ITS nodes, and
+// right after a borrow or repay that was the state before it (2027-01-02: a repay from 2.056 to 2.2 was logged
+// "health factor now 2.0559", the chain said 2.21; /venus showed 2.06 all day). Then the block is named: the head of
+// the node that has just given us the receipt. A batch node that does not have that block yet is asked once more
+// after two seconds; if it still has not, the default read stands and the line says it may be the state before.
+export async function readHealth(pub, me, rpcs = null, fresh = false) {
   const [vbal, entered, debt, walletUsdt, walletBnb, liq, usdtPrice] = await Promise.all([
     read(pub, VBNB, 'balanceOf', [me]), read(pub, UNITROLLER, 'checkMembership', [me, VBNB]),
     read(pub, MARKETS.USDT.vToken, 'borrowBalanceStored', [me]), read(pub, MARKETS.USDT.token, 'balanceOf', [me]),
@@ -28378,9 +28387,19 @@ export async function readHealth(pub, me, rpcs = null) {
   const { healthFactor } = await import('./venus.js');
   // with nodes of its own (a fork), the block is theirs too: healthFactor would otherwise pin the public head
   // (cacheTime 0: viem keeps the block number a few seconds, and right after an action that is the block before it)
-  const pos = vbal > 0n && entered ? await healthFactor(me, rpcs ? { rpcs, block: Number(await pub.getBlockNumber({ cacheTime: 0 })) } : {}) : null;
+  let pos = null, behind = false;
+  if (vbal > 0n && entered) {
+    if (rpcs) pos = await healthFactor(me, { rpcs, block: Number(await pub.getBlockNumber({ cacheTime: 0 })) });
+    else if (fresh) {
+      const block = Number(await pub.getBlockNumber({ cacheTime: 0 }));
+      for (let i = 0; i < 2 && !pos; i++) {
+        try { pos = await healthFactor(me, { block }); } catch { if (i === 0) await new Promise((r) => setTimeout(r, 2000)); }
+      }
+      if (!pos) { pos = await healthFactor(me, {}); behind = true; }
+    } else pos = await healthFactor(me, {});
+  }
   const weighted = pos?.collateral_after_haircut_usd != null ? BigInt(Math.round(pos.collateral_after_haircut_usd * 1e6)) * 10n ** 12n : 0n;
-  return { collateralSupplied: vbal > 0n, entered, debt, weighted, lendable: liq[1], usdtPrice, walletUsdt, walletBnb, hf: pos?.health_factor ?? null };
+  return { collateralSupplied: vbal > 0n, entered, debt, weighted, lendable: liq[1], usdtPrice, walletUsdt, walletBnb, hf: pos?.health_factor ?? null, behind };
 }
 
 async function runHealth(env, pub, wal, account, log, rpcs) {
@@ -28403,8 +28422,9 @@ async function runHealth(env, pub, wal, account, log, rpcs) {
     }
     // after a borrow or repay the day's work is done; after the first supply/enter, read again for the borrow
     if (steps.some((x) => x.kind === 'borrow' || x.kind === 'repay')) {
-      const after = await readHealth(pub, me, rpcs);
-      log.push({ agent: HEALTH.agentId, note: `health factor now ${after.hf}`, debt_usdt: formatUnits(after.debt, 18) });
+      const after = await readHealth(pub, me, rpcs, true);
+      // "health factor now X" only for a read at the block after the action; the /venus tile reads that wording
+      log.push({ agent: HEALTH.agentId, note: after.behind ? `done; the health factor could not be read at the new block yet (the read one block back says ${after.hf})` : `health factor now ${after.hf}`, debt_usdt: formatUnits(after.debt, 18) });
       return;
     }
   }

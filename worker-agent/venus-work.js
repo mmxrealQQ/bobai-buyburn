@@ -143,7 +143,12 @@ async function usdtPriceOf(pub) {
   return read(pub, oracle, 'getUnderlyingPrice', [MARKETS.USDT.vToken]);   // USD 1e18 per USDT (18 decimals)
 }
 
-export async function readHealth(pub, me, rpcs = null) {
+// fresh: the read after an action of our own. healthFactor's default is one block behind the head of ITS nodes, and
+// right after a borrow or repay that was the state before it (2027-01-02: a repay from 2.056 to 2.2 was logged
+// "health factor now 2.0559", the chain said 2.21; /venus showed 2.06 all day). Then the block is named: the head of
+// the node that has just given us the receipt. A batch node that does not have that block yet is asked once more
+// after two seconds; if it still has not, the default read stands and the line says it may be the state before.
+export async function readHealth(pub, me, rpcs = null, fresh = false) {
   const [vbal, entered, debt, walletUsdt, walletBnb, liq, usdtPrice] = await Promise.all([
     read(pub, VBNB, 'balanceOf', [me]), read(pub, UNITROLLER, 'checkMembership', [me, VBNB]),
     read(pub, MARKETS.USDT.vToken, 'borrowBalanceStored', [me]), read(pub, MARKETS.USDT.token, 'balanceOf', [me]),
@@ -154,9 +159,19 @@ export async function readHealth(pub, me, rpcs = null) {
   const { healthFactor } = await import('./venus.js');
   // with nodes of its own (a fork), the block is theirs too: healthFactor would otherwise pin the public head
   // (cacheTime 0: viem keeps the block number a few seconds, and right after an action that is the block before it)
-  const pos = vbal > 0n && entered ? await healthFactor(me, rpcs ? { rpcs, block: Number(await pub.getBlockNumber({ cacheTime: 0 })) } : {}) : null;
+  let pos = null, behind = false;
+  if (vbal > 0n && entered) {
+    if (rpcs) pos = await healthFactor(me, { rpcs, block: Number(await pub.getBlockNumber({ cacheTime: 0 })) });
+    else if (fresh) {
+      const block = Number(await pub.getBlockNumber({ cacheTime: 0 }));
+      for (let i = 0; i < 2 && !pos; i++) {
+        try { pos = await healthFactor(me, { block }); } catch { if (i === 0) await new Promise((r) => setTimeout(r, 2000)); }
+      }
+      if (!pos) { pos = await healthFactor(me, {}); behind = true; }
+    } else pos = await healthFactor(me, {});
+  }
   const weighted = pos?.collateral_after_haircut_usd != null ? BigInt(Math.round(pos.collateral_after_haircut_usd * 1e6)) * 10n ** 12n : 0n;
-  return { collateralSupplied: vbal > 0n, entered, debt, weighted, lendable: liq[1], usdtPrice, walletUsdt, walletBnb, hf: pos?.health_factor ?? null };
+  return { collateralSupplied: vbal > 0n, entered, debt, weighted, lendable: liq[1], usdtPrice, walletUsdt, walletBnb, hf: pos?.health_factor ?? null, behind };
 }
 
 async function runHealth(env, pub, wal, account, log, rpcs) {
@@ -179,8 +194,9 @@ async function runHealth(env, pub, wal, account, log, rpcs) {
     }
     // after a borrow or repay the day's work is done; after the first supply/enter, read again for the borrow
     if (steps.some((x) => x.kind === 'borrow' || x.kind === 'repay')) {
-      const after = await readHealth(pub, me, rpcs);
-      log.push({ agent: HEALTH.agentId, note: `health factor now ${after.hf}`, debt_usdt: formatUnits(after.debt, 18) });
+      const after = await readHealth(pub, me, rpcs, true);
+      // "health factor now X" only for a read at the block after the action; the /venus tile reads that wording
+      log.push({ agent: HEALTH.agentId, note: after.behind ? `done; the health factor could not be read at the new block yet (the read one block back says ${after.hf})` : `health factor now ${after.hf}`, debt_usdt: formatUnits(after.debt, 18) });
       return;
     }
   }

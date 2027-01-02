@@ -22,6 +22,10 @@ const u = U.understand(S.SERVICES.grid_plan, TASK);
 is('1  levels, capital, bounds, stop and the token read from the sentence', u.levels === 45 && u.capitalUsd === 5000 && u.lowerPrice === 500 && u.upperPrice === 5500 && u.stopPrice === 400 && String(u.token).toLowerCase() === WBNB.toLowerCase(), JSON.stringify(u));
 const params = { ...U.understand(S.SERVICES.grid_plan, TASK), ...S.extractParams(TASK, {}), service: 'grid_plan' };
 is('2  the delivery params carry them and need nothing more', S.missingInput('grid_plan', params) === null && params.levels === 45 && params.lowerPrice === 500, JSON.stringify(params));
+// 2b (2027-01-02): Pokter's answer check writes the bounds as "range 900 to 1100, 8 grids"; the code before read no
+// bounds there and planned a band around the price. A percent range is not a pair of bounds.
+{ const a = U.understand(S.SERVICES.grid_plan, 'Plan a grid for BNB/USDT, range 900 to 1100, 8 grids, 1000 USDT'), b = U.understand(S.SERVICES.grid_plan, 'Plan a grid for BNB/USDT, range $900 - $1,100'), c = U.understand(S.SERVICES.grid_plan, 'Plan a grid for BNB/USDT with a range 5% to 10%');
+  is('2b "range 900 to 1100" is read as the bounds, with its levels; a percent range is not', a.lowerPrice === 900 && a.upperPrice === 1100 && a.levels === 8 && b.lowerPrice === 900 && b.upperPrice === 1100 && c.lowerPrice === undefined, JSON.stringify([a, b, c])); }
 
 if (offline) console.log('skip  3-4 (live)');
 else {

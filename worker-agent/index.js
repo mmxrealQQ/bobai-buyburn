@@ -1627,7 +1627,7 @@ async function sellAnswer(env, ctx, payTo, serviceId, body, proof, trialKey = nu
         or_escrow: 'The same answer is sold through the ERC-8183 escrow on https://brainonbnb.com/registry, for buyers who want a kernel between them and the seller.',
         // WHAT HAPPENS TO THE MONEY IF THE ANSWER FAILS (2026-10-27, a stranger reading this 402: "nothing says what happens
         // to my money if delivery fails" — the code has always kept it; now the offer says so) and the one step Permit2 needs
-        if_the_answer_fails: 'Send your input with the payment: missing or malformed input is refused once the signature is checked and before anything is settled (422, nothing charged). A request without a payment gets these terms (402) whatever its input. The answer is built before the payment is settled: if it cannot be built (nothing to plan, a read that fails), the answer is 422 and nothing is charged.',
+        if_the_answer_fails: 'Send your input with the payment: missing or malformed input is refused once the signature is checked and before anything is settled (422, nothing charged). A request without a payment gets your free first answer from this agent if you have not had it (first_answer_free above; send it as a POST with your input), and these terms (402) after that. The answer is built before the payment is settled: if it cannot be built (nothing to plan, a read that fails), the answer is 422 and nothing is charged.',
         usdc_via_permit2: 'USDC is paid through Permit2: the paying wallet needs a one-time approve of the Permit2 contract (0x000000000022D473030F116dDEE9F6B43aC78BA3) for USDC before its first signature.',
         accepts: v2Shape(requirements, { url: resource }).accepts,
       },

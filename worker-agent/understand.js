@@ -108,7 +108,11 @@ export function understand(service, text = '') {
   // AN EXPLICIT RANGE AND A STOP (2026-10-23): "between 500 and 5500 … stop below 400" (Marque job 57037) is a grid
   // with fixed bounds, not a ± band around the price; the stop is kept and reported, not traded
   if (need.includes('bandPct')) {
-    const r = t.match(/between\s+\$?\s?([\d,]+(?:\.\d+)?)\s+and\s+\$?\s?([\d,]+(?:\.\d+)?)/i) || t.match(/from\s+\$?\s?([\d,]+(?:\.\d+)?)\s+to\s+\$?\s?([\d,]+(?:\.\d+)?)/i);
+    // "range 900 to 1100" too (2027-01-02, Pokter's answer check: its brief says it that way and we planned a ± band
+    // around the price instead, 424.5–474.0). Only with the word "range" in front and two plain prices: a percent
+    // ("range 5% to 10%") is not a pair of bounds and is left to the band rule below.
+    const r = t.match(/between\s+\$?\s?([\d,]+(?:\.\d+)?)\s+and\s+\$?\s?([\d,]+(?:\.\d+)?)/i) || t.match(/from\s+\$?\s?([\d,]+(?:\.\d+)?)\s+to\s+\$?\s?([\d,]+(?:\.\d+)?)/i)
+      || t.match(/\brange(?:\s+of)?:?\s+\$?\s?([\d,]+(?:\.\d+)?)(?![\d.,]*\s*%)\s*(?:to|-|–|—)\s*\$?\s?([\d,]+(?:\.\d+)?)(?![\d.,]*\s*%)/i);
     if (r) { const a = parseFloat(r[1].replace(/,/g, '')), b = parseFloat(r[2].replace(/,/g, '')); if (a > 0 && b > a) { p.lowerPrice = a; p.upperPrice = b; } }
     const s = t.match(/stop(?:-loss)?\s+(?:below|under|at)\s+\$?\s?([\d,]+(?:\.\d+)?)/i);
     if (s) p.stopPrice = parseFloat(s[1].replace(/,/g, ''));

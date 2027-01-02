@@ -178,6 +178,7 @@ issued: <ISO time>" with that wallet (personal_sign — no transaction, nothing 
 - Archive of finished campaigns: https://brainonbnb.com/archive
 - Buy Drops NFTs: https://brainonbnb.com/nft/
 - Brain Pop 6.9, the free 60-second game in the terminal (its one season ran Nov 6 → Nov 30, 2026 and is over): its page with the final boards https://brainonbnb.com/pop · play: https://brainonbnb.com/m/pop · board: https://brainonbnb.com/api/pop/top?scope=day
+- Brain Game 6, a racing and island game by a community builder, free in the browser (test version: balances are simulated, no wallet is connected): https://brainonbnb.com/brain-game/ · how many play, numbers only: https://bobai-play.bobbuildonbnb.workers.dev/brain-game/count
 
 ## Where to buy
 

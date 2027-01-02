@@ -179,6 +179,17 @@ RULES FOR THE FILE
 - The game runs in a closed frame. It cannot load anything else from another server (no CDN script, no fetch,
   no websocket), cannot open a wallet and cannot leave its frame. Links that open a new tab work.
 - localStorage works and belongs to the game.
+
+THE PLAYER COUNTER (the page around the game does the counting; the game only talks to its page)
+- The game tells its page:  parent.postMessage({game:'brain-game-6', event:'open', league:0..8}, '*')
+  and after a drive:        parent.postMessage({game:'brain-game-6', event:'drive_end', seconds:N, league:0..8}, '*')
+  A drive counts from 5 seconds on, and at most one every 5 seconds per browser. While the game is open and
+  visible the page sends a sign of life once a minute; "playing now" = seen in the last 3 minutes.
+- The page answers into the game:  {game:'brain-game-6', event:'counts', now, today, players, drives, leagues:[9 numbers]}
+- Stored per browser: a random id, first and last day, last time seen, league. No name, no IP address, no wallet.
+- The totals are public:  curl -sS ${u}/count
+  Only the page on brainonbnb.com can add a hit. Anyone could fake a few: a guide, never a base for prizes.
+- A new signal or a new number needs a change on the page or the worker: ask the team for that part.
 `;
 }
 

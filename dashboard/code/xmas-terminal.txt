@@ -2,7 +2,7 @@
 # One npx command, your own AI agent, a sandboxed theme on the live terminal.
 #
 # This is the complete xmas-terminal bundle as a single file, so it can be read in
-# one fetch. 13 files, 1502 lines.
+# one fetch. 13 files, 1513 lines.
 # Download as a zip: https://brainonbnb.com/code/xmas-terminal.zip
 # Everything else:   https://brainonbnb.com/code/index.txt
 #
@@ -121,6 +121,11 @@ process.exit(fails ? 1 : 0);
 //   node scripts/xmas-worker-regressions.mjs
 import { handleXmas, THEME_CSP, checkPath, slugOf, XMAS_LIMITS } from '../worker-xmas/xmas.js';
 
+// The worker closes its workshop when the season ends (1 Jan 2027 00:00 UTC). These cases are about the season, so they
+// run on a day inside it, not on the day the file happens to be run (2027-01-02: the whole file went red on 1 Jan);
+// the last case below turns the clock past the end.
+Date.now = () => Date.parse('2026-12-15T12:00:00Z');
+
 let fails = 0;
 const ok = (name, cond, extra = '') => { console.log((cond ? '  ok    ' : '  FAIL  ') + name + (cond || !extra ? '' : ' — ' + extra)); if (!cond) fails++; };
 
@@ -212,6 +217,12 @@ ok('the count holds no address', ![...store.entries()].some(([k, v]) => k.starts
 await call('POST', '/admin', { headers: { 'x-xmas-admin': 'adm1n-secret' }, body: { action: 'block', slug: 'mmx_qq' } });
 const g = await call('GET', '/t/mmx_qq/1/back.html'), l = await call('GET', '/themes'), u = await call('POST', '/upload', { headers: { 'x-xmas-key': key }, body: { files: [{ path: 'back.html', b64: b64('x') }] } });
 ok('blocked: its files are gone, it leaves the list, its key uploads nothing', g.status === 404 && l.j.live.length === 0 && u.status === 403);
+
+// after the season: the workshop is closed and says so, and what was built stays to look at
+Date.now = () => Date.parse('2027-01-02T12:00:00Z');
+{ const j = await call('POST', '/join', { body: { title: 'Too late', builder: 'late_one' } }), t = await call('GET', '/themes');
+  ok('after 1 Jan 2027 joining is refused with 410 and the reason', j.status === 410 && /season is over/.test(j.j?.error || ''), j.status + ' ' + j.text.slice(0, 80));
+  ok('… and the list still answers, marked out of season', t.status === 200 && t.j?.in_season === false, t.text.slice(0, 80)); }
 
 console.log(fails ? `\n${fails} FAIL` : '\nall pass');
 process.exit(fails ? 1 : 0);

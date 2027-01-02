@@ -3486,7 +3486,7 @@ try{navigator.clipboard.writeText(l.textContent).then(function(){s.textContent='
       /* where the link was posted (11.11.): ?from=tg / share-x … passes on to the game's count; without one a run link is a 'share', the game link a 'link' */
       const from = String(url.searchParams.get('from') || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 16);
       const run = url.pathname.slice(7).toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 12), to = '/?pop=' + (run || 'play') + '&from=' + (from || (run ? 'share' : 'link'));
-      let found = false, title = 'BRAIN POP 6.9 · can you out-rot me? 🧠', desc = '60 seconds. Tap the brainrot, build streaks, the 7 stations fire super powers. Daily top 10 · the overall #1 of the season (Nov 6 → Nov 30, 2026) takes the whole $BOBAI prize pool.';
+      let found = false, title = 'BRAIN POP 6.9 · can you out-rot me? 🧠', desc = '60 seconds. Tap the brainrot, build streaks, the 7 stations fire super powers. Free to play. Its one season (Nov 6 → Nov 30, 2026) is over: there is no prize now.';
       if (run) { try { const r = await fetch('https://' + (url.hostname.endsWith('brainonbnb.com') ? 'bobai-pop' : 'bobai-pop2') + '.bobbuildonbnb.workers.dev/api/pop/run/' + run, { cf: { cacheTtl: 300 } }); if (r.ok) { const j = await r.json();
         /* the name the player plays as now, from the day's board, as the run's card shows it (7.11.: the title kept the name of the run's time) */
         try { const t = await (await fetch('https://' + (url.hostname.endsWith('brainonbnb.com') ? 'bobai-pop' : 'bobai-pop2') + '.bobbuildonbnb.workers.dev/api/pop/top?scope=day&d=' + j.day, { cf: { cacheTtl: 120 } })).json(); const row = (t.rows || []).find((x) => x.run === j.run); if (row && row.name) j.name = row.name; } catch {}
@@ -4145,13 +4145,17 @@ const RECORD_PAGES = {
     const last = (id) => (j.log || []).find((x) => String(x.agent) === id);
     const hf = last('302257'), yr = last('304493');
     const when = (x) => String(x.at || '').slice(0, 16).replace('T', ' ') + ' UTC', VN = { 302257: 'Health Factor Monitor', 304493: 'Yield Ranking' };
+    // what an entry says: its note, or for an action (repay, borrow, deposit: these carry no note) the action itself
+    // (2027-01-02: the page read "…05:00 UTC: undefined." on a day the keeper repaid)
+    const amt = (a) => { const m = String(a || '').match(/^([\d.]+)\s*(\S*)/); return m ? `${Number(m[1]).toFixed(4)} ${m[2]}`.trim() : ''; };
+    const said = (x) => x.note || (x.action ? `${x.action} ${amt(x.amount)}${x.why ? ' (' + x.why + ')' : ''}`.trim() : '');
     const hires = (j.hires?.log || []).filter((r) => r.job && VN[r.by]).slice(0, 3);
     const log = j.log || [], acts = log.filter((x) => x.tx), hfm = log.map((x) => String(x.note || '').match(/^health factor (?:now )?([\d.]+)/)).find(Boolean);
     const sup = acts.filter((x) => x.action === 'deposit').reduce((a, x) => a + (parseFloat(x.amount) || 0), 0);
     const tiles = { '#n-acts': nfmt(acts.length), '#n-hf': hfm ? Number(hfm[1]).toFixed(2) : null, '#n-sup': '$' + sup.toFixed(2), '#n-days': nfmt(new Set(log.map((x) => String(x.at).slice(0, 10))).size) };
-    return { ...tiles, '#rc-rows .rc-empty': (j.log || []).slice(0, 5).map((x) => `${when(x)}: ${VN[x.agent] || '#' + x.agent} · ${x.note || ''}`).join(' · ') || null,
+    return { ...tiles, '#rc-rows .rc-empty': (j.log || []).slice(0, 5).map((x) => `${when(x)}: ${VN[x.agent] || '#' + x.agent}${said(x) ? ' · ' + said(x) : ''}`).join(' · ') || null,
       '#rc-hires .rc-empty': hires.length ? hires.map((r) => `${when(r)}: the ${VN[r.by]} hired ${r.seller_name} (#${r.seller}) through ${r.site}, ${r.price_u} $U, job ${r.job}, ${r.status}`).join(' · ') : null,
-      '#rc-state': [hf && `Venus Health Factor Monitor (#302257), ${String(hf.at).slice(0, 16).replace('T', ' ')} UTC: ${hf.note}.`, yr && `Venus Yield Ranking (#304493), ${String(yr.at).slice(0, 16).replace('T', ' ')} UTC: ${yr.note}.`].filter(Boolean).join(' ') || null };
+      '#rc-state': [hf && said(hf) && `Venus Health Factor Monitor (#302257), ${String(hf.at).slice(0, 16).replace('T', ' ')} UTC: ${said(hf)}.`, yr && said(yr) && `Venus Yield Ranking (#304493), ${String(yr.at).slice(0, 16).replace('T', ' ')} UTC: ${said(yr)}.`].filter(Boolean).join(' ') || null };
   } },
   // the NFT page lives at /nft/ (the folder); its record is the site's own getNftState, the one /api/nft/state answers
   '/nft/': { get: () => getNftState(), say: (j) => {

@@ -271,7 +271,7 @@ txt: https://brainonbnb.com/code/brain-pop.txt
 Xmas Terminal — the community builds the terminal's look
 --------------------------------------------------------
 One npx command, your own AI agent, a sandboxed theme on the live terminal.
-13 files, 1502 lines
+13 files, 1513 lines
 needs:
   - A worker and a key-value store of their own
       ours: Cloudflare Workers + KV (bobai-xmas on workers.dev)
@@ -299,7 +299,7 @@ txt: https://brainonbnb.com/code/brainscreener.txt
 Agent Tools — MCP & llms.txt
 ----------------------------
 What an AI agent sees when it asks this project a question.
-22 files, 12115 lines
+22 files, 12120 lines
 needs:
   - A machine that can run Node 18+
       ours: the MCP server over stdio, locally

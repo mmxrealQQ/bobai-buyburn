@@ -582,10 +582,10 @@
    "title": "Xmas Terminal — the community builds the terminal's look",
    "tagline": "One npx command, your own AI agent, a sandboxed theme on the live terminal.",
    "files": 13,
-   "lines": 1502,
-   "zipBytes": 48693,
-   "txtBytes": 119993,
-   "sha256": "db4efa888392913d",
+   "lines": 1513,
+   "zipBytes": 49073,
+   "txtBytes": 120913,
+   "sha256": "242900aa57262d72",
    "reqs": [
     {
      "what": "A worker and a key-value store of their own",
@@ -696,10 +696,10 @@
    "title": "Agent Tools — MCP & llms.txt",
    "tagline": "What an AI agent sees when it asks this project a question.",
    "files": 22,
-   "lines": 12115,
-   "zipBytes": 392243,
-   "txtBytes": 1109271,
-   "sha256": "26080acf9b757b03",
+   "lines": 12120,
+   "zipBytes": 392553,
+   "txtBytes": 1110046,
+   "sha256": "5fa148655fdbbd00",
    "reqs": [
     {
      "what": "A machine that can run Node 18+",

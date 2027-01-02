@@ -2136,10 +2136,12 @@ export async function freeHalf(slug, a = {}, env, { defaultOwn = false, text = '
   // allocations are given away — arithmetic on the live price; what a cycle costs on the pool (break-even spacing,
   // viability, warnings) stays the paid half.
   if (slug === 'grid-trader') {
-    const p = { ...understand(SERVICES.grid_plan, text), ...Object.fromEntries(['token', 'address', 'levels', 'bandPct', 'capitalUsd'].filter((k) => a[k] != null).map((k) => [k, a[k]])) };
+    const p = { ...understand(SERVICES.grid_plan, text), ...Object.fromEntries(['token', 'address', 'levels', 'bandPct', 'capitalUsd', 'lowerPrice', 'upperPrice', 'stopPrice'].filter((k) => a[k] != null).map((k) => [k, a[k]])) };
     const token = addrOf(p.token, p.address);
     if (!token) return null;
-    const plan = await gridPlan({ token, levels: p.levels, bandPct: p.bandPct, capitalUsd: p.capitalUsd });
+    // the asker's own bounds and stop go into the free half too (2027-01-02: 'between 900 and 1100' and Pokter's 'range 900
+    // to 1100' were planned as a band around the price here, while the paid answer kept them)
+    const plan = await gridPlan({ token, levels: p.levels, bandPct: p.bandPct, capitalUsd: p.capitalUsd, lowerPrice: p.lowerPrice, upperPrice: p.upperPrice, stopPrice: p.stopPrice });
     const g = plan.grid;
     const figures = {
       ...checkedFigures('grid_plan', { plan }),

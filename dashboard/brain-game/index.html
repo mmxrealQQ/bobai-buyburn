@@ -32,5 +32,30 @@ html.bp-app .bg-bar{justify-content:center;padding:5px 14px}
 <body>
 <div class="bg-bar"><a href="/">&larr; brainonbnb.com</a><span>Built by a community builder. Test version: balances are simulated, no wallet is connected.</span></div>
 <iframe class="bg-f" src="https://bobai-play.bobbuildonbnb.workers.dev/brain-game" title="BRAIN GAME 6" allow="clipboard-write" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox" referrerpolicy="no-referrer"></iframe>
+<script>
+// The player counter (2027-01-02, written by the game's builder). The game cannot call any server, so it tells this
+// page "opened" / "drive ended" (numbers only), this page counts on the game's worker and hands the totals back.
+// Stored: a random id for this browser, the league, the last visit. No name, no IP address, no wallet.
+(() => {
+  const PLAY = 'https://bobai-play.bobbuildonbnb.workers.dev', URL_ = PLAY + '/brain-game/count';
+  const frame = () => document.querySelector('iframe.bg-f');
+  let id; try { id = localStorage.getItem('bg6-id'); if (!id) localStorage.setItem('bg6-id', id = crypto.randomUUID()); } catch { id = crypto.randomUUID(); }
+  let open = false, last = 0, league = 0;
+  async function hit(what) {
+    try {
+      last = Date.now();
+      const r = await fetch(URL_, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, what, league }) });
+      if (r.ok) frame()?.contentWindow.postMessage({ game: 'brain-game-6', event: 'counts', ...(await r.json()) }, PLAY);
+    } catch { /* the game works without the counter */ }
+  }
+  addEventListener('message', e => {
+    if (e.origin !== PLAY || e.source !== frame()?.contentWindow || e.data?.game !== 'brain-game-6') return;
+    if (Number.isInteger(e.data.league)) league = e.data.league;
+    if (e.data.event === 'open') { open = true; hit('open'); }
+    if (e.data.event === 'drive_end' && e.data.seconds >= 5) hit('drive'); // very short drives don't count
+  });
+  setInterval(() => { if (open && !document.hidden && Date.now() - last > 55000) hit('alive'); }, 60000);
+})();
+</script>
 </body>
 </html>

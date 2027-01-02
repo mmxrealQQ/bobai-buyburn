@@ -77,14 +77,36 @@ r = await call('GET', '/brain-game/how'); ok('the how-to is plain text with the 
 r = await call('GET', '/brain-game/edit'); ok('the builder\'s page cannot be framed and keeps the key in no storage', r.h.get('x-frame-options') === 'DENY' && /frame-ancestors 'none'/.test(r.h.get('content-security-policy')) && !/localStorage|sessionStorage|document\.cookie/.test(r.text));
 
 // the worker holds nothing else, and the repository holds no key
+// the player counter (counter.js, 2027-01-02): open to the game's page only, numbers only, with a stand-in database
+{ const players = new Map(); let drives = 0, reads = 0;
+  const stmt = (sql, a = []) => ({ bind: (...b) => stmt(sql, b),
+    run() { if (sql.startsWith('INSERT INTO players')) { const o = players.get(a[0]); players.set(a[0], { first: o?.first || a[1], last: a[1], seen: a[2], league: a[3], drove: o?.drove || 0 }); } else if (sql.startsWith('UPDATE totals')) drives++; else if (sql.startsWith('UPDATE players SET drove')) players.get(a[1]).drove = a[0]; },
+    async first() { if (sql.startsWith('SELECT drove')) return players.get(a[0]) || null; reads++; const v = [...players.values()]; return { now: v.filter((p) => p.seen > a[0]).length, today: v.filter((p) => p.last === a[1]).length, players: v.length, drives }; },
+    async all() { const g = new Map(); for (const p of players.values()) g.set(p.league, (g.get(p.league) || 0) + 1); return { results: [...g].map(([league, n]) => ({ league, n })) }; } });
+  const DB = { prepare: (sql) => stmt(sql), async batch(jobs) { for (const j of jobs) j.run(); } }, ce = { ...env, DB }, O = { origin: 'https://brainonbnb.com', 'content-type': 'application/json' };
+  const id = crypto.randomUUID(), post = (b, headers = O, e = ce) => call('POST', '/brain-game/count', { body: JSON.stringify(b), headers, e });
+  r = await post({ id, what: 'open', league: 2 }, { origin: 'https://evil.example' }); ok('the counter takes a hit only from the game\'s page: another site gets 403 and no CORS header', r.status === 403 && !r.h.get('access-control-allow-origin') && players.size === 0);
+  r = await post({ id, what: 'open', league: 2 }, {}); ok('… and a call without an origin too', r.status === 403 && players.size === 0);
+  for (const bad of [{ id: 'x', what: 'open' }, { id, what: 'win' }, { id: 7, what: 'open' }, null]) { r = await post(bad); if (r.status !== 400) ok('a hit that is not {id, what}: 400', false, JSON.stringify(bad)); }
+  ok('a malformed hit stores nothing', players.size === 0);
+  r = await post({ id, what: 'open', league: 2 }); ok('a player opens the game: counted once, in their league', r.status === 200 && r.j.now === 1 && r.j.today === 1 && r.j.players === 1 && r.j.drives === 0 && r.j.leagues.join() === '0,0,1,0,0,0,0,0,0' && r.h.get('access-control-allow-origin') === 'https://brainonbnb.com');
+  r = await post({ id, what: 'alive', league: 99 }); ok('the same browser again is the same player; a league out of range is Bronze I', players.size === 1 && players.get(id).league === 0);
+  await post({ id, what: 'drive', league: 2 }); await post({ id, what: 'drive', league: 2 }); ok('a drive counts, a second one within 5 seconds does not', drives === 1);
+  ok('what is stored for a player: two days, a time, a league, the last drive. Nothing else', Object.keys(players.get(id)).sort().join() === 'drove,first,last,league,seen');
+  const before = reads; for (let i = 0; i < 5; i++) await call('GET', '/brain-game/count', { e: ce }); ok('the totals are open to read and come from a short memory, not from the database each time', reads - before <= 1);
+  r = await call('GET', '/brain-game/count'); ok('no database bound: 503, the game goes on without numbers', r.status === 503);
+  r = await call('PUT', '/brain-game/count', { e: ce }); ok('any other method: 405', r.status === 405);
+}
+
 const toml = read('worker-play/wrangler.toml');
-ok('the worker has its own KV and no other binding, secret or route', (toml.match(/^\[\[?[\w.]+\]?\]$/gm) || []).join() === '[[kv_namespaces]],[vars]' && !/route|service|durable/i.test(toml));
+ok('the worker has its own KV, the counter\'s own database and no other binding, secret or route', (toml.match(/^\[\[?[\w.]+\]?\]$/gm) || []).join() === '[[kv_namespaces]],[[d1_databases]],[vars]' && /binding = "DB"\ndatabase_name = "brain-game-counter"/.test(toml) && !/route|service|durable/i.test(toml));
 ok('wrangler.toml carries two SHA-256 hashes, nothing that could be a key', (toml.match(/^KEY_SHA256_\w+ = "[0-9a-f]{64}"$/gm) || []).length === 2 && !/Bearer/.test(toml));
 
 // the site: framed where the other games are, named in both lists, let in by the policy
 const page = read('dashboard/brain-game/index.html'), H = read('dashboard/_headers'), W = read('dashboard/_worker.js'), bj = read('dashboard/brain/brain.js'), ej = read('dashboard/brain/embed.js');
 ok('the page frames the worker\'s game, sandboxed, without top navigation', /<iframe class="bg-f" src="https:\/\/bobai-play\.bobbuildonbnb\.workers\.dev\/brain-game"[^>]*sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"/.test(page));
-ok('every CSP of the site lets the play worker into a frame, and into nothing else', H.split('\n').filter((l) => l.includes('Content-Security-Policy:')).every((l) => /frame-src 'self' https:\/\/bobai-xmas\.bobbuildonbnb\.workers\.dev https:\/\/bobai-play\.bobbuildonbnb\.workers\.dev;/.test(l) && l.split('bobai-play').length === 2));
+ok('every CSP of the site lets the play worker into a frame and lets the page call its counter, and nothing else', H.split('\n').filter((l) => l.includes('Content-Security-Policy:')).every((l) => /frame-src 'self' https:\/\/bobai-xmas\.bobbuildonbnb\.workers\.dev https:\/\/bobai-play\.bobbuildonbnb\.workers\.dev;/.test(l) && /connect-src [^;]*https:\/\/bobai-xmas\.bobbuildonbnb\.workers\.dev https:\/\/bobai-play\.bobbuildonbnb\.workers\.dev /.test(l) && l.split('bobai-play').length === 3));
+ok('the page counts on the worker and hands the totals only to the game\'s frame', /const PLAY = 'https:\/\/bobai-play\.bobbuildonbnb\.workers\.dev', URL_ = PLAY \+ '\/brain-game\/count';/.test(page) && /e\.origin !== PLAY \|\| e\.source !== frame\(\)\?\.contentWindow/.test(page) && /postMessage\(\{ game: 'brain-game-6', event: 'counts', [^}]*\}, PLAY\)/.test(page) && !/postMessage\([^\n]*'\*'\)/.test(page));
 ok('it opens in the window like the other games: both lists, the app list, a name, a route', [bj, ej].every((s) => /PAGES = [^\n]*\|game\|brain-game\|worldcup\|/.test(s)) && /APPS = \/\^\\\/\(brainscreener\|game\|brain-game\|worldcup\)/.test(ej) && /'brain-game': 'Brain Game 6'/.test(bj) && /\(brainscreener\|game\|brain-game\|worldcup\)\(\\\/\|\$\)\/\.test\(url\.pathname\)/.test(W) && read('dashboard/_routes.json').includes('"/brain-game/"'));
 ok('it has a place of its own on both front pages (the strip under the eight apps), and is named once there', ['dashboard/index.html', 'dashboard/brain/index.html'].every((f) => { const h = read(f); return /<a class="ec-play fi" href="brain-game\/">[\s\S]*?brain-game\/island-520\.webp[\s\S]*?<div class="ec-top"><img src="brain-game\/icon-96\.webp"[^>]*><h3>Brain Game 6<\/h3><\/div>[\s\S]*?<\/a>\s*<p class="ec-more fi"><span>Also built here<\/span>/.test(h) && h.split('href="brain-game/"').length === 2; }) && fs.existsSync(path.join(ROOT, 'dashboard/brain-game/island-520.webp')) && /a\.ec, a\.ec-also, a\.ec-play/.test(bj));
 { const ar = JSON.parse(read('dashboard/i18n/ar.json')).t, zh = JSON.parse(read('dashboard/i18n/zh.json')).t;

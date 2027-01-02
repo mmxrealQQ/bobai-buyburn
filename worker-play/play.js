@@ -22,6 +22,8 @@
 //   POST /<slot>/upload     key + X-Base + the HTML file as the body: stored and live at once
 //   GET  /<slot>/versions   key: the kept versions and who you are
 //   POST /<slot>/restore    key + ?id=: an older version live again
+//   GET|POST /<slot>/count  no key: the player counter for the game's page (counter.js, its own D1 database)
+import { counter } from './counter.js';
 
 export const SLOTS = { 'brain-game': { name: 'BRAIN GAME 6', page: 'https://brainonbnb.com/brain-game/', keys: { builder: 'KEY_SHA256_BRAIN_GAME', team: 'KEY_SHA256_BRAIN_GAME_TEAM' } } };
 export const MAX_BYTES = 8 * 1024 * 1024, KEEP = 10;
@@ -91,6 +93,8 @@ export async function handlePlay(request, env) {
     }
     if (action === 'how' && m === 'GET') return new Response(howText(url.origin, slot, S), { headers: { ...BASE, 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow' } });
     if (action === 'edit' && m === 'GET') return new Response(editPage(slot, S), { headers: { ...BASE, 'Content-Type': 'text/html; charset=utf-8', 'Content-Security-Policy': EDIT_CSP, 'X-Frame-Options': 'DENY', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow' } });
+    // the player counter (counter.js): open to the game's page on brainonbnb.com, no key, numbers only
+    if (action === 'count') return await counter(request, env, BASE);
     if (!['upload', 'versions', 'restore', 'file'].includes(action)) return new Response('Not found', { status: 404, headers: BASE });
     // everything below needs a key. No CORS headers anywhere: another site's script cannot call these.
     const who = await whoIs(request, env, S);

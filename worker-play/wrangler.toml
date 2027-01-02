@@ -8,6 +8,12 @@ workers_dev = true
 binding = "PLAY"
 id = "73321cbe2fe64854a75b9d4f4d04e0fc"
 
+# The player counter of BRAIN GAME 6 (counter.js, schema.sql): a random id per browser, league, last visit. Nothing else.
+[[d1_databases]]
+binding = "DB"
+database_name = "brain-game-counter"
+database_id = "dbb3fddb-19e2-4981-8dc7-f4540f1473ad"
+
 # Two hashes per slot: the SHA-256 of the builder's key and of the team's. The keys themselves are nowhere in the repository or the worker.
 # A new key: write its hash here and deploy; the old key stops working with that deploy.
 [vars]

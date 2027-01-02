@@ -18,7 +18,7 @@ const ready = (await send('Runtime.evaluate', { expression: 'window.__arReady ==
 if (process.argv[3]!=='en' && ready === false) { console.error('ar.js did not run'); process.exit(1); }
 const r = await send('Page.printToPDF', { printBackground: true, preferCSSPageSize: true, paperWidth: 8.27, paperHeight: 11.69, marginTop: 0.4, marginBottom: 0.4, marginLeft: 0.4, marginRight: 0.4 });
 const buf = Buffer.from(r.result.data, 'base64');
-const OUT = process.argv[3]==='en' ? 'whitepaper.pdf' : 'whitepaper-zh.pdf'; fs.writeFileSync('D:/ai/fourmeme/temp/wt-zh/dashboard/' + OUT, buf);
+const OUT = process.argv[3]==='en' ? 'whitepaper.pdf' : 'whitepaper-zh.pdf'; fs.writeFileSync('D:/ai/fourmeme/dashboard/' + OUT, buf);
 const pages = (buf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length;
 console.log(`${OUT}: ${Math.round(buf.length / 1024)} KB, ${pages} pages, ${ready} texts without Chinese on the page`);
 ws.close(); ch.kill(); process.exit(0);
